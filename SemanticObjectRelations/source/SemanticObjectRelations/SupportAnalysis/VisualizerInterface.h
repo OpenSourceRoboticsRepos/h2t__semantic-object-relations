@@ -1,0 +1,40 @@
+#pragma once
+
+#include <boost/geometry.hpp>
+#include <boost/geometry/multi/geometries/multi_polygon.hpp>
+
+#include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
+
+#include "SupportGraph.h"
+
+
+namespace semrel {
+
+    class SupportAnalysisVisualizerInterface : public VisualizerInterface
+    {
+    public:
+        SupportAnalysisVisualizerInterface() {}
+        
+        // Contact detection
+        virtual void drawShapeMargin(const ShapePtr& shape, float margin) {}
+        virtual void drawContactPoints(const ContactPointList& contactPointList) {}
+
+        // Geometric Reasoning
+        virtual void drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at) {}
+        virtual void drawActGraph(const SupportGraph& graph, const ShapeSet& objects) {}
+        virtual void drawSupportGraph(const SupportGraph& graph, const ShapeSet& objects) {}
+
+        // Uncertainty Detection
+        using Point2D = boost::geometry::model::point<float, 2, boost::geometry::cs::cartesian>;
+        using Polygon2D = boost::geometry::model::polygon<Point2D>;
+        using MultiPolygon2D = boost::geometry::model::multi_polygon<Polygon2D>;
+
+        virtual void drawProjectionPolygons(
+            const Polygon2D& object, const MultiPolygon2D& others, const Polygon2D& supportPolygon,
+            const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB) {}
+        
+    };
+    
+    using SupportAnalysisVisualizerInterfacePtr = std::unique_ptr<SupportAnalysisVisualizerInterface>;
+
+}

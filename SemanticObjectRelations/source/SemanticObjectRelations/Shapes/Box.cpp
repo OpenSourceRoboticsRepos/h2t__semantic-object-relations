@@ -1,0 +1,201 @@
+#include "Box.h"
+
+using namespace semrel;
+using namespace Eigen;
+
+
+Box::Box(ShapeID id) : Shape(id)
+{
+}
+
+Box::Box(const Vector3f& position, const Quaternionf& orientation, const Vector3f& extents) :
+    position(position), orientation(orientation), extents(extents)
+{
+}
+
+Box::Box(const Vector3f& position, const Eigen::Matrix3f& axes, const Vector3f& dimensions) :
+    position(position), orientation(axes), extents(dimensions)
+{
+}
+
+Eigen::Vector3f Box::getPosition() const
+{
+    return position;
+}
+
+void Box::setPosition(const Eigen::Vector3f& position)
+{
+    this->position = position;
+}
+
+Eigen::Quaternionf Box::getOrientation() const
+{
+    return orientation;
+}
+
+void Box::setOrientation(const Eigen::Quaternionf& orientation)
+{
+    this->orientation = orientation;
+}
+
+Matrix3f Box::getAxes() const
+{
+    return orientation.toRotationMatrix();
+}
+
+void Box::setAxes(const Matrix3f& axes)
+{
+    orientation = Quaternionf(axes);
+}
+
+Eigen::Vector3f Box::getExtents() const
+{
+    return extents;
+}
+
+void Box::setExtents(const Vector3f& extents)
+{
+    this->extents = extents;
+}
+
+std::vector<Hyperplane3f> Box::getFaces() const
+{
+    Matrix3f axes = getAxes();
+    
+    std::vector<Hyperplane3f> faces;
+    for (int i = 0; i < 3; ++i)
+    {
+        Vector3f normal = axes.col(i);
+        // "front side"
+        faces.push_back(Hyperplane3f(normal, position + extents[i] / 2 * normal));
+        // "back side"
+        faces.push_back(Hyperplane3f(- normal, position - extents[i] / 2 * normal));
+    }
+    return faces;
+}
+
+std::vector<Vector3f> Box::getCorners() const
+{
+    return getTriMesh().getVertices();
+}
+
+/*
+ *
+ *        7_________________ 3
+ *       /|                /|
+ *      / |               / |    ^
+ *    4/________________0/  |    |
+ *     |  |              |  |    | y
+ *     |  |              |  |    |
+ *     |  |      x       |  |
+ *     |  |6_____________|__|2
+ *     |  /              |  /    /
+ *     | /               | /    / z
+ *     |/________________|/    v
+ *    5                  1
+ *         x ----->
+ */
+TriMesh Box::getTriMeshLocal() const
+{
+    TriMesh mesh;
+
+    Matrix3f axes = getAxes();
+    const Vector3f& nx = axes.col(0);
+    const Vector3f& ny = axes.col(1);
+    const Vector3f& nz = axes.col(2);
+
+    auto addFaceVertices = [&](Vector3f base)
+    {
+        mesh.addVertex(base + extents[1] / 2 * ny + extents[2] / 2 * nz);
+        mesh.addVertex(base - extents[1] / 2 * ny + extents[2] / 2 * nz);
+        mesh.addVertex(base - extents[1] / 2 * ny - extents[2] / 2 * nz);
+        mesh.addVertex(base + extents[1] / 2 * ny - extents[2] / 2 * nz);
+    };
+
+    addFaceVertices(extents[0] / 2 * nx); // first face: along +n1
+    addFaceVertices(- extents[0] / 2 * nx); // second face along -n1
+
+    // normals
+    mesh.addNormal(nx);
+    mesh.addNormal(-nx);
+    mesh.addNormal(ny);
+    mesh.addNormal(-ny);
+    mesh.addNormal(nz);
+    mesh.addNormal(-nz);
+
+    int n1Pos = 0, n1Neg = 1, n2Pos = 2, n2Neg = 3, n3Pos = 4, n3Neg = 5;
+
+    mesh.addTriangle(0, 1, 5, n3Pos);   // 0 4
+    mesh.addTriangle(0, 5, 4, n3Pos);   // 1 5
+
+    mesh.addTriangle(0, 3, 2, n1Pos);   // 3 0
+    mesh.addTriangle(0, 2, 1, n1Pos);   // 2 1
+
+    mesh.addTriangle(0, 7, 3, n2Pos);   // 7 4
+    mesh.addTriangle(0, 4, 7, n2Pos);   // 3 0
+
+    mesh.addTriangle(6, 1, 2, n2Neg);   // 2 1
+    mesh.addTriangle(6, 5, 1, n2Neg);   // 6 5
+
+    mesh.addTriangle(6, 3, 7, n3Neg);   // 7 3
+    mesh.addTriangle(6, 2, 3, n3Neg);   // 6 2
+
+    mesh.addTriangle(6, 7, 4, n1Neg);   // 4 7
+    mesh.addTriangle(6, 4, 5, n1Neg);   // 5 6
+
+    return mesh;
+}
+
+std::string Box::name() const
+{
+    return "Box";
+}
+
+ShapeType Box::type() const
+{
+    return ShapeType::BOX;
+}
+
+Quaternionf Box::orientationFromAxes(const Matrix3f& axes)
+{
+    // axes is a rotation matrix describing the same rotation as orientation
+    return Quaternionf(axes);
+}
+
+std::string Box::str() const
+{
+    std::stringstream ss;
+    ss << *this;
+    return ss.str();
+}
+
+
+namespace semrel
+{
+    std::ostream& operator<<(std::ostream& os, const Box& b)
+    {
+        os << b.name() << " ["
+           << "pos: (" << b.position(0) << " " << b.position(1) << " " << b.position(2) << ")"
+           << ", ori: (" << b.orientation.w() << " | " << " " << b.orientation.x() << " "
+           << b.orientation.y() << " " << b.orientation.z() << ")"
+           << ", extents: (" << b.extents(0) << " " << b.extents(1) << " " << b.extents(2) << ")"
+           << ", " << static_cast<const Shape&>(b)
+           << "]";
+        return os;
+    }
+
+    BoxPtr shapeToBox(ShapePtr shapePtr)
+    {
+        if (shapePtr->type() == ShapeType::BOX)
+        {
+            return std::static_pointer_cast<Box>(shapePtr);
+        }
+        else
+        {
+            throw std::invalid_argument("Given ShapePtr is not a box");
+        }
+    }
+
+}
+
+

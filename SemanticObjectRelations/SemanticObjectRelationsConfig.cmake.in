@@ -1,0 +1,16 @@
+# - Config file for the SemanticObjectRelations package
+# It defines the following variables
+#  SemanticObjectRelations_INCLUDE_DIRS - include directories for SemanticObjectRelations
+#  SemanticObjectRelations_LIBRARIES    - libraries to link against
+
+# Compute paths
+get_filename_component(SemanticObjectRelations_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" PATH)
+set(SemanticObjectRelations_INCLUDE_DIRS "@CONF_INCLUDE_DIRS@")
+
+# Our library dependencies (contains definitions for IMPORTED targets)
+if(NOT TARGET SemanticObjectRelations AND NOT SemanticObjectRelations_BINARY_DIR)
+  include("${SemanticObjectRelations_CMAKE_DIR}/SemanticObjectRelationsTargets.cmake")
+endif()
+
+# These are IMPORTED targets created by SemanticObjectRelationsTargets.cmake
+set(SemanticObjectRelations_LIBRARIES SemanticObjectRelations)

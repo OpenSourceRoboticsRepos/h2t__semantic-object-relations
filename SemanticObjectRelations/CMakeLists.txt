@@ -41,7 +41,6 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}")
 enable_testing()
 
 
-add_subdirectory(example)
 add_subdirectory(source)
 add_subdirectory(test)
 
@@ -79,4 +78,4 @@ install(EXPORT ${PROJECT_NAME}Targets DESTINATION
     "${INSTALL_CMAKE_DIR}" COMPONENT dev
 )
 
-
+add_subdirectory(example)

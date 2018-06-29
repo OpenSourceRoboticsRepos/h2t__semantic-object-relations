@@ -1,18 +1,17 @@
+#include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
+#include <SemanticObjectRelations/SupportAnalysis/SupportAnalysis.h>
 
 #include <pcl/io/pcd_io.h>
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 
-#include <SemanticObjectRelations/Hooks/Log.h>
 
-#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
-
-#include <SemanticObjectRelations/SupportAnalysis/SupportAnalysis.h>
-
-
-using PointT = pcl::PointXYZRGBL;
 
 // ignores Debug logging
+// TODO: This should not be necessary. A log level should be configurable
+//     e.g. semral::LogInterface::setLogLevel(LogLevel::INFO);
+//     Then everything below INFO will not be logged.
 class FilterStdLog : public semrel::StdLog
 {
 public:
@@ -36,15 +35,24 @@ int main(int argc, const char* argv[])
     // set log implementation
     semrel::LogInterface::setImplementation(std::make_shared<FilterStdLog>());
     
-    
     // pcd file with example point cloud
     std::string pcdFilename = "segmented-point-cloud.pcd";
+    if (argc > 1)
+    {
+        pcdFilename = argv[1];
+    }
+    // output filename
+    std::string graphOutputFilename = "support-graph";
+    if (argc > 2)
+    {
+        graphOutputFilename = argv[2];
+    }
     
-    pcl::PointCloud<PointT>::Ptr pointcloud(new pcl::PointCloud<PointT>());
+    pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointcloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
     
     // load point cloud
     SR_LOG_INFO << "Loading point cloud from '" << pcdFilename << "' ...";
-    if (pcl::io::loadPCDFile<PointT>(pcdFilename, *pointcloud))
+    if (pcl::io::loadPCDFile<pcl::PointXYZRGBL>(pcdFilename, *pointcloud))
     {
         SR_LOG_ERROR << "Could not load PCD file '" << pcdFilename << "'.";
         return -1;
@@ -52,30 +60,23 @@ int main(int argc, const char* argv[])
     SR_LOG_VERBOSE << "Done (" << pointcloud->size() << " points).";
     
     
-    // EXTRACT OBJECTS
-    
+    // extract objects
     semrel::ShapeExtraction shapeExtraction;
-
-    // optional: set parameters
     shapeExtraction.setMaxIterations(100);
     shapeExtraction.setDistanceThreshold(5.0);
     shapeExtraction.setMinInlierRate(0.7);
     shapeExtraction.setOutlierRate(0.00125);
-    
     shapeExtraction.setConcurrencyEnabled(true);
     
-    // run extraction
     SR_LOG_IMPORTANT << "Running shape extraction ...";
     semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
     SR_LOG_INFO << "Done.";
     
     semrel::ShapeSet shapes = shapexResult.getShapeSet();
-    
     SR_LOG_IMPORTANT << "Extracted shapes: " << shapes;
     
-    
-    // SUPPORT ANALYSIS
-    
+
+    // analyze support relations
     semrel::SupportAnalysis supportAnalysis;
     supportAnalysis.setGravityVector(- Eigen::Vector3f::UnitZ());
     supportAnalysis.setContactMargin(10);
@@ -87,8 +88,10 @@ int main(int argc, const char* argv[])
     SR_LOG_INFO << "Done.";
     
     SR_LOG_IMPORTANT << supportGraph.str();
-    semrel::SupportGraph::getGraphvizWriter().write(supportGraph, "support-graph");
-    
+    // writes a png file of the support graph
+    semrel::SupportGraph::getGraphvizWriter().write(supportGraph, graphOutputFilename);
+
+    return 0;
 }
 
 

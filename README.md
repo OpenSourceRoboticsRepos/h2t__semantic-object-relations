@@ -9,7 +9,7 @@ We consider object A to support object B, iff removing A causes B to lose its mo
 
 The following examples illustrates how to extract support relations from a segmented point cloud.
 
-```C++
+```cpp
 int main(int argc, const char* argv[])
 {
     // set log implementation
@@ -82,7 +82,7 @@ If you use this code, please consider citing the following paper:
     @ARTICLE {KartmannPaus2018,
       author = {Rainer Kartmann, Fabian Paus, Markus Grotz and Tamim Asfour},
       title = {Extraction of Physically Plausible Support Relations to Predict and Validate Manipulation Action Effects},
-      journal ={IEEE Robotics and Automation Letters (RA-L)},
+      journal = {IEEE Robotics and Automation Letters (RA-L)},
       year = {2018},
    }
 

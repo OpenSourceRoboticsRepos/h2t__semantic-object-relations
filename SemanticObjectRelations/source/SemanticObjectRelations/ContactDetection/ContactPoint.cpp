@@ -1,6 +1,7 @@
 #include "ContactPoint.h"
 
-using namespace semrel;
+namespace semrel
+{
 
 ContactPoint::ContactPoint()
 {
@@ -66,19 +67,16 @@ void ContactPoint::setNormalOnB(const Eigen::Vector3f& value)
     normalOnB = value;
 }
 
-namespace semrel
+std::ostream& operator<<(std::ostream& os, const ContactPoint& cp)
 {
+    Eigen::IOFormat iofPos(6, 0, "", " ", "", "", "[", "]");
+    Eigen::IOFormat iofNorm = iofPos;
+    iofNorm.precision = 3;
 
-    std::ostream& operator<<(std::ostream& os, const ContactPoint& cp)
-    {
-        Eigen::IOFormat iofPos(6, 0, "", " ", "", "", "[", "]");
-        Eigen::IOFormat iofNorm = iofPos;
-        iofNorm.precision = 3;
-        
-        os << "ContactPoint (" << cp.idA << "--" << cp.idB
-           << " at " << cp.position.format(iofPos)
-           << " with normal " << cp.getNormalOnA().format(iofNorm) << " on A)";
-        return os;
-    }
-    
+    os << "ContactPoint (" << cp.idA << "--" << cp.idB
+       << " at " << cp.position.format(iofPos)
+       << " with normal " << cp.getNormalOnA().format(iofNorm) << " on A)";
+    return os;
+}
+
 }

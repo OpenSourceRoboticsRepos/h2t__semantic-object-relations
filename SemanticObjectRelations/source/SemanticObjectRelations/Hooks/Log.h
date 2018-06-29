@@ -4,7 +4,8 @@
 #include <ostream>
 #include <sstream>
 
-namespace semrel {
+namespace semrel
+{
 
     /// The verbosity levels, in roughly descending order of relevance.
     enum class LogLevel { 
@@ -19,7 +20,7 @@ namespace semrel {
     /// Meta information passed to the logger.
     struct LogMetaInfo
     {
-        LogLevel level;      ///< The verbositiy level.
+        LogLevel level;   ///< The verbositiy level.
         std::string file; ///< The current file.
         int line;         ///< The current line.
         std::string func; ///< The current function.

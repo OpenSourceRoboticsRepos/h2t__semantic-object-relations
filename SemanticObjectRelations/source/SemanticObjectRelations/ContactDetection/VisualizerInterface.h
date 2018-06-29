@@ -2,7 +2,10 @@
 
 #include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
 
-namespace semrel {
+#include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
+
+namespace semrel
+{
 
     class ContactDetectionVisualizerInterface : public VisualizerInterface
     {

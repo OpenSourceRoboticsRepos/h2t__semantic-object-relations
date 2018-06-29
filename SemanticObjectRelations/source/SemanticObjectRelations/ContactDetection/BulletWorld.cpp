@@ -1,6 +1,7 @@
 #include "BulletWorld.h"
 
-using namespace semrel;
+namespace semrel
+{
 
 BulletWorld::BulletWorld(bool init)
 {
@@ -74,4 +75,6 @@ btDiscreteDynamicsWorld* BulletWorld::operator->()
 const btDiscreteDynamicsWorld* BulletWorld::operator->() const
 {
     return world.get();
+}
+
 }

@@ -1,11 +1,11 @@
 #pragma once
 
+#include <boost/graph/graphviz.hpp>
+
 #include <functional>
 #include <string>
 #include <ostream>
 #include <fstream>
-
-#include <boost/graph/graphviz.hpp>
 
 
 namespace semrel {

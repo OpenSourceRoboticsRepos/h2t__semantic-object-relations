@@ -1,7 +1,7 @@
 #pragma once
 
-#include <memory>
 #include <btBulletDynamicsCommon.h>
+#include <memory>
 
 
 namespace semrel

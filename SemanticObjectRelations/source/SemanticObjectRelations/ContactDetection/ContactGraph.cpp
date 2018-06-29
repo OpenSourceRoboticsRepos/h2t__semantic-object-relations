@@ -1,8 +1,8 @@
 #include "ContactGraph.h"
 
 
-using namespace semrel;
-
+namespace semrel
+{
 
 std::string ContactGraph::name() const
 {
@@ -17,3 +17,4 @@ std::string ContactGraph::strEdge(RelationGraph::Edge e) const
     return ss.str();
 }
 
+}

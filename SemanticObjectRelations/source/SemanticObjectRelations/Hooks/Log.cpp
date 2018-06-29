@@ -2,7 +2,8 @@
 
 #include <iostream>
 
-using namespace semrel;
+namespace semrel
+{
 
 std::shared_ptr<LogInterface> LogInterface::implementation = std::make_shared<StdLog>();
 
@@ -72,4 +73,6 @@ void StdLog::log(LogMetaInfo info, const std::string& message)
             throw std::logic_error("Unexpected value of enum Level");
             break;
     }
+}
+
 }

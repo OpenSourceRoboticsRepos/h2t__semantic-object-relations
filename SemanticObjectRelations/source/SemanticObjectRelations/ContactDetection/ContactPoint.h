@@ -2,6 +2,7 @@
 
 #include <SemanticObjectRelations/Shapes/Shape.h>
 
+#include <Eigen/Eigen>
 
 namespace semrel
 {

@@ -2,8 +2,8 @@
 
 #include <SemanticObjectRelations/Hooks/Log.h>
 
-using namespace semrel;
-
+namespace semrel
+{
 
 ContactDetectionVisualizerInterfacePtr ContactDetection::visualizer(new
         ContactDetectionVisualizerInterface());
@@ -196,5 +196,7 @@ ContactGraph ContactDetection::buildContactGraph(
 void ContactDetection::setMargin(float value)
 {
     margin = value;
+}
+
 }
 

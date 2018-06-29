@@ -6,6 +6,7 @@ set(SOURCES_LOCAL
     ContactDetection.cpp
     ContactGraph.cpp
     ContactPoint.cpp
+    VisualizerInterface.cpp
 )
 
 set(HEADERS_LOCAL   

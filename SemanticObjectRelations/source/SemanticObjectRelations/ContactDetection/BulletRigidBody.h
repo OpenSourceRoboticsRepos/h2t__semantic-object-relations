@@ -1,10 +1,9 @@
 #pragma once
 
-#include <memory>
-#include <btBulletDynamicsCommon.h>
-
 #include <SemanticObjectRelations/Shapes/Shapes.h>
 
+#include <btBulletDynamicsCommon.h>
+#include <memory>
 
 namespace semrel
 {

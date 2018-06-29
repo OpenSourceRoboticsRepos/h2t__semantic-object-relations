@@ -1,17 +1,18 @@
 #include "BoxFitter.h"
 
+#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
+#include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
+
+#include <SemanticObjectRelations/Hooks/Log.h>
+
 #include <algorithm>
 #include <iostream>
 #include <fstream>
 #include <chrono>
 
-#include <SemanticObjectRelations/Hooks/Log.h>
+namespace semrel
+{
 
-#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
-#include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
-
-
-using namespace semrel;
 using namespace Eigen;
 
 
@@ -378,6 +379,8 @@ void BoxFitter::dumpHistogram(const Histogram& histo, const std::string& name)
     {
         SR_LOG_INFO << "Failed to open " << filePath;
     }
+
+}
 
 }
 

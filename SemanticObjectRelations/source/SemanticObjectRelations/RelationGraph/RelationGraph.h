@@ -1,17 +1,18 @@
 #pragma once
 
-#include <functional>
-#include <cstdio>
+
+#include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
+#include <SemanticObjectRelations/Shapes/ShapeSet.h>
 
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/graphviz.hpp>
 
-#include <SemanticObjectRelations/Shapes/ShapeSet.h>
+#include <cstdio>
+#include <functional>
 
-#include "GraphvizWriter.h"
 
-
-namespace semrel {
+namespace semrel
+{
 
     /// No attributes.
     struct NoAttrib { };

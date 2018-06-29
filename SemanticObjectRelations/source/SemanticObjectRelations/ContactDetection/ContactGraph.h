@@ -1,9 +1,11 @@
 #pragma once
 
+#include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
+
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
 #include <SemanticObjectRelations/Shapes/ShapeSet.h>
 
-#include "ContactPoint.h"
+#include <string>
 
 namespace semrel
 {

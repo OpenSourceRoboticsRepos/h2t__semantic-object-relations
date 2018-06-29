@@ -1,13 +1,12 @@
 #pragma once
 
+#include <SemanticObjectRelations/ContactDetection/BulletWorld.h>
+#include <SemanticObjectRelations/ContactDetection/BulletRigidBody.h>
+#include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
+#include <SemanticObjectRelations/ContactDetection/ContactGraph.h>
+#include <SemanticObjectRelations/ContactDetection/VisualizerInterface.h>
+
 #include <SemanticObjectRelations/Shapes/Shape.h>
-
-#include "BulletWorld.h"
-#include "BulletRigidBody.h"
-#include "ContactPoint.h"
-#include "ContactGraph.h"
-#include "VisualizerInterface.h"
-
 
 namespace semrel
 {

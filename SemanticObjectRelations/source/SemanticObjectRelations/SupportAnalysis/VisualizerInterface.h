@@ -4,6 +4,7 @@
 #include <boost/geometry/multi/geometries/multi_polygon.hpp>
 
 #include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
+#include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
 
 #include "SupportGraph.h"
 

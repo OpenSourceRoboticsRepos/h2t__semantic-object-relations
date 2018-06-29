@@ -7,6 +7,7 @@ set(SOURCES_LOCAL
     SupportGraph.cpp
     SupportPolygon.cpp
     UncertaintyDetection.cpp
+    VisualizerInterface.cpp
 )
 
 set(HEADERS_LOCAL

@@ -3,9 +3,9 @@
 
 #include <Eigen/Eigen>
 
-namespace Eigen {
+namespace semrel {
 
-    using Hyperplane3f = Hyperplane<float, 3>;
-    using ParametrizedLine3f = ParametrizedLine<float, 3>;
+    using Hyperplane3f = Eigen::Hyperplane<float, 3>;
+    using ParametrizedLine3f = Eigen::ParametrizedLine<float, 3>;
 
 }

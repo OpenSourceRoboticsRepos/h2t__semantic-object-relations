@@ -27,7 +27,7 @@ namespace semrel
                  float radius, float height = 0);
 
         /// Construct a cylinder from a ParametrizedLine (position and direction), radius and height.
-        Cylinder(const Eigen::ParametrizedLine3f& centralAxis,
+        Cylinder(const ParametrizedLine3f& centralAxis,
                  float radius, float height = 0);
 
         
@@ -49,9 +49,9 @@ namespace semrel
         virtual void setOrientation(const Eigen::Quaternionf& orientation) override;
 
         /// Return the central axis as parametrized line.
-        Eigen::ParametrizedLine3f getAxis() const;
+        ParametrizedLine3f getAxis() const;
         /// Set the central axis as parametrized line.
-        void setAxis(const Eigen::ParametrizedLine3f& value);
+        void setAxis(const ParametrizedLine3f& value);
         /// Set the central axis by position and direction.
         void setAxis(const Eigen::Vector3f& position, Eigen::Vector3f& direction);
 
@@ -74,9 +74,9 @@ namespace semrel
         Eigen::Vector3f getBottom() const;
 
         /// Returns the plane of the top circle, with the normal pointing outwards.
-        Eigen::Hyperplane3f getTopPlane() const;
+        Hyperplane3f getTopPlane() const;
         /// Returns the plane of the bottom circle, with the normal pointing outwards.
-        Eigen::Hyperplane3f getBottomPlane() const;
+        Hyperplane3f getBottomPlane() const;
 
         
         virtual TriMesh getTriMeshLocal() const override;
@@ -91,7 +91,7 @@ namespace semrel
     private:
 
         /// The central axis (origin = cylinder center = position).
-        Eigen::ParametrizedLine3f axis = Eigen::ParametrizedLine3f(
+        ParametrizedLine3f axis = ParametrizedLine3f(
                     Eigen::Vector3f::Zero(), Eigen::Vector3f::UnitY());
 
         /// The radius.

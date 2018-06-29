@@ -3,7 +3,7 @@
 #include <SemanticObjectRelations/Shapes/EigenTypedefs.h>
 
 
-namespace Eigen
+namespace semrel
 {
 
     /**

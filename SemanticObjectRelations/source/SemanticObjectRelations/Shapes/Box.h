@@ -67,7 +67,7 @@ namespace semrel
          * where nx{+-} means: plane with normal x (in {0,1,2})
          * positioned at positive (+) / negative (-) side of the box
          */
-        std::vector<Eigen::Hyperplane3f> getFaces() const;
+        std::vector<Hyperplane3f> getFaces() const;
 
         /**
          * @brief Returns the eight corners of the box.

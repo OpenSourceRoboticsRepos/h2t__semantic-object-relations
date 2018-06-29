@@ -1,7 +1,8 @@
 #include "PlaneIntersection.h"
 
 
-using namespace Eigen;
+namespace semrel
+{
 
 PlaneIntersection::PlaneIntersection()
 {
@@ -11,9 +12,9 @@ ParametrizedLine3f PlaneIntersection::intersect(
     const Hyperplane3f& plane1,
     const Hyperplane3f& plane2)
 {
-    Vector3f n1 = plane1.normal(), n2 = plane2.normal();
+    Eigen::Vector3f n1 = plane1.normal(), n2 = plane2.normal();
 
-    Vector3f direction = n1.cross(n2).normalized();
+    Eigen::Vector3f direction = n1.cross(n2).normalized();
 
     /*
      * Direction is easy. Now we have to find a point on the line (in both planes).
@@ -61,20 +62,22 @@ ParametrizedLine3f PlaneIntersection::intersect(
      * (c2 c2)   (z0)   (-d2)
      */
 
-    Matrix2f A;
+    Eigen::Matrix2f A;
     A << n1(iOther1), n1(iOther2),
     n2(iOther1), n2(iOther2);
 
-    Vector2f b;
+    Eigen::Vector2f b;
     b << -plane1.offset(), -plane2.offset();
 
-    Vector3f x = A.colPivHouseholderQr().solve(b);
+    Eigen::Vector3f x = A.colPivHouseholderQr().solve(b);
 
-    Vector3f point;
+    Eigen::Vector3f point;
     point(iNonZero) = 0;
     point(iOther1) = x(0);
     point(iOther2) = x(1);
 
     return ParametrizedLine3f(point, direction);
     
+}
+
 }

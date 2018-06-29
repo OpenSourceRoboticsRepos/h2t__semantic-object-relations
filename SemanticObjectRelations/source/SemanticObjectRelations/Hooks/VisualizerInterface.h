@@ -46,12 +46,12 @@ namespace semrel {
         
         // GEOMETRY
         
-        virtual void drawLine(const Eigen::ParametrizedLine3f& line, const Eigen::Vector3f& at, std::size_t i) {}
-        virtual void drawLine(const Eigen::ParametrizedLine3f& line, float minT, float maxT, std::size_t i) {}
+        virtual void drawLine(const ParametrizedLine3f& line, const Eigen::Vector3f& at, std::size_t i) {}
+        virtual void drawLine(const ParametrizedLine3f& line, float minT, float maxT, std::size_t i) {}
         
-        virtual void drawPlane(const Eigen::Hyperplane3f& plane, const Eigen::Vector3f& at, 
+        virtual void drawPlane(const Hyperplane3f& plane, const Eigen::Vector3f& at,
                                std::size_t i, float planeSize = 750., float normalLength = 400.) {}
-        virtual void drawPlanes(const std::vector<Eigen::Hyperplane3f>& planes, const Eigen::Vector3f& at) {}
+        virtual void drawPlanes(const std::vector<Hyperplane3f>& planes, const Eigen::Vector3f& at) {}
         
     };
 

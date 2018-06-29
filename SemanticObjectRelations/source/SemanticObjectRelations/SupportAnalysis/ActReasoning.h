@@ -29,7 +29,7 @@ namespace semrel
         };
         
         /// Construct the separating plane. (public for visualization or other usage).
-        static Eigen::Hyperplane3f constructSeparatingPlane(const ContactPointList& contactPoints);
+        static Hyperplane3f constructSeparatingPlane(const ContactPointList& contactPoints);
 
         
         /// Constructor.

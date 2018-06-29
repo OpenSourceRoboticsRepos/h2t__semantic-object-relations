@@ -33,7 +33,7 @@ namespace semrel
          * point cloud.
          * @param axes as computed by fitBoxAxesToMSS()
          */
-        std::vector<Eigen::Hyperplane3f> computeVisiblePlanes(
+        std::vector<Hyperplane3f> computeVisiblePlanes(
                 const Eigen::Matrix3f& axes, const std::vector<Eigen::Vector3f>& points);
 
         /**
@@ -44,7 +44,7 @@ namespace semrel
          * @param inliers The inliers of each plane (size 3).
          * @return the box hypothesis
          */
-        BoxPtr computeBox(std::vector<Eigen::Hyperplane3f>& visiblePlanes,
+        BoxPtr computeBox(std::vector<Hyperplane3f>& visiblePlanes,
                           std::vector<std::vector<Eigen::Vector3f>>& planeInliers);
 
         
@@ -61,18 +61,18 @@ namespace semrel
 
         
         /// Compute the line parameter of vector when projected onto line.
-        static float lineProjectionParameter(const Eigen::ParametrizedLine3f& line,
+        static float lineProjectionParameter(const ParametrizedLine3f& line,
                                              const Eigen::Vector3f& vector);
         
         
-        void sortByNumberOfInliers(std::vector<Eigen::Hyperplane3f>& visiblePlanes,
+        void sortByNumberOfInliers(std::vector<Hyperplane3f>& visiblePlanes,
                                    std::vector<std::vector<Eigen::Vector3f> >& planeInliers);
 
         std::pair<float, Eigen::Vector3f> computeDimAndNormal(
             float minT, float maxT,
-            const Eigen::ParametrizedLine3f& line,
-            const Eigen::ParametrizedLine3f& line12,
-            const Eigen::Hyperplane3f& plane);
+            const ParametrizedLine3f& line,
+            const ParametrizedLine3f& line12,
+            const Hyperplane3f& plane);
 
         void dumpHistogram(const Histogram& histo, const std::string& name);
 

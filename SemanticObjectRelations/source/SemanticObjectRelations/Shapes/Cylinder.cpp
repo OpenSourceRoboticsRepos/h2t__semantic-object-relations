@@ -1,7 +1,9 @@
 #include "Cylinder.h"
 
 
-using namespace semrel;
+namespace semrel
+{
+
 using namespace Eigen;
 
 
@@ -53,12 +55,12 @@ void Cylinder::setOrientation(const Quaternionf& orientation)
 }
 
 
-Eigen::ParametrizedLine3f Cylinder::getAxis() const
+ParametrizedLine3f Cylinder::getAxis() const
 {
     return axis;
 }
 
-void Cylinder::setAxis(const Eigen::ParametrizedLine3f& value)
+void Cylinder::setAxis(const ParametrizedLine3f& value)
 {
     axis = value;
 }
@@ -228,31 +230,29 @@ std::string Cylinder::str() const
     return ss.str();
 }
 
-namespace semrel
+std::ostream& operator<<(std::ostream& os, const Cylinder& c)
 {
-    std::ostream& operator<<(std::ostream& os, const Cylinder& c)
-    {
-        os << "Cylinder ["
-           << "axis: (" << c.axis.origin()(0) << " " << c.axis.origin()(1) << " " << c.axis.origin()(2)
-           << ") -> (" << c.axis.direction()(0) << " " << c.axis.direction()(1) << " " << c.axis.direction()(2)
-           << "), radius: " << c.radius
-           << ", height: " << c.height
-           << ", " << static_cast<const Shape&>(c)
-           << "]";
-        return os;
-    }
+    os << "Cylinder ["
+       << "axis: (" << c.axis.origin()(0) << " " << c.axis.origin()(1) << " " << c.axis.origin()(2)
+       << ") -> (" << c.axis.direction()(0) << " " << c.axis.direction()(1) << " " << c.axis.direction()(2)
+       << "), radius: " << c.radius
+       << ", height: " << c.height
+       << ", " << static_cast<const Shape&>(c)
+       << "]";
+    return os;
+}
 
-    CylinderPtr shapeToCylinder(ShapePtr shapePtr)
+CylinderPtr shapeToCylinder(ShapePtr shapePtr)
+{
+    if (shapePtr->type() == ShapeType::CYLINDER)
     {
-        if (shapePtr->type() == ShapeType::CYLINDER)
-        {
-            return std::static_pointer_cast<Cylinder>(shapePtr);
-        }
-        else
-        {
-            throw std::invalid_argument("Given ShapePtr is not a cylinder");
-        }
+        return std::static_pointer_cast<Cylinder>(shapePtr);
     }
+    else
+    {
+        throw std::invalid_argument("Given ShapePtr is not a cylinder");
+    }
+}
 
 }
 

@@ -31,16 +31,16 @@ namespace semrel
          * can be used to retrieve the respective line parameter.
          * @return true if there is an intersection
          */
-        bool intersect(const Shape& shape, const Eigen::ParametrizedLine3f& line, bool asRay = true);
+        bool intersect(const Shape& shape, const ParametrizedLine3f& line, bool asRay = true);
 
         /// Overload of LineIntersection::intersect().
-        bool intersect(const Box& shape, const Eigen::ParametrizedLine3f& line, bool asRay = true);
+        bool intersect(const Box& shape, const ParametrizedLine3f& line, bool asRay = true);
         /// Overload of LineIntersection::intersect().
-        bool intersect(const Cylinder& shape, const Eigen::ParametrizedLine3f& line, bool asRay = true);
+        bool intersect(const Cylinder& shape, const ParametrizedLine3f& line, bool asRay = true);
         /// Overload of LineIntersection::intersect().
-        bool intersect(const Sphere& shape, const Eigen::ParametrizedLine3f& line, bool asRay = true);
+        bool intersect(const Sphere& shape, const ParametrizedLine3f& line, bool asRay = true);
         /// Overload of LineIntersection::intersect().
-        bool intersect(const MeshShape& shape, const Eigen::ParametrizedLine3f& line, bool asRay = true);
+        bool intersect(const MeshShape& shape, const ParametrizedLine3f& line, bool asRay = true);
 
         
         /**
@@ -64,8 +64,8 @@ namespace semrel
         static void solveQuadratic(float a, float b, float c, std::vector<float>& intersections, bool asRay);
 
         /// Sets intersectionLineParameter to the intersection parameter with the smallest absolute value.
-        void storeNearestIntersection(const std::vector<float>& intersections, const Eigen::ParametrizedLine3f& line);
-        void storeIntersection(float parameter, const Eigen::ParametrizedLine3f& line);
+        void storeNearestIntersection(const std::vector<float>& intersections, const ParametrizedLine3f& line);
+        void storeIntersection(float parameter, const ParametrizedLine3f& line);
 
         /// The previously found intersection line parameter.
         float intersectionLineParameter = 0;

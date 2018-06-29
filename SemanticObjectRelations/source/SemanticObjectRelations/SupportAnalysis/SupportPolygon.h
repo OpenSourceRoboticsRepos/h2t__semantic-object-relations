@@ -96,7 +96,7 @@ namespace semrel {
         // PROJECTION
         
         /// Returns the plane to which objects are projected.
-        Eigen::Hyperplane3f getProjectionPlane();
+        Hyperplane3f getProjectionPlane();
         /// Returns the two basis vectors of the polygon coordinate system.
         std::pair<Eigen::Vector3f, Eigen::Vector3f> getBasis();
 
@@ -159,7 +159,7 @@ namespace semrel {
         // PROJECTION
 
         /// Plane through origin with normal = gravity.
-        Eigen::Hyperplane3f projectionPlane;
+        Hyperplane3f projectionPlane;
         /// First vector of orthonormal basis spanning the projection plane.
         /// It holds <basisA, gravity> = <basisA, basisB> = 0, and |basisA| = 1.
         Eigen::Vector3f basisA;

@@ -75,14 +75,14 @@ public:
     { }
 
 
-    ShapeID idA {-1};
-    ShapeID idB {-1};
+    const Shape* shapeA = nullptr;
+    const Shape* shapeB = nullptr;
     ContactPointList& contactList;
 
-    void setObjects(ShapeID idA, ShapeID idB)
+    void setObjects(const Shape* A, const Shape* B)
     {
-        this->idA = idA;
-        this->idB = idB;
+        this->shapeA = A;
+        this->shapeB = B;
     }
 
     virtual btScalar addSingleResult(
@@ -90,7 +90,7 @@ public:
             const btCollisionObjectWrapper*, int, int,
             const btCollisionObjectWrapper*, int, int) override
     {
-        SR_LOG_DEBUG << "+-- Contact Test Callback (" << idA << "--" << idB << ") --";
+        SR_LOG_DEBUG << "+-- Contact Test Callback (" << shapeA->getID() << "--" << shapeB->getID() << ") --";
 
         if (pt.getDistance() <= 0)
         {
@@ -106,9 +106,7 @@ public:
             SR_LOG_DEBUG << "| (posB:    " << posB.x() << " " << posB.y() << " " << posB.z() << ")";
             SR_LOG_DEBUG << "| normalB:  " << normalB.x() << " " << normalB.y() << " " << normalB.z();
 
-            ContactPoint cp(idA, idB, pos, bullet2Eigen(normalB));
-            SR_LOG_DEBUG << "| => Adding " << cp;
-            contactList.push_back(cp);
+            contactList.emplace_back(shapeA, shapeB, pos, bullet2Eigen(normalB));
         }
         else
         {
@@ -132,9 +130,9 @@ ContactPointList ContactDetection::runContactTests(const ShapeSet& objects)
             BulletRigidBody& bodyA = rigidBodies[j];
             BulletRigidBody& bodyB = rigidBodies[i];
 
-            SR_LOG_DEBUG << "=== TESTING (A) " << objects.findID(bodyA.getID())->tag()
-                         << " <-> " << objects.findID(bodyB.getID())->tag() << " (B) ===";
-            callback.setObjects(bodyA.getID(), bodyB.getID());
+            SR_LOG_DEBUG << "=== TESTING (A) " << bodyA.getShape()->tag()
+                         << " <-> " << bodyB.getShape()->tag() << " (B) ===";
+            callback.setObjects(bodyA.getShape(), bodyB.getShape());
             world->contactPairTest(bodyA.get(), bodyB.get(), callback);
         }
     }
@@ -163,12 +161,12 @@ ContactGraph ContactDetection::buildContactGraph(
     {
         SR_LOG_DEBUG << "+-- " << cp;
 
-        ContactGraph::Vertex vertexA = graph.vertex(cp.getIdA());
-        ContactGraph::Vertex vertexB = graph.vertex(cp.getIdB());
-        
-        ShapePtr objA = graph.object(vertexA);
-        ShapePtr objB = graph.object(vertexB);
+        const Shape* objA = cp.getShapeA();
+        const Shape* objB = cp.getShapeB();
 
+        ContactGraph::Vertex vertexA = graph.vertex(objA->getID());
+        ContactGraph::Vertex vertexB = graph.vertex(objB->getID());
+        
         ContactGraph::Edge edge;
 
         if (!graph.hasEdge(vertexA, vertexB)) // if edge does not exist

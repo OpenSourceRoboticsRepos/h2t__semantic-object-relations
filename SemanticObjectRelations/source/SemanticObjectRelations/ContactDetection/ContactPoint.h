@@ -27,21 +27,21 @@ public:
      * @param normal    The normal (on A or B, as specified by normalOnB).
      * @param normalOnB True if given normal is on B, false if it is on A.
      */
-    ContactPoint(ShapeID idA, ShapeID idB,
+    ContactPoint(const Shape* shapeA, const Shape* shapeB,
                  const Eigen::Vector3f& position,
                  const Eigen::Vector3f& normal,
                  bool normalOnB = true);
 
 
     /// Get object A.
-    ShapeID getIdA() const;
+    const Shape* getShapeA() const;
     /// Set object A.
-    void setIdA(ShapeID id);
+    void setShapeA(const Shape* shape);
 
     /// Get object B.
-    ShapeID getIdB() const;
+    const Shape* getShapeB() const;
     /// Set object B.
-    void setIdB(ShapeID id);
+    void setShapeB(const Shape* shape);
 
 
     /// Get the position of contact.
@@ -66,9 +66,8 @@ public:
 private:
 
     /// The first object.
-    ShapeID idA {-1};
-    /// The second object.
-    ShapeID idB {-1};
+    const Shape* shapeA = nullptr;
+    const Shape* shapeB = nullptr;
 
     /// The point of contact.
     Eigen::Vector3f position = Eigen::Vector3f::Zero();

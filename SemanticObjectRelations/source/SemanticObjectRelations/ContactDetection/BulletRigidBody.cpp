@@ -92,7 +92,7 @@ void BulletRigidBody::finishRigidBody(const Shape& shape)
     btRigidBody::btRigidBodyConstructionInfo ci(
                 mass, bulletMotionState.get(), bulletShape.get(), inertia);
     bulletRigidBody.reset(new btRigidBody(ci));
-    setID(shape.getID());
+    this->shape = &shape;
 }
 
 
@@ -112,14 +112,9 @@ const btRigidBody& BulletRigidBody::getRigidBody() const
     return *bulletRigidBody;
 }
 
-void BulletRigidBody::setID(ShapeID id)
+const Shape* BulletRigidBody::getShape() const
 {
-    this->id = id;
-}
-
-ShapeID BulletRigidBody::getID() const
-{
-    return id;
+    return shape;
 }
 
 btRigidBody* BulletRigidBody::get()

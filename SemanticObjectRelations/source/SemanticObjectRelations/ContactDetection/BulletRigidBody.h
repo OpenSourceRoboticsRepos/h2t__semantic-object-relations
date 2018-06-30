@@ -30,10 +30,7 @@ public:
     const btMotionState& getMotionState() const;
     const btRigidBody& getRigidBody() const;
 
-    /// Get the object ID (bullet user index).
-    ShapeID getID() const;
-    /// Set the object ID (bullet user index).
-    void setID(ShapeID id);
+    const Shape* getShape() const;
 
     /// Get the btRigidBody raw pointer.
     btRigidBody* get();
@@ -69,10 +66,7 @@ private:
     std::unique_ptr<btCollisionShape> bulletShape;
     std::unique_ptr<btMotionState> bulletMotionState;
     std::unique_ptr<btRigidBody> bulletRigidBody;
-    Shape* shape;
-
-    ShapeID id;
-
+    const Shape* shape;
 };
 
 }

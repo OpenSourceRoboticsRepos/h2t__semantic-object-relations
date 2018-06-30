@@ -8,33 +8,33 @@ ContactPoint::ContactPoint()
     
 }
 
-ContactPoint::ContactPoint(ShapeID idA, ShapeID idB, 
+ContactPoint::ContactPoint(const Shape *shapeA, const Shape* shapeB,
                            const Eigen::Vector3f& position,
                            const Eigen::Vector3f& normal,
                            bool normalOnB)
-    : idA(idA), idB(idB), position(position)
+    : shapeA(shapeA), shapeB(shapeB), position(position)
 {
     normalOnB ? setNormalOnB(normal) : setNormalOnA(normal);
 }
 
-ShapeID ContactPoint::getIdA() const
+const Shape* ContactPoint::getShapeA() const
 {
-    return idA;
+    return shapeA;
 }
 
-void ContactPoint::setIdA(ShapeID id)
+void ContactPoint::setShapeA(const Shape* shape)
 {
-    this->idA = id;
+    shapeA = shape;
 }
 
-ShapeID ContactPoint::getIdB() const
+const Shape* ContactPoint::getShapeB() const
 {
-    return idB;
+    return shapeB;
 }
 
-void ContactPoint::setIdB(ShapeID id)
+void ContactPoint::setShapeB(const Shape* shape)
 {
-    this->idB = id;
+    shapeB = shape;
 }
 
 Eigen::Vector3f ContactPoint::getPosition() const
@@ -73,7 +73,7 @@ std::ostream& operator<<(std::ostream& os, const ContactPoint& cp)
     Eigen::IOFormat iofNorm = iofPos;
     iofNorm.precision = 3;
 
-    os << "ContactPoint (" << cp.idA << "--" << cp.idB
+    os << "ContactPoint (" << cp.shapeA->getID() << "--" << cp.shapeB->getID()
        << " at " << cp.position.format(iofPos)
        << " with normal " << cp.getNormalOnA().format(iofNorm) << " on A)";
     return os;

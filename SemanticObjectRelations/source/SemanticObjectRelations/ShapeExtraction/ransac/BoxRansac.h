@@ -4,7 +4,6 @@
 
 #include "RansacBase.h"
 #include "BoxFitter.h"
-#include "error/BoxError.h"
 
 #include <SemanticObjectRelations/ShapeExtraction/VisualizerInterface.h>
 
@@ -47,9 +46,6 @@ public:
 
 
 protected:
-
-    /// Returns a BoxError.
-    virtual const ShapeError& getShapeError() const override;
     /// Returns "Box".
     virtual std::string shapeName() const override;
 
@@ -79,8 +75,6 @@ private:
 
     // HELPERS
 
-    /// The box error.
-    BoxError boxError;
     /// The box fitter.
     BoxFitter boxFitter;
 

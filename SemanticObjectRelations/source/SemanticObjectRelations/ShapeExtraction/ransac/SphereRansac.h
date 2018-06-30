@@ -3,7 +3,6 @@
 #include <SemanticObjectRelations/Shapes/Sphere.h>
 
 #include "RansacPCL.h"
-#include "error/SphereError.h"
 
 
 namespace semrel {
@@ -33,16 +32,8 @@ namespace semrel {
         virtual ShapePtr makeShape(const Eigen::VectorXf& coefficients,
                                    const std::vector<int>& inlierIndices) override;
         
-        /// @see RansacBase::getShapeError()
-        virtual const ShapeError& getShapeError() const override;
         virtual std::string shapeName() const override;
-        
-        
-    private:
-        
-        /// Shape error for spheres.
-        SphereError sphereError;
-        
+
     };
 
 }

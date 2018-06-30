@@ -9,11 +9,7 @@ set(SOURCES_LOCAL
     ransac/SphereRansac.cpp
     ransac/RansacPCL.cpp
     ransac/RansacBase.cpp
-    
-    ransac/error/BoxError.cpp
-    ransac/error/CylinderError.cpp
-    ransac/error/ShapeError.cpp
-    ransac/error/SphereError.cpp
+    ransac/ShapeErrorFunction.cpp
     
     util/Histogram.cpp
     util/PlaneIntersection.cpp
@@ -31,11 +27,7 @@ set(HEADERS_LOCAL
     ransac/SphereRansac.h
     ransac/RansacPCL.h
     ransac/RansacBase.h
-    
-    ransac/error/BoxError.h
-    ransac/error/CylinderError.h
-    ransac/error/ShapeError.h
-    ransac/error/SphereError.h
+    ransac/ShapeErrorFunction.h
     
     util/Histogram.h
     util/PlaneIntersection.h

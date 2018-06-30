@@ -3,9 +3,8 @@
 #include <pcl/point_types.h>
 #include <pcl/io/pcd_io.h>
 
-#include <SemanticObjectRelations/ShapeExtraction/ransac/error/BoxError.h>
-#include <SemanticObjectRelations/ShapeExtraction/ransac/error/CylinderError.h>
-#include <SemanticObjectRelations/ShapeExtraction/ransac/error/SphereError.h>
+#include <SemanticObjectRelations/ShapeExtraction/ransac/ShapeErrorFunction.h>
+#include <SemanticObjectRelations/Shapes/Shapes.h>
 
 #define BOOST_TEST_MODULE ShapeErrorTest
 #include <boost/test/unit_test.hpp>
@@ -72,7 +71,7 @@ void colorCodeError(float error, Point& point, float maxError)
 
 
 pcl::PointCloud<Point> createErrorRasterPointCloud(
-        ShapePtr shape, ShapeError& shapeError, float maxError,
+        const Shape& shape, ShapeErrorFunction* shapeError, float maxError,
         Vector3f bbMin, Vector3f bbMax, float resolution)
 {
     pcl::PointCloud<Point> pointCloud;
@@ -84,7 +83,7 @@ pcl::PointCloud<Point> createErrorRasterPointCloud(
             for (float z = bbMin(2); z < bbMax(2); z += resolution)
             {
                 Vector3f point(x, y, z);
-                float error = shapeError.error(point, shape);
+                float error = shapeError(point, shape);
                 if (error > maxError)
                     continue;
                 Point p;
@@ -109,9 +108,7 @@ BOOST_AUTO_TEST_CASE(TestBoxError)
     axes.col(2) = axes.col(0).cross(axes.col(1));
     Vector3f extents(2, 3, 4);
     
-    BoxPtr shape = std::make_shared<Box>(position, axes, extents);
-    
-    BoxError shapeError;
+    Box shape(position, axes, extents);
     
     Vector3f bbMin = -4 * Vector3f(1, 1, 1);
     Vector3f bbMax =  4 * Vector3f(1, 1, 1);
@@ -120,7 +117,7 @@ BOOST_AUTO_TEST_CASE(TestBoxError)
     float maxError = 15;
     
     pcl::PointCloud<Point> pointCloud = createErrorRasterPointCloud(
-                shape, shapeError, maxError, bbMin, bbMax, resolution);
+                shape, &BoxErrorFunction, maxError, bbMin, bbMax, resolution);
     
     pcl::io::savePCDFileASCII("box_error.pcd", pointCloud);
 }
@@ -133,9 +130,7 @@ BOOST_AUTO_TEST_CASE(TestCylinderError)
     Vector3f direction = Vector3f(1, 1, 0).normalized();
     float radius = 3;
     float height = 5;
-    CylinderPtr shape = std::make_shared<Cylinder>(position, direction, radius, height);
-
-    CylinderError shapeError;
+    Cylinder shape(position, direction, radius, height);
     
     Vector3f bbMin = -4 * Vector3f(1, 1, 1);
     Vector3f bbMax =  4 * Vector3f(1, 1, 1);
@@ -144,7 +139,7 @@ BOOST_AUTO_TEST_CASE(TestCylinderError)
     float maxError = 15;
     
     pcl::PointCloud<Point> pointCloud = createErrorRasterPointCloud(
-                shape, shapeError, maxError, bbMin, bbMax, resolution);
+                shape, &CylinderErrorFunction, maxError, bbMin, bbMax, resolution);
     
     pcl::io::savePCDFileASCII("cylinder_error.pcd", pointCloud);
 }
@@ -155,9 +150,7 @@ BOOST_AUTO_TEST_CASE(TestSphereError)
 {
     Vector3f position(0, 0, 5);
     float radius = 5;
-    SpherePtr sphere = std::make_shared<Sphere>(position, radius);
-
-    SphereError sphereError;
+    Sphere sphere(position, radius);
     
     Vector3f bbMin = -5 * Vector3f(1, 1, 1);
     Vector3f bbMax =  5 * Vector3f(1, 1, 1);
@@ -166,7 +159,7 @@ BOOST_AUTO_TEST_CASE(TestSphereError)
     float maxError = 5;
     
     pcl::PointCloud<Point> pointCloud = createErrorRasterPointCloud(
-                sphere, sphereError, maxError, bbMin, bbMax, resolution);
+                sphere, &SphereErrorFunction, maxError, bbMin, bbMax, resolution);
     
     // raster sphere
     for (float x = -radius; x <= radius; x+=resolution/2)

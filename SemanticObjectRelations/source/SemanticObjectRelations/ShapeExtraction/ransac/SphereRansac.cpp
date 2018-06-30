@@ -9,11 +9,14 @@ namespace semrel
 
 SphereRansac::SphereRansac()
 {
+    // @Cleanup: Do we need the default constructor?
+    errorFunction = &SphereErrorFunction;
 }
 
 SphereRansac::SphereRansac(int maxIterations, float distanceThreshold) :
     RansacPCL(maxIterations, distanceThreshold)
 {
+    errorFunction = &SphereErrorFunction;
 }
 
 pcl::SampleConsensusModel<SphereRansac::PointR>::Ptr SphereRansac::getSampleConsensusModel()
@@ -34,11 +37,6 @@ ShapePtr SphereRansac::makeShape(const Eigen::VectorXf& coefficients,
     float radius = coefficients(3);
 
     return std::make_shared<Sphere>(center, radius);
-}
-
-const ShapeError& SphereRansac::getShapeError() const
-{
-    return sphereError;
 }
 
 std::string SphereRansac::shapeName() const

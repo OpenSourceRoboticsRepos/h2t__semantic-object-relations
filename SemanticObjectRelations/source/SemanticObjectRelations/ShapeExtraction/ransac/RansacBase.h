@@ -1,11 +1,11 @@
 #pragma once
 
-#include <pcl/point_cloud.h>
-#include <pcl/point_types.h>
+#include "ShapeErrorFunction.h"
 
 #include <SemanticObjectRelations/Shapes/Shape.h>
 
-#include "error/ShapeError.h"
+#include <pcl/point_cloud.h>
+#include <pcl/point_types.h>
 
 
 namespace semrel
@@ -84,10 +84,6 @@ protected:
 
     struct Evaluation { float error; float coverage; };
 
-
-    /// Return the used ShapeError.
-    virtual const ShapeError& getShapeError() const = 0;
-
     virtual std::string shapeName() const = 0;
 
 
@@ -103,7 +99,7 @@ protected:
      * The inlier error threshold is defaulted to distanceThreshold^2.
      * @return error and coverage
      */
-    Evaluation evaluate(ShapePtr& model) const;
+    Evaluation evaluate(const Shape& model) const;
 
     /**
      * @brief Evaluates the given model.
@@ -115,7 +111,7 @@ protected:
      * @param inlierErrorThreshold the error threshold for inliers
      * @return error and coverage
      */
-    Evaluation evaluate(ShapePtr& model, float inlierErrorThreshold) const;
+    Evaluation evaluate(const Shape& model, float inlierErrorThreshold) const;
 
 
     // INPUT
@@ -134,11 +130,13 @@ protected:
     /// The outlier rate.
     float outlierRate;
 
+    ShapeErrorFunction* errorFunction;
+
 
 private:
 
     /// Returns the size penalty of the given model.
-    float sizePenalty(const ShapePtr& model) const;
+    float sizePenalty(const Shape& model) const;
 
     // PARAMETERS
 

@@ -10,11 +10,14 @@ namespace semrel
 
 CylinderRansac::CylinderRansac()
 {
+    // @Cleanup: Do we need the default constructor?
+    errorFunction = &CylinderErrorFunction;
 }
 
 CylinderRansac::CylinderRansac(int maxIterations, float distanceThreshold) :
     RansacPCL(maxIterations, distanceThreshold)
 {
+    errorFunction = &CylinderErrorFunction;
 }
 
 pcl::SampleConsensusModel<CylinderRansac::PointR>::Ptr CylinderRansac::getSampleConsensusModel()
@@ -90,11 +93,6 @@ ShapePtr CylinderRansac::makeShape(const Eigen::VectorXf& coefficients,
     cylinder->setPosition(newPosition);
 
     return cylinder;
-}
-
-const ShapeError& CylinderRansac::getShapeError() const
-{
-    return cylinderError;
 }
 
 std::string CylinderRansac::shapeName() const

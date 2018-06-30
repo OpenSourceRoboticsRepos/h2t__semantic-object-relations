@@ -15,6 +15,7 @@ BoxRansac::BoxRansac(int maxIterations, float distanceThreshold,
     RansacBase(maxIterations, distanceThreshold, outlierRate), 
     boxFitter(outlierRate), minInlierRate(minInlierRate)
 {
+    errorFunction = &BoxErrorFunction;
 }
 
 RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
@@ -80,7 +81,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
         }
         
         // compute error
-        Evaluation eval = evaluate(candidate);
+        Evaluation eval = evaluate(*candidate);
 
         SR_LOG_VERBOSE << "[" << i << "] Found model with error: " << eval.error
                     << " (current best: " << bestEval.error << ")";
@@ -201,11 +202,6 @@ BoxPtr BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, 
     visu().longSleep();
 
     return model;
-}
-
-const ShapeError& BoxRansac::getShapeError() const
-{
-    return boxError;
 }
 
 std::string BoxRansac::shapeName() const

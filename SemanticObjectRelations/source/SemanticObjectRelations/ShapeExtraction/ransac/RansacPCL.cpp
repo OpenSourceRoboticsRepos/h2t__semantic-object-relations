@@ -65,7 +65,7 @@ RansacResult RansacPCL::fitShape(const pcl::PointCloud<semrel::PointL>& pointClo
 
     
     SR_LOG_DEBUG << "Evaluating model ...";
-    Evaluation eval = evaluate(shape, 100 * distanceThreshold * distanceThreshold);
+    Evaluation eval = evaluate(*shape, 100 * distanceThreshold * distanceThreshold);
     
 
     SR_LOG_VERBOSE << "== PCL " << shapeName() << " RANSAC COMPLETE ("

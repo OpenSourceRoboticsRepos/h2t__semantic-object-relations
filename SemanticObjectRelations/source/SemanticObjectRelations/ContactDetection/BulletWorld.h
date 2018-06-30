@@ -33,11 +33,11 @@ public:
     /// Afterwards, this BulletWorld will be as if it was freshly constructed.
     void reset();
 
-    std::shared_ptr<btDbvtBroadphase> getPairCache() const;
-    std::shared_ptr<btDefaultCollisionConfiguration> getCollisionConfiguration() const;
-    std::shared_ptr<btCollisionDispatcher> getDispatcher() const;
-    std::shared_ptr<btSequentialImpulseConstraintSolver> getSolver() const;
-    std::shared_ptr<btDiscreteDynamicsWorld> getWorld() const;
+    const btDbvtBroadphase& getPairCache() const;
+    const btDefaultCollisionConfiguration& getCollisionConfiguration() const;
+    const btCollisionDispatcher& getDispatcher() const;
+    const btSequentialImpulseConstraintSolver& getSolver() const;
+    const btDiscreteDynamicsWorld& getWorld() const;
 
     /// Access the world.
     btDiscreteDynamicsWorld& operator *();
@@ -52,12 +52,12 @@ public:
 private:
 
     // Allocation should happen in this order.
-    std::shared_ptr<btDbvtBroadphase> pairCache;
-    std::shared_ptr<btDefaultCollisionConfiguration> collisionConfiguration;
-    std::shared_ptr<btCollisionDispatcher> dispatcher;
-    std::shared_ptr<btSequentialImpulseConstraintSolver> solver;
+    std::unique_ptr<btDbvtBroadphase> pairCache;
+    std::unique_ptr<btDefaultCollisionConfiguration> collisionConfiguration;
+    std::unique_ptr<btCollisionDispatcher> dispatcher;
+    std::unique_ptr<btSequentialImpulseConstraintSolver> solver;
 
-    std::shared_ptr<btDiscreteDynamicsWorld> world;
+    std::unique_ptr<btDiscreteDynamicsWorld> world;
 
 };
 

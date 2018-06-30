@@ -21,21 +21,14 @@ public:
 
     /// No initialization constructor.
     BulletRigidBody();
+
     /// Construct from a Shape. Delegates to the respective constructors.
-    BulletRigidBody(const ShapePtr shape, float margin = 0.0);
-    /// Construct a box.
-    BulletRigidBody(const BoxPtr box, float margin = 0.0);
-    /// Construct a cylinder.
-    BulletRigidBody(const CylinderPtr cylinder, float margin = 0.0);
-    /// Construct a sphere.
-    BulletRigidBody(const SpherePtr sphere, float margin = 0.0);
-    /// Construct a triangle mesh.
-    BulletRigidBody(const MeshShapePtr mesh, float margin = 0.0);
+    BulletRigidBody(const Shape& shape, float margin = 0.0);
 
 
-    std::shared_ptr<btCollisionShape> getBulletShape() const;
-    std::shared_ptr<btMotionState> getMotionState() const;
-    std::shared_ptr<btRigidBody> getRigidBody() const;
+    const btCollisionShape& getBulletShape() const;
+    const btMotionState& getMotionState() const;
+    const btRigidBody& getRigidBody() const;
 
     /// Get the object ID (bullet user index).
     ShapeID getID() const;
@@ -64,18 +57,19 @@ private:
     static btQuaternion eigenToBullet(const Eigen::Quaternionf& q);
 
     // Construct bulletShape from the respective Shape object.
-    void initShape(const BoxPtr box, float margin);
-    void initShape(const CylinderPtr cylinder, float margin);
-    void initShape(const SpherePtr sphere, float margin);
-    void initShape(const MeshShapePtr mesh, float margin);
+    void initShape(const Box& box, float margin);
+    void initShape(const Cylinder& cylinder, float margin);
+    void initShape(const Sphere& sphere, float margin);
+    void initShape(const MeshShape& mesh, float margin);
 
     /// Builds bulletMotionState and bulletRigidBody after shape has been set.
-    void finishRigidBody(const ShapePtr& shape);
+    void finishRigidBody(const Shape& shape);
 
 
-    std::shared_ptr<btCollisionShape> bulletShape;
-    std::shared_ptr<btMotionState> bulletMotionState;
-    std::shared_ptr<btRigidBody> bulletRigidBody;
+    std::unique_ptr<btCollisionShape> bulletShape;
+    std::unique_ptr<btMotionState> bulletMotionState;
+    std::unique_ptr<btRigidBody> bulletRigidBody;
+    Shape* shape;
 
     ShapeID id;
 

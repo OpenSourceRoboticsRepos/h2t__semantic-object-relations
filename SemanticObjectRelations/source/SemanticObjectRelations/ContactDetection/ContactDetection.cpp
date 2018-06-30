@@ -56,8 +56,7 @@ void ContactDetection::buildRigidBodies(const ShapeSet& objects)
     {
         SR_LOG_VERBOSE << "... " << object->str();
 
-        BulletRigidBody rigidBody(object, margin);
-        rigidBodies.push_back(rigidBody);
+        rigidBodies.emplace_back(*object, margin);
         visu().drawShapeMargin(object, margin);
     }
 }

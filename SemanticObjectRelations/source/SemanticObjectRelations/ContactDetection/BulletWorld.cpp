@@ -14,47 +14,47 @@ BulletWorld::BulletWorld(bool init)
 void BulletWorld::clear()
 {
     // reverse order of allocation
-    world = nullptr;
-    solver = nullptr;
-    dispatcher = nullptr;
-    collisionConfiguration = nullptr;
-    pairCache = nullptr;
+    world.reset(nullptr);
+    solver.reset(nullptr);
+    dispatcher.reset(nullptr);
+    collisionConfiguration.reset(nullptr);
+    pairCache.reset(nullptr);
 }
 
 void BulletWorld::reset()
 {
     clear();
-    pairCache = std::make_shared<btDbvtBroadphase>();
-    collisionConfiguration = std::make_shared<btDefaultCollisionConfiguration>();
-    dispatcher = std::make_shared<btCollisionDispatcher>(collisionConfiguration.get());
-    solver = std::make_shared<btSequentialImpulseConstraintSolver>();
-    world = std::make_shared<btDiscreteDynamicsWorld>(
-                dispatcher.get(), pairCache.get(), solver.get(), collisionConfiguration.get());
+    pairCache.reset(new btDbvtBroadphase());
+    collisionConfiguration.reset(new btDefaultCollisionConfiguration());
+    dispatcher.reset(new btCollisionDispatcher(collisionConfiguration.get()));
+    solver.reset(new btSequentialImpulseConstraintSolver());
+    world.reset(new btDiscreteDynamicsWorld(
+                dispatcher.get(), pairCache.get(), solver.get(), collisionConfiguration.get()));
 }
 
-std::shared_ptr<btDbvtBroadphase> BulletWorld::getPairCache() const
+const btDbvtBroadphase& BulletWorld::getPairCache() const
 {
-    return pairCache;
+    return *pairCache;
 }
 
-std::shared_ptr<btDefaultCollisionConfiguration> BulletWorld::getCollisionConfiguration() const
+const btDefaultCollisionConfiguration& BulletWorld::getCollisionConfiguration() const
 {
-    return collisionConfiguration;
+    return *collisionConfiguration;
 }
 
-std::shared_ptr<btCollisionDispatcher> BulletWorld::getDispatcher() const
+const btCollisionDispatcher& BulletWorld::getDispatcher() const
 {
-    return dispatcher;
+    return *dispatcher;
 }
 
-std::shared_ptr<btSequentialImpulseConstraintSolver> BulletWorld::getSolver() const
+const btSequentialImpulseConstraintSolver& BulletWorld::getSolver() const
 {
-    return solver;
+    return *solver;
 }
 
-std::shared_ptr<btDiscreteDynamicsWorld> BulletWorld::getWorld() const
+const btDiscreteDynamicsWorld& BulletWorld::getWorld() const
 {
-    return world;
+    return *world;
 }
 
 btDiscreteDynamicsWorld& BulletWorld::operator *()

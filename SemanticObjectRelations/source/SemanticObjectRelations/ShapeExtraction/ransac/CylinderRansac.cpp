@@ -10,13 +10,6 @@ namespace semrel
 
 CylinderRansac::CylinderRansac()
 {
-    // @Cleanup: Do we need the default constructor?
-    errorFunction = &CylinderErrorFunction;
-}
-
-CylinderRansac::CylinderRansac(int maxIterations, float distanceThreshold) :
-    RansacPCL(maxIterations, distanceThreshold)
-{
     errorFunction = &CylinderErrorFunction;
 }
 

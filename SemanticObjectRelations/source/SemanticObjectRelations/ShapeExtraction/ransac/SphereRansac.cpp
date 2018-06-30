@@ -9,13 +9,6 @@ namespace semrel
 
 SphereRansac::SphereRansac()
 {
-    // @Cleanup: Do we need the default constructor?
-    errorFunction = &SphereErrorFunction;
-}
-
-SphereRansac::SphereRansac(int maxIterations, float distanceThreshold) :
-    RansacPCL(maxIterations, distanceThreshold)
-{
     errorFunction = &SphereErrorFunction;
 }
 

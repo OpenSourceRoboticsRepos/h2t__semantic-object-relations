@@ -15,13 +15,9 @@ namespace semrel {
     class SphereRansac : public RansacPCL
     {
     public:
-        
+
         /// Constructor for default parameters.
-        SphereRansac();
-        
-        /// Constructor with max iterations and distance threshold.
-        SphereRansac(int maxIterations, float distanceThreshold);
-        
+        SphereRansac();  
         
     protected:
         

@@ -20,10 +20,6 @@ public:
     /// Constructor for default parameters.
     CylinderRansac();
 
-    /// Constructor with max iterations and distance threshold.
-    CylinderRansac(int maxIterations, float distanceThreshold);
-
-
 protected:
 
     /// @see RansacPCL::getSampleConsensusModel()

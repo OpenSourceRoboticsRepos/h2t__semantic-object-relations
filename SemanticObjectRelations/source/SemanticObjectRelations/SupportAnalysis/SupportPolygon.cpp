@@ -2,22 +2,22 @@
 
 #include <boost/geometry/multi/geometries/multi_point.hpp>
 
-using namespace semrel;
-using namespace Eigen;
-namespace bg = boost::geometry;
+namespace semrel
+{
 
+namespace bg = boost::geometry;
 
 SupportPolygon::SupportPolygon(const Eigen::Vector3f& gravity)
 {
     initGeometry(gravity);
 }
 
-void SupportPolygon::initGeometry(const Vector3f& gravity)
+void SupportPolygon::initGeometry(const Eigen::Vector3f& gravity)
 {
     projectionPlane = Hyperplane3f(gravity, 0);
 
     // get a point != 0 on plane (take [1, 0, 0] or [0, 1, 0] as seed)
-    Vector3f seed = gravity.isApprox(Vector3f(1, 0, 0)) ? Vector3f(0, 1, 0) : Vector3f(1, 0, 0);
+    Eigen::Vector3f seed = gravity.isApprox(Eigen::Vector3f(1, 0, 0)) ? Eigen::Vector3f(0, 1, 0) : Eigen::Vector3f(1, 0, 0);
 
     // normalize => first Basis vector
     basisA = projectionPlane.projection(seed).normalized();
@@ -100,30 +100,30 @@ Hyperplane3f SupportPolygon::getProjectionPlane()
     return projectionPlane;
 }
 
-std::pair<Vector3f, Vector3f> SupportPolygon::getBasis()
+std::pair<Eigen::Vector3f, Eigen::Vector3f> SupportPolygon::getBasis()
 {
     return std::make_pair(basisA, basisB);
 }
 
-Point2D SupportPolygon::to2D(const Vector3f& p)
+Point2D SupportPolygon::to2D(const Eigen::Vector3f& p)
 {
     // get 2D coordinates inside plane => (p*a, p*b)
     return Point2D(p.dot(basisA), p.dot(basisB));
 }
 
-Vector3f SupportPolygon::to3DGround(const Point2D& point2D)
+Eigen::Vector3f SupportPolygon::to3DGround(const Point2D& point2D)
 {
     return point2D.get<0>() * basisA + point2D.get<1>() * basisB;
 }
 
-Vector3f SupportPolygon::findObject3DVertex(
-    const Point2D& objectProjectionPoint, ShapePtr object)
+Eigen::Vector3f SupportPolygon::findObject3DVertex(
+        const Point2D& objectProjectionPoint, ShapePtr object)
 {
-    std::vector<Vector3f> keys3D = object->getTriMesh().getVertices();
+    std::vector<Eigen::Vector3f> keys3D = object->getTriMesh().getVertices();
     std::vector<float> distances;
 
     // compute distances of projections
-    auto dist = [&](Vector3f & v)
+    auto dist = [&](Eigen::Vector3f & v)
     {
         return bg::distance(to2D(v), objectProjectionPoint);
     };
@@ -136,11 +136,11 @@ Vector3f SupportPolygon::findObject3DVertex(
 
 Polygon2D SupportPolygon::projectionPolygon(const ShapePtr& object)
 {
-    std::vector<Vector3f> keys3D = object->getTriMesh().getVertices();
+    std::vector<Eigen::Vector3f> keys3D = object->getTriMesh().getVertices();
 
     bg::model::multi_point<Point2D> keys2D;
 
-    for (Vector3f& point3D : keys3D)
+    for (Eigen::Vector3f& point3D : keys3D)
     {
         bg::append(keys2D, to2D(point3D));
     };
@@ -169,4 +169,6 @@ MultiPolygon2D SupportPolygon::getSupportingObjectsProjections() const
 Polygon2D SupportPolygon::getSupportedObjectProjection() const
 {
     return supportedProjection;
+}
+
 }

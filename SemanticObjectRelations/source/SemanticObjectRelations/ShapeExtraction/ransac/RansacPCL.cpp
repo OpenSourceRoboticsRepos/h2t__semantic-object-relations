@@ -1,11 +1,11 @@
 #include "RansacPCL.h"
 
-#include <pcl/common/io.h>
-
 #include <SemanticObjectRelations/Hooks/Log.h>
 
+#include <pcl/common/io.h>
 
-using namespace semrel;
+namespace semrel
+{
 
 RansacPCL::RansacPCL()
 {
@@ -69,7 +69,9 @@ RansacResult RansacPCL::fitShape(const pcl::PointCloud<semrel::PointL>& pointClo
     
 
     SR_LOG_VERBOSE << "== PCL " << shapeName() << " RANSAC COMPLETE ("
-                << "error: " << eval.error << ") ==";
+                   << "error: " << eval.error << ") ==";
     
     return RansacResult(shape, eval.error, eval.coverage);
+}
+
 }

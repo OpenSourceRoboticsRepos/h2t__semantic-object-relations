@@ -13,14 +13,11 @@
 namespace semrel
 {
 
-using namespace Eigen;
-
-
 BoxFitter::BoxFitter(float outlierRate) : outlierRate(outlierRate)
 {
 }
 
-Matrix3f BoxFitter::fitBoxAxesToMSS(const std::vector<Vector3f>& mss)
+Eigen::Matrix3f BoxFitter::fitBoxAxesToMSS(const std::vector<Eigen::Vector3f>& mss)
 {
     if (mss.size() < MSS_SIZE)
     {
@@ -30,21 +27,21 @@ Matrix3f BoxFitter::fitBoxAxesToMSS(const std::vector<Vector3f>& mss)
         throw std::invalid_argument(msg.str());
     }
     
-    Vector3f p1 = mss[0], p2 = mss[1], p3 = mss[2], p4 = mss[3], p5 = mss[4];
+    Eigen::Vector3f p1 = mss[0], p2 = mss[1], p3 = mss[2], p4 = mss[3], p5 = mss[4];
 
     Hyperplane3f planeOne = Hyperplane3f::Through(p1, p2, p3);
 
     // bad MSS
     if (abs(planeOne.signedDistance(p4)) < 0.01 || abs(planeOne.signedDistance(p5)) < 0.01)
     {
-        return Matrix3f::Zero();
+        return Eigen::Matrix3f::Zero();
     }
 
-    Vector3f p4Proj = planeOne.projection(p4);
+    Eigen::Vector3f p4Proj = planeOne.projection(p4);
     Hyperplane3f planeTwo = Hyperplane3f::Through(p4, p4Proj, p5);
 
     
-    Matrix3f axes;
+    Eigen::Matrix3f axes;
     axes.col(0) = planeOne.normal();
     axes.col(1) = planeTwo.normal();
     axes.col(2) = axes.col(0).cross(axes.col(1));
@@ -53,12 +50,12 @@ Matrix3f BoxFitter::fitBoxAxesToMSS(const std::vector<Vector3f>& mss)
 }
 
 
-std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Matrix3f& axes,
-    const std::vector<Vector3f>& points)
+std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Eigen::Matrix3f& axes,
+    const std::vector<Eigen::Vector3f>& points)
 {
     // compute displacements for each normal
     std::vector<float> displacements1, displacements2, displacements3;
-    for (const Vector3f& p : points)
+    for (const Eigen::Vector3f& p : points)
     {
         displacements1.push_back(- axes.col(0).dot(p));
         displacements2.push_back(- axes.col(1).dot(p));
@@ -96,7 +93,7 @@ std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Matrix3f& axes,
 
 
 BoxPtr BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
-                             std::vector<std::vector<Vector3f>>& planeInliers)
+                             std::vector<std::vector<Eigen::Vector3f>>& planeInliers)
 {
     /* Ideally, we now have the visible three planes.
      * We have to find their parallel (invisible) counterparts
@@ -114,10 +111,10 @@ BoxPtr BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
                  << ", " << planeInliers[1].size() << ", " << planeInliers[2].size();
 
     Hyperplane3f planeOne = visiblePlanes[0];
-    std::vector<Vector3f>& inliersOne = planeInliers.at(0);
+    std::vector<Eigen::Vector3f>& inliersOne = planeInliers.at(0);
 
     Hyperplane3f planeTwo = visiblePlanes[1];
-    std::vector<Vector3f>& inliersTwo = planeInliers.at(1);
+    std::vector<Eigen::Vector3f>& inliersTwo = planeInliers.at(1);
 
 
     SR_LOG_DEBUG << "Drawing selected planes and inliers";
@@ -133,7 +130,7 @@ BoxPtr BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
 
     SR_LOG_DEBUG << "Constructing lines...";
 
-    Vector3f lineIntersection = planeOne.projection(planeTwo.projection(inliersOne[0]));
+    Eigen::Vector3f lineIntersection = planeOne.projection(planeTwo.projection(inliersOne[0]));
 
     // 1st: directed along normal of plane 1
     // 2nd: directed along normal plane 2
@@ -179,7 +176,7 @@ BoxPtr BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
      */
 
     // planeOne => line 2
-    for (Vector3f& inlier : inliersOne)
+    for (Eigen::Vector3f& inlier : inliersOne)
     {
         float t12 = lineProjectionParameter(line12, inlier);
         float t2 = lineProjectionParameter(line2, inlier);
@@ -188,7 +185,7 @@ BoxPtr BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
     }
 
     // planeTwo => line 1
-    for (Vector3f& inlier : inliersTwo)
+    for (Eigen::Vector3f& inlier : inliersTwo)
     {
         float t12 = lineProjectionParameter(line12, inlier);
         float t1 = lineProjectionParameter(line1, inlier);
@@ -219,8 +216,8 @@ BoxPtr BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
 
     float dim1;
     float dim2;
-    Vector3f normalOne;
-    Vector3f normalTwo;
+    Eigen::Vector3f normalOne;
+    Eigen::Vector3f normalTwo;
 
     std::tie(dim1, normalOne) = computeDimAndNormal(minT1, maxT1, line1, line12, planeOne);
     std::tie(dim2, normalTwo) = computeDimAndNormal(minT2, maxT2, line2, line12, planeTwo);
@@ -235,9 +232,9 @@ BoxPtr BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
     // start from center point on line12, move along normals to center
     // (dim1/2 along normalOne, dim2/2 along normalTwo)
 
-    Vector3f line12Mid = 0.5 * (line12.pointAt(minT12) + line12.pointAt(maxT12));
+    Eigen::Vector3f line12Mid = 0.5 * (line12.pointAt(minT12) + line12.pointAt(maxT12));
 
-    Vector3f position = line12Mid - (dim1 / 2) * normalOne - (dim2 / 2) * normalTwo;
+    Eigen::Vector3f position = line12Mid - (dim1 / 2) * normalOne - (dim2 / 2) * normalTwo;
 
 
     /* Visualization:
@@ -276,16 +273,16 @@ ShapeExtractionVisualizerInterface&BoxFitter::visu()
     return ShapeExtraction::visu();
 }
 
-std::pair<float, Vector3f> BoxFitter::computeDimAndNormal(float minT, float maxT,
+std::pair<float, Eigen::Vector3f> BoxFitter::computeDimAndNormal(float minT, float maxT,
         const ParametrizedLine3f& line,
         const ParametrizedLine3f& line12,
         const Hyperplane3f& plane)
 {
     // we compute the distance in steps and keep track of the results
     // to avoid unnecessary computations
-    Vector3f lineLimits[] = { line.pointAt(minT), line.pointAt(maxT) };
+    Eigen::Vector3f lineLimits[] = { line.pointAt(minT), line.pointAt(maxT) };
 
-    Vector3f lineProjs[] = { line12.projection(lineLimits[0]), line12.projection(lineLimits[1]) };
+    Eigen::Vector3f lineProjs[] = { line12.projection(lineLimits[0]), line12.projection(lineLimits[1]) };
 
     float lineDists[] = { (lineLimits[0] - lineProjs[0]).squaredNorm(),
                           (lineLimits[1] - lineProjs[1]).squaredNorm()
@@ -295,19 +292,19 @@ std::pair<float, Vector3f> BoxFitter::computeDimAndNormal(float minT, float maxT
 
     float dim = std::sqrt(lineDists[max]);
 
-    Vector3f normalDir = lineProjs[max] - lineLimits[max];
+    Eigen::Vector3f normalDir = lineProjs[max] - lineLimits[max];
     // align with normalDir (assure normal * normalDir >= 0)
-    Vector3f normal = plane.normal().dot(normalDir) <= 0
-                      ? Vector3f(- plane.normal())    // invert (needs cast)
+    Eigen::Vector3f normal = plane.normal().dot(normalDir) <= 0
+                      ? Eigen::Vector3f(- plane.normal())    // invert (needs cast)
                       : plane.normal();               // correct
 
     return std::make_pair(dim, normal);
 }
 
 
-float BoxFitter::lineProjectionParameter(const ParametrizedLine3f& line, const Vector3f& vector)
+float BoxFitter::lineProjectionParameter(const ParametrizedLine3f& line, const Eigen::Vector3f& vector)
 {
-    Vector3f pOnLine = line.projection(vector);
+    Eigen::Vector3f pOnLine = line.projection(vector);
 
     // line(t) = o + t*d = p => t*d = p - o
     // => t = "(p-o)/d"  (ture in each dimension, including 0)
@@ -316,7 +313,7 @@ float BoxFitter::lineProjectionParameter(const ParametrizedLine3f& line, const V
 }
 
 void BoxFitter::sortByNumberOfInliers(std::vector<Hyperplane3f>& visiblePlanes,
-                                      std::vector<std::vector<Vector3f>>& planeInliers)
+                                      std::vector<std::vector<Eigen::Vector3f>>& planeInliers)
 {
     std::vector<std::size_t> sizes({planeInliers[0].size(),
                                     planeInliers[1].size(),

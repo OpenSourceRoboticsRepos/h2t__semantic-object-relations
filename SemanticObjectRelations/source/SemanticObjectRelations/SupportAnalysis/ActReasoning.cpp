@@ -4,10 +4,10 @@
 
 #include "SupportAnalysis.h"
 
-using namespace semrel;
-using namespace Eigen;
+namespace semrel
+{
 
-ActReasoning::ActReasoning(const Vector3f& gravity, 
+ActReasoning::ActReasoning(const Eigen::Vector3f& gravity,
                            float verticalPlaneAngleMax) :
     vertSepPlaneAngleMax(verticalPlaneAngleMax)
 {
@@ -15,9 +15,9 @@ ActReasoning::ActReasoning(const Vector3f& gravity,
 }
 
 ActReasoning::Result ActReasoning::decideAct(
-    const ShapePtr& objectA,
-    const ShapePtr& objectB,
-    const ContactPointList& contactPoints)
+        const ShapePtr& objectA,
+        const ShapePtr& objectB,
+        const ContactPointList& contactPoints)
 {
     // construct separating plane
     Hyperplane3f sepPlane = constructSeparatingPlane(contactPoints);
@@ -33,8 +33,8 @@ ActReasoning::Result ActReasoning::decideAct(
 
     std::size_t visuID = objectA->getID() + (objectB->getID() << 16);
     SupportAnalysis::visu().drawPlane(sepPlane, getCentroid(contactPoints),
-                                       visuID - (visuID) % 3 + 2, 150.,
-                                       50. /* 0 to disable normals */);
+                                      visuID - (visuID) % 3 + 2, 150.,
+                                      50. /* 0 to disable normals */);
 
     // check for vertical plane <=> normal is horizontal <=> perpendicular to up
 
@@ -77,7 +77,7 @@ ActReasoning::Result ActReasoning::decideAct(
         int votesB = 0;
         for (const ContactPoint& cp : contactPoints)
         {
-            Vector3f normalOnB = cp.getNormalOnB();
+            Eigen::Vector3f normalOnB = cp.getNormalOnB();
 
             // check wether normal is aligned with plane normal (points upwards)
             if (normalOnB.dot(sepPlane.normal()) > 0)
@@ -113,50 +113,50 @@ Hyperplane3f ActReasoning::constructSeparatingPlane(const ContactPointList& cont
 
     switch (numContacts)
     {
-        case 0:
-            throw std::logic_error("Got contact edge with 0 contact points.");
-            break;
-
-        case 1:
-        {
-            const ContactPoint& cp = contactPoints.front();
-            return Hyperplane3f(cp.getNormalOnB(), cp.getPosition());
-        }
+    case 0:
+        throw std::logic_error("Got contact edge with 0 contact points.");
         break;
 
-        case 2:
-        {
-            const ContactPoint& cp1 = contactPoints[0];
-            const ContactPoint& cp2 = contactPoints[1];
-
-            Vector3f normal = (cp1.getNormalOnB() + cp2.getNormalOnB()).normalized();
-            Vector3f position = 0.5 * (cp1.getPosition() + cp2.getPosition());
-
-            return Hyperplane3f(normal, position);
-        }
+    case 1:
+    {
+        const ContactPoint& cp = contactPoints.front();
+        return Hyperplane3f(cp.getNormalOnB(), cp.getPosition());
+    }
         break;
 
-        case 3:
-        {
-            return Hyperplane3f::Through(contactPoints[0].getPosition(),
-                                         contactPoints[1].getPosition(),
-                                         contactPoints[2].getPosition());
-        }
+    case 2:
+    {
+        const ContactPoint& cp1 = contactPoints[0];
+        const ContactPoint& cp2 = contactPoints[1];
+
+        Eigen::Vector3f normal = (cp1.getNormalOnB() + cp2.getNormalOnB()).normalized();
+        Eigen::Vector3f position = 0.5 * (cp1.getPosition() + cp2.getPosition());
+
+        return Hyperplane3f(normal, position);
+    }
         break;
 
-        default: // > 3
+    case 3:
+    {
+        return Hyperplane3f::Through(contactPoints[0].getPosition(),
+                contactPoints[1].getPosition(),
+                contactPoints[2].getPosition());
+    }
+        break;
+
+    default: // > 3
+    {
+        SR_LOG_DEBUG << numContacts << " contacts => Use SVD";
+
+        // compute centroid
+        Eigen::Vector3f centroid(0, 0, 0);
+        for (auto& cp : contactPoints)
         {
-            SR_LOG_DEBUG << numContacts << " contacts => Use SVD";
+            centroid += cp.getPosition();
+        }
+        centroid /= numContacts;
 
-            // compute centroid
-            Vector3f centroid(0, 0, 0);
-            for (auto& cp : contactPoints)
-            {
-                centroid += cp.getPosition();
-            }
-            centroid /= numContacts;
-
-            /* find SVD of A:
+        /* find SVD of A:
              * [                   ]
              * [ (c1-c) ... (cm-c) ] (3xm)
              * [                   ]
@@ -165,21 +165,21 @@ Hyperplane3f ActReasoning::constructSeparatingPlane(const ContactPointList& cont
              * according to: https://math.stackexchange.com/a/99317
              */
 
-            // build A
-            MatrixXf A(3, numContacts);
-            for (std::size_t i = 0; i < numContacts; ++i)
-            {
-                A.col(i) = contactPoints[i].getPosition() - centroid;
-            }
-
-            // compute SVD
-            JacobiSVD<MatrixXf> svd(A, ComputeFullU);
-
-            // A is 3xm => U is 3x3, V is mxm
-            Vector3f normal = svd.matrixU().col(2);
-
-            return Hyperplane3f(normal, centroid);
+        // build A
+        Eigen::MatrixXf A(3, numContacts);
+        for (std::size_t i = 0; i < numContacts; ++i)
+        {
+            A.col(i) = contactPoints[i].getPosition() - centroid;
         }
+
+        // compute SVD
+        Eigen::JacobiSVD<Eigen::MatrixXf> svd(A, Eigen::ComputeFullU);
+
+        // A is 3xm => U is 3x3, V is mxm
+        Eigen::Vector3f normal = svd.matrixU().col(2);
+
+        return Hyperplane3f(normal, centroid);
+    }
         break;
     }
 }
@@ -195,7 +195,7 @@ void ActReasoning::setVertSepPlaneAngleMax(float angleMax)
     vertSepPlaneAngleMax = angleMax;
 }
 
-Vector3f ActReasoning::getCentroid(const ContactPointList& contactPoints)
+Eigen::Vector3f ActReasoning::getCentroid(const ContactPointList& contactPoints)
 {
     Eigen::Vector3f centroid(0, 0, 0);
     for (const auto& cp : contactPoints)
@@ -204,5 +204,7 @@ Vector3f ActReasoning::getCentroid(const ContactPointList& contactPoints)
     }
     centroid /= contactPoints.size();
     return centroid;
+}
+
 }
 

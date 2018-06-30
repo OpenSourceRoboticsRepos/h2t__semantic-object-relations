@@ -5,8 +5,8 @@
 namespace semrel
 {
 
-ContactDetectionVisualizerInterfacePtr ContactDetection::visualizer(new
-        ContactDetectionVisualizerInterface());
+ContactDetectionVisualizerInterfacePtr ContactDetection::visualizer(
+        new ContactDetectionVisualizerInterface());
 
 void ContactDetection::setVisualizer(ContactDetectionVisualizerInterfacePtr&& visualizer)
 {
@@ -87,9 +87,9 @@ public:
     }
 
     virtual btScalar addSingleResult(
-        btManifoldPoint& pt,
-        const btCollisionObjectWrapper*, int, int,
-        const btCollisionObjectWrapper*, int, int) override
+            btManifoldPoint& pt,
+            const btCollisionObjectWrapper*, int, int,
+            const btCollisionObjectWrapper*, int, int) override
     {
         SR_LOG_DEBUG << "+-- Contact Test Callback (" << idA << "--" << idB << ") --";
 
@@ -133,7 +133,7 @@ ContactPointList ContactDetection::runContactTests(const ShapeSet& objects)
             BulletRigidBody& bodyA = rigidBodies[j];
             BulletRigidBody& bodyB = rigidBodies[i];
 
-            SR_LOG_DEBUG << "=== TESTING (A) " << objects.findID(bodyA.getID())->tag() 
+            SR_LOG_DEBUG << "=== TESTING (A) " << objects.findID(bodyA.getID())->tag()
                          << " <-> " << objects.findID(bodyB.getID())->tag() << " (B) ===";
             callback.setObjects(bodyA.getID(), bodyB.getID());
             world->contactPairTest(bodyA.get(), bodyB.get(), callback);
@@ -150,8 +150,8 @@ ContactPointList ContactDetection::runContactTests(const ShapeSet& objects)
 }
 
 ContactGraph ContactDetection::buildContactGraph(
-    ContactPointList& contactPoints,
-    const ShapeSet& objects)
+        ContactPointList& contactPoints,
+        const ShapeSet& objects)
 {
     SR_LOG_DEBUG << "Making graph for objects " << objects << " (" << objects.size() << " vertices)";
     ContactGraph graph(objects);

@@ -1,8 +1,7 @@
 #include "SupportGraph.h"
 
-
-using namespace semrel;
-
+namespace semrel
+{
 
 std::string SupportGraph::name() const
 {
@@ -15,7 +14,7 @@ std::string SupportGraph::strVertex(RelationGraph::Vertex v) const
     std::string safety[2] = { "safe", "unsafe" };
     std::stringstream ss;
     ss << RelationGraph::strVertex(v)
-       << ", suppAreaRatio=" << sv.supportAreaRatio 
+       << ", suppAreaRatio=" << sv.supportAreaRatio
        << " (" << safety[int(sv.safe)] << ")";
     return ss.str();
 }
@@ -64,4 +63,6 @@ void SupportGraph::graphvizEdgeWriter(
     }
     
     os << "]";
+}
+
 }

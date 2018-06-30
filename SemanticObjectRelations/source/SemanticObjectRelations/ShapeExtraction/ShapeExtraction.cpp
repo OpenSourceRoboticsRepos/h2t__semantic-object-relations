@@ -4,8 +4,8 @@
 
 #include <SemanticObjectRelations/Hooks/Log.h>
 
-
-using namespace semrel;
+namespace semrel
+{
 
 ShapeExtractionVisualizerInterfacePtr ShapeExtraction::visualizer(
         new ShapeExtractionVisualizerInterface());
@@ -33,8 +33,8 @@ ShapeExtractionResult ShapeExtraction::extract(
     std::vector<uint32_t> labels = inputSegments.getLabels();
 
     SR_LOG_INFO << "=== STARTING SHAPE EXTRACTION ===";
-    SR_LOG_INFO << "Point cloud: " << inputSegments.numPoints() << " points in " 
-             << inputSegments.numSegments() << " segments.";
+    SR_LOG_INFO << "Point cloud: " << inputSegments.numPoints() << " points in "
+                << inputSegments.numSegments() << " segments.";
     
     
     // start one thread per segment
@@ -98,7 +98,7 @@ ShapeExtractionResult ShapeExtraction::extract(
         
         // get shape of smallest error
         RansacResult finalResult;
-        finalResult.error = std::numeric_limits<float>::max(); 
+        finalResult.error = std::numeric_limits<float>::max();
         
         auto keepBestResult = [&](RansacResult& result)
         {
@@ -126,7 +126,7 @@ ShapeExtractionResult ShapeExtraction::extract(
         // store result
         result.extractedShapes[label] = finalResult;
         
-        SR_LOG_VERBOSE << "Segment " << label << ": error: " << finalResult.error << ", shape: " 
+        SR_LOG_VERBOSE << "Segment " << label << ": error: " << finalResult.error << ", shape: "
                        << (finalResult.shape ? finalResult.shape->str() : "--");
     }
     
@@ -229,4 +229,6 @@ ShapeSet ShapeExtractionResult::getShapeSet() const
         }
     }
     return shapeSet;
+}
+
 }

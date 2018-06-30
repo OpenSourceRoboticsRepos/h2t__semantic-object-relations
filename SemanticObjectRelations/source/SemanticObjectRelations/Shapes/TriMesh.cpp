@@ -1,7 +1,7 @@
 #include "TriMesh.h"
 
-using namespace semrel;
-
+namespace semrel
+{
 
 TriMesh::TriMesh()
 {
@@ -113,15 +113,13 @@ TriMesh::Triangle::Triangle(int v0, int v1, int v2, int n) :
 {
 }
 
-
-namespace semrel
+std::ostream& operator<<(std::ostream& os, const TriMesh& m)
 {
-    std::ostream& operator<<(std::ostream& os, const TriMesh& m)
-    {
-        os << "TriMesh (" << m.getTriangles().size() << " triangles, "
-           << m.getVertices().size() << " vertices"
-           << ")";
-        return os;
-    }
+    os << "TriMesh (" << m.getTriangles().size() << " triangles, "
+       << m.getVertices().size() << " vertices"
+       << ")";
+    return os;
+}
+
 }
 

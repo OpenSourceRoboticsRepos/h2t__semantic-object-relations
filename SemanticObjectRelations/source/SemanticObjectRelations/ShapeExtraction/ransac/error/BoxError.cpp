@@ -1,14 +1,13 @@
 #include "BoxError.h"
 
-using namespace semrel;
-using namespace Eigen;
+namespace semrel
+{
 
 semrel::BoxError::BoxError()
 {
 }
 
-
-float BoxError::error(const Vector3f& point, const ShapePtr& model) const
+float BoxError::error(const Eigen::Vector3f& point, const ShapePtr& model) const
 {
     BoxPtr box = shapeToBox(model);
 
@@ -60,5 +59,7 @@ float BoxError::error(const Vector3f& point, const ShapePtr& model) const
     }
 
     return squaredDistance;
+}
+
 }
 

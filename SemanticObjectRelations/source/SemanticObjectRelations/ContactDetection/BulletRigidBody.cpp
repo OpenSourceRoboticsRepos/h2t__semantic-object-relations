@@ -11,21 +11,21 @@ BulletRigidBody::BulletRigidBody(const ShapePtr shape, float margin)
 {
     switch (shape->type())
     {
-        case ShapeType::BOX:
-            initShape(std::static_pointer_cast<Box>(shape), margin);
-            break;
-        case ShapeType::CYLINDER:
-            initShape(std::static_pointer_cast<Cylinder>(shape), margin);
-            break;
-        case ShapeType::SPHERE:
-            initShape(std::static_pointer_cast<Sphere>(shape), margin);
-            break;
-        case ShapeType::TRIMESH:
-            initShape(std::static_pointer_cast<MeshShape>(shape), margin);
-            break;
-        default:
-            // ignore everything else
-            break;
+    case ShapeType::BOX:
+        initShape(std::static_pointer_cast<Box>(shape), margin);
+        break;
+    case ShapeType::CYLINDER:
+        initShape(std::static_pointer_cast<Cylinder>(shape), margin);
+        break;
+    case ShapeType::SPHERE:
+        initShape(std::static_pointer_cast<Sphere>(shape), margin);
+        break;
+    case ShapeType::TRIMESH:
+        initShape(std::static_pointer_cast<MeshShape>(shape), margin);
+        break;
+    default:
+        // ignore everything else
+        break;
     }
 }
 
@@ -94,7 +94,7 @@ void BulletRigidBody::initShape(const MeshShapePtr meshShape, float margin)
                                eigenToBullet(trimesh.getVertex(tri.v1)),
                                eigenToBullet(trimesh.getVertex(tri.v2)));
     }
-   
+
     bulletShape = std::make_shared<btBvhTriangleMeshShape>(btTrimesh, true);
     finishRigidBody(meshShape);
 }
@@ -103,8 +103,8 @@ void BulletRigidBody::initShape(const MeshShapePtr meshShape, float margin)
 void BulletRigidBody::finishRigidBody(const ShapePtr& shape)
 {
     bulletMotionState = std::make_shared<btDefaultMotionState>(
-                      btTransform(eigenToBullet(shape->getOrientation()), 
-                                  eigenToBullet(shape->getPosition())));
+                btTransform(eigenToBullet(shape->getOrientation()),
+                            eigenToBullet(shape->getPosition())));
     
     btScalar mass = 1;
     btVector3 inertia(0, 0, 0);

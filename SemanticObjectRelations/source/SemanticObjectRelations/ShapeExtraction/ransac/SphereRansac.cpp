@@ -1,11 +1,11 @@
 #include "SphereRansac.h"
 
+#include <pcl/sample_consensus/sac_model_sphere.h>
 #include <boost/smart_ptr.hpp>
 
-#include <pcl/sample_consensus/sac_model_sphere.h>
 
-
-using namespace semrel;
+namespace semrel
+{
 
 SphereRansac::SphereRansac()
 {
@@ -44,4 +44,6 @@ const ShapeError& SphereRansac::getShapeError() const
 std::string SphereRansac::shapeName() const
 {
     return "Sphere";
+}
+
 }

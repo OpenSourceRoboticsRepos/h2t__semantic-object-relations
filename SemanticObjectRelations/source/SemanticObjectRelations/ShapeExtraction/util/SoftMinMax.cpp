@@ -4,8 +4,8 @@
 #include <stdexcept>
 #include <sstream>
 
-
-using namespace semrel;
+namespace semrel
+{
 
 SoftMinMax::SoftMinMax()
 {
@@ -102,4 +102,6 @@ std::size_t SoftMinMax::numOutsideSoftMinMax()
 std::size_t SoftMinMax::allowedHeapSize()
 {
     return std::max(std::size_t(1), numOutsideSoftMinMax());
+}
+
 }

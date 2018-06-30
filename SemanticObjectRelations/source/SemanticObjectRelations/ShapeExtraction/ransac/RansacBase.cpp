@@ -4,8 +4,8 @@
 
 #include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
 
-using namespace semrel;
-
+namespace semrel
+{
 
 RansacBase::RansacBase(int maxIterations, float distanceThreshold, float outlierRate,
                        float sizePenaltyFactor, float sizePenaltyExponent) :
@@ -75,18 +75,18 @@ float RansacBase::sizePenalty(const ShapePtr& model) const
 
     switch (model->type())
     {
-        case ShapeType::BOX:
-            sizeMeasure = shapeToBox(model)->getExtents().maxCoeff();
-            break;
-        case ShapeType::CYLINDER:
-            sizeMeasure = shapeToCylinder(model)->getRadius();
-            break;
-        case ShapeType::SPHERE:
-            sizeMeasure = shapeToSphere(model)->getRadius();
-            break;
-        default:
-            // return zero
-            break;
+    case ShapeType::BOX:
+        sizeMeasure = shapeToBox(model)->getExtents().maxCoeff();
+        break;
+    case ShapeType::CYLINDER:
+        sizeMeasure = shapeToCylinder(model)->getRadius();
+        break;
+    case ShapeType::SPHERE:
+        sizeMeasure = shapeToSphere(model)->getRadius();
+        break;
+    default:
+        // return zero
+        break;
     }
 
     return sizePenaltyFactor * std::pow(sizeMeasure, sizePenaltyExponent);
@@ -120,4 +120,6 @@ RansacResult::RansacResult() : RansacResult(nullptr, 0, 0)
 RansacResult::RansacResult(ShapePtr shape, float error, float coverage) :
     shape(shape), error(error), coverage(coverage)
 {
+}
+
 }

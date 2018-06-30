@@ -1,12 +1,11 @@
 #include "SupportAnalysis.h"
 
-#include <boost/graph/transpose_graph.hpp>
-
-
 #include <SemanticObjectRelations/Hooks/Log.h>
 
-using namespace semrel;
+#include <boost/graph/transpose_graph.hpp>
 
+namespace semrel
+{
 
 SupportAnalysisVisualizerInterfacePtr SupportAnalysis::visualizer( 
         new SupportAnalysisVisualizerInterface());
@@ -90,4 +89,6 @@ void SupportAnalysis::setFloorID(std::size_t floorID)
 void SupportAnalysis::setFloorAgnostic()
 {
     uncertaintyDetection.setFloorAgnostic();
+}
+
 }

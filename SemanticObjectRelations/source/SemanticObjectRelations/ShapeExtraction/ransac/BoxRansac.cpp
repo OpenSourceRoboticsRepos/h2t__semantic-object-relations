@@ -7,9 +7,8 @@
 #include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
 
 
-using namespace semrel;
-using namespace Eigen;
-
+namespace semrel
+{
 
 BoxRansac::BoxRansac(int maxIterations, float distanceThreshold, 
                      float minInlierRate, float outlierRate) :
@@ -50,7 +49,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
 
         visu().drawPointCloud(points);
 
-        std::vector<Vector3f> mss = selectMSS();
+        std::vector<Eigen::Vector3f> mss = selectMSS();
         visu().drawMSS(mss);
         visu().shortSleep();
 
@@ -111,7 +110,7 @@ void BoxRansac::setMinInlierRate(float minInlierRate)
     this->minInlierRate = minInlierRate;
 }
 
-BoxPtr BoxRansac::runIteration(std::vector<Vector3f> mss, int iteration, bool& trivialFail)
+BoxPtr BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, bool& trivialFail)
 {
     int it = iteration + 1;
     
@@ -120,7 +119,7 @@ BoxPtr BoxRansac::runIteration(std::vector<Vector3f> mss, int iteration, bool& t
     SR_LOG_DEBUG << "[" << it << "] Computing axes ...";
     // modelCandidate will be of a specific subtype of Shape,
     // as determined by the fitter
-    Matrix3f boxAxes = boxFitter.fitBoxAxesToMSS(mss);
+    Eigen::Matrix3f boxAxes = boxFitter.fitBoxAxesToMSS(mss);
 
     if (boxAxes.isZero(1e-6))
     {
@@ -144,13 +143,13 @@ BoxPtr BoxRansac::runIteration(std::vector<Vector3f> mss, int iteration, bool& t
     SR_LOG_DEBUG << "[" << it << "] Computing inliers per plane ...";
 
     // compute inliers for each plane
-    std::vector<std::vector<Vector3f>> planeInliers(3);
+    std::vector<std::vector<Eigen::Vector3f>> planeInliers(3);
     for (unsigned int i = 0; i < planeInliers.size(); ++i)
     {
         Hyperplane3f& plane = visiblePlanes[i];
-        std::vector<Vector3f>& inliers = planeInliers[i];
+        std::vector<Eigen::Vector3f>& inliers = planeInliers[i];
 
-        for (Vector3f& p : points)
+        for (Eigen::Vector3f& p : points)
         {
             if (plane.absDistance(p) < distanceThreshold)
             {
@@ -234,7 +233,7 @@ std::vector<Eigen::Vector3f> BoxRansac::selectMSS()
         indices.insert(dist(gen));
     }
     
-    std::vector<Vector3f> mss;
+    std::vector<Eigen::Vector3f> mss;
     mss.reserve(mssSize);
     
     for (int index : indices)
@@ -243,5 +242,7 @@ std::vector<Eigen::Vector3f> BoxRansac::selectMSS()
     }
     
     return mss;
+}
+
 }
 

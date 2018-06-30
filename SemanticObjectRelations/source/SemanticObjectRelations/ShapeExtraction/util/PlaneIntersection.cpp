@@ -4,13 +4,9 @@
 namespace semrel
 {
 
-PlaneIntersection::PlaneIntersection()
-{
-}
-
-ParametrizedLine3f PlaneIntersection::intersect(
-    const Hyperplane3f& plane1,
-    const Hyperplane3f& plane2)
+ParametrizedLine3f intersectPlanes(
+        const Hyperplane3f& plane1,
+        const Hyperplane3f& plane2)
 {
     Eigen::Vector3f n1 = plane1.normal(), n2 = plane2.normal();
 
@@ -64,7 +60,7 @@ ParametrizedLine3f PlaneIntersection::intersect(
 
     Eigen::Matrix2f A;
     A << n1(iOther1), n1(iOther2),
-    n2(iOther1), n2(iOther2);
+            n2(iOther1), n2(iOther2);
 
     Eigen::Vector2f b;
     b << -plane1.offset(), -plane2.offset();

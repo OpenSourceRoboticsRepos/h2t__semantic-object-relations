@@ -5,8 +5,8 @@
 
 #include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
 
-using namespace semrel;
-using namespace Eigen;
+namespace semrel
+{
 
 CylinderRansac::CylinderRansac()
 {
@@ -34,14 +34,14 @@ pcl::SampleConsensusModel<CylinderRansac::PointR>::Ptr CylinderRansac::getSample
 
     // build model
     pcl::SampleConsensusModelCylinder<PointR, pcl::PointNormal>::Ptr modelCylinder(
-        new pcl::SampleConsensusModelCylinder<PointR, pcl::PointNormal>(pointCloud));
+                new pcl::SampleConsensusModelCylinder<PointR, pcl::PointNormal>(pointCloud));
 
     modelCylinder->setInputNormals(pcNormals);
 
     return modelCylinder;
 }
 
-ShapePtr CylinderRansac::makeShape(const VectorXf& coefficients,
+ShapePtr CylinderRansac::makeShape(const Eigen::VectorXf& coefficients,
                                    const std::vector<int>& inlierIndices)
 {
     /*
@@ -51,8 +51,8 @@ ShapePtr CylinderRansac::makeShape(const VectorXf& coefficients,
      *  radius]
      * Source: http://docs.pointclouds.org/trunk/group__sample__consensus.html
      */
-    Vector3f position = coefficients.head(3);
-    Vector3f direction = coefficients.segment(3, 3); // starting at 3, 3 coefficients
+    Eigen::Vector3f position = coefficients.head(3);
+    Eigen::Vector3f direction = coefficients.segment(3, 3); // starting at 3, 3 coefficients
     float radius = coefficients(6) * 1.1;
 
     // intermediate result
@@ -69,7 +69,7 @@ ShapePtr CylinderRansac::makeShape(const VectorXf& coefficients,
     for (int i : inlierIndices)
     {
         // line(t) = o + t*d = p  ==>   t*d = p - o   ==>  t = '(p - o) / d'
-        Vector3f pointOnAxis = axis.projection(points[i]);
+        Eigen::Vector3f pointOnAxis = axis.projection(points[i]);
         float t = (pointOnAxis(0) - axis.origin()(0)) / axis.direction()(0);
         tMinMax.add(t);
     }
@@ -77,11 +77,11 @@ ShapePtr CylinderRansac::makeShape(const VectorXf& coefficients,
     float minT = tMinMax.getSoftMin();
     float maxT = tMinMax.getSoftMax();
 
-    Vector3f bot = cylinder->getAxis().pointAt(minT);
-    Vector3f top = cylinder->getAxis().pointAt(maxT);
+    Eigen::Vector3f bot = cylinder->getAxis().pointAt(minT);
+    Eigen::Vector3f top = cylinder->getAxis().pointAt(maxT);
 
     // mid point is new position
-    Vector3f newPosition = 0.5 * (bot + top);
+    Eigen::Vector3f newPosition = 0.5 * (bot + top);
 
     // height is distance between top and bot
     float height = (bot - top).norm();
@@ -100,4 +100,6 @@ const ShapeError& CylinderRansac::getShapeError() const
 std::string CylinderRansac::shapeName() const
 {
     return "Cylinder";
+}
+
 }

@@ -1,7 +1,7 @@
 #include "ShapeSet.h"
 
-using namespace semrel;
-
+namespace semrel
+{
 
 std::pair<ShapeSet::Super::iterator, bool> ShapeSet::insert(ShapePtr shape)
 {
@@ -26,17 +26,15 @@ ShapePtr ShapeSet::findID(ShapeID id) const
     throw std::out_of_range(ss.str());
 }
 
-namespace semrel
+std::ostream& operator <<(std::ostream& os, const ShapeSet& shapeList)
 {
-    std::ostream& operator <<(std::ostream& os, const ShapeSet& shapeList)
+    os << "ShapeSet { ";
+    for (const ShapePtr& shape : shapeList)
     {
-        os << "ShapeSet { ";
-        for (const ShapePtr& shape : shapeList)
-        {
-            os << shape->tag() << " ";
-        }
-        os << "}";
-        return os;
+        os << shape->tag() << " ";
     }
-    
+    os << "}";
+    return os;
+}
+
 }

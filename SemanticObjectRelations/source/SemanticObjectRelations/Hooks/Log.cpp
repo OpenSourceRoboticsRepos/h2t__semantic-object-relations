@@ -9,7 +9,7 @@ std::shared_ptr<LogInterface> LogInterface::implementation = std::make_shared<St
 
 LogInterface& LogInterface::get()
 {
-    return *implementation; 
+    return *implementation;
 }
 
 void LogInterface::setImplementation(std::shared_ptr<LogInterface> implementation)
@@ -20,8 +20,6 @@ void LogInterface::setImplementation(std::shared_ptr<LogInterface> implementatio
 LogInterface::LogInterface() 
 {
 }
-
-
 
 Log::Log(LogMetaInfo info) : info(info) 
 {
@@ -51,27 +49,27 @@ StdLog::StdLog()
 void StdLog::log(LogMetaInfo info, const std::string& message)
 {
     switch (info.level) {
-        case LogLevel::DEBUG:
-            std::cout << "[DEBUG " << info.func << "]: "
-                      << message << std::endl;
-            break;
-        case LogLevel::VERBOSE:
-        case LogLevel::INFO:
-            std::cout << message << std::endl;
-            break;
-        case LogLevel::IMPORTANT:
-            std::cout << "[IMPORTANT] " << message << std::endl;
-            break;
-        case LogLevel::WARNING:
-            std::cout << "[WARNING] " << message << std::endl;
-            break;
-        case LogLevel::ERROR:
-            std::cerr << "[" << info.func << " line " << info.line << "] ERROR: "
-                      << message << std::endl;
-            break;
-        default:
-            throw std::logic_error("Unexpected value of enum Level");
-            break;
+    case LogLevel::DEBUG:
+        std::cout << "[DEBUG " << info.func << "]: "
+                  << message << std::endl;
+        break;
+    case LogLevel::VERBOSE:
+    case LogLevel::INFO:
+        std::cout << message << std::endl;
+        break;
+    case LogLevel::IMPORTANT:
+        std::cout << "[IMPORTANT] " << message << std::endl;
+        break;
+    case LogLevel::WARNING:
+        std::cout << "[WARNING] " << message << std::endl;
+        break;
+    case LogLevel::ERROR:
+        std::cerr << "[" << info.func << " line " << info.line << "] ERROR: "
+                  << message << std::endl;
+        break;
+    default:
+        throw std::logic_error("Unexpected value of enum Level");
+        break;
     }
 }
 

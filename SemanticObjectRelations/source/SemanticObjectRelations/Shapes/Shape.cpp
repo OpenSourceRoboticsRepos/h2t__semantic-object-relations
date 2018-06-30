@@ -1,8 +1,7 @@
 #include "Shape.h"
 
-
-using namespace semrel;
-
+namespace semrel
+{
 
 Shape::Shape() 
 {
@@ -65,18 +64,16 @@ TriMesh Shape::getTriMesh() const
     return mesh;
 }
 
-
-namespace semrel
+std::ostream& operator <<(std::ostream& os, const ShapeID& id)
 {
-    std::ostream& operator <<(std::ostream& os, const ShapeID& id)
-    {
-        os << long(id);
-        return os;
-    }
-    
-    std::ostream& operator <<(std::ostream& os, const Shape& s)
-    {
-        os << "ID: " << s.id;
-        return os;
-    }
+    os << long(id);
+    return os;
+}
+
+std::ostream& operator <<(std::ostream& os, const Shape& s)
+{
+    os << "ID: " << s.id;
+    return os;
+}
+
 }

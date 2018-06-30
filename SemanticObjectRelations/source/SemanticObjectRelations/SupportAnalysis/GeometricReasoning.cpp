@@ -1,10 +1,11 @@
 #include "GeometricReasoning.h"
 
-#include <SemanticObjectRelations/Hooks/Log.h>
-
 #include "SupportAnalysis.h"
 
-using namespace semrel;
+#include <SemanticObjectRelations/Hooks/Log.h>
+
+namespace semrel
+{
 
 GeometricReasoning::GeometricReasoning(float verticalSeparatingPlaneAssumeSupport) :
     vertSepPlaneAssumeSupport(verticalSeparatingPlaneAssumeSupport)
@@ -26,9 +27,9 @@ SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeSet& objec
 
 
 SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
-    const ShapeSet& objects)
+                                               const ShapeSet& objects)
 {
-    SR_LOG_DEBUG << "Making support graph for objects " << objects 
+    SR_LOG_DEBUG << "Making support graph for objects " << objects
                  << " (" << objects.size() << " vertices)";
 
     SupportGraph act(objects);
@@ -55,28 +56,28 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
 
         // decide act relation
         ActReasoning::Result actResult =
-            actReasoning.decideAct(objA, objB, contactPoints);
+                actReasoning.decideAct(objA, objB, contactPoints);
 
         switch (actResult)
         {
-            case ActReasoning::A_ACTS:
-                SR_LOG_DEBUG << objA->tag() << " acts on " << objB->tag();
-                vertexActing = actVertexA;
-                vertexActed = actVertexB;
-                break;
-            case ActReasoning::B_ACTS:
-                SR_LOG_DEBUG << objB->tag() << " acts on " << objA->tag();
-                vertexActing = actVertexB;
-                vertexActed = actVertexA;
-                break;
-            case ActReasoning::VERT_SEP_PLANE:
-                SR_LOG_DEBUG << "Vertical separating plane between " << objA->tag() 
-                             << " and " << objB->tag();
-                verticalSepPlane = true;
-                break;
-            default:
-                throw std::logic_error("Unknown value of enum ActReasoning::Result");
-                break;
+        case ActReasoning::A_ACTS:
+            SR_LOG_DEBUG << objA->tag() << " acts on " << objB->tag();
+            vertexActing = actVertexA;
+            vertexActed = actVertexB;
+            break;
+        case ActReasoning::B_ACTS:
+            SR_LOG_DEBUG << objB->tag() << " acts on " << objA->tag();
+            vertexActing = actVertexB;
+            vertexActed = actVertexA;
+            break;
+        case ActReasoning::VERT_SEP_PLANE:
+            SR_LOG_DEBUG << "Vertical separating plane between " << objA->tag()
+                         << " and " << objB->tag();
+            verticalSepPlane = true;
+            break;
+        default:
+            throw std::logic_error("Unknown value of enum ActReasoning::Result");
+            break;
         }
 
         // add edge(s) to act graph
@@ -122,5 +123,7 @@ void GeometricReasoning::setGravityVector(const Eigen::Vector3f& gravity)
 void GeometricReasoning::setVertSepPlaneAngleMax(float angleMax)
 {
     actReasoning.setVertSepPlaneAngleMax(angleMax);
+}
+
 }
 

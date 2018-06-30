@@ -9,10 +9,10 @@ ContactPoint::ContactPoint()
 }
 
 ContactPoint::ContactPoint(ShapeID idA, ShapeID idB, 
-                           const Eigen::Vector3f& position, 
-                           const Eigen::Vector3f& normal, 
-                           bool normalOnB) :
-    idA(idA), idB(idB), position(position)
+                           const Eigen::Vector3f& position,
+                           const Eigen::Vector3f& normal,
+                           bool normalOnB)
+    : idA(idA), idB(idB), position(position)
 {
     normalOnB ? setNormalOnB(normal) : setNormalOnA(normal);
 }

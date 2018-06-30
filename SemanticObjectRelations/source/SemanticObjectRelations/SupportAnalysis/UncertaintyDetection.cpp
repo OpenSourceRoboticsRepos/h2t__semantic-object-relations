@@ -4,7 +4,9 @@
 
 #include <boost/geometry/algorithms/area.hpp>
 
-using namespace semrel;
+namespace semrel
+{
+
 namespace bg = boost::geometry;
 
 UncertaintyDetection::UncertaintyDetection(
@@ -53,7 +55,7 @@ void UncertaintyDetection::computeSupportAreaRatio(
     MultiPolygon2D supportingPolygons = supportPolygon.getSupportingPolygons();
     
     SupportAnalysis::visu().drawProjectionPolygons(
-                objectProjection, supportingPolygons, objectSupportPolygon, 
+                objectProjection, supportingPolygons, objectSupportPolygon,
                 supportPolygon.getBasis().first, supportPolygon.getBasis().second);
     
     
@@ -168,5 +170,7 @@ NoFloorFound::NoFloorFound(const SupportGraph& supportGraph)
 const char* NoFloorFound::what() const throw()
 {
     return message.c_str();
+}
+
 }
 

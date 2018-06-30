@@ -1,20 +1,21 @@
 #include "Sphere.h"
 
-using namespace semrel;
-using namespace Eigen;
+#include <SemanticObjectRelations/Shapes/utils/LineIntersection.h>
 
+namespace semrel
+{
 
 Sphere::Sphere(ShapeID id) : 
     Shape(id), position(Eigen::Vector3f::Zero()), radius(0)
 {
 }
 
-Sphere::Sphere(Vector3f position, float radius) :
+Sphere::Sphere(Eigen::Vector3f position, float radius) :
     position(position), radius(radius)
 {
 }
 
-Sphere::Sphere(ShapeID id, Vector3f position, float radius) :
+Sphere::Sphere(ShapeID id, Eigen::Vector3f position, float radius) :
     Shape(id), position(position), radius(radius)
 {
 }
@@ -35,7 +36,7 @@ Eigen::Quaternionf Sphere::getOrientation() const
     return Eigen::Quaternionf::Identity();
 }
 
-void Sphere::setOrientation(const Quaternionf& orientation)
+void Sphere::setOrientation(const Eigen::Quaternionf& orientation)
 {
     // ignore, since Sphere has no orientation
     (void) orientation;
@@ -88,7 +89,7 @@ TriMesh Sphere::getTriMeshLocal() const
 
     auto addNormal = [&mesh](float x, float y, float z)
     {
-        mesh.addNormal(Vector3f(x, y, z));
+        mesh.addNormal(Eigen::Vector3f(x, y, z));
     };
 
     addNormal(0, 0, 1); // top
@@ -112,7 +113,7 @@ TriMesh Sphere::getTriMeshLocal() const
 
 
     // vertices from normals
-    for (Vector3f& normal : mesh.getNormals())
+    for (Eigen::Vector3f& normal : mesh.getNormals())
     {
         mesh.addVertex(radius * normal);
     }
@@ -183,28 +184,60 @@ std::string Sphere::str() const
     return ss.str();
 }
 
-namespace semrel
+LineIntersectionResult semrel::Sphere::intersectWithLine(const ParametrizedLine3f &line, bool asRay) const
 {
-    std::ostream& operator<<(std::ostream& os, const Sphere& s)
-    {
-        os << "Sphere [ "
-           << "pos: (" << s.position(0) << " " << s.position(1) << " " << s.position(2) << ")"
-           << ", radius: " << s.radius
-           << ", " << static_cast<const Shape&>(s)
-           << "]";
-        return os;
-    }
+    Eigen::Vector3f originRel = line.origin() - getPosition();
+    Eigen::Vector3f dir = line.direction();
+    float radius = getRadius();
 
-    SpherePtr shapeToSphere(ShapePtr shapePtr)
+    /* Solve equation system:
+     * Sphere: x^2 + y^2 + z^2 = r^2
+     * Line:   (x y z) = o + t * d
+     *
+     * t^2 * a + t * b + c = 0 with:
+     *
+     * a = dx^2 + dy^2 + dz^2 = d.squaredNorm()
+     * b = 2 * (ox*dx + oy*dy + oz*dz) = o.dot(d)
+     * c = ox^2 + oy^2 + oz^2 - r^2 = o.squaredNorm() - r^2
+     */
+
+    float a = dir.squaredNorm();
+    float b = originRel.dot(dir);
+    float c = originRel.squaredNorm() - radius * radius;
+
+    std::vector<float> intersections;
+    intersections.reserve(2);
+    solveQuadratic(a, b, c, asRay, &intersections);
+
+    LineIntersectionResult result;
+    result.found = (intersections.size() > 0);
+    if (result.found)
     {
-        if (shapePtr->type() == ShapeType::SPHERE)
-        {
-            return std::static_pointer_cast<Sphere>(shapePtr);
-        }
-        else
-        {
-            throw std::invalid_argument("Given ShapePtr is not a sphere");
-        }
+        storeNearestIntersection(intersections, line, &result);
     }
+    return result;
+}
+
+std::ostream& operator<<(std::ostream& os, const Sphere& s)
+{
+    os << "Sphere [ "
+       << "pos: (" << s.position(0) << " " << s.position(1) << " " << s.position(2) << ")"
+       << ", radius: " << s.radius
+       << ", " << static_cast<const Shape&>(s)
+       << "]";
+    return os;
+}
+
+SpherePtr shapeToSphere(ShapePtr shapePtr)
+{
+    if (shapePtr->type() == ShapeType::SPHERE)
+    {
+        return std::static_pointer_cast<Sphere>(shapePtr);
+    }
+    else
+    {
+        throw std::invalid_argument("Given ShapePtr is not a sphere");
+    }
+}
 
 }

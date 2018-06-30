@@ -1,5 +1,5 @@
 
-#include <SemanticObjectRelations/Shapes/utils/LineIntersection.h>
+#include <SemanticObjectRelations/Shapes/Shapes.h>
 
 #define BOOST_TEST_MODULE TestLineIntersection
 #include <boost/test/unit_test.hpp>
@@ -11,8 +11,8 @@ using namespace Eigen;
 IOFormat iof = IOFormat(4, 0, " ", "", "", "", "[", "]");
 
 #define LOG_T_P \
-    << "\n\tt = " << intersection.getIntersectionLineParameter() << ", " \
-    << "P = " << intersection.getIntersectionPoint().format(iof)
+    << "\n\tt = " << result.parameter << ", " \
+    << "P = " << result.point.format(iof)
 
 BOOST_AUTO_TEST_CASE(TestLineIntersectionTriangle)
 {
@@ -36,26 +36,23 @@ BOOST_AUTO_TEST_CASE(TestLineIntersectionTriangle)
     
     // add a triangle behind origin
     mesh.addTriangle(0, 1, 2);
+
+    LineIntersectionResult result = shape.intersectWithLine(line, true);
     
+    BOOST_CHECK_MESSAGE(!result.found, "Hit a triangle behind ray although asRay=true. " LOG_T_P);
     
-    LineIntersection intersection;
-    
-    bool hit;
-    hit = intersection.intersect(shape, line, true);
-    BOOST_CHECK_MESSAGE(!hit, "Hit a triangle behind ray although asRay=true. " LOG_T_P);
-    
-    hit = intersection.intersect(shape, line, false);
-    BOOST_CHECK_MESSAGE(hit, "Missed a triangle behind ray although asRay=false." LOG_T_P);
+    result = shape.intersectWithLine(line, false);
+    BOOST_CHECK_MESSAGE(result.found, "Missed a triangle behind ray although asRay=false." LOG_T_P);
     
     // add a triangle in front of 
     mesh.addTriangle(3, 4, 5);
 
-    hit = intersection.intersect(shape, line, true);
-    BOOST_CHECK_MESSAGE(hit, "Did not intersect a triangle in front of ray." LOG_T_P);
-    BOOST_CHECK_GT(intersection.getIntersectionLineParameter(), 0);
+    result = shape.intersectWithLine(line, true);
+    BOOST_CHECK_MESSAGE(result.found, "Did not intersect a triangle in front of ray." LOG_T_P);
+    BOOST_CHECK_GT(result.parameter, 0);
     
-    hit = intersection.intersect(shape, line, false);
-    BOOST_CHECK_MESSAGE(hit, "Did not intersect a triangle in front of ray." LOG_T_P);
-    BOOST_CHECK_LT(intersection.getIntersectionLineParameter(), 0);
+    result = shape.intersectWithLine(line, false);
+    BOOST_CHECK_MESSAGE(result.found, "Did not intersect a triangle in front of ray." LOG_T_P);
+    BOOST_CHECK_LT(result.parameter, 0);
     
 }

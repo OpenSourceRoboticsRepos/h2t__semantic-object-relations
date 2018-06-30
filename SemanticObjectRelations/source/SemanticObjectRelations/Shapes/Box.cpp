@@ -1,19 +1,21 @@
 #include "Box.h"
 
-using namespace semrel;
-using namespace Eigen;
+#include <SemanticObjectRelations/Shapes/utils/LineIntersection.h>
+#include <set>
 
+namespace semrel
+{
 
 Box::Box(ShapeID id) : Shape(id)
 {
 }
 
-Box::Box(const Vector3f& position, const Quaternionf& orientation, const Vector3f& extents) :
+Box::Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, const Eigen::Vector3f& extents) :
     position(position), orientation(orientation), extents(extents)
 {
 }
 
-Box::Box(const Vector3f& position, const Eigen::Matrix3f& axes, const Vector3f& dimensions) :
+Box::Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes, const Eigen::Vector3f& dimensions) :
     position(position), orientation(axes), extents(dimensions)
 {
 }
@@ -38,14 +40,14 @@ void Box::setOrientation(const Eigen::Quaternionf& orientation)
     this->orientation = orientation;
 }
 
-Matrix3f Box::getAxes() const
+Eigen::Matrix3f Box::getAxes() const
 {
     return orientation.toRotationMatrix();
 }
 
-void Box::setAxes(const Matrix3f& axes)
+void Box::setAxes(const Eigen::Matrix3f& axes)
 {
-    orientation = Quaternionf(axes);
+    orientation = Eigen::Quaternionf(axes);
 }
 
 Eigen::Vector3f Box::getExtents() const
@@ -53,19 +55,19 @@ Eigen::Vector3f Box::getExtents() const
     return extents;
 }
 
-void Box::setExtents(const Vector3f& extents)
+void Box::setExtents(const Eigen::Vector3f& extents)
 {
     this->extents = extents;
 }
 
 std::vector<Hyperplane3f> Box::getFaces() const
 {
-    Matrix3f axes = getAxes();
+    Eigen::Matrix3f axes = getAxes();
     
     std::vector<Hyperplane3f> faces;
     for (int i = 0; i < 3; ++i)
     {
-        Vector3f normal = axes.col(i);
+        Eigen::Vector3f normal = axes.col(i);
         // "front side"
         faces.push_back(Hyperplane3f(normal, position + extents[i] / 2 * normal));
         // "back side"
@@ -74,7 +76,7 @@ std::vector<Hyperplane3f> Box::getFaces() const
     return faces;
 }
 
-std::vector<Vector3f> Box::getCorners() const
+std::vector<Eigen::Vector3f> Box::getCorners() const
 {
     return getTriMesh().getVertices();
 }
@@ -99,12 +101,12 @@ TriMesh Box::getTriMeshLocal() const
 {
     TriMesh mesh;
 
-    Matrix3f axes = getAxes();
-    const Vector3f& nx = axes.col(0);
-    const Vector3f& ny = axes.col(1);
-    const Vector3f& nz = axes.col(2);
+    Eigen::Matrix3f axes = getAxes();
+    const Eigen::Vector3f& nx = axes.col(0);
+    const Eigen::Vector3f& ny = axes.col(1);
+    const Eigen::Vector3f& nz = axes.col(2);
 
-    auto addFaceVertices = [&](Vector3f base)
+    auto addFaceVertices = [&](Eigen::Vector3f base)
     {
         mesh.addVertex(base + extents[1] / 2 * ny + extents[2] / 2 * nz);
         mesh.addVertex(base - extents[1] / 2 * ny + extents[2] / 2 * nz);
@@ -156,10 +158,10 @@ ShapeType Box::type() const
     return ShapeType::BOX;
 }
 
-Quaternionf Box::orientationFromAxes(const Matrix3f& axes)
+Eigen::Quaternionf Box::orientationFromAxes(const Eigen::Matrix3f& axes)
 {
     // axes is a rotation matrix describing the same rotation as orientation
-    return Quaternionf(axes);
+    return Eigen::Quaternionf(axes);
 }
 
 std::string Box::str() const
@@ -169,33 +171,85 @@ std::string Box::str() const
     return ss.str();
 }
 
-
-namespace semrel
+LineIntersectionResult Box::intersectWithLine(const ParametrizedLine3f &line, bool asRay) const
 {
-    std::ostream& operator<<(std::ostream& os, const Box& b)
+    // intersect with the six planes
+    std::vector<float> intersections;
+    intersections.reserve(6);
+
+    std::vector<Hyperplane3f> faces = getFaces();
+    Eigen::Vector3f dimensions = getExtents();
+    Eigen::Matrix3f axes = getAxes();
+
+    for (std::size_t i = 0; i < faces.size(); ++i)
     {
-        os << b.name() << " ["
-           << "pos: (" << b.position(0) << " " << b.position(1) << " " << b.position(2) << ")"
-           << ", ori: (" << b.orientation.w() << " | " << " " << b.orientation.x() << " "
-           << b.orientation.y() << " " << b.orientation.z() << ")"
-           << ", extents: (" << b.extents(0) << " " << b.extents(1) << " " << b.extents(2) << ")"
-           << ", " << static_cast<const Shape&>(b)
-           << "]";
-        return os;
+        Hyperplane3f const& face = faces[i];
+
+        int axisNum = i / 2; // 0,1 -> 0 | 2,3 -> 2 | 4,5 -> 3
+        std::set<int> otherAxes = {0, 1, 2};
+        otherAxes.erase(axisNum);
+
+        // intersect
+        float t = line.intersectionParameter(face);
+        if (asRay && t < 0)
+        {
+            continue; // ingore negative values
+        }
+
+        // check whether the intersection is inside the face
+        Eigen::Vector3f point = line.pointAt(t);
+        Eigen::Vector3f pointRel = point - getPosition();
+
+        // project point onto other axes and check for boundaries
+        bool inside = true;
+        for (int axisIndex : otherAxes)
+        {
+            Eigen::Vector3f axis = axes.col(axisIndex);
+            float onAxis = axis.dot(pointRel);
+            if (std::abs(onAxis) > dimensions(axisIndex))
+            {
+                inside = false;
+                break;
+            }
+        }
+
+        if (inside)
+        {
+            intersections.push_back(t);
+        }
     }
 
-    BoxPtr shapeToBox(ShapePtr shapePtr)
+    LineIntersectionResult result;
+    result.found = (intersections.size() > 0);
+    if (result.found)
     {
-        if (shapePtr->type() == ShapeType::BOX)
-        {
-            return std::static_pointer_cast<Box>(shapePtr);
-        }
-        else
-        {
-            throw std::invalid_argument("Given ShapePtr is not a box");
-        }
+        storeNearestIntersection(intersections, line, &result);
     }
-
+    return result;
 }
 
+std::ostream& operator<<(std::ostream& os, const Box& b)
+{
+    os << b.name() << " ["
+       << "pos: (" << b.position(0) << " " << b.position(1) << " " << b.position(2) << ")"
+       << ", ori: (" << b.orientation.w() << " | " << " " << b.orientation.x() << " "
+       << b.orientation.y() << " " << b.orientation.z() << ")"
+       << ", extents: (" << b.extents(0) << " " << b.extents(1) << " " << b.extents(2) << ")"
+       << ", " << static_cast<const Shape&>(b)
+       << "]";
+    return os;
+}
 
+BoxPtr shapeToBox(ShapePtr shapePtr)
+{
+    if (shapePtr->type() == ShapeType::BOX)
+    {
+        return std::static_pointer_cast<Box>(shapePtr);
+    }
+    else
+    {
+        throw std::invalid_argument("Given ShapePtr is not a box");
+    }
+}
+
+}

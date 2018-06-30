@@ -25,6 +25,16 @@ namespace semrel
         BOX, CYLINDER, SPHERE, TRIMESH
     };
 
+    struct LineIntersectionResult
+    {
+        /// True if an intersection has been found, false otherwise.
+        bool found;
+        /// The intersection line parameter if found.
+        float parameter;
+        /// The intersection point if found.
+        Eigen::Vector3f point;
+    };
+
     
     /**
      * @brief A geometric shape in 3D space.
@@ -92,6 +102,17 @@ namespace semrel
         friend std::ostream& operator<<(std::ostream& os, const Shape& s);
         /// Returns a human readable string representation of this Shape.
         virtual std::string str() const;
+
+        /**
+         * @brief Computes the intersection between this shape and a line or ray.
+         *
+         * This method computes the point of intersection between a parametrized line and a
+         * shape object which is closest to the line's origin.
+         * If asRay is true (default), only intersections in the positive direction of the
+         * line are considered. If asRay is false, the point of intersection with the smallest
+         * absolute distance to the line's origin is kept.
+         */
+        virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay = true) const = 0;
 
         
     private:

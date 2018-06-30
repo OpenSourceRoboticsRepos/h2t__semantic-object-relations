@@ -2,7 +2,8 @@
 
 #include "Shape.h"
 
-namespace semrel {
+namespace semrel
+{
 
     /**
      * @brief A shape represented by a triangle mesh.
@@ -12,6 +13,7 @@ namespace semrel {
      */
     class MeshShape : public Shape
     {
+        friend std::ostream& operator<<(std::ostream& os, const MeshShape& m);
     public:
         
         /// Initialize with zero position and orientation and empty mesh, with optional ID.
@@ -25,22 +27,23 @@ namespace semrel {
                   const TriMesh& mesh);
         
         
-        virtual Eigen::Vector3f getPosition() const override;
-        virtual void setPosition(const Eigen::Vector3f& position) override;
+        Eigen::Vector3f getPosition() const override;
+        void setPosition(const Eigen::Vector3f& position) override;
         
-        virtual Eigen::Quaternionf getOrientation() const override;
-        virtual void setOrientation(const Eigen::Quaternionf& orientation) override;
+        Eigen::Quaternionf getOrientation() const override;
+        void setOrientation(const Eigen::Quaternionf& orientation) override;
 
         /// Returns a reference to the triangle mesh.
         TriMesh& mesh();
-        virtual TriMesh getTriMeshLocal() const override;
+        const TriMesh& mesh() const;
+        TriMesh getTriMeshLocal() const override;
         
-        virtual std::string name() const override;
-        virtual ShapeType type() const override;
+        std::string name() const override;
+        ShapeType type() const override;
         
-        friend std::ostream& operator<<(std::ostream& os, const MeshShape& m);
-        virtual std::string str() const override;
+        std::string str() const override;
         
+        LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
         
     private:
         

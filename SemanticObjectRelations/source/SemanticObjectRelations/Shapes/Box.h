@@ -42,11 +42,11 @@ namespace semrel
             const Eigen::Vector3f& extents);
 
 
-        virtual Eigen::Vector3f getPosition() const override;
-        virtual void setPosition(const Eigen::Vector3f& position) override;
+        Eigen::Vector3f getPosition() const override;
+        void setPosition(const Eigen::Vector3f& position) override;
 
-        virtual Eigen::Quaternionf getOrientation() const override;
-        virtual void setOrientation(const Eigen::Quaternionf& orientation) override;
+        Eigen::Quaternionf getOrientation() const override;
+        void setOrientation(const Eigen::Quaternionf& orientation) override;
 
         /// Returns the local axes as column vectors in a 3x3 matrix (or rotation matrix).
         Eigen::Matrix3f getAxes() const;
@@ -89,15 +89,16 @@ namespace semrel
          */
         std::vector<Eigen::Vector3f> getCorners() const;
 
-        virtual TriMesh getTriMeshLocal() const override;
+        TriMesh getTriMeshLocal() const override;
 
 
-        virtual std::string name() const override;
-        virtual ShapeType type() const override;
+        std::string name() const override;
+        ShapeType type() const override;
 
         friend std::ostream& operator<<(std::ostream& os, const Box& b);
-        virtual std::string str() const override;
+        std::string str() const override;
 
+        LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
 
     private:
 
@@ -113,6 +114,7 @@ namespace semrel
 
         /// The box extents along the normals, aka width, height, depth.
         Eigen::Vector3f extents = Eigen::Vector3f::Zero();
+
 
     };
 

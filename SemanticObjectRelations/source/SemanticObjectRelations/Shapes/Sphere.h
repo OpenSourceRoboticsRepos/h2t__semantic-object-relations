@@ -24,11 +24,11 @@ namespace semrel
         Sphere(ShapeID id, Eigen::Vector3f position, float radius);
 
         
-        virtual Eigen::Vector3f getPosition() const override;
-        virtual void setPosition(const Eigen::Vector3f& position) override;
+        Eigen::Vector3f getPosition() const override;
+        void setPosition(const Eigen::Vector3f& position) override;
 
-        virtual Eigen::Quaternionf getOrientation() const override;
-        virtual void setOrientation(const Eigen::Quaternionf& orientation) override;
+        Eigen::Quaternionf getOrientation() const override;
+        void setOrientation(const Eigen::Quaternionf& orientation) override;
 
         
         /// Returns the radius.
@@ -37,14 +37,15 @@ namespace semrel
         void setRadius(float radius);
 
         
-        virtual TriMesh getTriMeshLocal() const override;
+        TriMesh getTriMeshLocal() const override;
 
-        virtual std::string name() const override;
-        virtual ShapeType type() const override;
+        std::string name() const override;
+        ShapeType type() const override;
 
         friend std::ostream& operator<<(std::ostream& os, const Sphere& s);
-        virtual std::string str() const override;
+        std::string str() const override;
 
+        LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
 
     private:
         
@@ -54,7 +55,6 @@ namespace semrel
         float radius = 0;
 
         // A sphere does not have a meaningful orientation.
-
     };
 
 

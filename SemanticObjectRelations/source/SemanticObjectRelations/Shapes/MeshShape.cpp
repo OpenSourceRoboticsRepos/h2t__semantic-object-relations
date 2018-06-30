@@ -1,13 +1,13 @@
 #include "MeshShape.h"
 
-using namespace semrel;
-using namespace Eigen;
+namespace semrel
+{
 
 MeshShape::MeshShape(ShapeID id) : Shape(id)
 {
 }
 
-MeshShape::MeshShape(const Vector3f& position, Quaternionf& orientation) :
+MeshShape::MeshShape(const Eigen::Vector3f& position, Eigen::Quaternionf& orientation) :
     position(position), orientation(orientation)
 {
 }
@@ -16,32 +16,37 @@ MeshShape::MeshShape(const TriMesh& mesh) : mesh_(mesh)
 {
 }
 
-MeshShape::MeshShape(const Vector3f& position, Quaternionf& orientation, const TriMesh& mesh) :
+MeshShape::MeshShape(const Eigen::Vector3f& position, Eigen::Quaternionf& orientation, const TriMesh& mesh) :
     position(position), orientation(orientation), mesh_(mesh)
 {
 }
 
-Vector3f MeshShape::getPosition() const
+Eigen::Vector3f MeshShape::getPosition() const
 {
     return position;
 }
 
-void MeshShape::setPosition(const Vector3f& position)
+void MeshShape::setPosition(const Eigen::Vector3f& position)
 {
     this->position = position;
 }
 
-Quaternionf MeshShape::getOrientation() const
+Eigen::Quaternionf MeshShape::getOrientation() const
 {
     return orientation;
 }
 
-void MeshShape::setOrientation(const Quaternionf& orientation)
+void MeshShape::setOrientation(const Eigen::Quaternionf& orientation)
 {
     this->orientation = orientation;
 }
 
-TriMesh&MeshShape::mesh()
+TriMesh& MeshShape::mesh()
+{
+    return mesh_;
+}
+
+const TriMesh& MeshShape::mesh() const
 {
     return mesh_;
 }
@@ -68,33 +73,108 @@ std::string MeshShape::str() const
     return ss.str();
 }
 
+LineIntersectionResult MeshShape::intersectWithLine(const ParametrizedLine3f &line, bool asRay) const
+{
+    TriMesh const& mesh = this->mesh();
 
+    const Eigen::Vector3f& origin = line.origin();
+    const Eigen::Vector3f& dir = line.direction();
 
-namespace semrel {
+    bool hit = false;
 
-    std::ostream& operator<<(std::ostream& os, const MeshShape& m)
+    float tMin = std::numeric_limits<float>::max();
+
+    for (const TriMesh::Triangle& triangle : mesh.getTriangles())
     {
-        os << m.name() << " ["
-           << "pos: (" << m.position(0) << " " << m.position(1) << " " << m.position(2) << ")"
-           << ", ori: (" << m.orientation.w() << " | " << " " << m.orientation.x() << " "
-           << m.orientation.y() << " " << m.orientation.z() << ")"
-           << ", " << m.mesh_
-           << ", " << static_cast<const Shape&>(m)
-           << "]";
-        return os;
+        // from: http://fileadmin.cs.lth.se/cs/Personal/Tomas_Akenine-Moller/raytri/
+
+        const Eigen::Vector3f& v0 = mesh.getVertex(triangle.v0);
+        const Eigen::Vector3f& v1 = mesh.getVertex(triangle.v1);
+        const Eigen::Vector3f& v2 = mesh.getVertex(triangle.v2);
+
+        Eigen::Vector3f edge2 = v2 - v0;
+        Eigen::Vector3f edge1 = v1 - v0;
+
+        Eigen::Vector3f pvec = dir.cross(edge2);
+
+        float det = edge1.dot(pvec);
+
+        // if determinant is near zero, the ray lies in plane of triangle
+        if (std::abs(det) < 1e-6)
+        {
+            continue;
+        }
+
+        float detInv = 1.0 / det;
+
+        // calculate distance from v0 to origin
+        Eigen::Vector3f tvec = origin - v0;
+
+        // calculate U parameter and test bounds
+        float u = tvec.dot(pvec) * detInv;
+        if (u < 0.0 || u > 1.0)
+        {
+            continue;
+        }
+
+        // prepare to test V parameter
+        Eigen::Vector3f qvec = tvec.cross(edge1);
+
+        // calculate V parameter and test bounds
+        float v = dir.dot(qvec) * detInv;
+        if (v < 0.0 || u + v > 1.0)
+        {
+            continue;
+        }
+
+        // calculate t, ray intersects triangle
+        float t = edge2.dot(qvec) * detInv;
+
+        if (t < 0 && asRay)
+        {
+            continue;
+        }
+
+        hit = true;
+        if (std::abs(t) < std::abs(tMin))
+        {
+            tMin = t;
+        }
     }
 
-
-    MeshShapePtr shapeToMeshShape(ShapePtr shapePtr)
+    LineIntersectionResult result;
+    result.found = hit;
+    if (result.found)
     {
-        if (shapePtr->type() == ShapeType::TRIMESH)
-        {
-            return std::static_pointer_cast<MeshShape>(shapePtr);
-        }
-        else
-        {
-            throw std::invalid_argument("Given ShapePtr is not a MeshShape.");
-        }
+        result.parameter = tMin;
+        result.point = line.pointAt(tMin);
+    }
+    return result;
+}
+
+std::ostream& operator<<(std::ostream& os, const MeshShape& m)
+{
+    os << m.name() << " ["
+       << "pos: (" << m.position(0) << " " << m.position(1) << " " << m.position(2) << ")"
+       << ", ori: (" << m.orientation.w() << " | " << " " << m.orientation.x() << " "
+       << m.orientation.y() << " " << m.orientation.z() << ")"
+       << ", " << m.mesh_
+       << ", " << static_cast<const Shape&>(m)
+       << "]";
+    return os;
+}
+
+
+MeshShapePtr shapeToMeshShape(ShapePtr shapePtr)
+{
+    if (shapePtr->type() == ShapeType::TRIMESH)
+    {
+        return std::static_pointer_cast<MeshShape>(shapePtr);
+    }
+    else
+    {
+        throw std::invalid_argument("Given ShapePtr is not a MeshShape.");
     }
 }
 
+}

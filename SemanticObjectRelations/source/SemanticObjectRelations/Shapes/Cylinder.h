@@ -31,8 +31,8 @@ namespace semrel
                  float radius, float height = 0);
 
         
-        virtual Eigen::Vector3f getPosition() const override;
-        virtual void setPosition(const Eigen::Vector3f& position) override;
+        Eigen::Vector3f getPosition() const override;
+        void setPosition(const Eigen::Vector3f& position) override;
 
         /// Return the axis direction (normalized).
         Eigen::Vector3f getAxisDirection() const;
@@ -44,9 +44,9 @@ namespace semrel
 
         
         /// Returns the orientation (w.r.t. a central axis aligned with the Y-axis).
-        virtual Eigen::Quaternionf getOrientation() const override;
+        Eigen::Quaternionf getOrientation() const override;
         /// Sets the orientation (w.r.t. a central axis aligned with the Y-axis).
-        virtual void setOrientation(const Eigen::Quaternionf& orientation) override;
+        void setOrientation(const Eigen::Quaternionf& orientation) override;
 
         /// Return the central axis as parametrized line.
         ParametrizedLine3f getAxis() const;
@@ -79,14 +79,15 @@ namespace semrel
         Hyperplane3f getBottomPlane() const;
 
         
-        virtual TriMesh getTriMeshLocal() const override;
+        TriMesh getTriMeshLocal() const override;
 
-        virtual std::string name() const override;
-        virtual ShapeType type() const override;
+        std::string name() const override;
+        ShapeType type() const override;
 
         friend std::ostream& operator<<(std::ostream& os, const Cylinder& cyl);
-        virtual std::string str() const override;
+        std::string str() const override;
 
+        LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
 
     private:
 
@@ -98,7 +99,6 @@ namespace semrel
         float radius = 0;
         /// The height (distance from top to bottom).
         float height = 0;
-
     };
 
 

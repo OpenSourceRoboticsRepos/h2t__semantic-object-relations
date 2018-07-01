@@ -172,11 +172,6 @@ std::string Sphere::name() const
     return "Sphere";
 }
 
-ShapeType Sphere::type() const
-{
-    return ShapeType::SPHERE;
-}
-
 std::string Sphere::str() const
 {
     std::stringstream ss;

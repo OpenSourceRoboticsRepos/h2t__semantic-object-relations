@@ -93,7 +93,6 @@ public:
 
 
     std::string name() const override;
-    ShapeType type() const override;
 
     friend std::ostream& operator<<(std::ostream& os, const Box& b);
     std::string str() const override;

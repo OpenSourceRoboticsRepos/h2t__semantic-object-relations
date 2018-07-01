@@ -61,11 +61,6 @@ std::string MeshShape::name() const
     return "TriMesh";
 }
 
-ShapeType MeshShape::type() const
-{
-    return ShapeType::TRIMESH;
-}
-
 std::string MeshShape::str() const
 {
     std::stringstream ss;

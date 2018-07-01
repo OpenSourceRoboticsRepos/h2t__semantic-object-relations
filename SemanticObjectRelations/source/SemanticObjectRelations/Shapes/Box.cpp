@@ -153,11 +153,6 @@ std::string Box::name() const
     return "Box";
 }
 
-ShapeType Box::type() const
-{
-    return ShapeType::BOX;
-}
-
 Eigen::Quaternionf Box::orientationFromAxes(const Eigen::Matrix3f& axes)
 {
     // axes is a rotation matrix describing the same rotation as orientation

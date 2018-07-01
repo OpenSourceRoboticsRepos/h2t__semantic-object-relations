@@ -9,23 +9,26 @@ BulletRigidBody::BulletRigidBody()
 
 BulletRigidBody::BulletRigidBody(const Shape& shape, float margin)
 {
-    switch (shape.type())
+    // @Cleanup: This is not extensible. Should we just use the TriMesh for every object?
+    if (auto* box = dynamic_cast<const Box*>(&shape))
     {
-    case ShapeType::BOX:
-        initShape(dynamic_cast<const Box&>(shape), margin);
-        break;
-    case ShapeType::CYLINDER:
-        initShape(dynamic_cast<const Cylinder&>(shape), margin);
-        break;
-    case ShapeType::SPHERE:
-        initShape(dynamic_cast<const Sphere&>(shape), margin);
-        break;
-    case ShapeType::TRIMESH:
-        initShape(dynamic_cast<const MeshShape&>(shape), margin);
-        break;
-    default:
-        // ignore everything else
-        break;
+        initShape(*box, margin);
+    }
+    else if (auto* cylinder = dynamic_cast<const Cylinder*>(&shape))
+    {
+        initShape(*cylinder, margin);
+    }
+    else if (auto* sphere = dynamic_cast<const Sphere*>(&shape))
+    {
+        initShape(*sphere, margin);
+    }
+    else if (auto* mesh = dynamic_cast<const MeshShape*>(&shape))
+    {
+        initShape(*mesh, margin);
+    }
+    else
+    {
+        throw std::runtime_error("Unhandled shape type: " + shape.str());
     }
 }
 

@@ -39,7 +39,6 @@ public:
     TriMesh getTriMeshLocal() const override;
 
     std::string name() const override;
-    ShapeType type() const override;
 
     std::string str() const override;
 

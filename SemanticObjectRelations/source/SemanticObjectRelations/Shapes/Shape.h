@@ -19,13 +19,6 @@ BOOST_STRONG_TYPEDEF(long, ShapeID)
 
 std::ostream& operator <<(std::ostream& os, const ShapeID& id);
 
-
-/// Possible shape types.
-enum class ShapeType
-{
-    BOX, CYLINDER, SPHERE, TRIMESH
-};
-
 struct LineIntersectionResult
 {
     /// True if an intersection has been found, false otherwise.
@@ -89,8 +82,6 @@ public:
     /// Return the name of the shape type.
     virtual std::string name() const;
 
-    /// Return the shape's type.
-    virtual ShapeType type() const = 0;
 
     /**
      * @brief Returns a short string "[type]_[id]"
@@ -115,12 +106,9 @@ public:
      */
     virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay = true) const = 0;
 
-
 private:
-
     /// The shape's ID.
     ShapeID id {0};
-
 };
 
 typedef std::vector<std::unique_ptr<Shape>> ShapeList;

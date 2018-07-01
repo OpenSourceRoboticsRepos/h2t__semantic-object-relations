@@ -220,11 +220,6 @@ std::string Cylinder::name() const
     return "Cylinder";
 }
 
-ShapeType Cylinder::type() const
-{
-    return ShapeType::CYLINDER;
-}
-
 std::string Cylinder::str() const
 {
     std::stringstream ss;

@@ -13,7 +13,7 @@ public:
     ContactDetectionVisualizerInterface() {}
 
     // Contact detection
-    virtual void drawShapeMargin(const ShapePtr& shape, float margin) {}
+    virtual void drawShapeMargin(const Shape& shape, float margin) {}
     virtual void drawContactPoints(const ContactPointList& contactPointList) {}
 
 };

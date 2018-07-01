@@ -54,7 +54,7 @@ public:
 
 
     /// Perform uncertainty detection, potentially adding edges to support graph.
-    SupportGraph performUncertaintyDetection(const SupportGraph& supportGraph);
+    SupportGraph performUncertaintyDetection(const SupportGraph& supportGraph) const;
 
 
     // PARAMS
@@ -92,14 +92,13 @@ public:
 private:
 
     /// Computes the support area ratio of
-    void computeSupportAreaRatio(SupportGraph::Vertex vertex, SupportGraph& supportGraph);
-
-
-    /// Used to compute the support polygons.
-    SupportPolygon supportPolygon;
+    void computeSupportAreaRatio(SupportGraph::Vertex vertex, SupportGraph& supportGraph) const;
 
     bool floorAware = false;
     std::size_t floorID = 0;
+
+    /// Unit vector pointing into the gravity direction.
+    Eigen::Vector3f gravityDirection;
 
     /// Minimal support area ratio ratio of an object to consider it safe.
     float supportAreaRatioMin;

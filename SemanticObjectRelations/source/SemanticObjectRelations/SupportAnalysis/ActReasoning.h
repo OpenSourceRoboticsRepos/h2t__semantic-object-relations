@@ -37,8 +37,8 @@ public:
                  float vertSepPlaneAngleMax = 10.0);
 
     /// Determine act relation between the given objects.
-    Result decideAct(const ShapePtr& objectA, const ShapePtr& objectB,
-                     const ContactPointList& contactPoints);
+    Result decideAct(const Shape& objectA, const Shape& objectB,
+                     const ContactPointList& contactPoints) const;
 
 
     /// Set the vector of gravity (down).

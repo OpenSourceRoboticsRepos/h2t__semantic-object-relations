@@ -32,11 +32,11 @@ public:
 
     // SHAPES AND TEXT
 
-    virtual void drawBox(const BoxPtr& box, DrawColor color = DrawColor(0., 0., 0.8, 0.5)) {}
-    virtual void drawCylinder(const CylinderPtr& cylinder, DrawColor color = DrawColor(0., 0.8, 0., 0.5)) {}
-    virtual void drawSphere(const SpherePtr& sphere, DrawColor color = DrawColor(0.8, 0., 0., 0.5)) {}
-    virtual void drawMesh(const MeshShapePtr& meshShape, DrawColor color = DrawColor(0.8, 0., 0., 0.5)) {}
-    virtual void drawID(const ShapePtr& shape) {}
+    virtual void drawBox(const Box& box, DrawColor color = DrawColor(0., 0., 0.8, 0.5)) {}
+    virtual void drawCylinder(const Cylinder& cylinder, DrawColor color = DrawColor(0., 0.8, 0., 0.5)) {}
+    virtual void drawSphere(const Sphere& sphere, DrawColor color = DrawColor(0.8, 0., 0., 0.5)) {}
+    virtual void drawMesh(const MeshShape& meshShape, DrawColor color = DrawColor(0.8, 0., 0., 0.5)) {}
+    virtual void drawID(const Shape& shape) {}
     virtual void drawText(const std::string& visuName, const std::string& text, const Eigen::Vector3f& at, int size = 20) {}
 
 

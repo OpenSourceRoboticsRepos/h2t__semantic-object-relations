@@ -14,10 +14,8 @@ ActReasoning::ActReasoning(const Eigen::Vector3f& gravity,
     setGravityVector(gravity);
 }
 
-ActReasoning::Result ActReasoning::decideAct(
-        const ShapePtr& objectA,
-        const ShapePtr& objectB,
-        const ContactPointList& contactPoints)
+ActReasoning::Result ActReasoning::decideAct(const Shape &objectA, const Shape &objectB,
+        const ContactPointList& contactPoints) const
 {
     // construct separating plane
     Hyperplane3f sepPlane = constructSeparatingPlane(contactPoints);
@@ -31,10 +29,10 @@ ActReasoning::Result ActReasoning::decideAct(
         upDotNormal *= -1;
     }
 
-    std::size_t visuID = objectA->getID() + (objectB->getID() << 16);
+    std::size_t visuID = objectA.getID() + (objectB.getID() << 16);
     SupportAnalysis::visu().drawPlane(sepPlane, getCentroid(contactPoints),
-                                      visuID - (visuID) % 3 + 2, 150.,
-                                      50. /* 0 to disable normals */);
+                                      visuID - (visuID) % 3 + 2, // @Cleanup: What is that calculation for?
+                                      150., 50. /* 0 to disable normals */);
 
     // check for vertical plane <=> normal is horizontal <=> perpendicular to up
 
@@ -54,8 +52,8 @@ ActReasoning::Result ActReasoning::decideAct(
 
 
     // decide whether A or B is up
-    float signedDistA = sepPlane.signedDistance(objectA->getPosition());
-    float signedDistB = sepPlane.signedDistance(objectB->getPosition());
+    float signedDistA = sepPlane.signedDistance(objectA.getPosition());
+    float signedDistB = sepPlane.signedDistance(objectB.getPosition());
     if (signedDistA > 0 && signedDistB < 0)
     {
         return A_ACTS;

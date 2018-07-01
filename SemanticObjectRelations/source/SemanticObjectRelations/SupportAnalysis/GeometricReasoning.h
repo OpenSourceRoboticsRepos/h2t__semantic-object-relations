@@ -27,7 +27,7 @@ public:
 
 
     /// Compute contacts and act relation.
-    SupportGraph performGeometricReasoning(const ShapeSet& objects);
+    SupportGraph performGeometricReasoning(const ShapeSet& objects) const;
 
 
     /// Set whether or not to add edges for vertical separating planes.
@@ -45,7 +45,7 @@ private:
 
     /// Build the act graph from the contact graph.
     SupportGraph buildActGraph(const semrel::ContactGraph& contactGraph,
-                               const ShapeSet& objects);
+                               const ShapeSet& objects) const;
 
     /// The contact detection.
     ContactDetection contactDetection;

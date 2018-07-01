@@ -36,7 +36,7 @@ public:
 
 
     /// Extract the support relation of the given shapes and return it as support graph.
-    SupportGraph performSupportAnalysis(const ShapeSet& objects);
+    SupportGraph performSupportAnalysis(const ShapeSet& objects) const;
 
 
     // PARAMETERS
@@ -69,7 +69,7 @@ private:
 
 
     /// Build the support graph from act graph.
-    SupportGraph buildSupportGraph(const SupportGraph& act);
+    SupportGraph buildSupportGraph(const SupportGraph& act) const;
 
     /// The geometric reasoning.
     GeometricReasoning geometricReasoning;

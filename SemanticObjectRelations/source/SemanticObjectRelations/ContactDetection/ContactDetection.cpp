@@ -22,43 +22,43 @@ ContactDetection::ContactDetection(float margin) : margin(margin)
 {
 }
 
-ContactGraph ContactDetection::computeContacts(const ShapeSet& objects)
+ContactGraph ContactDetection::computeContacts(const ShapeSet& objects) const
 {
     visu().clearLayer();
     SR_LOG_INFO << "Finding contacts of " << objects;
 
     SR_LOG_VERBOSE << "Preparing world and rigid bodies";
-    world.reset();
-    rigidBodies.clear();
+    BulletWorld world;
 
-    buildRigidBodies(objects);
+    auto rigidBodies = buildRigidBodies(objects);
 
     SR_LOG_VERBOSE << "Running contact tests...";
-    ContactPointList contactPoints = runContactTests(objects);
+    ContactPointList contactPoints = runContactTests(rigidBodies, world);
     visu().drawContactPoints(contactPoints);
 
     SR_LOG_VERBOSE << "Building contact graph ...";
     ContactGraph graph = buildContactGraph(contactPoints, objects);
 
     SR_LOG_VERBOSE << "Contact graph: " << graph.str();
-    
-    world.clear();
-    rigidBodies.clear(); // free all rigid bodies
+
     return graph;
 }
 
 
-void ContactDetection::buildRigidBodies(const ShapeSet& objects)
+std::vector<BulletRigidBody> ContactDetection::buildRigidBodies(const ShapeSet& objects) const
 {
+    std::vector<BulletRigidBody> rigidBodies;
     rigidBodies.reserve(objects.size());
     
-    for (const ShapePtr& object : objects)
+    for (const auto& object : objects)
     {
         SR_LOG_VERBOSE << "... " << object->str();
 
         rigidBodies.emplace_back(*object, margin);
-        visu().drawShapeMargin(object, margin);
+        visu().drawShapeMargin(*object, margin);
     }
+
+    return rigidBodies;
 }
 
 Eigen::Vector3f bullet2Eigen(const btVector3& v)
@@ -117,7 +117,7 @@ public:
 };
 
 
-ContactPointList ContactDetection::runContactTests(const ShapeSet& objects)
+ContactPointList ContactDetection::runContactTests(std::vector<BulletRigidBody>& rigidBodies, BulletWorld& world) const
 {
     ContactPointList contactList;
     ContactTestCallback callback(contactList);
@@ -146,9 +146,7 @@ ContactPointList ContactDetection::runContactTests(const ShapeSet& objects)
     return contactList;
 }
 
-ContactGraph ContactDetection::buildContactGraph(
-        ContactPointList& contactPoints,
-        const ShapeSet& objects)
+ContactGraph ContactDetection::buildContactGraph(ContactPointList& contactPoints, const ShapeSet& objects) const
 {
     SR_LOG_DEBUG << "Making graph for objects " << objects << " (" << objects.size() << " vertices)";
     ContactGraph graph(objects);

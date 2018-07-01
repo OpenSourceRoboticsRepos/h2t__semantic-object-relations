@@ -27,7 +27,7 @@ SupportAnalysis::SupportAnalysis(bool enableUncertaintyDetection) :
 }
 
 
-SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeSet& objects)
+SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeSet& objects) const
 {
     SupportGraph actGraph = geometricReasoning.performGeometricReasoning(objects);
 
@@ -38,11 +38,10 @@ SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeSet& objects)
         supportGraph = uncertaintyDetection.performUncertaintyDetection(supportGraph);
     }
 
-    return supportGraph;
-    
+    return supportGraph;  
 }
 
-SupportGraph SupportAnalysis::buildSupportGraph(const SupportGraph& act)
+SupportGraph SupportAnalysis::buildSupportGraph(const SupportGraph& act) const
 {
     RelationGraphBoost<SupportVertex, SupportEdge> suppBoost;
     boost::transpose_graph(act.asBoost(), suppBoost);

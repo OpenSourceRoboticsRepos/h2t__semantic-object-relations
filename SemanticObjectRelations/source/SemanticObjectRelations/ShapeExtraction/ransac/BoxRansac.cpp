@@ -191,14 +191,14 @@ BoxPtr BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, 
 
     BoxPtr model = boxFitter.computeBox(visiblePlanes, planeInliers);
 
-    visu().drawBox(model);
+    visu().drawBox(*model);
     visu().shortSleep();
 
     visu().clearLayer();
     visu().shortSleep();
 
     visu().drawPointCloud(points);
-    visu().drawBox(model);
+    visu().drawBox(*model);
     visu().longSleep();
 
     return model;

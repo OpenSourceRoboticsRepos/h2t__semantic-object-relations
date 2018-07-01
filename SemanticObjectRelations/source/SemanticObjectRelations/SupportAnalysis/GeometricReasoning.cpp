@@ -12,7 +12,7 @@ GeometricReasoning::GeometricReasoning(float verticalSeparatingPlaneAssumeSuppor
 {
 }
 
-SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeSet& objects)
+SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeSet& objects) const
 {
     SR_LOG_VERBOSE << "Computing contacts";
     ContactGraph contactGraph = contactDetection.computeContacts(objects);
@@ -27,7 +27,7 @@ SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeSet& objec
 
 
 SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
-                                               const ShapeSet& objects)
+                                               const ShapeSet& objects) const
 {
     SR_LOG_DEBUG << "Making support graph for objects " << objects
                  << " (" << objects.size() << " vertices)";
@@ -56,7 +56,7 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
 
         // decide act relation
         ActReasoning::Result actResult =
-                actReasoning.decideAct(objA, objB, contactPoints);
+                actReasoning.decideAct(*objA, *objB, contactPoints);
 
         switch (actResult)
         {

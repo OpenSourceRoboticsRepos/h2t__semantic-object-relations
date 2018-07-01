@@ -3,27 +3,8 @@
 namespace semrel
 {
 
-BulletWorld::BulletWorld(bool init)
+BulletWorld::BulletWorld()
 {
-    if (init)
-    {
-        reset();
-    }
-}
-
-void BulletWorld::clear()
-{
-    // reverse order of allocation
-    world.reset(nullptr);
-    solver.reset(nullptr);
-    dispatcher.reset(nullptr);
-    collisionConfiguration.reset(nullptr);
-    pairCache.reset(nullptr);
-}
-
-void BulletWorld::reset()
-{
-    clear();
     pairCache.reset(new btDbvtBroadphase());
     collisionConfiguration.reset(new btDefaultCollisionConfiguration());
     dispatcher.reset(new btCollisionDispatcher(collisionConfiguration.get()));

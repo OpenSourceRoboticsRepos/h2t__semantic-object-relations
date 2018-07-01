@@ -24,11 +24,11 @@ public:
 
 
 /**
-     * @brief A set of Shapes.
-     *
-     * Shapes are identified by their ID (irrelevant of shape type).
-     * Prohibits `nullptr`.
-     */
+ * @brief A set of Shapes.
+ *
+ * Shapes are identified by their ID (irrelevant of shape type).
+ * Prohibits `nullptr`.
+ */
 class ShapeSet : public std::set<ShapePtr, LessShapeID>
 {
 private:

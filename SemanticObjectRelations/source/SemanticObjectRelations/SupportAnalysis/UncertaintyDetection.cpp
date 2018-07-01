@@ -9,14 +9,13 @@ namespace semrel
 
 namespace bg = boost::geometry;
 
-UncertaintyDetection::UncertaintyDetection(
-        const Eigen::Vector3f& gravity, float supportAreaRatioMin) :
-    supportPolygon(gravity), supportAreaRatioMin(supportAreaRatioMin)
+UncertaintyDetection::UncertaintyDetection(const Eigen::Vector3f& gravity, float supportAreaRatioMin)
+    : gravityDirection(gravity), supportAreaRatioMin(supportAreaRatioMin)
 {
 }
 
 SupportGraph UncertaintyDetection::performUncertaintyDetection(
-        const SupportGraph& supportGraph)
+        const SupportGraph& supportGraph) const
 {
     SupportGraph resultGraph = supportGraph;
     
@@ -44,10 +43,11 @@ SupportGraph UncertaintyDetection::performUncertaintyDetection(
 
 
 void UncertaintyDetection::computeSupportAreaRatio(
-        SupportGraph::Vertex vertex, SupportGraph& supportGraph)
+        SupportGraph::Vertex vertex, SupportGraph& supportGraph) const
 {
+    SupportPolygon supportPolygon(gravityDirection);
+
     supportPolygon.setObjectsFromSupportGraph(vertex, supportGraph);
-    
     supportPolygon.compute();
     
     Polygon2D objectProjection = supportPolygon.getSupportedObjectProjection();
@@ -74,7 +74,7 @@ void UncertaintyDetection::computeSupportAreaRatio(
 
 void UncertaintyDetection::setGravityVector(const Eigen::Vector3f& gravity)
 {
-    supportPolygon.initGeometry(gravity);
+    this->gravityDirection = gravity;
 }
 
 void UncertaintyDetection::setSupportAreaRatioMin(float supportAreaRatioMin)

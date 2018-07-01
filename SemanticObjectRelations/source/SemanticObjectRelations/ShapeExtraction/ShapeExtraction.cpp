@@ -69,11 +69,9 @@ ShapeExtractionResult ShapeExtraction::extract(
             CylinderRansac cylinderRansac = protoCylinderRansac;
             SphereRansac sphereRansac = protoSphereRansac;
             
-            RansacResult result1 = boxRansac.fitShape(*segment);
-            RansacResult result2 = cylinderRansac.fitShape(*segment);
-            RansacResult result3 = sphereRansac.fitShape(*segment);
-            
-            return std::make_tuple(result1, result2, result3);
+            return std::make_tuple(boxRansac.fitShape(*segment),
+                                   cylinderRansac.fitShape(*segment),
+                                   sphereRansac.fitShape(*segment));
         });
     }
     
@@ -98,13 +96,13 @@ ShapeExtractionResult ShapeExtraction::extract(
         
         // get shape of smallest error
         RansacResult finalResult;
-        finalResult.error = std::numeric_limits<float>::max();
+        finalResult.info.error = std::numeric_limits<float>::max();
         
         auto keepBestResult = [&](RansacResult& result)
         {
-            if (result.shape && result.error < finalResult.error)
+            if (result.shape && result.info.error < finalResult.info.error)
             {
-                finalResult = result;
+                finalResult = std::move(result);
             }
         };
         
@@ -112,35 +110,34 @@ ShapeExtractionResult ShapeExtraction::extract(
         keepBestResult(std::get<1>(ransacResults));
         keepBestResult(std::get<2>(ransacResults));
         
-        if (finalResult.error >= modelErrorThreshold)
+        if (finalResult.info.error >= modelErrorThreshold)
         {
             // "no shape found"
             finalResult.shape = nullptr;
         }
+
+        SR_LOG_VERBOSE << "Segment " << label << ": error: " << finalResult.info.error << ", shape: "
+                       << (finalResult.shape ? finalResult.shape->str() : "--");
         
         if (finalResult.shape)
         {
             finalResult.shape->setID(ShapeID(label));
+            result.objects.push_back(std::move(finalResult.shape));
         }
-        
-        // store result
-        result.extractedShapes[label] = finalResult;
-        
-        SR_LOG_VERBOSE << "Segment " << label << ": error: " << finalResult.error << ", shape: "
-                       << (finalResult.shape ? finalResult.shape->str() : "--");
+
+        result.extractionInfo.emplace(label, finalResult.info);
     }
     
     SR_LOG_INFO << "=== SHAPE EXTRACTION FINISHED ===";
     
     SR_LOG_VERBOSE << "Extracted shapes:";
-    for (auto segmentResults : result.extractedShapes)
+    for (const auto& segmentResults : result.extractionInfo)
     {
         uint32_t label = segmentResults.first;
-        RansacResult& result = segmentResults.second;
+        const RansacResultInfo& info = segmentResults.second;
         SR_LOG_VERBOSE << "Segment " << label << ": \n"
-                       << "| error: " << result.error << "\n"
-                       << "| cover: " << result.coverage << "\n"
-                       << "| shape: " << (result.shape ? result.shape->str() : "--");
+                       << "| error: " << info.error << "\n"
+                       << "| cover: " << info.coverage << "\n";
     }
     
     return result;
@@ -212,23 +209,6 @@ void ShapeExtraction::setSphereExtractionEnabled(bool enabled)
 void ShapeExtraction::setConcurrencyEnabled(bool enabled)
 {
     enabledConcurrency = enabled;
-}
-
-ShapeSet ShapeExtractionResult::getShapeSet() const
-{
-    ShapeSet shapeSet;
-    for (auto entry : extractedShapes)
-    {
-        uint32_t label = entry.first;
-        ShapePtr shape = entry.second.shape;
-        if (shape)
-        {
-            // ensure that the shapes are labeled correctly
-            shape->setID(ShapeID(label));
-            shapeSet.insert(shape);
-        }
-    }
-    return shapeSet;
 }
 
 }

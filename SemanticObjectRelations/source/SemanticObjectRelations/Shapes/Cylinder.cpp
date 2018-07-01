@@ -308,16 +308,4 @@ std::ostream& operator<<(std::ostream& os, const Cylinder& c)
     return os;
 }
 
-CylinderPtr shapeToCylinder(ShapePtr shapePtr)
-{
-    if (shapePtr->type() == ShapeType::CYLINDER)
-    {
-        return std::static_pointer_cast<Cylinder>(shapePtr);
-    }
-    else
-    {
-        throw std::invalid_argument("Given ShapePtr is not a cylinder");
-    }
-}
-
 }

@@ -29,7 +29,7 @@ BOOST_AUTO_TEST_CASE(TestRelationGraphConstructors)
     BOOST_CHECK_EQUAL(graph.numEdges(), 0);
     
     
-    ShapeSet shapeSet = ShapeSetFactory::makeShapeSet(5);
+    ShapeList shapeSet(test::makeShapeList(5));
     
     graph = RelationGraph<>(shapeSet);
     BOOST_CHECK_EQUAL(graph.numVertices(), 5);
@@ -44,7 +44,7 @@ BOOST_AUTO_TEST_CASE(TestRelationGraphNodeP)
     using Edge = GraphVA::Edge;
     
     
-    ShapeSet shapeSet = ShapeSetFactory::makeShapeSet(5);
+    ShapeList shapeSet(test::makeShapeList(5));
     
     GraphVA graph(shapeSet);
     
@@ -97,14 +97,17 @@ BOOST_AUTO_TEST_CASE(TestAttributeAccess)
 {
     using Graph = RelationGraph<ShapeVertex, EA>;
     
-    BoxPtr box1 = std::make_shared<Box>(ShapeID(3));
-    BoxPtr box2 = std::make_shared<Box>(ShapeID(1));
-    ShapeSet shapeSet = { box1, box2 };
+    Shape* box1 = new Box(ShapeID(3));
+    Shape* box2 = new Box(ShapeID(1));
+    ShapeList shapeSet;
+    shapeSet.emplace_back(box1);
+    shapeSet.emplace_back(box2);
+
     
     Graph graph(shapeSet);
     
-    Graph::Vertex v1 = graph.vertex(box1);
-    Graph::Vertex v2 = graph.vertex(box2);
+    Graph::Vertex v1 = graph.vertex(box1->getID());
+    Graph::Vertex v2 = graph.vertex(box2->getID());
     ShapeID id1 = box1->getID();
     ShapeID id2 = box2->getID();
     
@@ -126,16 +129,16 @@ BOOST_AUTO_TEST_CASE(TestAttributeAccess)
     std::cout << graph << std::endl;
             
     // check object
-    BOOST_CHECK_EQUAL(graph.object(v1), box1);
-    BOOST_CHECK_EQUAL(graph.object(v2), box2);
+    BOOST_CHECK_EQUAL(&graph.object(v1), box1);
+    BOOST_CHECK_EQUAL(&graph.object(v2), box2);
     
     // check object
-    BOOST_CHECK_EQUAL(graph.object(id1), box1);
-    BOOST_CHECK_EQUAL(graph.object(id2), box2);
+    BOOST_CHECK_EQUAL(&graph.object(id1), box1);
+    BOOST_CHECK_EQUAL(&graph.object(id2), box2);
     
     // check object
-    BOOST_CHECK_EQUAL(graph.object(box1->getID()), box1);
-    BOOST_CHECK_EQUAL(graph.object(box2->getID()), box2);
+    BOOST_CHECK_EQUAL(&graph.object(box1->getID()), box1);
+    BOOST_CHECK_EQUAL(&graph.object(box2->getID()), box2);
     
     
     // check vertex-based attrib

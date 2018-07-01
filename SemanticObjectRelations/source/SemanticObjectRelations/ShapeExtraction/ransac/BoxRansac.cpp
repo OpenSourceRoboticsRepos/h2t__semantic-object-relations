@@ -38,7 +38,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
     visu().drawPointCloud(points);
 
     
-    ShapePtr bestModel = nullptr;
+    boost::optional<Box> bestModel;
     Evaluation bestEval = {std::numeric_limits<float>::max(), 0};
     
     int numSuccessiveTrivialFails = 0;
@@ -55,7 +55,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
         visu().shortSleep();
 
         bool trivialFail = false;
-        ShapePtr candidate = runIteration(mss, i, trivialFail);
+        boost::optional<Box> candidate = runIteration(mss, i, trivialFail);
 
         // only count trivial fails if they happened n times in a row
         if (trivialFail)
@@ -75,35 +75,35 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
         }
         
         // non-trivial fail
-        if (candidate == nullptr)
+        if (candidate)
         {
-            continue;
-        }
-        
-        // compute error
-        Evaluation eval = evaluate(*candidate);
+            // compute error
+            Evaluation eval = evaluate(*candidate);
 
-        SR_LOG_VERBOSE << "[" << i << "] Found model with error: " << eval.error
-                    << " (current best: " << bestEval.error << ")";
+            SR_LOG_VERBOSE << "[" << i << "] Found model with error: " << eval.error
+                        << " (current best: " << bestEval.error << ")";
 
-        if (eval.error < bestEval.error)
-        {
-            bestModel = candidate;
-            bestEval.error = eval.error;
+            if (eval.error < bestEval.error)
+            {
+                bestModel = candidate;
+                bestEval.error = eval.error;
+            }
         }
     }
-    
-    RansacResult result = bestModel 
-            ? RansacResult(bestModel, bestEval.error, bestEval.coverage) 
-            : RansacResult();
-    
+        
     SR_LOG_VERBOSE << "== BOX RANSAC COMPLETE "
                 << "(error: " << bestEval.error
                 << " | good models: " << goodModels
                 << " | trivial fails: " << trivialFails
                 << ") ==";
     
-    return result;
+    RansacResult result;
+    if (bestModel)
+    {
+        result.shape.reset(new Box(*bestModel));
+        result.info = {bestEval.error, bestEval.coverage};
+    }
+    return std::move(result);
 }
 
 void BoxRansac::setMinInlierRate(float minInlierRate)
@@ -111,8 +111,10 @@ void BoxRansac::setMinInlierRate(float minInlierRate)
     this->minInlierRate = minInlierRate;
 }
 
-BoxPtr BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, bool& trivialFail)
+boost::optional<Box> BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, bool& trivialFail)
 {
+    boost::optional<Box> result;
+
     int it = iteration + 1;
     
     SR_LOG_DEBUG << "[" << it << "] -- Iteration #" << it << " --";
@@ -126,7 +128,7 @@ BoxPtr BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, 
     {
         // bad MSS
         trivialFail = true;
-        return nullptr;
+        return result;
     }
 
     visu().drawAxes(boxAxes, mss[0]);
@@ -177,7 +179,7 @@ BoxPtr BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, 
         trivialFails++;
         visu().shortSleep();
         trivialFail = true;
-        return nullptr;
+        return result;
     }
 
     // good planes found
@@ -189,19 +191,19 @@ BoxPtr BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, 
 
     SR_LOG_DEBUG << "[" << it << "] Found good planes. Computing box ...";
 
-    BoxPtr model = boxFitter.computeBox(visiblePlanes, planeInliers);
+    result = boxFitter.computeBox(visiblePlanes, planeInliers);
 
-    visu().drawBox(*model);
+    visu().drawBox(*result);
     visu().shortSleep();
 
     visu().clearLayer();
     visu().shortSleep();
 
     visu().drawPointCloud(points);
-    visu().drawBox(*model);
+    visu().drawBox(*result);
     visu().longSleep();
 
-    return model;
+    return result;
 }
 
 std::string BoxRansac::shapeName() const

@@ -1,14 +1,15 @@
 #include "ShapeSetFactory.h"
 
-using namespace semrel;
+#include <random>
 
-ShapeSetFactory::ShapeSetFactory()
+namespace semrel
 {
-}
+namespace test
+{
 
-ShapeSet ShapeSetFactory::makeShapeSet(std::size_t num, long maxID)
+ShapeList makeShapeList(std::size_t num, long maxID)
 {
-    ShapeSet shapeSet;
+    ShapeList objects;
     
     std::random_device r;
     
@@ -17,30 +18,38 @@ ShapeSet ShapeSetFactory::makeShapeSet(std::size_t num, long maxID)
     std::uniform_int_distribution<long> distID(0, maxID);
     std::uniform_int_distribution<int> distType(0, 3);
     
-    while (shapeSet.size() < num)
+    for (std::size_t i = 0; i < num; ++i)
     {
-        ShapePtr shape = nullptr;
+        std::unique_ptr<Shape> shape = nullptr;
 
         ShapeID id = ShapeID(distID(eng));
+        if (containsShapeID(objects, id))
+        {
+            continue;
+        }
+
         int type = distType(eng);
-        
         switch(type)
         {
             case 0:
-                shape = std::make_shared<Box>(id);
+                shape.reset(new Box(id));
                 break;
             case 1:
-                shape = std::make_shared<Cylinder>(id);
+                shape.reset(new Cylinder(id));
                 break;
             case 2:
-                shape = std::make_shared<Sphere>(id);
+                shape.reset(new Sphere(id));
                 break;
             case 3:
-                shape = std::make_shared<MeshShape>(id);
+                shape.reset(new MeshShape(id));
                 break;
         }
-        shapeSet.insert(shape);
+
+        objects.push_back(std::move(shape));
     }
     
-    return shapeSet;
+    return objects;
+}
+
+}
 }

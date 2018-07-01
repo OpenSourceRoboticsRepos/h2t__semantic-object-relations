@@ -61,7 +61,7 @@ RansacResult RansacPCL::fitShape(const pcl::PointCloud<semrel::PointL>& pointClo
     Eigen::VectorXf coefficients(model->getModelSize());
     ransac.getModelCoefficients(coefficients);
 
-    ShapePtr shape = makeShape(coefficients, inlierIndices);
+    std::unique_ptr<Shape> shape = makeShape(coefficients, inlierIndices);
 
     
     SR_LOG_DEBUG << "Evaluating model ...";
@@ -71,7 +71,7 @@ RansacResult RansacPCL::fitShape(const pcl::PointCloud<semrel::PointL>& pointClo
     SR_LOG_VERBOSE << "== PCL " << shapeName() << " RANSAC COMPLETE ("
                    << "error: " << eval.error << ") ==";
     
-    return RansacResult(shape, eval.error, eval.coverage);
+    return RansacResult(std::move(shape), eval.error, eval.coverage);
 }
 
 }

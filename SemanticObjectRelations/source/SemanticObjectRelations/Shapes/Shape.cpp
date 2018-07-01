@@ -3,15 +3,7 @@
 namespace semrel
 {
 
-Shape::Shape() 
-{
-}
-
 Shape::Shape(ShapeID id) : id(id)
-{
-}
-
-Shape::~Shape()
 {
 }
 
@@ -73,6 +65,36 @@ std::ostream& operator <<(std::ostream& os, const ShapeID& id)
 std::ostream& operator <<(std::ostream& os, const Shape& s)
 {
     os << "ID: " << s.id;
+    return os;
+}
+
+// ShapeList functions
+
+bool containsShapeID(const ShapeList& objects, ShapeID id)
+{
+    return findShapeByID(objects, id) != nullptr;
+}
+
+const Shape* findShapeByID(const ShapeList& objects, ShapeID id)
+{
+    for (auto&& object : objects)
+    {
+        if (object->getID() == id)
+        {
+            return object.get();
+        }
+    }
+    return nullptr;
+}
+
+std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList)
+{
+    os << "ShapeSet { ";
+    for (auto&& shape : shapeList)
+    {
+        os << shape->tag() << " ";
+    }
+    os << "}";
     return os;
 }
 

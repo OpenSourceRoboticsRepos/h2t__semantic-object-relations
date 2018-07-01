@@ -44,8 +44,8 @@ public:
      * @param inliers The inliers of each plane (size 3).
      * @return the box hypothesis
      */
-    BoxPtr computeBox(std::vector<Hyperplane3f>& visiblePlanes,
-                      std::vector<std::vector<Eigen::Vector3f>>& planeInliers);
+    Box computeBox(std::vector<Hyperplane3f>& visiblePlanes,
+                   std::vector<std::vector<Eigen::Vector3f>>& planeInliers);
 
 
     /// Returns the MSS size.

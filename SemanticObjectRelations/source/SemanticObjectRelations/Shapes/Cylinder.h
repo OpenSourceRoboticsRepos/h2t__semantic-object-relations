@@ -101,9 +101,4 @@ private:
     float height = 0;
 };
 
-
-using CylinderPtr = std::shared_ptr<Cylinder>;
-
-CylinderPtr shapeToCylinder(ShapePtr shapePtr);
-
 }

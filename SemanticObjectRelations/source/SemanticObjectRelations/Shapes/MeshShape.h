@@ -55,9 +55,4 @@ private:
     TriMesh mesh_;
 };
 
-
-using MeshShapePtr = std::shared_ptr<MeshShape>;
-
-MeshShapePtr shapeToMeshShape(ShapePtr shapePtr);
-
 }

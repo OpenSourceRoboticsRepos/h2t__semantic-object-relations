@@ -7,20 +7,21 @@
 
 using namespace semrel;
 
-ShapeSet makeShapeSet()
+ShapeList makeShapeSet()
 {
-    ShapeSet shapeSet;
-    shapeSet.insert(std::make_shared<Box>(ShapeID(0)));
-    shapeSet.insert(std::make_shared<Box>(ShapeID(1)));
-    shapeSet.insert(std::make_shared<Box>(ShapeID(4)));
-    shapeSet.insert(std::make_shared<Box>(ShapeID(10)));
-    shapeSet.insert(std::make_shared<Box>(ShapeID(6)));
+    ShapeList shapeSet;
+    shapeSet.emplace_back(new Box(ShapeID(0)));
+    shapeSet.emplace_back(new Box(ShapeID(1)));
+    shapeSet.emplace_back(new Box(ShapeID(4)));
+    shapeSet.emplace_back(new Box(ShapeID(10)));
+    shapeSet.emplace_back(new Box(ShapeID(6)));
     return shapeSet;
 }
 
 BOOST_AUTO_TEST_CASE(TestSupportGraphStringOutput)
 {
-    SupportGraph graph(makeShapeSet());
+    ShapeList objects = makeShapeSet();
+    SupportGraph graph(objects);
 
     graph.addEdge(graph.vertex(0), graph.vertex(1));
     graph.addEdge(graph.vertex(0), graph.vertex(2));
@@ -37,7 +38,8 @@ BOOST_AUTO_TEST_CASE(TestSupportGraphStringOutput)
 
 BOOST_AUTO_TEST_CASE(TestSupportGraphVisualization)
 {
-    SupportGraph graph(makeShapeSet());
+    ShapeList objects = makeShapeSet();
+    SupportGraph graph(objects);
 
     SupportEdge se;
     graph.addEdge(graph.vertex(0), graph.vertex(1), se);

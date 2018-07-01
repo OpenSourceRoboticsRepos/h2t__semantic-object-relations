@@ -12,7 +12,7 @@ GeometricReasoning::GeometricReasoning(float verticalSeparatingPlaneAssumeSuppor
 {
 }
 
-SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeSet& objects) const
+SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeList &objects) const
 {
     SR_LOG_VERBOSE << "Computing contacts";
     ContactGraph contactGraph = contactDetection.computeContacts(objects);
@@ -27,7 +27,7 @@ SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeSet& objec
 
 
 SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
-                                               const ShapeSet& objects) const
+                                               const ShapeList &objects) const
 {
     SR_LOG_DEBUG << "Making support graph for objects " << objects
                  << " (" << objects.size() << " vertices)";
@@ -41,38 +41,37 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
     for (auto edge : cg.edges())
     {
         // get objects
-        ShapePtr objA = cg.sourceObject(edge);
-        ShapePtr objB = cg.targetObject(edge);
+        const Shape& objA = cg.sourceObject(edge);
+        const Shape& objB = cg.targetObject(edge);
 
         ContactPointList contactPoints = cg.attrib(edge).contactPoints;
 
         // find corresponding vertices in act graph
-        SupportGraph::Vertex actVertexA = act.vertex(objA);
-        SupportGraph::Vertex actVertexB = act.vertex(objB);
+        SupportGraph::Vertex actVertexA = act.vertex(objA.getID());
+        SupportGraph::Vertex actVertexB = act.vertex(objB.getID());
         
         SupportGraph::Vertex vertexActing = 0;
         SupportGraph::Vertex vertexActed = 0;
         bool verticalSepPlane = false;
 
         // decide act relation
-        ActReasoning::Result actResult =
-                actReasoning.decideAct(*objA, *objB, contactPoints);
+        ActReasoning::Result actResult = actReasoning.decideAct(objA, objB, contactPoints);
 
         switch (actResult)
         {
         case ActReasoning::A_ACTS:
-            SR_LOG_DEBUG << objA->tag() << " acts on " << objB->tag();
+            SR_LOG_DEBUG << objA.tag() << " acts on " << objB.tag();
             vertexActing = actVertexA;
             vertexActed = actVertexB;
             break;
         case ActReasoning::B_ACTS:
-            SR_LOG_DEBUG << objB->tag() << " acts on " << objA->tag();
+            SR_LOG_DEBUG << objB.tag() << " acts on " << objA.tag();
             vertexActing = actVertexB;
             vertexActed = actVertexA;
             break;
         case ActReasoning::VERT_SEP_PLANE:
-            SR_LOG_DEBUG << "Vertical separating plane between " << objA->tag()
-                         << " and " << objB->tag();
+            SR_LOG_DEBUG << "Vertical separating plane between " << objA.tag()
+                         << " and " << objB.tag();
             verticalSepPlane = true;
             break;
         default:

@@ -17,7 +17,7 @@ pcl::SampleConsensusModel<SphereRansac::PointR>::Ptr SphereRansac::getSampleCons
     return boost::make_shared<pcl::SampleConsensusModelSphere<PointR>>(pointCloud);
 }
 
-ShapePtr SphereRansac::makeShape(const Eigen::VectorXf& coefficients, 
+std::unique_ptr<Shape> SphereRansac::makeShape(const Eigen::VectorXf& coefficients,
                                  const std::vector<int>& inlierIndices)
 {
     (void) inlierIndices; // unused
@@ -29,7 +29,7 @@ ShapePtr SphereRansac::makeShape(const Eigen::VectorXf& coefficients,
     Eigen::Vector3f center = coefficients.head(3);
     float radius = coefficients(3);
 
-    return std::make_shared<Sphere>(center, radius);
+    return std::unique_ptr<Shape>(new Sphere(center, radius));
 }
 
 std::string SphereRansac::shapeName() const

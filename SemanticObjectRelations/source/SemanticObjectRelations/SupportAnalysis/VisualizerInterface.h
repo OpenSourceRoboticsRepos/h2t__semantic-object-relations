@@ -17,13 +17,14 @@ public:
     SupportAnalysisVisualizerInterface() {}
 
     // Contact detection
-    virtual void drawShapeMargin(const ShapePtr& shape, float margin) {}
+    virtual void drawShapeMargin(const Shape& shape, float margin) {}
     virtual void drawContactPoints(const ContactPointList& contactPointList) {}
 
     // Geometric Reasoning
     virtual void drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at) {}
-    virtual void drawActGraph(const SupportGraph& graph, const ShapeSet& objects) {}
-    virtual void drawSupportGraph(const SupportGraph& graph, const ShapeSet& objects) {}
+    // @Cleanup: These draw methods do not need to know the ShapeList since the graph references the objects directly
+    virtual void drawActGraph(const SupportGraph& graph, const ShapeList& objects) {}
+    virtual void drawSupportGraph(const SupportGraph& graph, const ShapeList& objects) {}
 
     // Uncertainty Detection
     using Point2D = boost::geometry::model::point<float, 2, boost::geometry::cs::cartesian>;

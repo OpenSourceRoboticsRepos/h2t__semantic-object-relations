@@ -36,7 +36,7 @@ public:
 
 
     /// Extract the support relation of the given shapes and return it as support graph.
-    SupportGraph performSupportAnalysis(const ShapeSet& objects) const;
+    SupportGraph performSupportAnalysis(const ShapeList& objects) const;
 
 
     // PARAMETERS

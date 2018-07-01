@@ -228,16 +228,4 @@ std::ostream& operator<<(std::ostream& os, const Sphere& s)
     return os;
 }
 
-SpherePtr shapeToSphere(ShapePtr shapePtr)
-{
-    if (shapePtr->type() == ShapeType::SPHERE)
-    {
-        return std::static_pointer_cast<Sphere>(shapePtr);
-    }
-    else
-    {
-        throw std::invalid_argument("Given ShapePtr is not a sphere");
-    }
-}
-
 }

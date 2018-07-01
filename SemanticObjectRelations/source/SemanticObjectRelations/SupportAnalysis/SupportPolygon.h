@@ -48,9 +48,9 @@ public:
     // INPUT
 
     /// Sets the supported object.
-    void setSupportedObject(ShapePtr supported);
+    void setSupportedObject(const Shape& supported);
     /// Adds a supporting object.
-    void addSupportingObject(ShapePtr supporting);
+    void addSupportingObject(const Shape& supporting);
 
     /// Sets supported and supporting object from the given object
     /// collection and support graph. (Calls clear()).
@@ -102,10 +102,10 @@ public:
     std::pair<Eigen::Vector3f, Eigen::Vector3f> getBasis();
 
     /// Projects a 3D point to the ground plane.
-    Point2D to2D(const Eigen::Vector3f& point3D);
+    Point2D to2D(const Eigen::Vector3f& point3D) const;
     /// Returns the location of a 2D point (in the polygon coordinate
     /// system) on the 3D ground plane.
-    Eigen::Vector3f to3DGround(const Point2D& point2D);
+    Eigen::Vector3f to3DGround(const Point2D& point2D) const;
 
 
     // HELPER
@@ -121,7 +121,7 @@ public:
      * @return the 3D key point that most likely produced the 2D projection point
      */
     Eigen::Vector3f findObject3DVertex(const Point2D& objectProjectionPoint,
-                                       ShapePtr object);
+                                       const Shape& object);
 
 private:
 
@@ -134,14 +134,14 @@ private:
      * coordinate system. The result is the convex hull of the 2D
      * projection points.
      */
-    Polygon2D projectionPolygon(const ShapePtr& object);
+    Polygon2D projectionPolygon(const Shape& object) const;
 
 
     // INPUT
     /// The supported object.
-    ShapePtr supportedObject;
+    const Shape* supportedObject;
     /// The supporting objects.
-    std::vector<ShapePtr> supportingObjects;
+    std::vector<const Shape*> supportingObjects;
 
 
     // OUTPUT

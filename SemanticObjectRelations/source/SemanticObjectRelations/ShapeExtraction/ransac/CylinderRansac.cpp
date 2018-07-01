@@ -37,8 +37,8 @@ pcl::SampleConsensusModel<CylinderRansac::PointR>::Ptr CylinderRansac::getSample
     return modelCylinder;
 }
 
-ShapePtr CylinderRansac::makeShape(const Eigen::VectorXf& coefficients,
-                                   const std::vector<int>& inlierIndices)
+std::unique_ptr<Shape> CylinderRansac::makeShape(const Eigen::VectorXf& coefficients,
+                                                 const std::vector<int>& inlierIndices)
 {
     /*
      * Cylinder coefficients (7D):
@@ -52,7 +52,7 @@ ShapePtr CylinderRansac::makeShape(const Eigen::VectorXf& coefficients,
     float radius = coefficients(6) * 1.1;
 
     // intermediate result
-    CylinderPtr cylinder = std::make_shared<Cylinder>(position, direction, radius);
+    std::unique_ptr<Cylinder> cylinder(new Cylinder(position, direction, radius));
 
     // compute height from inliers
     // project inliers onto cylinder axis and get their line parameter
@@ -85,7 +85,7 @@ ShapePtr CylinderRansac::makeShape(const Eigen::VectorXf& coefficients,
     cylinder->setHeight(height);
     cylinder->setPosition(newPosition);
 
-    return cylinder;
+    return std::move(cylinder);
 }
 
 std::string CylinderRansac::shapeName() const

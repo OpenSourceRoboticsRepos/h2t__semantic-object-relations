@@ -57,10 +57,5 @@ private:
     // A sphere does not have a meaningful orientation.
 };
 
-
-using SpherePtr = std::shared_ptr<Sphere>;
-
-SpherePtr shapeToSphere(ShapePtr shapePtr);
-
 }
 

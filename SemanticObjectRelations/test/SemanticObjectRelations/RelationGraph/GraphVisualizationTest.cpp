@@ -1,9 +1,3 @@
-
-#include <iostream>
-#include <fstream>
-#include <functional>
-
-
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
 #include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
 #include "../ShapeSetFactory.h"
@@ -14,8 +8,10 @@
 
 #include <boost/graph/graphviz.hpp>
 
+#include <iostream>
+#include <fstream>
+
 using namespace semrel;
-using namespace std::placeholders;
 
 struct VertexAttrib : public ShapeVertex 
 {
@@ -28,9 +24,9 @@ struct EdgeAttrib
 
 using GraphVA = RelationGraph<VertexAttrib, EdgeAttrib>;
 
-GraphVA buildGraph() {
-    
-    GraphVA g(ShapeSetFactory::makeShapeSet(10));
+GraphVA buildGraph(ShapeList const& objects)
+{
+    GraphVA g(objects);
     
     
     for (std::size_t i = 0; i < g.numVertices(); ++i)
@@ -72,7 +68,8 @@ void checkFileNotExists(const std::string& filename)
 
 BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
 {
-    GraphVA g = buildGraph();
+    ShapeList objects = test::makeShapeList(10);
+    GraphVA g = buildGraph(objects);
     std::cout << g.str() << std::endl;
     
     

@@ -70,10 +70,7 @@ int main(int argc, const char* argv[])
     
     SR_LOG_IMPORTANT << "Running shape extraction ...";
     semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
-    SR_LOG_INFO << "Done.";
-    
-    semrel::ShapeSet shapes = shapexResult.getShapeSet();
-    SR_LOG_IMPORTANT << "Extracted shapes: " << shapes;
+    SR_LOG_IMPORTANT << "Extracted shapes: " << shapexResult.objects;
     
 
     // analyze support relations
@@ -84,7 +81,7 @@ int main(int argc, const char* argv[])
     supportAnalysis.setSupportAreaRatioMin(0.7);
     
     SR_LOG_IMPORTANT << "Performing support analysis ...";
-    semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(shapes);
+    semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(shapexResult.objects);
     SR_LOG_INFO << "Done.";
     
     SR_LOG_IMPORTANT << supportGraph.str();

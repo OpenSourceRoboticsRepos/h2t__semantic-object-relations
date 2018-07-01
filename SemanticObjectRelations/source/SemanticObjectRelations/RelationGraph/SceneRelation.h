@@ -22,8 +22,8 @@ public:
     SceneRelation()
     {}
     /// Initialize from given relation graph and objects.
-    SceneRelation(const RelationGraphT& relationGraph, const std::vector<ShapePtr> objects) :
-        relationGraph_(relationGraph), objects_(objects)
+    SceneRelation(const RelationGraphT& relationGraph, ShapeList&& objects)
+        : relationGraph_(relationGraph), objects_(std::move(objects))
     {}
 
     /// Returns a reference to the relation graph.
@@ -32,16 +32,16 @@ public:
     const RelationGraphT& relationGraph() const { return relationGraph_; }
 
     /// Returns a reference to the objects.
-    std::vector<ShapePtr>& objects() { return objects_; }
+    ShapeList& objects() { return objects_; }
     /// Returns the objects.
-    const std::vector<ShapePtr>& objects() const { return objects_; }
+    const ShapeList& objects() const { return objects_; }
 
 private:
 
     /// The relation graph.
     RelationGraphT relationGraph_;
     /// The objects.
-    std::vector<ShapePtr> objects_;
+    ShapeList objects_;
 
 };
 

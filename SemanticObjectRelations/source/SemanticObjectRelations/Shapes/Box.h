@@ -118,8 +118,4 @@ private:
 
 };
 
-using BoxPtr = std::shared_ptr<Box>;
-
-BoxPtr shapeToBox(ShapePtr shapePtr);
-
 }

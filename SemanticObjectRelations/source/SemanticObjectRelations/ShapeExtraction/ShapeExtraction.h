@@ -14,13 +14,12 @@ namespace semrel
 /// Result of shape extraction from a labeled point cloud (multiple segments).
 struct ShapeExtractionResult
 {
-    /// Map from labels to extracted shapes.
-    /// Mapped shape may be nullptr if no good shape was found.
-    std::map<uint32_t, RansacResult> extractedShapes;
+    /// Map from labels to extraction properties.
+    std::map<uint32_t, RansacResultInfo> extractionInfo;
 
     /// Returns a ShapeSet containing all found shapes.
     /// Each shape's ID is set to the respective segment label.
-    ShapeSet getShapeSet() const;
+    ShapeList objects;
 };
 
 

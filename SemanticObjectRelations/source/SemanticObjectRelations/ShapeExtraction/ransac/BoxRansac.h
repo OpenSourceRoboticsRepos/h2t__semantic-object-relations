@@ -1,11 +1,13 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/Box.h>
 
 #include "RansacBase.h"
 #include "BoxFitter.h"
 
+#include <SemanticObjectRelations/Shapes/Box.h>
 #include <SemanticObjectRelations/ShapeExtraction/VisualizerInterface.h>
+
+#include <boost/optional/optional.hpp>
 
 
 namespace semrel
@@ -37,10 +39,6 @@ public:
     /// @see RansacBase
     virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud) override;
 
-    /// Returns the computed model, cast to a Box (may be nullptr).
-    /// @see getModel()
-    BoxPtr getBox() const;
-
     /// Set the minimal inlier rate.
     void setMinInlierRate(float minInlierRate);
 
@@ -69,8 +67,8 @@ private:
      *      rather quickly, and thus may not be fully counted as iteration.
      * @return a found model, or nullptr if no model was found in this iteration
      */
-    virtual BoxPtr runIteration(std::vector<Eigen::Vector3f> mss, int iteration,
-                                bool& quickFail);
+    boost::optional<Box> runIteration(std::vector<Eigen::Vector3f> mss,
+                                      int iteration, bool& quickFail);
 
 
     // HELPERS

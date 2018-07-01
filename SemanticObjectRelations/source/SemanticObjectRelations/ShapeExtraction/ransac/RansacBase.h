@@ -14,20 +14,27 @@ namespace semrel
 /// Main point type (colored and labeled).
 using PointL = pcl::PointXYZRGBL;
 
+struct RansacResultInfo
+{
+    /// The error of the computed model.
+    float error;
+    /// The coverage of the computed model.
+    float coverage;
+};
+
 /// Result of a RANSAC procedure.
 struct RansacResult
 {
     /// Construct with nullptr and zero error and coverage.
     RansacResult();
     /// Construct with given values.
-    RansacResult(ShapePtr shape, float error, float coverage);
+    RansacResult(std::unique_ptr<Shape>&& shape, float error, float coverage);
 
     /// The computed model. May be nullptr if no good model was found.
-    ShapePtr shape;
-    /// The error of the computed model.
-    float error;
-    /// The coverage of the computed model.
-    float coverage;
+    std::unique_ptr<Shape> shape;
+
+    /// Computed properties of the result.
+    RansacResultInfo info;
 };
 
 

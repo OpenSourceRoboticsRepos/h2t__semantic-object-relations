@@ -119,10 +119,10 @@ SupportGraph::Vertex UncertaintyDetection::findFloor(const SupportGraph& support
         float maxSize = 0;
         for (SupportGraph::Vertex root : vertices)
         {
-            ShapePtr shape = supportGraph.attrib(root).object;
-            if (shape->type() == ShapeType::BOX)
+            const Shape& shape = supportGraph.object(root);
+            if (const Box* box = dynamic_cast<const Box*>(&shape))
             {
-                float size = shapeToBox(shape)->getExtents().maxCoeff();
+                float size = box->getExtents().maxCoeff();
                 if (size > maxSize)
                 {
                     maxVertex = root;

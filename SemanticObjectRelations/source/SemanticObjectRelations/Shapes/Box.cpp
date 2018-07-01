@@ -240,16 +240,4 @@ std::ostream& operator<<(std::ostream& os, const Box& b)
     return os;
 }
 
-BoxPtr shapeToBox(ShapePtr shapePtr)
-{
-    if (shapePtr->type() == ShapeType::BOX)
-    {
-        return std::static_pointer_cast<Box>(shapePtr);
-    }
-    else
-    {
-        throw std::invalid_argument("Given ShapePtr is not a box");
-    }
-}
-
 }

@@ -1,14 +1,15 @@
 #pragma once
 
-#include <memory>
-
-#include <boost/strong_typedef.hpp>
-
-#include <Eigen/Eigen>
-
 #include "EigenTypedefs.h"
 #include "TriMesh.h"
 
+#include <Eigen/Eigen>
+
+#include <boost/strong_typedef.hpp>
+
+#include <iosfwd>
+#include <memory>
+#include <vector>
 
 namespace semrel
 {
@@ -49,12 +50,12 @@ class Shape
 public:
 
     /// No initialization constructor.
-    Shape();
+    Shape() = default;
     /// Construct Shape with given ID.
     Shape(ShapeID id);
 
     /// Virtual destructor.
-    virtual ~Shape();
+    virtual ~Shape() = default;
 
 
     /// Returns the ID.
@@ -122,7 +123,11 @@ private:
 
 };
 
+typedef std::vector<std::unique_ptr<Shape>> ShapeList;
 
-using ShapePtr = std::shared_ptr<Shape>;
+bool containsShapeID(const ShapeList& objects, ShapeID id);
+const Shape* findShapeByID(const ShapeList& objects, ShapeID id);
+
+std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList);
 
 }

@@ -5,7 +5,6 @@ set(SOURCES_LOCAL
     Cylinder.cpp
     MeshShape.cpp
     Shape.cpp
-    ShapeSet.cpp
     Sphere.cpp
     TriMesh.cpp
     
@@ -19,7 +18,6 @@ set(HEADERS_LOCAL
     MeshShape.h
     Shape.h
     Shapes.h
-    ShapeSet.h
     Sphere.h
     TriMesh.h
     

@@ -2,7 +2,7 @@
 
 
 #include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
-#include <SemanticObjectRelations/Shapes/ShapeSet.h>
+#include <SemanticObjectRelations/Shapes/Shape.h>
 
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/graphviz.hpp>
@@ -21,7 +21,7 @@ struct NoAttrib { };
 struct ShapeVertex
 {
     /// The object.
-    ShapePtr object = nullptr;
+    Shape* object = nullptr;
 };
 
 
@@ -111,7 +111,7 @@ public:
     RelationGraph();
 
     /// Constructs a graph with the given number of vertices.
-    RelationGraph(const ShapeSet& objects);
+    RelationGraph(const ShapeList& objects);
 
     /**
      * @brief Construct from raw boost graph.
@@ -148,7 +148,7 @@ public:
     /// Indicates whether there is a vertex with the given object ID.
     bool hasVertex(ShapeID id) const;
     /// Indicates whether there is a vertex with the given object.
-    bool hasVertex(ShapePtr obj) const { return hasVertex(obj->getID()); }
+    bool hasVertex(const Shape& obj) const { return hasVertex(obj.getID()); }
 
     /**
          * @brief Returns the vertex descriptor of the vertex with the given index.
@@ -165,7 +165,7 @@ public:
          * the given object and returns the vertex.
          * @throw std::out_of_range if no vertex with the given object's ID was found.
          */
-    Vertex vertex(ShapePtr object) const { return vertex(object->getID()); }
+    Vertex vertex(const Shape& obj) const { return vertex(object.getID()); }
 
 
     // EDGE ACCESS
@@ -181,7 +181,7 @@ public:
          * @brief Indicates whether the graph contains an edge from vertex(obj1) to vertex(obj2).
          * @throw std::out_of_range if there is no vertex with obj1 or obj2.
          */
-    bool hasEdge(ShapePtr obj1, ShapePtr obj2) const { return hasEdge(vertex(obj1), vertex(obj2)); }
+    bool hasEdge(const Shape& obj1, const Shape& obj2) const { return hasEdge(vertex(obj1), vertex(obj2)); }
 
     /**
          * @brief Returns the edge from u to v, if that edge exists.
@@ -199,7 +199,7 @@ public:
          * @throw std::out_of_range if there is no vertex with obj1 or obj2.
          * @throw std::invalid_argument if there is no edge from vertex(obj1) to vertex(obj2).
          */
-    Edge edge(ShapePtr obj1, ShapePtr obj2) const { return edge(vertex(obj1), vertex(obj2)); }
+    Edge edge(const Shape& obj1, const Shape& obj2) const { return edge(vertex(obj1), vertex(obj2)); }
 
 
     /// Returns the source vertex of edge e.
@@ -225,14 +225,14 @@ public:
          * @brief Returns the attributes of vertex(obj).
          * @throw std::out_of_range if there is no vertex with the given object.
          */
-    VertexAttrib& attrib(ShapePtr obj) { return attrib(vertex(obj)); }
-    const VertexAttrib& attrib(ShapePtr obj) const { return attrib(vertex(obj)); }
+    VertexAttrib& attrib(const Shape& obj) { return attrib(vertex(obj)); }
+    const VertexAttrib& attrib(const Shape& obj) const { return attrib(vertex(obj)); }
 
     /// Returns the object of the given vertex.
-    ShapePtr object(Vertex v) const { return attrib(v).object; }
+    const Shape& object(Vertex v) const { return *attrib(v).object; }
     /// Returns the object with the given ID.
     /// @throw std::out_of_range if there is no vertex with the given ID.
-    ShapePtr object(ShapeID id) const { return attrib(id).object; }
+    const Shape& object(ShapeID id) const { return *attrib(id).object; }
 
 
     /// Returns the edge attributes of the given edge.
@@ -259,8 +259,8 @@ public:
          * @throw std::out_of_range if there is no vertex with obj1 or obj2.
          * @throw std::invalid_argument if there is no edge from vertex(obj1) to vertex(obj2).
          */
-    EdgeAttrib& attrib(ShapePtr obj1, ShapePtr obj2) { return attrib(edge(obj1, obj2)); }
-    const EdgeAttrib& attrib(ShapePtr obj1, ShapePtr obj2) const { return attrib(edge(obj1, obj2)); }
+    EdgeAttrib& attrib(const Shape& obj1, const Shape& obj2) { return attrib(edge(obj1, obj2)); }
+    const EdgeAttrib& attrib(const Shape& obj1, const Shape& obj2) const { return attrib(edge(obj1, obj2)); }
 
 
     /// Return the vertex attributes of the edge's source vertex.
@@ -272,9 +272,9 @@ public:
     const VertexAttrib& targetAttrib(Edge e) const { return attrib(target(e)); }
 
     /// Returns the object in source vertex of edge e.
-    ShapePtr sourceObject(Edge e) const { return sourceAttrib(e).object; }
+    const Shape& sourceObject(Edge e) const { return *sourceAttrib(e).object; }
     /// Returns the object in target vertex of edge e.
-    ShapePtr targetObject(Edge e) const { return targetAttrib(e).object; }
+    const Shape& targetObject(Edge e) const { return *targetAttrib(e).object; }
 
 
     // ITERATORATION RANGES
@@ -298,7 +298,7 @@ public:
     InEdgeRange inEdges(ShapeID id) const { return inEdges(vertex(id)); }
     /// Returns a range over all edges vertex(obj) as target.
     /// @throw std::out_of_range if there is no vertex with the given obj.
-    InEdgeRange inEdges(ShapePtr obj) const { return inEdges(vertex(obj)); }
+    InEdgeRange inEdges(const Shape& obj) const { return inEdges(vertex(obj)); }
 
     /// Returns a range over all edges with v as source.
     OutEdgeRange outEdges(Vertex v) const { return OutEdgeRange(boost::out_edges(v, *this)); }
@@ -307,7 +307,7 @@ public:
     OutEdgeRange outEdges(ShapeID id) const { return outEdges(vertex(id)); }
     /// Returns a range over all edges with vertex(obj) as source.
     /// @throw std::out_of_range if there is no vertex with the given obj.
-    OutEdgeRange outEdges(ShapePtr obj) const { return outEdges(vertex(obj)); }
+    OutEdgeRange outEdges(const Shape& obj) const { return outEdges(vertex(obj)); }
 
     /// Returns the number of edges with v as target.
     std::size_t inDregree(Vertex v) const { return boost::in_degree(v, *this); }
@@ -316,7 +316,7 @@ public:
     std::size_t inDregree(ShapeID id) const { return inDegree(vertex(id)); }
     /// Returns the number of edges with vertex(obj) as target.
     /// @throw std::out_of_range if there is no vertex with the given object.
-    std::size_t inDregree(ShapePtr obj) const { return inDegree(vertex(obj)); }
+    std::size_t inDregree(const Shape& obj) const { return inDegree(vertex(obj)); }
 
     /// Returns the number of edges with v as source.
     std::size_t outDregree(Vertex v) const { return boost::out_degree(v, *this); }
@@ -325,15 +325,15 @@ public:
     std::size_t outDregree(ShapeID id) const { return outDegree(vertex(id)); }
     /// Returns the number of edges with vertex(obj) as source.
     /// @throw std::out_of_range if there is no vertex with the given object.
-    std::size_t outDregree(ShapePtr obj) const { return outDegree(vertex(obj)); }
+    std::size_t outDregree(const Shape& obj) const { return outDegree(vertex(obj)); }
 
 
     // VERTEX MODIFIERS
 
     /// Adds a new vertex for the given object.
-    Vertex addVertex(ShapePtr object);
+    Vertex addVertex(const Shape& obj);
     /// Adds a new vertex with the given attributes (attribute object will be the given object).
-    Vertex addVertex(ShapePtr object, const VertexAttrib& attr);
+    Vertex addVertex(const Shape& obj, const VertexAttrib& attr);
 
     /**
          * @brief Remove the given vertex (and all edges from or to v).
@@ -351,7 +351,7 @@ public:
          * This invalidates all vertex and edge descriptors and as well as iterators.
          * @throw std::out_of_range if there is no vertex with the given object.
          */
-    void removeVertex(ShapePtr obj) { removeVertex(vertex(obj)); }
+    void removeVertex(const Shape& obj) { removeVertex(vertex(obj)); }
 
 
     // EDGE MODIFIERS
@@ -372,7 +372,7 @@ public:
          * exists, nothing is added, and the existing edge is returned.
          * @throw std::out_of_range if there is no vertex with obj1 or obj2.
          */
-    Edge addEdge(ShapePtr obj1, ShapePtr obj2) { return addEdge(vertex(obj1), vertex(obj2)); }
+    Edge addEdge(const Shape& obj1, const Shape& obj2) { return addEdge(vertex(obj1), vertex(obj2)); }
 
     /**
          * @brief Add an edge from u to v with given attributes. If the edge already exists,
@@ -390,7 +390,7 @@ public:
          * exists, nothing is added, no attributes are changed, and the existing edge is returned.
          * @throw std::out_of_range if there is no vertex with obj1 or obj2.
          */
-    Edge addEdge(ShapePtr obj1, ShapePtr obj2, const EdgeAttrib& attr) { return addEdge(vertex(obj1), vertex(obj2), attr); }
+    Edge addEdge(const Shape& obj1, const Shape& obj2, const EdgeAttrib& attr) { return addEdge(vertex(obj1), vertex(obj2), attr); }
 
 
     /// Removes the edge e. This invalidates edge iterators.
@@ -400,7 +400,7 @@ public:
     /// Removes any edge from source to vertex(id1) to vertex(id2).
     void removeEdge(ShapeID id1, ShapeID id2) { removeEdge(vertex(id1), vertex(id2)); }
     /// Removes any edge from source to vertex(obj1) to vertex(obj2).
-    void removeEdge(ShapePtr obj1, ShapeID obj2) { removeEdge(vertex(obj1), vertex(obj2)); }
+    void removeEdge(const Shape& obj1, const Shape& obj2) { removeEdge(vertex(obj1), vertex(obj2)); }
 
 
     // STRING OUTPUT
@@ -443,8 +443,8 @@ public:
 
     /// Returns the attributes of vertex(obj).
     /// @throw std::out_of_range if there is no vertex with the given object.
-    VertexAttrib& operator [](ShapePtr obj) { return attrib(obj); }
-    const VertexAttrib& operator [](ShapePtr obj) const { return attrib(obj); }
+    VertexAttrib& operator [](const Shape& obj) { return attrib(obj); }
+    const VertexAttrib& operator [](const Shape& obj) const { return attrib(obj); }
 
     /// Returns the edge attributes of the given edge.
     EdgeAttrib& operator [](Edge e) { return attrib(e); }
@@ -480,7 +480,7 @@ RelationGraph<VA,EA>::RelationGraph()
 {}
 
 template <class VA, class EA>
-RelationGraph<VA,EA>::RelationGraph(const ShapeSet& objects) :
+RelationGraph<VA,EA>::RelationGraph(const ShapeList &objects) :
     RelationGraphBoost<VA, EA>(objects.size())
 {
     // assign objects
@@ -488,7 +488,7 @@ RelationGraph<VA,EA>::RelationGraph(const ShapeSet& objects) :
     for (auto v : this->vertices())
     {
         ShapeVertex& sv= attrib(v);
-        sv.object = *si;
+        sv.object = (*si).get();
         ++si;
     }
 }
@@ -572,19 +572,19 @@ typename RelationGraph<VA,EA>::Edge RelationGraph<VA,EA>::edge(
 // VERTEX MODIFIERS
 
 template <class VA, class EA>
-typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::addVertex(ShapePtr object)
+typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::addVertex(const Shape& object)
 {
     Vertex v = boost::add_vertex(*this);
-    attrib(v).object = object;
+    attrib(v).object = &object;
     return v;
 }
 
 template <class VA, class EA>
 typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::addVertex(
-        ShapePtr object, const VA& attr)
+        const Shape& object, const VA& attr)
 {
     Vertex v = boost::add_vertex(attr, *this);
-    attrib(v).object = object;
+    attrib(v).object = &object;
     return v;
 }
 

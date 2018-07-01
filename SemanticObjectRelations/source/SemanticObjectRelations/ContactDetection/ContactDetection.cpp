@@ -22,7 +22,7 @@ ContactDetection::ContactDetection(float margin) : margin(margin)
 {
 }
 
-ContactGraph ContactDetection::computeContacts(const ShapeSet& objects) const
+ContactGraph ContactDetection::computeContacts(const ShapeList &objects) const
 {
     visu().clearLayer();
     SR_LOG_INFO << "Finding contacts of " << objects;
@@ -45,7 +45,7 @@ ContactGraph ContactDetection::computeContacts(const ShapeSet& objects) const
 }
 
 
-std::vector<BulletRigidBody> ContactDetection::buildRigidBodies(const ShapeSet& objects) const
+std::vector<BulletRigidBody> ContactDetection::buildRigidBodies(const ShapeList &objects) const
 {
     std::vector<BulletRigidBody> rigidBodies;
     rigidBodies.reserve(objects.size());
@@ -146,7 +146,7 @@ ContactPointList ContactDetection::runContactTests(std::vector<BulletRigidBody>&
     return contactList;
 }
 
-ContactGraph ContactDetection::buildContactGraph(ContactPointList& contactPoints, const ShapeSet& objects) const
+ContactGraph ContactDetection::buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects) const
 {
     SR_LOG_DEBUG << "Making graph for objects " << objects << " (" << objects.size() << " vertices)";
     ContactGraph graph(objects);

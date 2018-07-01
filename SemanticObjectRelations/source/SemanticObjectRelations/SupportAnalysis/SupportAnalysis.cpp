@@ -27,7 +27,7 @@ SupportAnalysis::SupportAnalysis(bool enableUncertaintyDetection) :
 }
 
 
-SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeSet& objects) const
+SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeList& objects) const
 {
     SupportGraph actGraph = geometricReasoning.performGeometricReasoning(objects);
 

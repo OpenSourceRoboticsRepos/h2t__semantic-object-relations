@@ -22,8 +22,8 @@ Eigen::Matrix3f BoxFitter::fitBoxAxesToMSS(const std::vector<Eigen::Vector3f>& m
     if (mss.size() < MSS_SIZE)
     {
         std::stringstream msg;
-        msg << "MSS must contain at least " << MSS_SIZE << " points, but contained only" 
-           << mss.size() << ".";
+        msg << "MSS must contain at least " << MSS_SIZE << " points, but contained only"
+            << mss.size() << ".";
         throw std::invalid_argument(msg.str());
     }
     
@@ -51,7 +51,7 @@ Eigen::Matrix3f BoxFitter::fitBoxAxesToMSS(const std::vector<Eigen::Vector3f>& m
 
 
 std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Eigen::Matrix3f& axes,
-    const std::vector<Eigen::Vector3f>& points)
+                                                          const std::vector<Eigen::Vector3f>& points)
 {
     // compute displacements for each normal
     std::vector<float> displacements1, displacements2, displacements3;
@@ -71,12 +71,12 @@ std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Eigen::Matrix3f&
         dumpHistogram(histo1, "histo1");
         dumpHistogram(histo2, "histo2");
         dumpHistogram(histo3, "histo3");
-    
+
         // Median filter is not necessary / blurres the max
         histo1.applyMedianFilter();
         histo2.applyMedianFilter();
         histo3.applyMedianFilter();
-    
+
         dumpHistogram(histo1, "histo1-filtered");
         dumpHistogram(histo2, "histo2-filtered");
         dumpHistogram(histo3, "histo3-filtered");
@@ -92,8 +92,8 @@ std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Eigen::Matrix3f&
 
 
 
-BoxPtr BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
-                             std::vector<std::vector<Eigen::Vector3f>>& planeInliers)
+Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
+                          std::vector<std::vector<Eigen::Vector3f>>& planeInliers)
 {
     /* Ideally, we now have the visible three planes.
      * We have to find their parallel (invisible) counterparts
@@ -259,7 +259,7 @@ BoxPtr BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
     axes.col(1) = normalTwo;
     axes.col(2) = normalOne.cross(normalTwo);
     
-    return std::make_shared<Box>(position, axes, dimensions);
+    return Box(position, axes, dimensions);
     
 }
 
@@ -274,9 +274,9 @@ ShapeExtractionVisualizerInterface&BoxFitter::visu()
 }
 
 std::pair<float, Eigen::Vector3f> BoxFitter::computeDimAndNormal(float minT, float maxT,
-        const ParametrizedLine3f& line,
-        const ParametrizedLine3f& line12,
-        const Hyperplane3f& plane)
+                                                                 const ParametrizedLine3f& line,
+                                                                 const ParametrizedLine3f& line12,
+                                                                 const Hyperplane3f& plane)
 {
     // we compute the distance in steps and keep track of the results
     // to avoid unnecessary computations
@@ -295,8 +295,8 @@ std::pair<float, Eigen::Vector3f> BoxFitter::computeDimAndNormal(float minT, flo
     Eigen::Vector3f normalDir = lineProjs[max] - lineLimits[max];
     // align with normalDir (assure normal * normalDir >= 0)
     Eigen::Vector3f normal = plane.normal().dot(normalDir) <= 0
-                      ? Eigen::Vector3f(- plane.normal())    // invert (needs cast)
-                      : plane.normal();               // correct
+            ? Eigen::Vector3f(- plane.normal())    // invert (needs cast)
+            : plane.normal();               // correct
 
     return std::make_pair(dim, normal);
 }
@@ -350,7 +350,7 @@ void BoxFitter::sortByNumberOfInliers(std::vector<Hyperplane3f>& visiblePlanes,
 void BoxFitter::dumpHistogram(const Histogram& histo, const std::string& name)
 {
     std::chrono::microseconds ms = std::chrono::duration_cast<std::chrono::microseconds>(
-                                       std::chrono::system_clock::now().time_since_epoch());
+                std::chrono::system_clock::now().time_since_epoch());
 
     char* homePath = std::getenv("HOME");
     if (homePath == NULL)

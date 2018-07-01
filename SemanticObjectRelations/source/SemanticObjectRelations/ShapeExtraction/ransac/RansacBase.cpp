@@ -116,9 +116,8 @@ RansacResult::RansacResult() : RansacResult(nullptr, 0, 0)
 {
 }
 
-RansacResult::RansacResult(ShapePtr shape, float error, float coverage) :
-    shape(shape), error(error), coverage(coverage)
-{
+RansacResult::RansacResult(std::unique_ptr<Shape> &&shape, float error, float coverage)
+    : shape(std::move(shape)), info{error, coverage}{
 }
 
 }

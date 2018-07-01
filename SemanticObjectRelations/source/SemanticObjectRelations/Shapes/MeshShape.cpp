@@ -164,17 +164,4 @@ std::ostream& operator<<(std::ostream& os, const MeshShape& m)
     return os;
 }
 
-
-MeshShapePtr shapeToMeshShape(ShapePtr shapePtr)
-{
-    if (shapePtr->type() == ShapeType::TRIMESH)
-    {
-        return std::static_pointer_cast<MeshShape>(shapePtr);
-    }
-    else
-    {
-        throw std::invalid_argument("Given ShapePtr is not a MeshShape.");
-    }
-}
-
 }

@@ -40,7 +40,7 @@ public:
 
 
     /// Compute the contacts between the given objects.
-    ContactGraph computeContacts(const ShapeSet& objects) const;
+    ContactGraph computeContacts(const ShapeList& objects) const;
 
 
     /// Set the contact margin.
@@ -54,13 +54,13 @@ private:
 
 
     /// Fill the rigid body container.
-    std::vector<BulletRigidBody> buildRigidBodies(const ShapeSet& objects) const;
+    std::vector<BulletRigidBody> buildRigidBodies(const ShapeList& objects) const;
 
     /// Run the mututal contact tests
     ContactPointList runContactTests(std::vector<BulletRigidBody> &rigidBodies, BulletWorld& world) const;
 
     /// Construct the contact graph from the contact points.
-    ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeSet& objects) const;
+    ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects) const;
 
 
     /// Distance by which objects are enlarged for contact computation.

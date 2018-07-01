@@ -49,8 +49,8 @@ protected:
      * @param coefficients the model coefficients (as returned by PCL RANSAC)
      * @param inlierIndices the indices of the inliers
      */
-    virtual ShapePtr makeShape(const Eigen::VectorXf& coefficients,
-                               const std::vector<int>& inlierIndices) = 0;
+    virtual std::unique_ptr<Shape> makeShape(const Eigen::VectorXf& coefficients,
+                                             const std::vector<int>& inlierIndices) = 0;
 
 
     /// The point cloud formatted for PCL RANSAC.

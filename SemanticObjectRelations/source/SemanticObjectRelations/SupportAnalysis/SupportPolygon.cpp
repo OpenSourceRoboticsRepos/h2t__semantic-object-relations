@@ -39,14 +39,14 @@ void SupportPolygon::clear()
     supportPolygon.clear();
 }
 
-void SupportPolygon::setSupportedObject(ShapePtr supported)
+void SupportPolygon::setSupportedObject(const Shape& supported)
 {
-    supportedObject = supported;
+    supportedObject = &supported;
 }
 
-void SupportPolygon::addSupportingObject(ShapePtr supporting)
+void SupportPolygon::addSupportingObject(const Shape& supporting)
 {
-    supportingObjects.push_back(supporting);
+    supportingObjects.push_back(&supporting);
 }
 
 void SupportPolygon::setObjectsFromSupportGraph(
@@ -67,9 +67,10 @@ void SupportPolygon::compute()
 {
     // compute projections of supporting objects
     supportingProjections.clear();
-    for (ShapePtr supportingObj : supportingObjects)
+    supportingProjections.reserve(supportingObjects.size());
+    for (const Shape* supportingObj : supportingObjects)
     {
-        Polygon2D supportingProj = projectionPolygon(supportingObj);
+        Polygon2D supportingProj = projectionPolygon(*supportingObj);
         supportingProjections.push_back(supportingProj);
     }
 
@@ -80,7 +81,7 @@ void SupportPolygon::compute()
     }
 
     // projection of supported object
-    supportedProjection = projectionPolygon(supportedObject);
+    supportedProjection = projectionPolygon(*supportedObject);
 
     // compute and accumulate intersections of supported with supporting projections
     supportingPolygons.clear();
@@ -105,21 +106,20 @@ std::pair<Eigen::Vector3f, Eigen::Vector3f> SupportPolygon::getBasis()
     return std::make_pair(basisA, basisB);
 }
 
-Point2D SupportPolygon::to2D(const Eigen::Vector3f& p)
+Point2D SupportPolygon::to2D(const Eigen::Vector3f& p) const
 {
     // get 2D coordinates inside plane => (p*a, p*b)
     return Point2D(p.dot(basisA), p.dot(basisB));
 }
 
-Eigen::Vector3f SupportPolygon::to3DGround(const Point2D& point2D)
+Eigen::Vector3f SupportPolygon::to3DGround(const Point2D& point2D) const
 {
     return point2D.get<0>() * basisA + point2D.get<1>() * basisB;
 }
 
-Eigen::Vector3f SupportPolygon::findObject3DVertex(
-        const Point2D& objectProjectionPoint, ShapePtr object)
+Eigen::Vector3f SupportPolygon::findObject3DVertex(const Point2D& objectProjectionPoint, const Shape& object)
 {
-    std::vector<Eigen::Vector3f> keys3D = object->getTriMesh().getVertices();
+    std::vector<Eigen::Vector3f> keys3D = object.getTriMesh().getVertices();
     std::vector<float> distances;
 
     // compute distances of projections
@@ -134,9 +134,9 @@ Eigen::Vector3f SupportPolygon::findObject3DVertex(
     return keys3D.at(minIndex);
 }
 
-Polygon2D SupportPolygon::projectionPolygon(const ShapePtr& object)
+Polygon2D SupportPolygon::projectionPolygon(const Shape& object) const
 {
-    std::vector<Eigen::Vector3f> keys3D = object->getTriMesh().getVertices();
+    std::vector<Eigen::Vector3f> keys3D = object.getTriMesh().getVertices();
 
     bg::model::multi_point<Point2D> keys2D;
 

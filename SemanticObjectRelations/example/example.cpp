@@ -7,33 +7,10 @@
 #include <pcl/point_types.h>
 
 
-
-// ignores Debug logging
-// TODO: This should not be necessary. A log level should be configurable
-//     e.g. semral::LogInterface::setLogLevel(LogLevel::INFO);
-//     Then everything below INFO will not be logged.
-class FilterStdLog : public semrel::StdLog
-{
-public:
-    using semrel::StdLog::StdLog;
-    virtual void log(semrel::LogMetaInfo info, const std::string& message) override
-    {
-        switch(info.level)
-        {
-            case semrel::LogLevel::DEBUG:
-            //    return; // ignore, i.e. filter out
-            default:
-                StdLog::log(info, message);
-        }
-    }
-};
-
-
-
 int main(int argc, const char* argv[])
 {
     // set log implementation
-    semrel::LogInterface::setImplementation(std::make_shared<FilterStdLog>());
+    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::VERBOSE);
     
     // pcd file with example point cloud
     std::string pcdFilename = "segmented-point-cloud.pcd";
@@ -51,13 +28,13 @@ int main(int argc, const char* argv[])
     pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointcloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
     
     // load point cloud
-    SR_LOG_INFO << "Loading point cloud from '" << pcdFilename << "' ...";
+    std::cout << "Loading point cloud from '" << pcdFilename << "' ..." << std::endl;
     if (pcl::io::loadPCDFile<pcl::PointXYZRGBL>(pcdFilename, *pointcloud))
     {
-        SR_LOG_ERROR << "Could not load PCD file '" << pcdFilename << "'.";
+        std::cout << "Could not load PCD file '" << pcdFilename << "'." << std::endl;;
         return -1;
     }
-    SR_LOG_VERBOSE << "Done (" << pointcloud->size() << " points).";
+    std::cout << "Done (" << pointcloud->size() << " points)." << std::endl;;
     
     
     // extract objects
@@ -68,9 +45,11 @@ int main(int argc, const char* argv[])
     shapeExtraction.setOutlierRate(0.00125);
     shapeExtraction.setConcurrencyEnabled(true);
     
-    SR_LOG_IMPORTANT << "Running shape extraction ...";
+    std::cout << "Running shape extraction ..." << std::endl;;
     semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
-    SR_LOG_IMPORTANT << "Extracted shapes: " << shapexResult.objects;
+    std::cout << "Extracted shapes: " << shapexResult.objects << std::endl;;
+    
+
     
 
     // analyze support relations
@@ -80,11 +59,11 @@ int main(int argc, const char* argv[])
     supportAnalysis.setVertSepPlaneAngleMax(10);
     supportAnalysis.setSupportAreaRatioMin(0.7);
     
-    SR_LOG_IMPORTANT << "Performing support analysis ...";
+    std::cout << "Performing support analysis ..." << std::endl;;
     semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(shapexResult.objects);
-    SR_LOG_INFO << "Done.";
+    std::cout << "Done." << std::endl;;
     
-    SR_LOG_IMPORTANT << supportGraph.str();
+    std::cout << supportGraph.str() << std::endl;;
     // writes a png file of the support graph
     semrel::SupportGraph::getGraphvizWriter().write(supportGraph, graphOutputFilename);
 

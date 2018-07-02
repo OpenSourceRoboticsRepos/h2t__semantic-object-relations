@@ -20,8 +20,6 @@ ShapeList makeShapeList(std::size_t num, long maxID)
     
     for (std::size_t i = 0; i < num; ++i)
     {
-        std::unique_ptr<Shape> shape = nullptr;
-
         ShapeID id;
         do
         {
@@ -32,20 +30,18 @@ ShapeList makeShapeList(std::size_t num, long maxID)
         switch(type)
         {
             case 0:
-                shape.reset(new Box(id));
+                objects.emplace_back(new Box(id));
                 break;
             case 1:
-                shape.reset(new Cylinder(id));
+                objects.emplace_back(new Cylinder(id));
                 break;
             case 2:
-                shape.reset(new Sphere(id));
+                objects.emplace_back(new Sphere(id));
                 break;
             case 3:
-                shape.reset(new MeshShape(id));
+                objects.emplace_back(new MeshShape(id));
                 break;
         }
-
-        objects.push_back(std::move(shape));
     }
     
     return objects;

@@ -53,16 +53,7 @@ private:
     static btVector3 eigenToBullet(const Eigen::Vector3f& v);
     static btQuaternion eigenToBullet(const Eigen::Quaternionf& q);
 
-    // Construct bulletShape from the respective Shape object.
-    void initShape(const Box& box, float margin);
-    void initShape(const Cylinder& cylinder, float margin);
-    void initShape(const Sphere& sphere, float margin);
-    void initShape(const MeshShape& mesh, float margin);
-
-    /// Builds bulletMotionState and bulletRigidBody after shape has been set.
-    void finishRigidBody(const Shape& shape);
-
-
+    
     std::unique_ptr<btCollisionShape> bulletShape;
     std::unique_ptr<btMotionState> bulletMotionState;
     std::unique_ptr<btRigidBody> bulletRigidBody;

@@ -3,8 +3,12 @@
 #include "Shape.h"
 
 
+class BtCylinderShape;
+
 namespace semrel
 {
+
+
 
 /**
  * @brief A cylinder in 3D space.
@@ -87,6 +91,8 @@ public:
     std::string str() const override;
 
     LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
+    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const;
+    
 
 private:
 

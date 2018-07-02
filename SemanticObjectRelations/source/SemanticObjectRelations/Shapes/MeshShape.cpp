@@ -1,5 +1,8 @@
 #include "MeshShape.h"
 
+#include <btBulletDynamicsCommon.h>
+
+
 namespace semrel
 {
 
@@ -145,6 +148,32 @@ LineIntersectionResult MeshShape::intersectWithLine(const ParametrizedLine3f &li
         result.point = line.pointAt(tMin);
     }
     return result;
+}
+
+std::unique_ptr<btCollisionShape> MeshShape::getBulletCollisionShape(float margin) const
+{
+    TriMesh trimesh = getTriMesh();
+    btTriangleMesh* btTrimesh = new btTriangleMesh();
+    
+    // add margin to all vertices
+    for (Eigen::Vector3f& vertex : trimesh.getVertices())
+    {
+        vertex += margin * vertex.normalized();
+    }
+    
+    auto eigenToBullet = [](const Eigen::Vector3f& v)
+    {
+        return btVector3(v(0), v(1), v(2));
+    };
+    
+    for (const TriMesh::Triangle& tri : trimesh.getTriangles())
+    {
+        btTrimesh->addTriangle(eigenToBullet(trimesh.getVertex(tri.v0)),
+                               eigenToBullet(trimesh.getVertex(tri.v1)),
+                               eigenToBullet(trimesh.getVertex(tri.v2)));
+    }
+
+    return std::unique_ptr<btCollisionShape>(new btBvhTriangleMeshShape(btTrimesh, true));
 }
 
 std::ostream& operator<<(std::ostream& os, const MeshShape& m)

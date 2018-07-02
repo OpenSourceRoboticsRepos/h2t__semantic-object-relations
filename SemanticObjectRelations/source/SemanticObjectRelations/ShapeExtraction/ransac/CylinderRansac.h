@@ -15,11 +15,13 @@ namespace semrel
  */
 class CylinderRansac : public RansacPCL
 {
+    
 public:
 
     /// Constructor for default parameters.
     CylinderRansac();
 
+    
 protected:
 
     /// @see RansacPCL::getSampleConsensusModel()
@@ -31,6 +33,9 @@ protected:
 
     /// @see RansacBase::shapeName()
     virtual std::string shapeName() const override;
+    /// Returns the cylinder's radius as size measure.
+    virtual float getSizeMeasure(const Shape& shape) const override;
+    
 };
 
 }

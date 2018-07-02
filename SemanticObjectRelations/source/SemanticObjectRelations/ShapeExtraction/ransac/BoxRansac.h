@@ -27,6 +27,7 @@ namespace semrel
  */
 class BoxRansac : public RansacBase
 {
+    
 public:
 
     /// Constructor with parameters.
@@ -44,10 +45,14 @@ public:
 
 
 protected:
+    
     /// Returns "Box".
     virtual std::string shapeName() const override;
 
+    /// Returns the box's maximal extent as size measure.
+    virtual float getSizeMeasure(const Shape& shape) const override;
 
+    
 private:
 
     /// Shortcut for ShapeExtraction::visu().
@@ -89,7 +94,7 @@ private:
 
     /// The minimal inlier rate for a good model.
     float minInlierRate;
-
+    
 };
 
 }

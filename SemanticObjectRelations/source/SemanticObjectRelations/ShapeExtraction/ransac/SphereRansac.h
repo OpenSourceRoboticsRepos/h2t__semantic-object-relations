@@ -15,11 +15,13 @@ namespace semrel
  */
 class SphereRansac : public RansacPCL
 {
+    
 public:
 
     /// Constructor for default parameters.
     SphereRansac();
 
+    
 protected:
 
     /// @see RansacPCL::getSampleConsensusModel()
@@ -29,8 +31,11 @@ protected:
     virtual std::unique_ptr<Shape> makeShape(const Eigen::VectorXf& coefficients,
                                              const std::vector<int>& inlierIndices) override;
 
+    /// Returns "Sphere".
     virtual std::string shapeName() const override;
-
+    /// Returns the sphere's radius as size measure.
+    virtual float getSizeMeasure(const Shape& shape) const override;
+    
 };
 
 }

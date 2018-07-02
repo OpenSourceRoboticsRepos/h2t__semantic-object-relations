@@ -93,4 +93,9 @@ std::string CylinderRansac::shapeName() const
     return "Cylinder";
 }
 
+float CylinderRansac::getSizeMeasure(const Shape& shape) const
+{
+    return static_cast<const Cylinder&>(shape).getRadius();
+}
+
 }

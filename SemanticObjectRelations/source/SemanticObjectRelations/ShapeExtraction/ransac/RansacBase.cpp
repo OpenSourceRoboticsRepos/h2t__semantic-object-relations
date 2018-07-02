@@ -69,25 +69,9 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
 
 float RansacBase::sizePenalty(const Shape& model) const
 {
-    // @Cleanup: This should not have to look into the shape type
-    float sizeMeasure;
-    if (auto* box = dynamic_cast<const Box*>(&model))
-    {
-        sizeMeasure = box->getExtents().maxCoeff();
-    }
-    else if (auto* cylinder = dynamic_cast<const Cylinder*>(&model))
-    {
-        sizeMeasure = cylinder->getRadius();
-    }
-    else if (auto* sphere = dynamic_cast<const Sphere*>(&model))
-    {
-        sizeMeasure = sphere->getRadius();
-    }
-    else
-    {
-        sizeMeasure = 0.0f;
-    }
-
+    // get the size measure depending on the shape type.
+    float sizeMeasure = getSizeMeasure(model);
+    
     return sizePenaltyFactor * std::pow(sizeMeasure, sizePenaltyExponent);
 }
 

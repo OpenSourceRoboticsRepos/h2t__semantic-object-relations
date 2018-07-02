@@ -45,7 +45,9 @@ public:
     std::string str() const override;
 
     LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
+    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const;
 
+    
 private:
 
     /// The position.

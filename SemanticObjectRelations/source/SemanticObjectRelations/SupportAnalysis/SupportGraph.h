@@ -2,7 +2,6 @@
 
 #include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
-#include <SemanticObjectRelations/RelationGraph/SceneRelation.h>
 
 #include <SemanticObjectRelations/Shapes/Shapes.h>
 
@@ -52,7 +51,5 @@ protected:
     static void graphvizEdgeWriter(std::ostream& os, ConstEdge edge);
 
 };
-
-using SceneSupportRelation = SceneRelation<SupportGraph>;
 
 }

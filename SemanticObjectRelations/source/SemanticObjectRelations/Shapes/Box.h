@@ -96,24 +96,25 @@ public:
 
     friend std::ostream& operator<<(std::ostream& os, const Box& b);
     std::string str() const override;
-
-    LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
-
+    
+    virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
+    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const;
+    
+    
 private:
-
+    
     /// Compute and return the orientation corresponding to the given axes.
     static Eigen::Quaternionf orientationFromAxes(const Eigen::Matrix3f& axes);
-
-
+    
+    
     /// The centroid.
     Eigen::Vector3f position = Eigen::Vector3f::Zero();
-
+    
     /// The orientations.
     Eigen::Quaternionf orientation = Eigen::Quaternionf::Identity();
 
     /// The box extents along the normals, aka width, height, depth.
     Eigen::Vector3f extents = Eigen::Vector3f::Zero();
-
 
 };
 

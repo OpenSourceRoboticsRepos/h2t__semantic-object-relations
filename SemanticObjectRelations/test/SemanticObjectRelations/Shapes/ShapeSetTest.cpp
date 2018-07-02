@@ -49,21 +49,5 @@ BOOST_AUTO_TEST_CASE(TestShapeSet)
     BOOST_CHECK_EQUAL(shapeSet.size(), 4);
 //    BOOST_CHECK_THROW(shapeSet.insert(nullptr), std::invalid_argument);
 //    BOOST_CHECK_EQUAL(shapeSet.size(), 4);
-
-    
-    // add another box with ID 1 => should not overwrite other box
-    // @Cleanup: This feature is no longer supported. However, adding a second shape with
-    //           the same ID was silently ignored. This does not sound too good.
-//    box.setPosition(Eigen::Vector3f(2, 2, 2));
-    
-//    shapeSet.emplace_back(std::make_shared<Box>(box));
-//    BOOST_CHECK_EQUAL(shapeSet.size(), 4);
-//    BOOST_CHECK_EQUAL(shapeSet.findID(id1)->getPosition()(0), 1.0);
-     
-    // a shape of another type with the same ID should also overwrite it
-    
-//    shapeSet.insert(std::make_shared<Cylinder>(id1));
-//    BOOST_CHECK_EQUAL(shapeSet.size(), 4);
-//    BOOST_CHECK_EQUAL(shapeSet.findID(id1)->getPosition()(0), 1.0);
     
 }

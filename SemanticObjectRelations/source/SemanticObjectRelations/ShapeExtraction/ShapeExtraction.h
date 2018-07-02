@@ -24,10 +24,35 @@ struct ShapeExtractionResult
 
 
 /**
- * @brief The ShapeExtraction class
- *
- *
- * @param Model error threshold:
+ * @brief Extraction of primitive shapes from a labeled point cloud.
+ * 
+ * Shape extraction attempts to fit primitive shapes (i.e. boxes/cuboids,
+ * cylinders and spheres) to segments in a labeled point cloud.
+ * Extraction is done by `extract()`. The input is a labeled point cloud, 
+ * where each segment (i.e. points with the same label) should represent one 
+ * object. Shape extraction will attempt to fit one model of each shape type
+ * to each segment, and return the best fitting model of each segment.
+ * 
+ * The fitting error is computed as mean squared error, i.e. the sum of 
+ * squared distances of all segment points to the model, divided by the 
+ * number of points in the segment. Distance is measured to the model 
+ * surface - points inside shapes yield a positive error value (just as 
+ * points on the outside).
+ * 
+ * The result is a `ShapeList` with one entry per found shape. The shapes'
+ * IDs are set to the label of the corresponding segment. Additional
+ * information per segment (e.g. fitting error) is provided as a result 
+ * as well.
+ * 
+ * ## Parameters
+ * - Maximal model error (default: 10000)
+ *   A model is discarded if its error is above this threshold.
+ * 
+ * ### Other parameters from:
+ * @see RansacBase
+ * @see BoxRansac
+ * @see CylinderRansac
+ * @see SphereRansac
  */
 class ShapeExtraction
 {
@@ -43,7 +68,7 @@ public:
 public:
 
     /// Constructor with default parameters.
-    ShapeExtraction(float modelErrorThreshold = 10000);
+    ShapeExtraction(float maxModelError = 10000);
 
 
     // COMPUTE
@@ -55,6 +80,9 @@ public:
 
     // PARAMETERS
 
+    /// Set the maximal model error.
+    void setMaxModelError(float maxError);
+    
     /// Set the maximal number of iterations.
     /// @see RansacBase
     void setMaxIterations(int iterations);
@@ -63,8 +91,10 @@ public:
     /// @see RansacBase
     void setDistanceThreshold(float distanceThreshold);
     /// Set the distance threshold for box RANSAC.
+    /// @see BoxRansac
     void setDistanceThresholdBox(float distanceThreshold);
-    /// Set the distance threshold for PCL based RANSAC (cylinder and sphere).
+    /// Set the distance threshold for PCL based RANSAC.
+    /// @see CylinderRansac, @see SphereRansac.
     void setDistanceThresholdPCL(float distanceThreshold);
 
     /// Set the outlier rate.
@@ -125,7 +155,7 @@ private:
     // PARAMETERS
 
     /// Discard a model if its error is above this threshold.
-    float modelErrorThreshold;
+    float maxModelError;
 
 };
 

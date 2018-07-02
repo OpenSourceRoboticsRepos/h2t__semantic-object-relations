@@ -1,15 +1,20 @@
 #pragma once
 
-#include "EigenTypedefs.h"
-#include "TriMesh.h"
+#include <iosfwd>
+#include <memory>
+#include <vector>
 
 #include <Eigen/Eigen>
 
 #include <boost/strong_typedef.hpp>
 
-#include <iosfwd>
-#include <memory>
-#include <vector>
+#include "EigenTypedefs.h"
+#include "TriMesh.h"
+
+
+// forward declaration of bullet's btCollisionShape
+class btCollisionShape;
+
 
 namespace semrel
 {
@@ -106,12 +111,20 @@ public:
      */
     virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay = true) const = 0;
 
+    
+    /// Return a bullet BtCollisionShape of this shape.
+    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const = 0;
+
+    
 private:
+    
     /// The shape's ID.
     ShapeID id {0};
+    
 };
 
-typedef std::vector<std::unique_ptr<Shape>> ShapeList;
+
+using ShapeList = std::vector<std::unique_ptr<Shape>>;
 
 bool containsShapeID(const ShapeList& objects, ShapeID id);
 const Shape* findShapeByID(const ShapeList& objects, ShapeID id);

@@ -1,5 +1,7 @@
 #include "Cylinder.h"
 
+#include <btBulletCollisionCommon.h>
+
 #include <SemanticObjectRelations/Shapes/utils/LineIntersection.h>
 
 
@@ -289,6 +291,16 @@ LineIntersectionResult Cylinder::intersectWithLine(const ParametrizedLine3f &lin
         storeNearestIntersection(intersections, line, &result);
     }
     return result;
+}
+
+
+std::unique_ptr<btCollisionShape> Cylinder::getBulletCollisionShape(float margin) const
+{
+    // btCylinderShape is Y-aligned => half extents x and z = radius, half extent y = height/2
+    float radius = this->radius + margin;
+    float halfHeight = 0.5 * this->height + margin;
+    return std::unique_ptr<btCollisionShape>(
+                new btCylinderShape(btVector3(radius, halfHeight, radius)));
 }
 
 std::ostream& operator<<(std::ostream& os, const Cylinder& c)

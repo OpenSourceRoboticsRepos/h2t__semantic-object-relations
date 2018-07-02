@@ -1,6 +1,9 @@
 #include "Sphere.h"
 
+#include <btBulletCollisionCommon.h>
+
 #include <SemanticObjectRelations/Shapes/utils/LineIntersection.h>
+
 
 namespace semrel
 {
@@ -211,6 +214,11 @@ LineIntersectionResult semrel::Sphere::intersectWithLine(const ParametrizedLine3
         storeNearestIntersection(intersections, line, &result);
     }
     return result;
+}
+
+std::unique_ptr<btCollisionShape> Sphere::getBulletCollisionShape(float margin) const
+{
+    return std::unique_ptr<btCollisionShape>(new btSphereShape(radius + margin));
 }
 
 std::ostream& operator<<(std::ostream& os, const Sphere& s)

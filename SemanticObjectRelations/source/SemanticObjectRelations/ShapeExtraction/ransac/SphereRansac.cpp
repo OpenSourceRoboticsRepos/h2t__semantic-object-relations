@@ -37,4 +37,9 @@ std::string SphereRansac::shapeName() const
     return "Sphere";
 }
 
+float SphereRansac::getSizeMeasure(const Shape& shape) const
+{
+    return static_cast<const Sphere&>(shape).getRadius();
+}
+
 }

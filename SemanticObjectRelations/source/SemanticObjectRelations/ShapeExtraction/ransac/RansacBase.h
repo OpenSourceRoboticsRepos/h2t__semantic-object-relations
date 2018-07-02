@@ -91,8 +91,10 @@ protected:
 
     struct Evaluation { float error; float coverage; };
 
+    /// Return the extracted shape's name for logging.
     virtual std::string shapeName() const = 0;
-
+    /// Return a measure of the shape's size for size penalty.
+    virtual float getSizeMeasure(const Shape& shape) const = 0;
 
     /// Fill `points` with the given point cloud.
     virtual void setPointCloud(const pcl::PointCloud<PointL>& pointCloud);
@@ -145,6 +147,7 @@ private:
     /// Returns the size penalty of the given model.
     float sizePenalty(const Shape& model) const;
 
+    
     // PARAMETERS
 
     /// Proportional factor for size penalty.

@@ -211,6 +211,11 @@ std::string BoxRansac::shapeName() const
     return "Box";
 }
 
+float BoxRansac::getSizeMeasure(const Shape& shape) const
+{
+    return static_cast<const Box&>(shape).getExtents().maxCoeff();
+}
+
 ShapeExtractionVisualizerInterface&BoxRansac::visu()
 {
     return ShapeExtraction::visu();

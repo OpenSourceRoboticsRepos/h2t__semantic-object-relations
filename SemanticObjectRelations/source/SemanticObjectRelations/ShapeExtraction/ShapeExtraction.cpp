@@ -21,7 +21,7 @@ ShapeExtractionVisualizerInterface& ShapeExtraction::visu()
 }
 
 ShapeExtraction::ShapeExtraction(float modelErrorThreshold) :
-    modelErrorThreshold(modelErrorThreshold)
+    maxModelError(modelErrorThreshold)
 {
 }
 
@@ -110,7 +110,7 @@ ShapeExtractionResult ShapeExtraction::extract(
         keepBestResult(std::get<1>(ransacResults));
         keepBestResult(std::get<2>(ransacResults));
         
-        if (finalResult.info.error >= modelErrorThreshold)
+        if (finalResult.info.error >= maxModelError)
         {
             // "no shape found"
             finalResult.shape = nullptr;
@@ -141,6 +141,11 @@ ShapeExtractionResult ShapeExtraction::extract(
     }
     
     return result;
+}
+
+void ShapeExtraction::setMaxModelError(float maxError)
+{
+    this->maxModelError = maxError;
 }
 
 void ShapeExtraction::setMaxIterations(int iterations)

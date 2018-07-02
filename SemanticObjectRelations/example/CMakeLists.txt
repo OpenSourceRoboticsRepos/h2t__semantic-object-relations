@@ -46,7 +46,7 @@ set(HEADERS
     
 )
 
-file (COPY segmented-point-cloud.pcd DESTINATION ".")
+file (COPY segmented-point-cloud.pcd DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 add_executable(${TARGET_NAME} ${SOURCES} ${HEADERS})
 target_link_libraries(${TARGET_NAME} ${LIBRARIES})

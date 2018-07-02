@@ -22,11 +22,11 @@ ShapeList makeShapeList(std::size_t num, long maxID)
     {
         std::unique_ptr<Shape> shape = nullptr;
 
-        ShapeID id = ShapeID(distID(eng));
-        if (containsShapeID(objects, id))
+        ShapeID id;
+        do
         {
-            continue;
-        }
+            id = ShapeID(distID(eng));
+        } while (containsShapeID(objects, id));
 
         int type = distType(eng);
         switch(type)

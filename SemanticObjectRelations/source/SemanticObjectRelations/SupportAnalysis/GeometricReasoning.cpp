@@ -41,17 +41,17 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
     for (auto edge : cg.edges())
     {
         // get objects
-        const Shape& objA = cg.sourceObject(edge);
-        const Shape& objB = cg.targetObject(edge);
+        const Shape& objA = edge.source().object();
+        const Shape& objB = edge.target().object();
 
-        ContactPointList contactPoints = cg.attrib(edge).contactPoints;
+        ContactPointList contactPoints = edge.attrib().contactPoints;
 
         // find corresponding vertices in act graph
-        SupportGraph::VertexDescriptor actVertexA = act.vertex(objA.getID());
-        SupportGraph::VertexDescriptor actVertexB = act.vertex(objB.getID());
+        SupportGraph::Vertex actVertexA = act.vertex(objA.getID());
+        SupportGraph::Vertex actVertexB = act.vertex(objB.getID());
         
-        SupportGraph::VertexDescriptor vertexActing = 0;
-        SupportGraph::VertexDescriptor vertexActed = 0;
+        SupportGraph::Vertex vertexActing;
+        SupportGraph::Vertex vertexActed;
         bool verticalSepPlane = false;
 
         // decide act relation
@@ -81,21 +81,21 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
 
         // add edge(s) to act graph
 
-        SupportGraph::EdgeDescriptor newEdge;
+        SupportGraph::Edge newEdge;
         if (!verticalSepPlane)
         {
             newEdge = act.addEdge(vertexActing, vertexActed);
-            act.attrib(newEdge).verticalSeparatingPlane = false;
+            newEdge.attrib().verticalSeparatingPlane = false;
         }
         else if (vertSepPlaneAssumeSupport)
         {
             // A -> B
             newEdge = act.addEdge(actVertexA, actVertexB);
-            act.attrib(newEdge).verticalSeparatingPlane = true;
+            newEdge.attrib().verticalSeparatingPlane = true;
             
             // B -> A
             newEdge = act.addEdge(actVertexB, actVertexA);
-            act.attrib(newEdge).verticalSeparatingPlane = true;
+            newEdge.attrib().verticalSeparatingPlane = true;
         }
     }
 

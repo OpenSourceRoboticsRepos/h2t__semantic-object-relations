@@ -8,10 +8,10 @@ std::string ContactGraph::name() const
     return "ContactGraph";
 }
 
-std::string ContactGraph::strEdge(RelationGraph::EdgeDescriptor e) const
+std::string ContactGraph::strEdge(RelationGraph::ConstEdge e) const
 {
     std::stringstream ss;
-    ss << RelationGraph::strEdge(e) << ": " << attrib(e).contactPoints.size()
+    ss << RelationGraph::strEdge(e) << ": " << e.attrib().contactPoints.size()
        << " contact points";
     return ss.str();
 }

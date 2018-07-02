@@ -8,9 +8,9 @@ std::string SupportGraph::name() const
     return "SupportGraph";
 }
 
-std::string SupportGraph::strVertex(RelationGraph::VertexDescriptor v) const
+std::string SupportGraph::strVertex(ConstVertex v) const
 {
-    SupportVertex sv = attrib(v);
+    const SupportVertex& sv = v.attrib();
     std::string safety[2] = { "safe", "unsafe" };
     std::stringstream ss;
     ss << RelationGraph::strVertex(v)
@@ -19,14 +19,14 @@ std::string SupportGraph::strVertex(RelationGraph::VertexDescriptor v) const
     return ss.str();
 }
 
-std::string SupportGraph::strEdge(RelationGraph::EdgeDescriptor e) const
+std::string SupportGraph::strEdge(ConstEdge e) const
 {
-    SupportEdge ev = attrib(e);
+    const SupportEdge& se = e.attrib();
     std::stringstream ss;
     ss << RelationGraph::strEdge(e) << ": ";
-    if (ev.verticalSeparatingPlane)
+    if (se.verticalSeparatingPlane)
         ss << "vertical separating plane, ";
-    if (ev.fromUncertaintyDetection)
+    if (se.fromUncertaintyDetection)
         ss << "from uncertainty detection, ";
     
     return ss.str();
@@ -38,10 +38,9 @@ GraphvizWriter<SupportGraph> SupportGraph::getGraphvizWriter()
                 graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
 }
 
-void SupportGraph::graphvizEdgeWriter(
-        std::ostream& os, const SupportGraph& g, const SupportGraph::EdgeDescriptor& e)
+void SupportGraph::graphvizEdgeWriter(std::ostream& os, ConstEdge edge)
 {
-    const SupportEdge& se = g.attrib(e);
+    const SupportEdge& se = edge.attrib();
     os << "[ label=\"";
     if (se.verticalSeparatingPlane)
     {

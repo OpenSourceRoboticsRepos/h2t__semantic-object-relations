@@ -92,7 +92,7 @@ public:
 private:
 
     /// Computes the support area ratio of
-    void computeSupportAreaRatio(SupportGraph::VertexDescriptor vertex, SupportGraph& supportGraph) const;
+    void computeSupportAreaRatio(SupportGraph::Vertex vertex) const;
 
     bool floorAware = false;
     std::size_t floorID = 0;

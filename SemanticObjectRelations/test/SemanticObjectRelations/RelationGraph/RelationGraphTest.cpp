@@ -40,8 +40,8 @@ BOOST_AUTO_TEST_CASE(TestRelationGraphConstructors)
 BOOST_AUTO_TEST_CASE(TestRelationGraphNodeP)
 {
     using GraphVA = RelationGraph<VA>;
-    using Vertex = GraphVA::VertexDescriptor;
-    using Edge = GraphVA::EdgeDescriptor;
+    using Vertex = GraphVA::Vertex;
+    using Edge = GraphVA::Edge;
     
     
     ShapeList shapeSet(test::makeShapeList(5));
@@ -54,14 +54,14 @@ BOOST_AUTO_TEST_CASE(TestRelationGraphNodeP)
     std::size_t data = 0;
     for (Vertex v : graph.vertices())
     {
-        graph.attrib(v).data = data;
+        v.attrib().data = data;
         data++;
     }
     
     data = 0;
     for (Vertex v : graph.vertices())
     {
-        BOOST_CHECK_EQUAL(graph.attrib(v).data, data);
+        BOOST_CHECK_EQUAL(v.attrib().data, data);
         data++;
     }
     
@@ -76,15 +76,13 @@ BOOST_AUTO_TEST_CASE(TestRelationGraphNodeP)
     BOOST_CHECK(!graph.hasEdge(v1, v0));
     
     Edge e = graph.edge(v0, v1);
-    BOOST_CHECK_EQUAL(graph.source(e), v0);
-    BOOST_CHECK_EQUAL(graph.target(e), v1);
+    BOOST_CHECK_EQUAL(e.source().descriptor, v0.descriptor);
+    BOOST_CHECK_EQUAL(e.target().descriptor, v1.descriptor);
     
     BOOST_CHECK(!graph.hasEdge(v1, v2));
     BOOST_CHECK_THROW(graph.edge(v1, v2), std::invalid_argument);
-    
-    BOOST_CHECK_NO_THROW(graph.removeEdge(v1, v2));
 
-    BOOST_CHECK_NO_THROW(graph.removeEdge(v0, v1));
+    BOOST_CHECK_NO_THROW(graph.removeEdge(graph.edge(v0, v1)));
     BOOST_CHECK(!graph.hasEdge(v0, v1));
     BOOST_CHECK_THROW(graph.edge(v0, v1), std::invalid_argument);
     
@@ -106,15 +104,15 @@ BOOST_AUTO_TEST_CASE(TestAttributeAccess)
     
     Graph graph(shapeSet);
     
-    Graph::VertexDescriptor v1 = graph.vertex(box1->getID());
-    Graph::VertexDescriptor v2 = graph.vertex(box2->getID());
+    Graph::Vertex v1 = graph.vertex(box1->getID());
+    Graph::Vertex v2 = graph.vertex(box2->getID());
     ShapeID id1 = box1->getID();
     ShapeID id2 = box2->getID();
     
     
-    graph.addEdge(v1, v2);
+    graph.addEdge(v1.descriptor, v2.descriptor);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
-    graph.addEdge(v1, v2);
+    graph.addEdge(v1.descriptor, v2.descriptor);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
     graph.addEdge(id1, id2);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
@@ -122,40 +120,40 @@ BOOST_AUTO_TEST_CASE(TestAttributeAccess)
     graph.addEdge(id2, id1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
     
-    graph.addEdge(v2, v1);
+    graph.addEdge(v2.descriptor, v1.descriptor);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
     
     
     std::cout << graph << std::endl;
             
     // check object
-    BOOST_CHECK_EQUAL(&graph.object(v1), box1);
-    BOOST_CHECK_EQUAL(&graph.object(v2), box2);
+    BOOST_CHECK_EQUAL(&v1.object(), box1);
+    BOOST_CHECK_EQUAL(&v2.object(), box2);
     
     // check object
-    BOOST_CHECK_EQUAL(&graph.object(id1), box1);
-    BOOST_CHECK_EQUAL(&graph.object(id2), box2);
+    BOOST_CHECK_EQUAL(&graph.vertex(id1).object(), box1);
+    BOOST_CHECK_EQUAL(&graph.vertex(id2).object(), box2);
     
     // check object
-    BOOST_CHECK_EQUAL(&graph.object(box1->getID()), box1);
-    BOOST_CHECK_EQUAL(&graph.object(box2->getID()), box2);
+    BOOST_CHECK_EQUAL(&graph.vertex(box1->getID()).object(), box1);
+    BOOST_CHECK_EQUAL(&graph.vertex(box2->getID()).object(), box2);
     
     
     // check vertex-based attrib
-    BOOST_CHECK_EQUAL(graph.attrib(v1).object, box1);
-    BOOST_CHECK_EQUAL(graph.attrib(v2).object, box2);
+    BOOST_CHECK_EQUAL(v1.attrib().object, box1);
+    BOOST_CHECK_EQUAL(v2.attrib().object, box2);
     
     // check id-based attrib
-    BOOST_CHECK_EQUAL(graph.attrib(id1).object, box1);
-    BOOST_CHECK_EQUAL(graph.attrib(id2).object, box2);
+    BOOST_CHECK_EQUAL(graph.vertex(id1).attrib().object, box1);
+    BOOST_CHECK_EQUAL(graph.vertex(id2).attrib().object, box2);
     
     // check id-based attrib without explicit variable storage
-    BOOST_CHECK_EQUAL(graph.attrib(box1->getID()).object, box1);
-    BOOST_CHECK_EQUAL(graph.attrib(box2->getID()).object, box2);
+    BOOST_CHECK_EQUAL(graph.vertex(box1->getID()).attrib().object, box1);
+    BOOST_CHECK_EQUAL(graph.vertex(box2->getID()).attrib().object, box2);
     
     // check vertex-based operator []
-    BOOST_CHECK_EQUAL(graph[v1].object, box1);
-    BOOST_CHECK_EQUAL(graph[v2].object, box2);
+    BOOST_CHECK_EQUAL(graph[v1.descriptor].object, box1);
+    BOOST_CHECK_EQUAL(graph[v2.descriptor].object, box2);
     
     // check id-based operator []
     BOOST_CHECK_EQUAL(graph[box1->getID()].object, box1);

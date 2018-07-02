@@ -27,8 +27,8 @@ BOOST_AUTO_TEST_CASE(TestSupportGraphStringOutput)
     graph.addEdge(graph.vertex(0), graph.vertex(2));
     graph.addEdge(graph.vertex(3), graph.vertex(0));
     
-    graph.attrib(graph.vertex(0), graph.vertex(2)).verticalSeparatingPlane = true;
-    graph.attrib(graph.vertex(0), graph.vertex(2)).fromUncertaintyDetection = false;
+    graph.edge(graph.vertex(0), graph.vertex(2)).attrib().verticalSeparatingPlane = true;
+    graph.edge(graph.vertex(0), graph.vertex(2)).attrib().fromUncertaintyDetection = false;
     
     std::cout << graph << std::endl;
     

@@ -7,6 +7,8 @@
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/graphviz.hpp>
 
+#include <boost/iterator/transform_iterator.hpp>
+
 #include <cstdio>
 #include <functional>
 
@@ -59,12 +61,53 @@ VertexAttrib, EdgeAttrib>;
 template <class VertexAttrib = ShapeVertex, class EdgeAttrib = NoAttrib>
 class RelationGraph : public RelationGraphBoost<VertexAttrib, EdgeAttrib>
 {
+private:
+    template <typename ProxyT>
+    struct DescriptorTo : std::unary_function<typename ProxyT::Descriptor, ProxyT>
+    {
+        typedef typename ProxyT::Graph Graph;
 
-    // TYPE DEFINITIONS
+        DescriptorTo(typename ProxyT::Graph* graph)
+            : graph(graph)
+        { }
+
+        ProxyT operator ()(typename ProxyT::Descriptor descriptor) const
+        {
+            return ProxyT(graph, descriptor);
+        }
+
+        Graph* graph;
+    };
+
+    template <class Iter, class Transform>
+    class Range
+    {
+        typedef boost::transform_iterator<Transform, Iter> TransformedIter;
+
+    public:
+        /// Construct from begin and end iterators.
+        Range(typename Transform::Graph* graph, Iter begin, Iter end)
+            : begin_(begin, Transform(graph)), end_(end, Transform(graph))
+        {}
+        /// Construct from std::pair of begin and end iterators.
+        Range(typename Transform::Graph* graph, std::pair<Iter, Iter> beginEnd)
+            : Range(graph, beginEnd.first, beginEnd.second)
+        {}
+
+        TransformedIter begin() { return begin_; }
+        TransformedIter end() { return end_; }
+
+    private:
+        TransformedIter begin_;
+        TransformedIter end_;
+    };
 
 public:
 
-    using Traits = boost::graph_traits<RelationGraph<VertexAttrib, EdgeAttrib>>; ///< Graph traits.
+    // TYPE DEFINITIONS
+
+    using Base = RelationGraphBoost<VertexAttrib, EdgeAttrib>;
+    using Traits = boost::graph_traits<RelationGraph>; ///< Graph traits.
     using VertexDescriptor = typename Traits::vertex_descriptor; ///< Vertex descriptor.
     using EdgeDescriptor = typename Traits::edge_descriptor; ///< Edge descriptor.
     using VertIter = typename Traits::vertex_iterator; ///< Vertex iterator.
@@ -72,79 +115,110 @@ public:
     using InEdgeIter = typename Traits::in_edge_iterator; ///< In edge iterator.
     using OutEdgeIter = typename Traits::out_edge_iterator; ///< Out edge iterator.
 
-    
-    struct Vertex
+    struct ConstVertex;
+    struct Vertex;
+
+    struct ConstEdge
     {
-        
-        Vertex(VertexDescriptor descriptor, RelationGraph* graph) : 
-            descriptor(descriptor), graph(graph)
+        typedef const RelationGraph Graph;
+        typedef EdgeDescriptor Descriptor;
+
+        explicit ConstEdge(Graph* graph = nullptr, EdgeDescriptor descriptor = EdgeDescriptor())
+            : descriptor(descriptor), graph(const_cast<RelationGraph*>(graph))
         { }
-        
-        
-        VertexAttrib& attrib();
-        const VertexAttrib& attrib() const;
-        
-        Shape& object();
-        const Shape& object() const;
-        
-        
-    private:
-        
+
+        VertexDescriptor sourceDescriptor() const { return boost::source(descriptor, *graph); }
+        VertexDescriptor targetDescriptor() const { return boost::target(descriptor, *graph); }
+
+        ConstVertex source() const;
+        ConstVertex target() const;
+
+        EdgeAttrib const& attrib() const { return (*this->graph)[this->descriptor]; };
+
+        EdgeDescriptor descriptor;
+
+    protected:
+        RelationGraph* graph;
+    };
+
+    struct Edge : ConstEdge
+    {
+        typedef RelationGraph Graph;
+
+        explicit Edge(Graph* graph = nullptr, EdgeDescriptor descriptor = EdgeDescriptor())
+            : ConstEdge(graph, descriptor)
+        { }
+
+        Vertex source() const;
+        Vertex target() const;
+
+        EdgeAttrib& attrib() const { return (*this->graph)[this->descriptor]; };
+    };
+
+    /// Mutable edge range.
+    using EdgeRange = Range<EdgeIter, DescriptorTo<Edge>>;
+    /// Constant edge range.
+    using ConstEdgeRange = Range<EdgeIter, DescriptorTo<ConstEdge>>;
+    /// Mutable edge range.
+    using InEdgeRange = Range<InEdgeIter, DescriptorTo<Edge>>;
+    /// Constant Edge range.
+    using ConstInEdgeRange = Range<InEdgeIter, DescriptorTo<ConstEdge>>;
+    /// Mutable out edge range.
+    using OutEdgeRange = Range<OutEdgeIter, DescriptorTo<Edge>>;
+    /// Constant out edge range.
+    using ConstOutEdgeRange = Range<OutEdgeIter, DescriptorTo<ConstEdge>>;
+    
+    struct ConstVertex
+    {
+        typedef const RelationGraph Graph;
+        typedef VertexDescriptor Descriptor;
+
+        explicit ConstVertex(Graph* graph = nullptr, VertexDescriptor descriptor = VertexDescriptor())
+            : descriptor(descriptor), graph(const_cast<RelationGraph*>(graph))
+        { }
+
+
+        const VertexAttrib& attrib() const { return (*graph)[descriptor]; }
+        const Shape& object() const { return *attrib().object; }
+
+        ConstInEdgeRange inEdges() const { return ConstInEdgeRange(graph, boost::in_edges(descriptor, *graph)); }
+        ConstOutEdgeRange outEdges() const { return ConstOutEdgeRange(graph, boost::out_edges(descriptor, *graph)); }
+
+        std::size_t inDegree() const { return boost::in_degree(descriptor, *graph); }
+        std::size_t outDegree() const { return boost::out_degree(descriptor, *graph); }
+          
         VertexDescriptor descriptor;
+
+    protected:
         RelationGraph* graph;
-        
     };
-    
-    
-    struct Edge
+
+    struct Vertex : public ConstVertex
     {
-        
-        
-    private:
-        
-        EdgeDescriptor edgeDescriptor;
-        RelationGraph* graph;
-        
+        typedef RelationGraph Graph;
+
+        explicit Vertex(Graph* graph = nullptr, VertexDescriptor descriptor = VertexDescriptor())
+            : ConstVertex(graph, descriptor)
+        { }
+
+        VertexAttrib& attrib() const { return const_cast<VertexAttrib&>(ConstVertex::attrib()); }
+        Shape& object() const { return const_cast<Shape&>(ConstVertex::object()); }
+
+        InEdgeRange inEdges() const { return InEdgeRange(this->graph, boost::in_edges(this->descriptor, *this->graph)); }
+        OutEdgeRange outEdges() const { return OutEdgeRange(this->graph, boost::out_edges(this->descriptor, *this->graph)); }
     };
     
-    
-
-private:
-
-    using Base = RelationGraphBoost<VertexAttrib, EdgeAttrib>;
-
-    /** Helper for range-based for loops.
-         * @param Iter the iterator type
-         */
-    template <class Iter>
-    class Range
-    {
-    public:
-        /// Construct from begin and end iterators.
-        Range(Iter begin, Iter end) : begin_(begin), end_(end) {}
-        /// Construct from std::pair of begin and end iterators.
-        Range(std::pair<Iter, Iter> beginEnd) : begin_(beginEnd.first), end_(beginEnd.second) {}
-
-        Iter begin() { return begin_; }
-        Iter end() { return end_; }
-
-    private:
-        Iter begin_;
-        Iter end_;
-    };
-
-    using VertRange = Range<VertIter>; ///< Vertex range.
-    using EdgeRange = Range<EdgeIter>; ///< Edge range.
-    using InEdgeRange = Range<InEdgeIter>; ///< In edge range.
-    using OutEdgeRange = Range<OutEdgeIter>; ///< Out edge range.
-
-
-    // CONSTRUCTORS AND METHODS
+    /// Mutable vertex range.
+    using VertRange = Range<VertIter, DescriptorTo<Vertex>>;
+    /// Constant vertex range.
+    using ConstVertRange = Range<VertIter, DescriptorTo<ConstVertex>>;
 
 public:
 
+    // CONSTRUCTORS AND METHODS
+
     /// Constructs an empty graph.
-    RelationGraph();
+    RelationGraph() = default;
 
     /// Constructs a graph with the given number of vertices.
     RelationGraph(const ShapeList& objects);
@@ -158,7 +232,9 @@ public:
      * boost graph type). In that case, use asBoost() to get this graph
      * as raw boost object.
      */
-    RelationGraph(RelationGraphBoost<VertexAttrib, EdgeAttrib> boost);
+    RelationGraph(RelationGraphBoost<VertexAttrib, EdgeAttrib> boost)
+        : Base(boost)
+    { }
 
 
     /// Construction from number of elements without objects is not permitted.
@@ -178,138 +254,57 @@ public:
     // VERTEX ACCESS
 
     /// Indicates whether there is a vertex with the given index.
-    bool hasVertex(std::size_t index) const;
+    bool hasVertex(std::size_t index) const { return index < numVertices(); }
     /// Indicates whether there is a vertex with the given object ID.
     bool hasVertex(ShapeID id) const;
     /// Indicates whether there is a vertex with the given object.
-    //bool hasVertex(const Shape& obj) const { return hasVertex(obj.getID()); }
+    bool hasVertex(const Shape& obj) const { return hasVertex(obj.getID()); }
 
     /**
-         * @brief Returns the vertex descriptor of the vertex with the given index.
-         * @throw std::out_of_range if index >= numVertices()
-         */
-    VertexDescriptor vertex(std::size_t index) const;
+     * @brief Returns the vertex descriptor of the vertex with the given index.
+     * @throw std::out_of_range if index >= numVertices()
+     */
+    Vertex vertex(std::size_t index);
+    ConstVertex vertex(std::size_t index) const { return const_cast<RelationGraph*>(this)->vertex(index); }
     /**
-         * @brief Searches for a vertex whose object has the given ID and returns the vertex.
-         * @throw std::out_of_range if no vertex with the given ID was found.
-         */
-    VertexDescriptor vertex(ShapeID id) const;
+     * @brief Searches for a vertex whose object has the given ID and returns the vertex.
+     * @throw std::out_of_range if no vertex with the given ID was found.
+     */
+    Vertex vertex(ShapeID id);
+    ConstVertex vertex(ShapeID id) const { return const_cast<RelationGraph*>(this)->vertex(id); }
     /**
-         * @brief Searches for a vertex whose object has the same ID as
-         * the given object and returns the vertex.
-         * @throw std::out_of_range if no vertex with the given object's ID was found.
-         */
-    VertexDescriptor vertex(const Shape& obj) const { return vertex(object.getID()); }
-
+     * @brief Searches for a vertex whose object has the same ID as
+     * the given object and returns the vertex.
+     * @throw std::out_of_range if no vertex with the given object's ID was found.
+     */
+    Vertex vertex(const Shape& object) { return vertex(object.getID()); }
+    ConstVertex vertex(const Shape& object) const { return const_cast<RelationGraph*>(this)->vertex(object); }
 
     // EDGE ACCESS
 
     /// Indicates whether the graph contains an edge from u to v.
     bool hasEdge(VertexDescriptor u, VertexDescriptor v) const { return boost::edge(u, v, *this).second; }
+
+    bool hasEdge(Vertex u, Vertex v) const { return hasEdge(u.descriptor, v.descriptor); }
     /**
-         * @brief Indicates whether the graph contains an edge from vertex(id1) to vertex(id2).
-         * @throw std::out_of_range if there is no vertex with id1 or id2.
-         */
+     * @brief Indicates whether the graph contains an edge from vertex(id1) to vertex(id2).
+     * @throw std::out_of_range if there is no vertex with id1 or id2.
+     */
     bool hasEdge(ShapeID id1, ShapeID id2) const { return hasEdge(vertex(id1), vertex(id2)); }
     /**
-         * @brief Indicates whether the graph contains an edge from vertex(obj1) to vertex(obj2).
-         * @throw std::out_of_range if there is no vertex with obj1 or obj2.
-         */
+     * @brief Indicates whether the graph contains an edge from vertex(obj1) to vertex(obj2).
+     * @throw std::out_of_range if there is no vertex with obj1 or obj2.
+     */
     bool hasEdge(const Shape& obj1, const Shape& obj2) const { return hasEdge(vertex(obj1), vertex(obj2)); }
 
     /**
-         * @brief Returns the edge from u to v, if that edge exists.
-         * @throw std::invalid_argument if there is no edge from u to v.
-         */
-    EdgeDescriptor edge(VertexDescriptor u, VertexDescriptor v) const;
-    /**
-         * @brief Returns the edge from vertex(id1) to vertex(id2).
-         * @throw std::out_of_range if there is no vertex with id1 or id2.
-         * @throw std::invalid_argument if there is no edge from vertex(id1) to vertex(id2).
-         */
-    EdgeDescriptor edge(ShapeID id1, ShapeID id2) const { return edge(vertex(id1), vertex(id2)); }
-    /**
-         * @brief Returns the edge from vertex(obj1) to vertex(obj2).
-         * @throw std::out_of_range if there is no vertex with obj1 or obj2.
-         * @throw std::invalid_argument if there is no edge from vertex(obj1) to vertex(obj2).
-         */
-    EdgeDescriptor edge(const Shape& obj1, const Shape& obj2) const { return edge(vertex(obj1), vertex(obj2)); }
+     * @brief Returns the edge from u to v, if that edge exists.
+     * @throw std::invalid_argument if there is no edge from u to v.
+     */
+    EdgeDescriptor edgeDescriptor(VertexDescriptor u, VertexDescriptor v) const;
 
-
-    /// Returns the source vertex of edge e.
-    VertexDescriptor source(EdgeDescriptor e) const { return boost::source(e, *this); }
-    /// Returns the target vertex of edge e.
-    VertexDescriptor target(EdgeDescriptor e) const { return boost::target(e, *this); }
-
-
-    // ATTRIBUTE ACCESS
-
-    /// Returns the vertex attributes of the given vertex.
-    VertexAttrib& attrib(VertexDescriptor v) { return Base::operator [](v); }
-    const VertexAttrib& attrib(VertexDescriptor v) const { return Base::operator [](v); }
-
-    /**
-         * @brief Returns the attributes of vertex(id).
-         * @throw std::out_of_range if there is no vertex with the given ID.
-         */
-    VertexAttrib& attrib(ShapeID id) { return attrib(vertex(id)); }
-    const VertexAttrib& attrib(ShapeID id) const { return attrib(vertex(id)); }
-
-    /**
-         * @brief Returns the attributes of vertex(obj).
-         * @throw std::out_of_range if there is no vertex with the given object.
-         */
-    VertexAttrib& attrib(const Shape& obj) { return attrib(vertex(obj)); }
-    const VertexAttrib& attrib(const Shape& obj) const { return attrib(vertex(obj)); }
-
-    /// Returns the object of the given vertex.
-    const Shape& object(VertexDescriptor v) const { return *attrib(v).object; }
-    /// Returns the object with the given ID.
-    /// @throw std::out_of_range if there is no vertex with the given ID.
-    const Shape& object(ShapeID id) const { return *attrib(id).object; }
-
-
-    /// Returns the edge attributes of the given edge.
-    EdgeAttrib& attrib(EdgeDescriptor e) { return Base::operator [](e); }
-    const EdgeAttrib& attrib(EdgeDescriptor e) const { return Base::operator [](e); }
-
-    /**
-         * @brief Returns the attributes of the edge from u to v, if that edge exists.
-         * @throw std::invalid_argument if there is no edge from u to v.
-         */
-    EdgeAttrib& attrib(VertexDescriptor u, VertexDescriptor v) { return attrib(edge(u, v)); }
-    const EdgeAttrib& attrib(VertexDescriptor u, VertexDescriptor v) const { return attrib(edge(u, v)); }
-
-    /**
-         * @brief Returns the attributes of the edge from vertex(id1) to vertex(id2).
-         * @throw std::out_of_range if there is no vertex with id1 or id2.
-         * @throw std::invalid_argument if there is no edge from vertex(id1) to vertex(id2).
-         */
-    EdgeAttrib& attrib(ShapeID id1, ShapeID id2) { return attrib(edge(id1, id2)); }
-    const EdgeAttrib& attrib(ShapeID id1, ShapeID id2) const { return attrib(edge(id1, id2)); }
-
-    /**
-         * @brief Returns the attributes of the edge from vertex(obj1) to vertex(obj2).
-         * @throw std::out_of_range if there is no vertex with obj1 or obj2.
-         * @throw std::invalid_argument if there is no edge from vertex(obj1) to vertex(obj2).
-         */
-    EdgeAttrib& attrib(const Shape& obj1, const Shape& obj2) { return attrib(edge(obj1, obj2)); }
-    const EdgeAttrib& attrib(const Shape& obj1, const Shape& obj2) const { return attrib(edge(obj1, obj2)); }
-
-
-    /// Return the vertex attributes of the edge's source vertex.
-    VertexAttrib& sourceAttrib(EdgeDescriptor e) { return attrib(source(e)); }
-    const VertexAttrib& sourceAttrib(EdgeDescriptor e) const { return attrib(source(e)); }
-
-    /// Return the vertex attributes of the edge's target vertex.
-    VertexAttrib& targetAttrib(EdgeDescriptor e) { return attrib(target(e)); }
-    const VertexAttrib& targetAttrib(EdgeDescriptor e) const { return attrib(target(e)); }
-
-    /// Returns the object in source vertex of edge e.
-    const Shape& sourceObject(EdgeDescriptor e) const { return *sourceAttrib(e).object; }
-    /// Returns the object in target vertex of edge e.
-    const Shape& targetObject(EdgeDescriptor e) const { return *targetAttrib(e).object; }
-
+    ConstEdge edge(Vertex u, Vertex v) const { return ConstEdge(this, edgeDescriptor(u.descriptor, v.descriptor)); }
+    Edge edge(Vertex u, Vertex v) { return Edge(this, edgeDescriptor(u.descriptor, v.descriptor)); }
 
     // ITERATORATION RANGES
 
@@ -320,122 +315,52 @@ public:
 
 
     /// Returns a range over all vertices.
-    VertRange vertices() const { return VertRange(boost::vertices(*this)); }
+    ConstVertRange vertices() const { return ConstVertRange(this, boost::vertices(*this)); }
+    VertRange vertices() { return VertRange(this, boost::vertices(*this)); }
+
     /// Returns a range over all edges (between any vertices).
-    EdgeRange edges() const { return EdgeRange(boost::edges(*this)); }
-
-
-    /// Returns a range over all edges with v as target.
-    InEdgeRange inEdges(VertexDescriptor v) const { return InEdgeRange(boost::in_edges(v, *this)); }
-    /// Returns a range over all edges vertex(id) as target.
-    /// @throw std::out_of_range if there is no vertex with the given ID.
-    InEdgeRange inEdges(ShapeID id) const { return inEdges(vertex(id)); }
-    /// Returns a range over all edges vertex(obj) as target.
-    /// @throw std::out_of_range if there is no vertex with the given obj.
-    InEdgeRange inEdges(const Shape& obj) const { return inEdges(vertex(obj)); }
-
-    /// Returns a range over all edges with v as source.
-    OutEdgeRange outEdges(VertexDescriptor v) const { return OutEdgeRange(boost::out_edges(v, *this)); }
-    /// Returns a range over all edges with vertex(id) as source.
-    /// @throw std::out_of_range if there is no vertex with the given ID.
-    OutEdgeRange outEdges(ShapeID id) const { return outEdges(vertex(id)); }
-    /// Returns a range over all edges with vertex(obj) as source.
-    /// @throw std::out_of_range if there is no vertex with the given obj.
-    OutEdgeRange outEdges(const Shape& obj) const { return outEdges(vertex(obj)); }
-
-    /// Returns the number of edges with v as target.
-    std::size_t inDregree(VertexDescriptor v) const { return boost::in_degree(v, *this); }
-    /// Returns the number of edges with vertex(id) as target.
-    /// @throw std::out_of_range if there is no vertex with the given ID.
-    std::size_t inDregree(ShapeID id) const { return inDegree(vertex(id)); }
-    /// Returns the number of edges with vertex(obj) as target.
-    /// @throw std::out_of_range if there is no vertex with the given object.
-    std::size_t inDregree(const Shape& obj) const { return inDegree(vertex(obj)); }
-
-    /// Returns the number of edges with v as source.
-    std::size_t outDregree(VertexDescriptor v) const { return boost::out_degree(v, *this); }
-    /// Returns the number of edges with vertex(id) as source.
-    /// @throw std::out_of_range if there is no vertex with the given ID.
-    std::size_t outDregree(ShapeID id) const { return outDegree(vertex(id)); }
-    /// Returns the number of edges with vertex(obj) as source.
-    /// @throw std::out_of_range if there is no vertex with the given object.
-    std::size_t outDregree(const Shape& obj) const { return outDegree(vertex(obj)); }
-
+    ConstEdgeRange edges() const { return ConstEdgeRange(this, boost::edges(*this)); }
+    EdgeRange edges() { return EdgeRange(this, boost::edges(*this)); }
 
     // VERTEX MODIFIERS
 
-    /// Adds a new vertex for the given object.
-    VertexDescriptor addVertex(const Shape& obj);
     /// Adds a new vertex with the given attributes (attribute object will be the given object).
-    VertexDescriptor addVertex(const Shape& obj, const VertexAttrib& attr);
+    VertexDescriptor addVertex(const Shape& obj, const VertexAttrib& attr = VertexAttrib());
 
     /**
          * @brief Remove the given vertex (and all edges from or to v).
          * This invalidates all vertex and edge descriptors and as well as iterators.
          */
     void removeVertex(VertexDescriptor v);
-    /**
-         * @brief Remove vertex(id) (and all edges from or to it).
-         * This invalidates all vertex and edge descriptors and as well as iterators.
-         * @throw std::out_of_range if there is no vertex with the given ID.
-         */
-    void removeVertex(ShapeID id) { removeVertex(vertex(id)); }
-    /**
-         * @brief Remove vertex(obj) (and all edges from or to it).
-         * This invalidates all vertex and edge descriptors and as well as iterators.
-         * @throw std::out_of_range if there is no vertex with the given object.
-         */
-    void removeVertex(const Shape& obj) { removeVertex(vertex(obj)); }
 
+    void removeVertex(Vertex v) { removeVertex(v.descriptor); }
 
     // EDGE MODIFIERS
+    /**
+     * @brief Add an edge from u to v with given attributes. If the edge already exists,
+     * nothing is added, no attributes are changed, and the existing edge is returned.
+     */
+    EdgeDescriptor addEdge(VertexDescriptor u, VertexDescriptor v, const EdgeAttrib& attr = EdgeAttrib());
+    /**
+     * @brief Add an edge vertex(id1) to vertex(id2) with given attributes. If the edge already
+     * exists, nothing is added, no attributes are changed, and the existing edge is returned.
+     * @throw std::out_of_range if there is no vertex with id1 or id2.
+     */
+    Edge addEdge(ShapeID id1, ShapeID id2, const EdgeAttrib& attr = EdgeAttrib()) { return addEdge(vertex(id1), vertex(id2), attr); }
+    /**
+     * @brief Add an edge vertex(obj1) to vertex(obj2) with given attributes. If the edge already
+     * exists, nothing is added, no attributes are changed, and the existing edge is returned.
+     * @throw std::out_of_range if there is no vertex with obj1 or obj2.
+     */
+    Edge addEdge(const Shape& obj1, const Shape& obj2, const EdgeAttrib& attr = EdgeAttrib()) { return addEdge(vertex(obj1), vertex(obj2), attr); }
 
-    /**
-         * @brief Add an edge from u to v. If the edge already exists, nothing
-         * is added, and the existing edge is returned.
-         */
-    EdgeDescriptor addEdge(VertexDescriptor u, VertexDescriptor v);
-    /**
-         * @brief Add an edge vertex(id1) to vertex(id2). If the edge already
-         * exists, nothing is added, and the existing edge is returned.
-         * @throw std::out_of_range if there is no vertex with id1 or id2.
-         */
-    EdgeDescriptor addEdge(ShapeID id1, ShapeID id2) { return addEdge(vertex(id1), vertex(id2)); }
-    /**
-         * @brief Add an edge vertex(obj1) to vertex(obj2). If the edge already
-         * exists, nothing is added, and the existing edge is returned.
-         * @throw std::out_of_range if there is no vertex with obj1 or obj2.
-         */
-    EdgeDescriptor addEdge(const Shape& obj1, const Shape& obj2) { return addEdge(vertex(obj1), vertex(obj2)); }
-
-    /**
-         * @brief Add an edge from u to v with given attributes. If the edge already exists,
-         * nothing is added, no attributes are changed, and the existing edge is returned.
-         */
-    EdgeDescriptor addEdge(VertexDescriptor u, VertexDescriptor v, const EdgeAttrib& attr);
-    /**
-         * @brief Add an edge vertex(id1) to vertex(id2) with given attributes. If the edge already
-         * exists, nothing is added, no attributes are changed, and the existing edge is returned.
-         * @throw std::out_of_range if there is no vertex with id1 or id2.
-         */
-    EdgeDescriptor addEdge(ShapeID id1, ShapeID id2, const EdgeAttrib& attr) { return addEdge(vertex(id1), vertex(id2), attr); }
-    /**
-         * @brief Add an edge vertex(obj1) to vertex(obj2) with given attributes. If the edge already
-         * exists, nothing is added, no attributes are changed, and the existing edge is returned.
-         * @throw std::out_of_range if there is no vertex with obj1 or obj2.
-         */
-    EdgeDescriptor addEdge(const Shape& obj1, const Shape& obj2, const EdgeAttrib& attr) { return addEdge(vertex(obj1), vertex(obj2), attr); }
+    Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = EdgeAttrib()) { return Edge(this, addEdge(v1.descriptor, v2.descriptor, attr)); }
 
 
     /// Removes the edge e. This invalidates edge iterators.
     void removeEdge(EdgeDescriptor e) { boost::remove_edge(e, *this); }
-    /// Removes any edge from source to u to v.
-    void removeEdge(VertexDescriptor u, VertexDescriptor v) { boost::remove_edge(u, v, *this); }
-    /// Removes any edge from source to vertex(id1) to vertex(id2).
-    void removeEdge(ShapeID id1, ShapeID id2) { removeEdge(vertex(id1), vertex(id2)); }
-    /// Removes any edge from source to vertex(obj1) to vertex(obj2).
-    void removeEdge(const Shape& obj1, const Shape& obj2) { removeEdge(vertex(obj1), vertex(obj2)); }
 
+    void removeEdge(Edge e) { removeEdge(e.descriptor); }
 
     // STRING OUTPUT
 
@@ -446,12 +371,12 @@ public:
          * @brief Returns a string representation of the given vertex for usage in str().
          * By default, returns "[vertex index] [object tag]".
          */
-    virtual std::string strVertex(VertexDescriptor v) const;
+    virtual std::string strVertex(ConstVertex v) const;
     /**
          * @brief Returns a string representation of the given edge for usage in str().
          * By default, returns "[source object tag] -> [target object tag]".
          */
-    virtual std::string strEdge(EdgeDescriptor e) const;
+    virtual std::string strEdge(ConstEdge e) const;
     /**
          * @brief Returns a full string representation of the graph.
          * Vertices and edges are printed using strVertex() and strEdge().
@@ -467,87 +392,57 @@ public:
     // OVERLOADS OF OPERATOR[]
 
     /// Returns the vertex attributes of the given vertex.
-    VertexAttrib& operator [](VertexDescriptor v) { return attrib(v); }
-    const VertexAttrib& operator [](VertexDescriptor v) const { return attrib(v); }
+    VertexAttrib& operator [](VertexDescriptor v) { return this->Base::operator[](v); }
+    const VertexAttrib& operator [](VertexDescriptor v) const { return this->Base::operator[](v); }
 
-    /// Returns the attributes of vertex(id).
-    /// @throw std::out_of_range if there is no vertex with the given ID.
-    VertexAttrib& operator [](ShapeID id) { return attrib(id); }
-    const VertexAttrib& operator [](ShapeID id) const { return attrib(id); }
-
-    /// Returns the attributes of vertex(obj).
-    /// @throw std::out_of_range if there is no vertex with the given object.
-    VertexAttrib& operator [](const Shape& obj) { return attrib(obj); }
-    const VertexAttrib& operator [](const Shape& obj) const { return attrib(obj); }
+    VertexAttrib& operator [](ShapeID id) { return (*this)[vertex(id).descriptor]; }
+    const VertexAttrib& operator [](ShapeID id) const { return (*this)[vertex(id).descriptor]; }
 
     /// Returns the edge attributes of the given edge.
-    EdgeAttrib& operator [](EdgeDescriptor e) { return attrib(e); }
-    const EdgeAttrib& operator [](EdgeDescriptor e) const { return attrib(e); }
+    EdgeAttrib& operator [](EdgeDescriptor e) { return this->Base::operator[](e);  }
+    const EdgeAttrib& operator [](EdgeDescriptor e) const { return this->Base::operator[](e);  }
 
     // operator[] can only take one argument => no operator for vertex-vertex
 
-    static
-    GraphvizWriter<RelationGraph<VertexAttrib,EdgeAttrib>> getGraphvizWriter();
+    static GraphvizWriter<RelationGraph> getGraphvizWriter();
 
 
 protected:
 
     /// Default graphviz vertex writer. Labels a vertex by its object's tag.
-    static void graphvizVertexWriter(
-            std::ostream&, const RelationGraph<VertexAttrib,EdgeAttrib>&, const VertexDescriptor&);
+    static void graphvizVertexWriter(std::ostream& os, ConstVertex vertex);
     /// Default graphviz edge writer (no-op).
-    static void graphvizEdgeWriter(
-            std::ostream&, const RelationGraph<VertexAttrib,EdgeAttrib>&, const EdgeDescriptor&);
+    static void graphvizEdgeWriter(std::ostream& os, ConstEdge edge);
     /// Default graphviz graph writer.
-    static void graphvizGraphWriter(
-            std::ostream&, const RelationGraph<VertexAttrib,EdgeAttrib>&);
-
-
-
+    static void graphvizGraphWriter(std::ostream& os, const RelationGraph& graph);
 };
 
 
 // CONSTRUCTORS
 
 template <class VA, class EA>
-RelationGraph<VA,EA>::RelationGraph()
-{}
-
-template <class VA, class EA>
-RelationGraph<VA,EA>::RelationGraph(const ShapeList &objects) :
-    RelationGraphBoost<VA, EA>(objects.size())
+RelationGraph<VA,EA>::RelationGraph(const ShapeList &objects)
+    : Base(objects.size())
 {
     // assign objects
     auto si = objects.begin();
-    for (auto v : this->vertices())
+    VertRange vertices = this->vertices();
+    for (Vertex v : vertices)
     {
-        ShapeVertex& sv= attrib(v);
+        ShapeVertex& sv= v.attrib();
         sv.object = (*si).get();
         ++si;
     }
 }
 
-template <class VA, class EA>
-RelationGraph<VA,EA>::RelationGraph(RelationGraphBoost<VA, EA> boost) :
-    RelationGraphBoost<VA, EA>(boost)
-{}
-
-
 // VERTEX ACCESS
-
-template <class VA, class EA>
-bool RelationGraph<VA,EA>::hasVertex(std::size_t index) const
-{
-    return index < numVertices();
-}
 
 template <class VA, class EA>
 bool RelationGraph<VA,EA>::hasVertex(ShapeID id) const
 {
     for (auto v : this->vertices())
     {
-        const ShapeVertex& sv = this->attrib(v);
-        if (sv.object && sv.object->getID() == id)
+        if (v.object().getID() == id)
         {
             return true;
         }
@@ -556,7 +451,7 @@ bool RelationGraph<VA,EA>::hasVertex(ShapeID id) const
 }
 
 template <class VA, class EA>
-typename RelationGraph<VA,EA>::VertexDescriptor RelationGraph<VA,EA>::vertex(std::size_t index) const
+typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::vertex(std::size_t index)
 {
     if (index >= numVertices())
     {
@@ -564,15 +459,15 @@ typename RelationGraph<VA,EA>::VertexDescriptor RelationGraph<VA,EA>::vertex(std
         ss << "No vertex at index " << index << " (number of vertices: " << numVertices() << ")";
         throw std::out_of_range(ss.str());
     }
-    return boost::vertex(index, *this);
+    return Vertex(this, boost::vertex(index, *this));
 }
 
 template <class VA, class EA>
-typename RelationGraph<VA,EA>::VertexDescriptor RelationGraph<VA,EA>::vertex(ShapeID id) const
+typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::vertex(ShapeID id)
 {
     for (auto v : this->vertices())
     {
-        const ShapeVertex& sv = this->attrib(v);
+        const ShapeVertex& sv = v.attrib();
         if (sv.object && sv.object->getID() == id)
         {
             return v;
@@ -587,7 +482,7 @@ typename RelationGraph<VA,EA>::VertexDescriptor RelationGraph<VA,EA>::vertex(Sha
 // EDGE ACCESS
 
 template <class VA, class EA>
-typename RelationGraph<VA,EA>::EdgeDescriptor RelationGraph<VA,EA>::edge(
+typename RelationGraph<VA,EA>::EdgeDescriptor RelationGraph<VA,EA>::edgeDescriptor(
         typename RelationGraph<VA,EA>::VertexDescriptor u, typename RelationGraph<VA,EA>::VertexDescriptor v) const
 {
     EdgeDescriptor e;
@@ -606,65 +501,45 @@ typename RelationGraph<VA,EA>::EdgeDescriptor RelationGraph<VA,EA>::edge(
 // VERTEX MODIFIERS
 
 template <class VA, class EA>
-typename RelationGraph<VA,EA>::VertexDescriptor RelationGraph<VA,EA>::addVertex(const Shape& object)
-{
-    VertexDescriptor v = boost::add_vertex(*this);
-    attrib(v).object = &object;
-    return v;
-}
-
-template <class VA, class EA>
-typename RelationGraph<VA,EA>::VertexDescriptor RelationGraph<VA,EA>::addVertex(
-        const Shape& object, const VA& attr)
+auto RelationGraph<VA,EA>::addVertex(const Shape& object, const VA& attr) -> VertexDescriptor
 {
     VertexDescriptor v = boost::add_vertex(attr, *this);
-    attrib(v).object = &object;
+    (*this)[v].object = &object;
     return v;
 }
 
 template <class VA, class EA>
-void RelationGraph<VA,EA>::removeVertex(typename RelationGraph<VA,EA>::VertexDescriptor v) {
+void RelationGraph<VA,EA>::removeVertex(typename RelationGraph<VA,EA>::VertexDescriptor v)
+{
     boost::clear_vertex(v, *this);
     boost::remove_vertex(v, *this);
 }
 
-
 template <class VA, class EA>
-typename RelationGraph<VA,EA>::EdgeDescriptor RelationGraph<VA,EA>::addEdge(
-        typename RelationGraph<VA,EA>::VertexDescriptor u, typename RelationGraph<VA,EA>::VertexDescriptor v)
+auto RelationGraph<VA,EA>::addEdge(VertexDescriptor u, VertexDescriptor v, const EA& attr) -> EdgeDescriptor
 {
     // if edge exists, do not add another
-    return hasEdge(u, v) ? edge(u, v) : boost::add_edge(u, v, *this).first;
-}
-
-template <class VA, class EA>
-typename RelationGraph<VA,EA>::EdgeDescriptor RelationGraph<VA,EA>::addEdge(
-        typename RelationGraph<VA,EA>::VertexDescriptor u, typename RelationGraph<VA,EA>::VertexDescriptor v,
-        const EA& attr)
-{
-    // if edge exists, do not add another
-    return hasEdge(u, v) ? edge(u, v) : boost::add_edge(u, v, attr, *this).first;
+    return hasEdge(u, v) ? edgeDescriptor(u, v) : boost::add_edge(u, v, attr, *this).first;
 }
 
 
 // STRING OUTPUT
 
 template <class VA, class EA>
-std::string RelationGraph<VA,EA>::strVertex(typename RelationGraph<VA,EA>::VertexDescriptor v) const
+std::string RelationGraph<VA,EA>::strVertex(ConstVertex v) const
 {
-    const ShapeVertex& sv = attrib(v);
     std::stringstream ss;
-    ss << v << " " << sv.object->tag();
+    ss << v.descriptor << " " << v.object().tag();
     return ss.str();
 }
 
 template <class VA, class EA>
-std::string RelationGraph<VA,EA>::strEdge(typename RelationGraph<VA,EA>::EdgeDescriptor e) const
+std::string RelationGraph<VA,EA>::strEdge(ConstEdge e) const
 {
-    const ShapeVertex& sourceSV = sourceAttrib(e);
-    const ShapeVertex& targetSV = targetAttrib(e);
+    const Shape& sourceObject = e.source().object();
+    const Shape& targetObject = e.target().object();
     std::stringstream ss;
-    ss << sourceSV.object->tag() << " -> " << targetSV.object->tag();
+    ss << sourceObject.tag() << " -> " << targetObject.tag();
     return ss.str();
 }
 
@@ -681,7 +556,7 @@ std::string RelationGraph<VA,EA>::str() const
     ss << " == Edges =====\n";
     for (auto v : vertices())
     {
-        for (auto e : outEdges(v))
+        for (auto e : v.outEdges())
         {
             ss << " | " << strEdge(e) << "\n";
         }
@@ -692,30 +567,25 @@ std::string RelationGraph<VA,EA>::str() const
 template <class VA, class EA>
 GraphvizWriter<RelationGraph<VA,EA>> RelationGraph<VA,EA>::getGraphvizWriter()
 {
-    return GraphvizWriter<RelationGraph<VA,EA>>(
-                                                   graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
+    return GraphvizWriter<RelationGraph>(graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
 }
 
 
 template <class VA, class EA>
 void RelationGraph<VA,EA>::graphvizVertexWriter(
-        std::ostream& os, const RelationGraph<VA,EA>& g, const typename RelationGraph<VA,EA>::VertexDescriptor& v)
+        std::ostream& os, ConstVertex vertex)
 {
-    const ShapeVertex& sv = g.attrib(v);
-    if (sv.object)
-    {
-        os << "[ label=\"" << sv.object->tag() << "\" ]";
-    }
+    const Shape& shape = vertex.object();
+    os << "[ label=\"" << shape.tag() << "\" ]";
 }
 
 template <class VA, class EA>
 void RelationGraph<VA,EA>::graphvizEdgeWriter(
-        std::ostream& os, const RelationGraph<VA,EA>& g, const typename RelationGraph<VA,EA>::EdgeDescriptor& e)
+        std::ostream& os, ConstEdge edge)
 {
     // all unused
     (void) os;
-    (void) g;
-    (void) e;
+    (void) edge;
 }
 
 template <class VA, class EA>
@@ -726,6 +596,31 @@ void RelationGraph<VA,EA>::graphvizGraphWriter(
     os << "graph [ ]" << std::endl;
     os << "node [ ]" << std::endl;
     os << "edge [ ]" << std::endl;
+}
+
+template <class VA, class EA>
+auto RelationGraph<VA,EA>::ConstEdge::source() const -> ConstVertex
+{
+    return this->graph->vertex(this->sourceDescriptor());
+}
+
+template <class VA, class EA>
+auto RelationGraph<VA,EA>::ConstEdge::target() const -> ConstVertex
+{
+    return this->graph->vertex(this->targetDescriptor());
+}
+
+
+template <class VA, class EA>
+auto RelationGraph<VA,EA>::Edge::source() const -> Vertex
+{
+    return this->graph->vertex(this->sourceDescriptor());
+}
+
+template <class VA, class EA>
+auto RelationGraph<VA,EA>::Edge::target() const -> Vertex
+{
+    return this->graph->vertex(this->targetDescriptor());
 }
 
 

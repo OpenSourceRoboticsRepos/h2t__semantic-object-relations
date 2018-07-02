@@ -37,9 +37,9 @@ public:
     // inherit contructors
     using RelationGraph<SupportVertex, SupportEdge>::RelationGraph;
 
-    virtual std::string name() const;
-    virtual std::string strVertex(VertexDescriptor v) const;
-    virtual std::string strEdge(EdgeDescriptor e) const;
+    std::string name() const override;
+    std::string strVertex(ConstVertex v) const override;
+    std::string strEdge(ConstEdge e) const override;
 
 
     /// Get a GraphvizWriter for visualization.
@@ -49,7 +49,7 @@ public:
 protected:
 
     /// Labels edges according to their attributes.
-    static void graphvizEdgeWriter(std::ostream&, const SupportGraph&, const EdgeDescriptor&);
+    static void graphvizEdgeWriter(std::ostream& os, ConstEdge edge);
 
 };
 

@@ -162,12 +162,12 @@ ContactGraph ContactDetection::buildContactGraph(ContactPointList& contactPoints
         const Shape* objA = cp.getShapeA();
         const Shape* objB = cp.getShapeB();
 
-        ContactGraph::VertexDescriptor vertexA = graph.vertex(objA->getID());
-        ContactGraph::VertexDescriptor vertexB = graph.vertex(objB->getID());
+        ContactGraph::Vertex vertexA = graph.vertex(objA->getID());
+        ContactGraph::Vertex vertexB = graph.vertex(objB->getID());
         
-        ContactGraph::EdgeDescriptor edge;
+        ContactGraph::Edge edge;
 
-        if (!graph.hasEdge(vertexA, vertexB)) // if edge does not exist
+        if (!graph.hasEdge(vertexA.descriptor, vertexB.descriptor)) // if edge does not exist
         {
             SR_LOG_DEBUG << "| Adding edge (" << objA->tag() << ", " << objB->tag() << ")";
             edge = graph.addEdge(vertexA, vertexB);
@@ -176,10 +176,9 @@ ContactGraph ContactDetection::buildContactGraph(ContactPointList& contactPoints
         {
             edge = graph.edge(vertexA, vertexB);
         }
+        edge.attrib().contactPoints.push_back(cp);
 
-        graph[edge].contactPoints.push_back(cp);
-
-        SR_LOG_DEBUG << "| Edge now contains " << graph[edge].contactPoints.size() << " contact points";
+        SR_LOG_DEBUG << "| Edge now contains " << edge.attrib().contactPoints.size() << " contact points";
     }
 
     SR_LOG_DEBUG << graph;

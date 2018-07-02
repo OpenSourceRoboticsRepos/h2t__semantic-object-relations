@@ -91,19 +91,19 @@ class GraphvizWriter
 {
 
 public:
+    typedef typename RelationGraphT::VertexDescriptor VertexDescriptor;
+    typedef typename RelationGraphT::EdgeDescriptor EdgeDescriptor;
+    typedef typename RelationGraphT::ConstVertex ConstVertex;
+    typedef typename RelationGraphT::ConstEdge ConstEdge;
+
 
 
     /// Graphviz vertex writer. Takes ostream, graph and vertex descriptor.
-    using VizVertexWriter = typename std::function<void(std::ostream&,
-    const RelationGraphT&,
-    const typename RelationGraphT::VertexDescriptor&)>;
+    using VizVertexWriter = typename std::function<void(std::ostream&, ConstVertex)>;
     /// Graphviz edge writer. Takes ostream, graph and edge descriptor.
-    using VizEdgeWriter = typename std::function<void(std::ostream&,
-    const RelationGraphT&,
-    const typename RelationGraphT::EdgeDescriptor&)>;
+    using VizEdgeWriter = typename std::function<void(std::ostream&, ConstEdge)>;
     /// Graphviz graph writer. Takes ostream and graph.
-    using VizGraphWriter = typename std::function<void(std::ostream&,
-    const RelationGraphT&)>;
+    using VizGraphWriter = typename std::function<void(std::ostream&, const RelationGraphT&)>;
 
 
 public:
@@ -171,9 +171,9 @@ private:
 
 
     /// The vertex writer. No-op by default.
-    VizVertexWriter vertexWriter = [](std::ostream&, const RelationGraphT&, const typename RelationGraphT::Vertex&) {};
+    VizVertexWriter vertexWriter = [](std::ostream&, ConstVertex) {};
     /// The edge writer. No-op by default.
-    VizEdgeWriter edgeWriter = [](std::ostream&, const RelationGraphT&, const typename RelationGraphT::Edge&) {};
+    VizEdgeWriter edgeWriter = [](std::ostream&, ConstEdge) {};
     /// The graph writer. No-op by default.
     VizGraphWriter graphWriter = [](std::ostream&, const RelationGraphT&) { };
     /// The mode.
@@ -212,13 +212,18 @@ void GraphvizWriter<RelationGraphT>::write(
             // bind stored writers to given graph instance
             // signature as expected by write_graphviz: vw(std::ostream&, const Vertex&)
 
-            auto boundVertexWriter = std::bind(vertexWriter,
-                                               std::placeholders::_1, graph, std::placeholders::_2);
-            auto boundEdgeWriter = std::bind(edgeWriter,
-                                             std::placeholders::_1, graph, std::placeholders::_2);
-            auto boundGraphWriter = std::bind(graphWriter,
-                                              std::placeholders::_1, graph);
-
+            auto boundVertexWriter = [&](std::ostream& out, VertexDescriptor descriptor)
+            {
+                return vertexWriter(out, ConstVertex(&graph, descriptor));
+            };
+            auto boundEdgeWriter = [&](std::ostream& out, EdgeDescriptor descriptor)
+            {
+                return edgeWriter(out, ConstEdge(&graph, descriptor));
+            };
+            auto boundGraphWriter = [&](std::ostream& out)
+            {
+                return graphWriter(out, graph);
+            };
             boost::write_graphviz(dotStream, graph,
                                   boundVertexWriter, boundEdgeWriter, boundGraphWriter);
         }

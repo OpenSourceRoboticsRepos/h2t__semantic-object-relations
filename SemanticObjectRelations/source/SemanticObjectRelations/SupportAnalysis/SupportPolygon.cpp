@@ -49,17 +49,16 @@ void SupportPolygon::addSupportingObject(const Shape& supporting)
     supportingObjects.push_back(&supporting);
 }
 
-void SupportPolygon::setObjectsFromSupportGraph(
-        SupportGraph::VertexDescriptor supportedVertex, const SupportGraph& supportGraph)
+void SupportPolygon::setObjectsFromSupportGraph(SupportGraph::Vertex supportedVertex)
 {
     clear();
 
-    setSupportedObject(supportGraph.object(supportedVertex));
+    setSupportedObject(supportedVertex.object());
     
-    for (SupportGraph::EdgeDescriptor e : supportGraph.inEdges(supportedVertex))
+    for (SupportGraph::Edge e : supportedVertex.inEdges())
     {
         // e = (other, object)
-        addSupportingObject(supportGraph.sourceObject(e));
+        addSupportingObject(e.source().object());
     }
 }
 

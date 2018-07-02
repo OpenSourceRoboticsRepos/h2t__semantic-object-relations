@@ -6,6 +6,8 @@ namespace semrel
 {
 
 std::shared_ptr<LogInterface> LogInterface::implementation = std::make_shared<StdLog>();
+LogLevel LogInterface::minimumLevel = LogLevel::DEBUG;
+
 
 LogInterface& LogInterface::get()
 {
@@ -15,6 +17,16 @@ LogInterface& LogInterface::get()
 void LogInterface::setImplementation(std::shared_ptr<LogInterface> implementation)
 {
     LogInterface::implementation = implementation;
+}
+
+LogLevel LogInterface::getMinimumLogLevel()
+{
+    return LogInterface::minimumLevel;
+}
+
+void LogInterface::setMinimumLogLevel(LogLevel level)
+{
+    LogInterface::minimumLevel = level;
 }
 
 LogInterface::LogInterface() 
@@ -28,7 +40,10 @@ Log::Log(LogMetaInfo info) : info(info)
 
 Log::~Log()
 {
-    LogInterface::get().log(info, message.str());
+    if (info.level >= LogInterface::getMinimumLogLevel())
+    {
+        LogInterface::get().log(info, message.str());
+    }
 }
 
 NoLog::NoLog()

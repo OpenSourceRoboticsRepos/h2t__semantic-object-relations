@@ -9,12 +9,12 @@ namespace semrel
 
 /// The verbosity levels, in roughly descending order of relevance.
 enum class LogLevel {
-    ERROR,     ///< A true error.
-    WARNING,   ///< Things the user should be aware of, but are somehow handled.
-    IMPORTANT, ///< Non-errors with high relevance.
-    INFO,      ///< "Standard level". Interesting information for normal usage.
+    DEBUG,     ///< For debugging.
     VERBOSE,   ///< Information which is relevant only on special occasions.
-    DEBUG      ///< For debugging.
+    INFO,      ///< "Standard level". Interesting information for normal usage.
+    IMPORTANT, ///< Non-errors with high relevance.
+    WARNING,   ///< Things the user should be aware of, but are somehow handled.
+    ERROR,     ///< A true error.
 };
 
 /// Meta information passed to the logger.
@@ -39,6 +39,8 @@ public:
     /// Set the LogInterface implementation.
     static void setImplementation(std::shared_ptr<LogInterface> implementation);
 
+    static LogLevel getMinimumLogLevel();
+    static void setMinimumLogLevel(LogLevel level);
 
     /// Constructor.
     LogInterface();
@@ -66,6 +68,8 @@ private:
      */
     static std::shared_ptr<LogInterface> implementation;
 
+    static LogLevel minimumLevel;
+    
 };
 
 /**

@@ -225,7 +225,7 @@ std::vector<Eigen::Vector3f> BoxRansac::selectMSS()
     std::default_random_engine gen(r());
     std::uniform_int_distribution<int> dist(0, points.size() - 1);
     
-    while (signed(indices.size()) < mssSize)
+    while (int(indices.size()) < mssSize)
     {
         // add a random index (is ignored if already contained)
         indices.insert(dist(gen));

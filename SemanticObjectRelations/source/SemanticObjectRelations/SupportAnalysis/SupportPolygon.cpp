@@ -50,13 +50,13 @@ void SupportPolygon::addSupportingObject(const Shape& supporting)
 }
 
 void SupportPolygon::setObjectsFromSupportGraph(
-        SupportGraph::Vertex supportedVertex, const SupportGraph& supportGraph)
+        SupportGraph::VertexDescriptor supportedVertex, const SupportGraph& supportGraph)
 {
     clear();
 
     setSupportedObject(supportGraph.object(supportedVertex));
     
-    for (SupportGraph::Edge e : supportGraph.inEdges(supportedVertex))
+    for (SupportGraph::EdgeDescriptor e : supportGraph.inEdges(supportedVertex))
     {
         // e = (other, object)
         addSupportingObject(supportGraph.sourceObject(e));

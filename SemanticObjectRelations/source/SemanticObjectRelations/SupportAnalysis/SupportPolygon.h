@@ -54,7 +54,7 @@ public:
 
     /// Sets supported and supporting object from the given object
     /// collection and support graph. (Calls clear()).
-    void setObjectsFromSupportGraph(SupportGraph::Vertex supportedVertex,
+    void setObjectsFromSupportGraph(SupportGraph::VertexDescriptor supportedVertex,
                                     const SupportGraph& supportGraph);
 
 

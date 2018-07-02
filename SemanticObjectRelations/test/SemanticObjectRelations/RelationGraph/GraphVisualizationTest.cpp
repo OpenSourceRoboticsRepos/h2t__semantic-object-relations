@@ -31,7 +31,7 @@ GraphVA buildGraph(ShapeList const& objects)
     
     for (std::size_t i = 0; i < g.numVertices(); ++i)
     {
-        GraphVA::Vertex v = g.vertex(i);
+        GraphVA::VertexDescriptor v = g.vertex(i);
         g.attrib(v).name = ("ABCDEFGHIJKLMNOPQRSTUVWQXYZ")[i];
     }
     
@@ -73,11 +73,11 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     std::cout << g.str() << std::endl;
     
     
-    auto vertexWriter = [](std::ostream& os, const GraphVA& g, const GraphVA::Vertex& v)
+    auto vertexWriter = [](std::ostream& os, const GraphVA& g, const GraphVA::VertexDescriptor& v)
     {
         os << "[label=\"" << g[v].name << "\"]";
     };
-    auto edgeWriter = [](std::ostream& os, const GraphVA& g, const GraphVA::Edge& e)
+    auto edgeWriter = [](std::ostream& os, const GraphVA& g, const GraphVA::EdgeDescriptor& e)
     {
         os << "[label=\"" << g[e].weight << "\"]";
     };

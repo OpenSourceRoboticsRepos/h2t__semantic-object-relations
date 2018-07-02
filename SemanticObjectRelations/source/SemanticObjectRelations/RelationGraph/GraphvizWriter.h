@@ -96,11 +96,11 @@ public:
     /// Graphviz vertex writer. Takes ostream, graph and vertex descriptor.
     using VizVertexWriter = typename std::function<void(std::ostream&,
     const RelationGraphT&,
-    const typename RelationGraphT::Vertex&)>;
+    const typename RelationGraphT::VertexDescriptor&)>;
     /// Graphviz edge writer. Takes ostream, graph and edge descriptor.
     using VizEdgeWriter = typename std::function<void(std::ostream&,
     const RelationGraphT&,
-    const typename RelationGraphT::Edge&)>;
+    const typename RelationGraphT::EdgeDescriptor&)>;
     /// Graphviz graph writer. Takes ostream and graph.
     using VizGraphWriter = typename std::function<void(std::ostream&,
     const RelationGraphT&)>;

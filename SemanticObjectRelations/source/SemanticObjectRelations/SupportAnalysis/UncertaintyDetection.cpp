@@ -19,31 +19,35 @@ SupportGraph UncertaintyDetection::performUncertaintyDetection(
 {
     SupportGraph resultGraph = supportGraph;
     
+    // TODO: floor handling
+    
+    
+    
     for (auto vertex : supportGraph.vertices())
     {
         computeSupportAreaRatio(vertex, resultGraph);
     }
     
     // for each unsafe object, add edges from all objects the unsafe object is supporting
-    for (SupportGraph::Vertex v : resultGraph.vertices())
+    for (SupportGraph::VertexDescriptor v : resultGraph.vertices())
     {
         if (!resultGraph.attrib(v).safe)
         {
             // add edges from all supported objects, i.e. targets of outgoing edges
-            for (SupportGraph::Edge e : resultGraph.outEdges(v))
+            for (SupportGraph::EdgeDescriptor e : resultGraph.outEdges(v))
             {
-                SupportGraph::Vertex supported = resultGraph.target(e);
-                SupportGraph::Edge newEdge = resultGraph.addEdge(supported, v);
+                SupportGraph::VertexDescriptor supported = resultGraph.target(e);
+                SupportGraph::EdgeDescriptor newEdge = resultGraph.addEdge(supported, v);
                 resultGraph.attrib(newEdge).fromUncertaintyDetection = true;
             }
         }
     }
-    return supportGraph;
+    return resultGraph;
 }
 
 
 void UncertaintyDetection::computeSupportAreaRatio(
-        SupportGraph::Vertex vertex, SupportGraph& supportGraph) const
+        SupportGraph::VertexDescriptor vertex, SupportGraph& supportGraph) const
 {
     SupportPolygon supportPolygon(gravityDirection);
 
@@ -93,13 +97,13 @@ void UncertaintyDetection::setFloorAgnostic()
     this->floorAware = false;
 }
 
-SupportGraph::Vertex UncertaintyDetection::findFloor(const SupportGraph& supportGraph)
+SupportGraph::VertexDescriptor UncertaintyDetection::findFloor(const SupportGraph& supportGraph)
 {
     // attempt to find root of graph (i.e. vertex without ingoing edges)
     // if there is no root, or more than one roots, select the biggest box
 
-    std::vector<SupportGraph::Vertex> roots;
-    for (SupportGraph::Vertex v : supportGraph.vertices())
+    std::vector<SupportGraph::VertexDescriptor> roots;
+    for (SupportGraph::VertexDescriptor v : supportGraph.vertices())
     {
         if (supportGraph.inDregree(v) == 0)
         {
@@ -112,12 +116,12 @@ SupportGraph::Vertex UncertaintyDetection::findFloor(const SupportGraph& support
         return roots[0];
     }
 
-    auto findBiggestBox = [&supportGraph](const std::vector<SupportGraph::Vertex>& vertices)
+    auto findBiggestBox = [&supportGraph](const std::vector<SupportGraph::VertexDescriptor>& vertices)
     {
         bool found = false;
-        SupportGraph::Vertex maxVertex = 0;
+        SupportGraph::VertexDescriptor maxVertex = 0;
         float maxSize = 0;
-        for (SupportGraph::Vertex root : vertices)
+        for (SupportGraph::VertexDescriptor root : vertices)
         {
             const Shape& shape = supportGraph.object(root);
             if (const Box* box = dynamic_cast<const Box*>(&shape))
@@ -145,7 +149,7 @@ SupportGraph::Vertex UncertaintyDetection::findFloor(const SupportGraph& support
     if (roots.size() == 0)
     {
         // fill roots with all object IDs
-        for (SupportGraph::Vertex v : supportGraph.vertices())
+        for (SupportGraph::VertexDescriptor v : supportGraph.vertices())
         {
             roots.push_back(v);
         }

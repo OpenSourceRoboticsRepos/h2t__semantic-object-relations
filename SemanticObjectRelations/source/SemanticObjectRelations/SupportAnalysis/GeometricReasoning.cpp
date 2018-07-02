@@ -47,11 +47,11 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
         ContactPointList contactPoints = cg.attrib(edge).contactPoints;
 
         // find corresponding vertices in act graph
-        SupportGraph::Vertex actVertexA = act.vertex(objA.getID());
-        SupportGraph::Vertex actVertexB = act.vertex(objB.getID());
+        SupportGraph::VertexDescriptor actVertexA = act.vertex(objA.getID());
+        SupportGraph::VertexDescriptor actVertexB = act.vertex(objB.getID());
         
-        SupportGraph::Vertex vertexActing = 0;
-        SupportGraph::Vertex vertexActed = 0;
+        SupportGraph::VertexDescriptor vertexActing = 0;
+        SupportGraph::VertexDescriptor vertexActed = 0;
         bool verticalSepPlane = false;
 
         // decide act relation
@@ -81,7 +81,7 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
 
         // add edge(s) to act graph
 
-        SupportGraph::Edge newEdge;
+        SupportGraph::EdgeDescriptor newEdge;
         if (!verticalSepPlane)
         {
             newEdge = act.addEdge(vertexActing, vertexActed);

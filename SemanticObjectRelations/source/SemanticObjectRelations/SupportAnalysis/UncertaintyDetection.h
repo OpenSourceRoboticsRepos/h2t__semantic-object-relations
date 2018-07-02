@@ -86,13 +86,13 @@ public:
      *
      * @throws NoFloorFound if no potential floor object was found
      */
-    static SupportGraph::Vertex findFloor(const SupportGraph& supportGraph);
+    static SupportGraph::VertexDescriptor findFloor(const SupportGraph& supportGraph);
 
 
 private:
 
     /// Computes the support area ratio of
-    void computeSupportAreaRatio(SupportGraph::Vertex vertex, SupportGraph& supportGraph) const;
+    void computeSupportAreaRatio(SupportGraph::VertexDescriptor vertex, SupportGraph& supportGraph) const;
 
     bool floorAware = false;
     std::size_t floorID = 0;

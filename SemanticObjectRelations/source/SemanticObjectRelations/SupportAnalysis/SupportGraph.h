@@ -38,8 +38,8 @@ public:
     using RelationGraph<SupportVertex, SupportEdge>::RelationGraph;
 
     virtual std::string name() const;
-    virtual std::string strVertex(Vertex v) const;
-    virtual std::string strEdge(Edge e) const;
+    virtual std::string strVertex(VertexDescriptor v) const;
+    virtual std::string strEdge(EdgeDescriptor e) const;
 
 
     /// Get a GraphvizWriter for visualization.
@@ -49,7 +49,7 @@ public:
 protected:
 
     /// Labels edges according to their attributes.
-    static void graphvizEdgeWriter(std::ostream&, const SupportGraph&, const Edge&);
+    static void graphvizEdgeWriter(std::ostream&, const SupportGraph&, const EdgeDescriptor&);
 
 };
 

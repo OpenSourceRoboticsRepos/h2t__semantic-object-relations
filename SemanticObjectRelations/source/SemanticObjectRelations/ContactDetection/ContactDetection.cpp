@@ -162,10 +162,10 @@ ContactGraph ContactDetection::buildContactGraph(ContactPointList& contactPoints
         const Shape* objA = cp.getShapeA();
         const Shape* objB = cp.getShapeB();
 
-        ContactGraph::Vertex vertexA = graph.vertex(objA->getID());
-        ContactGraph::Vertex vertexB = graph.vertex(objB->getID());
+        ContactGraph::VertexDescriptor vertexA = graph.vertex(objA->getID());
+        ContactGraph::VertexDescriptor vertexB = graph.vertex(objB->getID());
         
-        ContactGraph::Edge edge;
+        ContactGraph::EdgeDescriptor edge;
 
         if (!graph.hasEdge(vertexA, vertexB)) // if edge does not exist
         {

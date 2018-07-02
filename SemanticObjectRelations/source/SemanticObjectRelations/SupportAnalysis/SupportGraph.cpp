@@ -8,7 +8,7 @@ std::string SupportGraph::name() const
     return "SupportGraph";
 }
 
-std::string SupportGraph::strVertex(RelationGraph::Vertex v) const
+std::string SupportGraph::strVertex(RelationGraph::VertexDescriptor v) const
 {
     SupportVertex sv = attrib(v);
     std::string safety[2] = { "safe", "unsafe" };
@@ -19,7 +19,7 @@ std::string SupportGraph::strVertex(RelationGraph::Vertex v) const
     return ss.str();
 }
 
-std::string SupportGraph::strEdge(RelationGraph::Edge e) const
+std::string SupportGraph::strEdge(RelationGraph::EdgeDescriptor e) const
 {
     SupportEdge ev = attrib(e);
     std::stringstream ss;
@@ -39,7 +39,7 @@ GraphvizWriter<SupportGraph> SupportGraph::getGraphvizWriter()
 }
 
 void SupportGraph::graphvizEdgeWriter(
-        std::ostream& os, const SupportGraph& g, const SupportGraph::Edge& e)
+        std::ostream& os, const SupportGraph& g, const SupportGraph::EdgeDescriptor& e)
 {
     const SupportEdge& se = g.attrib(e);
     os << "[ label=\"";

@@ -40,8 +40,8 @@ BOOST_AUTO_TEST_CASE(TestRelationGraphConstructors)
 BOOST_AUTO_TEST_CASE(TestRelationGraphNodeP)
 {
     using GraphVA = RelationGraph<VA>;
-    using Vertex = GraphVA::Vertex;
-    using Edge = GraphVA::Edge;
+    using Vertex = GraphVA::VertexDescriptor;
+    using Edge = GraphVA::EdgeDescriptor;
     
     
     ShapeList shapeSet(test::makeShapeList(5));
@@ -106,8 +106,8 @@ BOOST_AUTO_TEST_CASE(TestAttributeAccess)
     
     Graph graph(shapeSet);
     
-    Graph::Vertex v1 = graph.vertex(box1->getID());
-    Graph::Vertex v2 = graph.vertex(box2->getID());
+    Graph::VertexDescriptor v1 = graph.vertex(box1->getID());
+    Graph::VertexDescriptor v2 = graph.vertex(box2->getID());
     ShapeID id1 = box1->getID();
     ShapeID id2 = box2->getID();
     

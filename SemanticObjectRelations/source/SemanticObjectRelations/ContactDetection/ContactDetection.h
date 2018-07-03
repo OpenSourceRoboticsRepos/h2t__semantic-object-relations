@@ -1,8 +1,5 @@
 #pragma once
 
-#include <SemanticObjectRelations/ContactDetection/BulletWorld.h>
-#include <SemanticObjectRelations/ContactDetection/BulletRigidBody.h>
-#include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
 #include <SemanticObjectRelations/ContactDetection/ContactGraph.h>
 #include <SemanticObjectRelations/ContactDetection/VisualizerInterface.h>
 
@@ -52,19 +49,8 @@ private:
     /// The visualizer.
     static ContactDetectionVisualizerInterfacePtr visualizer;
 
-
-    /// Fill the rigid body container.
-    std::vector<BulletRigidBody> buildRigidBodies(const ShapeList& objects) const;
-
-    /// Run the mututal contact tests
-    ContactPointList runContactTests(std::vector<BulletRigidBody> &rigidBodies, BulletWorld& world) const;
-
-    /// Construct the contact graph from the contact points.
-    ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects) const;
-
-
     /// Distance by which objects are enlarged for contact computation.
-    float margin = 0.0;
+    float margin = 0.0f;
 };
 
 }

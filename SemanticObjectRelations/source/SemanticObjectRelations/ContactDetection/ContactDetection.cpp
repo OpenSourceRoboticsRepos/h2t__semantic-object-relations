@@ -1,65 +1,14 @@
 #include "ContactDetection.h"
 
+#include <SemanticObjectRelations/ContactDetection/BulletWorld.h>
+#include <SemanticObjectRelations/ContactDetection/BulletRigidBody.h>
 #include <SemanticObjectRelations/Hooks/Log.h>
 
 namespace semrel
 {
 
-ContactDetectionVisualizerInterfacePtr ContactDetection::visualizer(
-        new ContactDetectionVisualizerInterface());
-
-void ContactDetection::setVisualizer(ContactDetectionVisualizerInterfacePtr&& visualizer)
+namespace
 {
-    ContactDetection::visualizer = std::move(visualizer);
-}
-
-ContactDetectionVisualizerInterface& ContactDetection::visu()
-{
-    return *visualizer;
-}
-
-ContactDetection::ContactDetection(float margin) : margin(margin)
-{
-}
-
-ContactGraph ContactDetection::computeContacts(const ShapeList &objects) const
-{
-    visu().clearLayer();
-    SR_LOG_INFO << "Finding contacts of " << objects;
-
-    SR_LOG_VERBOSE << "Preparing world and rigid bodies";
-    BulletWorld world;
-
-    auto rigidBodies = buildRigidBodies(objects);
-
-    SR_LOG_VERBOSE << "Running contact tests...";
-    ContactPointList contactPoints = runContactTests(rigidBodies, world);
-    visu().drawContactPoints(contactPoints);
-
-    SR_LOG_VERBOSE << "Building contact graph ...";
-    ContactGraph graph = buildContactGraph(contactPoints, objects);
-
-    SR_LOG_VERBOSE << "Contact graph: " << graph.str();
-
-    return graph;
-}
-
-
-std::vector<BulletRigidBody> ContactDetection::buildRigidBodies(const ShapeList &objects) const
-{
-    std::vector<BulletRigidBody> rigidBodies;
-    rigidBodies.reserve(objects.size());
-    
-    for (const auto& object : objects)
-    {
-        SR_LOG_VERBOSE << "... " << object->str();
-
-        rigidBodies.emplace_back(*object, margin);
-        visu().drawShapeMargin(*object, margin);
-    }
-
-    return rigidBodies;
-}
 
 Eigen::Vector3f bullet2Eigen(const btVector3& v)
 {
@@ -99,7 +48,7 @@ public:
             const btVector3& posA = pt.getPositionWorldOnA();
             const btVector3& posB = pt.getPositionWorldOnB();
             const btVector3& normalB = pt.m_normalWorldOnB;
-            
+
             Eigen::Vector3f pos = 0.5 * (bullet2Eigen(posA) + bullet2Eigen(posB));
             SR_LOG_DEBUG << "| position: " << pos(0) << " " << pos(1) << " " << pos(2);
             SR_LOG_DEBUG << "| (posA:    " << posA.x() << " " << posA.y() << " " << posA.z() << ")";
@@ -116,8 +65,7 @@ public:
     }
 };
 
-
-ContactPointList ContactDetection::runContactTests(std::vector<BulletRigidBody>& rigidBodies, BulletWorld& world) const
+ContactPointList runContactTests(std::vector<BulletRigidBody>& rigidBodies, BulletWorld& world)
 {
     ContactPointList contactList;
     ContactTestCallback callback(contactList);
@@ -136,7 +84,7 @@ ContactPointList ContactDetection::runContactTests(std::vector<BulletRigidBody>&
             world->contactPairTest(bodyA.get(), bodyB.get(), callback);
         }
     }
-    
+
     SR_LOG_DEBUG << "== Contact list: ==";
     for (auto cp : contactList)
     {
@@ -146,7 +94,8 @@ ContactPointList ContactDetection::runContactTests(std::vector<BulletRigidBody>&
     return contactList;
 }
 
-ContactGraph ContactDetection::buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects) const
+/// Construct the contact graph from the contact points.
+ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects)
 {
     SR_LOG_DEBUG << "Making graph for objects " << objects << " (" << objects.size() << " vertices)";
     ContactGraph graph(objects);
@@ -164,7 +113,7 @@ ContactGraph ContactDetection::buildContactGraph(ContactPointList& contactPoints
 
         ContactGraph::Vertex vertexA = graph.vertex(objA->getID());
         ContactGraph::Vertex vertexB = graph.vertex(objB->getID());
-        
+
         ContactGraph::Edge edge;
 
         if (!graph.hasEdge(vertexA.descriptor, vertexB.descriptor)) // if edge does not exist
@@ -182,6 +131,64 @@ ContactGraph ContactDetection::buildContactGraph(ContactPointList& contactPoints
     }
 
     SR_LOG_DEBUG << graph;
+
+    return graph;
+}
+
+/// Fill the rigid body container.
+std::vector<BulletRigidBody> buildRigidBodies(const ShapeList &objects, float margin)
+{
+    std::vector<BulletRigidBody> rigidBodies;
+    rigidBodies.reserve(objects.size());
+
+    for (const auto& object : objects)
+    {
+        SR_LOG_VERBOSE << "... " << object->str();
+
+        rigidBodies.emplace_back(*object, margin);
+        ContactDetection::visu().drawShapeMargin(*object, margin);
+    }
+
+    return rigidBodies;
+}
+
+}
+
+ContactDetectionVisualizerInterfacePtr ContactDetection::visualizer(
+        new ContactDetectionVisualizerInterface());
+
+void ContactDetection::setVisualizer(ContactDetectionVisualizerInterfacePtr&& visualizer)
+{
+    ContactDetection::visualizer = std::move(visualizer);
+}
+
+ContactDetectionVisualizerInterface& ContactDetection::visu()
+{
+    return *visualizer;
+}
+
+ContactDetection::ContactDetection(float margin) : margin(margin)
+{
+}
+
+ContactGraph ContactDetection::computeContacts(const ShapeList &objects) const
+{
+    visu().clearLayer();
+    SR_LOG_INFO << "Finding contacts of " << objects;
+
+    SR_LOG_VERBOSE << "Preparing world and rigid bodies";
+    BulletWorld world;
+
+    auto rigidBodies = buildRigidBodies(objects, margin);
+
+    SR_LOG_VERBOSE << "Running contact tests...";
+    ContactPointList contactPoints = runContactTests(rigidBodies, world);
+    visu().drawContactPoints(contactPoints);
+
+    SR_LOG_VERBOSE << "Building contact graph ...";
+    ContactGraph graph = buildContactGraph(contactPoints, objects);
+
+    SR_LOG_VERBOSE << "Contact graph: " << graph.str();
 
     return graph;
 }

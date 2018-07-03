@@ -1,7 +1,6 @@
 #pragma once
 
 #include <btBulletDynamicsCommon.h>
-#include <Eigen/Geometry>
 #include <memory>
 
 namespace semrel
@@ -42,10 +41,6 @@ public:
 
 private:
 
-    static btVector3 eigenToBullet(const Eigen::Vector3f& v);
-    static btQuaternion eigenToBullet(const Eigen::Quaternionf& q);
-
-    
     std::unique_ptr<btCollisionShape> bulletShape;
     std::unique_ptr<btMotionState> bulletMotionState;
     std::unique_ptr<btRigidBody> bulletRigidBody;

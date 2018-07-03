@@ -1,12 +1,13 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
-
 #include <btBulletDynamicsCommon.h>
+#include <Eigen/Geometry>
 #include <memory>
 
 namespace semrel
 {
+
+class Shape;
 
 /**
  * @brief Wrapper for bullet's btRigidBody. Takes care of allocating and
@@ -18,34 +19,25 @@ namespace semrel
 class BulletRigidBody
 {
 public:
-
-    /// No initialization constructor.
-    BulletRigidBody();
-
-    /// Construct from a Shape. Delegates to the respective constructors.
+    /// Construct from a Shape.
     BulletRigidBody(const Shape& shape, float margin = 0.0);
 
 
-    const btCollisionShape& getBulletShape() const;
-    const btMotionState& getMotionState() const;
-    const btRigidBody& getRigidBody() const;
+    const btCollisionShape& getBulletShape() const { return *bulletShape; }
+    const btMotionState& getMotionState() const { return *bulletMotionState; }
+    const btRigidBody& getRigidBody() const { return *bulletRigidBody; }
 
-    const Shape* getShape() const;
+    const Shape* getShape() const { return shape; }
 
     /// Get the btRigidBody raw pointer.
-    btRigidBody* get();
+    btRigidBody* get() { return bulletRigidBody.get(); }
     /// Get the btRigidBody raw pointer.
-    const btRigidBody* get() const;
-
-    /// Access the rigid body.
-    btRigidBody& operator *();
-    /// Access the rigid body.
-    const btRigidBody& operator *() const;
+    const btRigidBody* get() const { return bulletRigidBody.get(); }
 
     /// Access the rigid body's members.
-    btRigidBody* operator->();
+    btRigidBody* operator->() { return get(); }
     /// Access the rigid body's members (const).
-    const btRigidBody* operator->() const;
+    const btRigidBody* operator->() const { return get(); }
 
 
 private:

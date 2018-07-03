@@ -9,8 +9,7 @@
 
 int main(int argc, const char* argv[])
 {
-    // set log implementation
-    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::VERBOSE);
+    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::INFO);
     
     // pcd file with example point cloud
     std::string pcdFilename = "segmented-point-cloud.pcd";
@@ -24,18 +23,16 @@ int main(int argc, const char* argv[])
     {
         graphOutputFilename = argv[2];
     }
-    
-    pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointcloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
-    
+      
     // load point cloud
     std::cout << "Loading point cloud from '" << pcdFilename << "' ..." << std::endl;
+    pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointcloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
     if (pcl::io::loadPCDFile<pcl::PointXYZRGBL>(pcdFilename, *pointcloud))
     {
         std::cout << "Could not load PCD file '" << pcdFilename << "'." << std::endl;;
         return -1;
     }
-    std::cout << "Done (" << pointcloud->size() << " points)." << std::endl;;
-    
+    std::cout << "Loaded point cloud with " << pointcloud->size() << " points." << std::endl;;
     
     // extract objects
     semrel::ShapeExtraction shapeExtraction;
@@ -49,9 +46,6 @@ int main(int argc, const char* argv[])
     semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
     std::cout << "Extracted shapes: " << shapexResult.objects << std::endl;;
     
-
-    
-
     // analyze support relations
     semrel::SupportAnalysis supportAnalysis;
     supportAnalysis.setGravityVector(- Eigen::Vector3f::UnitZ());
@@ -61,10 +55,9 @@ int main(int argc, const char* argv[])
     
     std::cout << "Performing support analysis ..." << std::endl;;
     semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(shapexResult.objects);
-    std::cout << "Done." << std::endl;;
+    std::cout << "Support graph: " << supportGraph.str() << std::endl;
     
-    std::cout << supportGraph.str() << std::endl;;
-    // writes a png file of the support graph
+    // write a png file of the support graph
     semrel::SupportGraph::getGraphvizWriter().write(supportGraph, graphOutputFilename);
 
     return 0;

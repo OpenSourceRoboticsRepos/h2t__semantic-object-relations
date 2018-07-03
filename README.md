@@ -7,20 +7,28 @@ We consider object A to support object B, iff removing A causes B to lose its mo
 
 ## Example
 
-The following examples illustrates how to extract support relations from a segmented point cloud.
+The following example illustrates how to extract support relations from a segmented point cloud.
 
 Input Point Cloud (Color)     |  Input Point Cloud (Labels)  | Extracted Support Graph
 :----------------------------:|:----------------------------:|:----------------------------:
 ![Input Point Cloud (Color)](SemanticObjectRelations/data/readme/example-point-cloud-color.png)  |  ![Input Point Cloud (Labels)](SemanticObjectRelations/data/readme/example-point-cloud-labels.png) | ![Extracted Support Graph](SemanticObjectRelations/data/readme/example-support-graph.png)
 
 
-[example.cpp](example.cpp)
+You can find the example code to generate the support graph above in [example.cpp](example.cpp).
 
 ```cpp
+#include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
+#include <SemanticObjectRelations/SupportAnalysis/SupportAnalysis.h>
+
+#include <pcl/io/pcd_io.h>
+#include <pcl/point_cloud.h>
+#include <pcl/point_types.h>
+
+
 int main(int argc, const char* argv[])
 {
-    // set log implementation
-    semrel::LogInterface::setImplementation(std::make_shared<FilterStdLog>());
+    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::INFO);
     
     // pcd file with example point cloud
     std::string pcdFilename = "segmented-point-cloud.pcd";
@@ -34,18 +42,16 @@ int main(int argc, const char* argv[])
     {
         graphOutputFilename = argv[2];
     }
-    
-    pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointcloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
-    
+      
     // load point cloud
-    SR_LOG_INFO << "Loading point cloud from '" << pcdFilename << "' ...";
+    std::cout << "Loading point cloud from '" << pcdFilename << "' ..." << std::endl;
+    pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointcloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
     if (pcl::io::loadPCDFile<pcl::PointXYZRGBL>(pcdFilename, *pointcloud))
     {
-        SR_LOG_ERROR << "Could not load PCD file '" << pcdFilename << "'.";
+        std::cout << "Could not load PCD file '" << pcdFilename << "'." << std::endl;;
         return -1;
     }
-    SR_LOG_VERBOSE << "Done (" << pointcloud->size() << " points).";
-    
+    std::cout << "Loaded point cloud with " << pointcloud->size() << " points." << std::endl;;
     
     // extract objects
     semrel::ShapeExtraction shapeExtraction;
@@ -55,14 +61,10 @@ int main(int argc, const char* argv[])
     shapeExtraction.setOutlierRate(0.00125);
     shapeExtraction.setConcurrencyEnabled(true);
     
-    SR_LOG_IMPORTANT << "Running shape extraction ...";
+    std::cout << "Running shape extraction ..." << std::endl;;
     semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
-    SR_LOG_INFO << "Done.";
+    std::cout << "Extracted shapes: " << shapexResult.objects << std::endl;;
     
-    semrel::ShapeSet shapes = shapexResult.getShapeSet();
-    SR_LOG_IMPORTANT << "Extracted shapes: " << shapes;
-    
-
     // analyze support relations
     semrel::SupportAnalysis supportAnalysis;
     supportAnalysis.setGravityVector(- Eigen::Vector3f::UnitZ());
@@ -70,12 +72,11 @@ int main(int argc, const char* argv[])
     supportAnalysis.setVertSepPlaneAngleMax(10);
     supportAnalysis.setSupportAreaRatioMin(0.7);
     
-    SR_LOG_IMPORTANT << "Performing support analysis ...";
-    semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(shapes);
-    SR_LOG_INFO << "Done.";
+    std::cout << "Performing support analysis ..." << std::endl;;
+    semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(shapexResult.objects);
+    std::cout << "Support graph: " << supportGraph.str() << std::endl;
     
-    SR_LOG_IMPORTANT << supportGraph.str();
-    // writes a png file of the support graph
+    // write a png file of the support graph
     semrel::SupportGraph::getGraphvizWriter().write(supportGraph, graphOutputFilename);
 
     return 0;

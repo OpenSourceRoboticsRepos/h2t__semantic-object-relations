@@ -3,7 +3,6 @@
 #include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
 
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
-#include <SemanticObjectRelations/Shapes/Shape.h>
 
 #include <string>
 

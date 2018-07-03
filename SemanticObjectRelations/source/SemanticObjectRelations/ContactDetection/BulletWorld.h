@@ -8,9 +8,9 @@ namespace semrel
 {
 
 /**
-     * @brief Wrapper for bullet's btDiscreteDynamicsWorld that takes care of allocating
-     * and keeping the necessary members.
-     */
+ * @brief Wrapper for bullet's btDiscreteDynamicsWorld that takes care of allocating
+ * and keeping the necessary members.
+ */
 class BulletWorld
 {
 
@@ -21,21 +21,16 @@ public:
      */
     BulletWorld();
 
-    const btDbvtBroadphase& getPairCache() const;
-    const btDefaultCollisionConfiguration& getCollisionConfiguration() const;
-    const btCollisionDispatcher& getDispatcher() const;
-    const btSequentialImpulseConstraintSolver& getSolver() const;
-    const btDiscreteDynamicsWorld& getWorld() const;
-
-    /// Access the world.
-    btDiscreteDynamicsWorld& operator *();
-    /// Access the world (const).
-    const btDiscreteDynamicsWorld& operator *() const;
+    const btDbvtBroadphase& getPairCache() const { return *pairCache; }
+    const btDefaultCollisionConfiguration& getCollisionConfiguration() const { return *collisionConfiguration; }
+    const btCollisionDispatcher& getDispatcher() const { return *dispatcher; }
+    const btSequentialImpulseConstraintSolver& getSolver() const { return *solver; }
+    const btDiscreteDynamicsWorld& getWorld() const { return *world; }
 
     /// Access the world's members.
-    btDiscreteDynamicsWorld* operator->();
+    btDiscreteDynamicsWorld* operator->() { return world.get(); }
     /// Access the world's members (const).
-    const btDiscreteDynamicsWorld* operator->() const;
+    const btDiscreteDynamicsWorld* operator->() const { return world.get(); }
 
 private:
 

@@ -80,7 +80,7 @@ void SupportAnalysis::setSupportAreaRatioMin(float supportAreaRatioMin)
     uncertaintyDetection.setSupportAreaRatioMin(supportAreaRatioMin);
 }
 
-void SupportAnalysis::setFloorID(std::size_t floorID)
+void SupportAnalysis::setFloorID(ShapeID floorID)
 {
     uncertaintyDetection.setFloorID(floorID);
 }

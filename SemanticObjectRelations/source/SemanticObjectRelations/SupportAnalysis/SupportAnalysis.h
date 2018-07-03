@@ -57,7 +57,7 @@ public:
     /// @see UncertaintyDetection
     void setSupportAreaRatioMin(float supportAreaRatioMin);
     /// @see UncertaintyDetection
-    void setFloorID(std::size_t floorID);
+    void setFloorID(ShapeID floorID);
     /// @see UncertaintyDetection
     void setFloorAgnostic();
 

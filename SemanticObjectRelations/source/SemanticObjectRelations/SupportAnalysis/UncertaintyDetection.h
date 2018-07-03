@@ -63,8 +63,12 @@ public:
     void setGravityVector(const Eigen::Vector3f& gravity);
     /// Set the support area ratio minimum for safe objects.
     void setSupportAreaRatioMin(float supportAreaRatioMin);
+
+    
+    // replace by option for "explicitly safe" objects
+    
     /// Enable floor awareness and specify the floor ID.
-    void setFloorID(std::size_t floorID);
+    void setFloorID(ShapeID floorID);
     /// Disable floor awareness.
     void setFloorAgnostic();
 
@@ -95,7 +99,7 @@ private:
     void computeSupportAreaRatio(SupportGraph::Vertex vertex) const;
 
     bool floorAware = false;
-    std::size_t floorID = 0;
+    ShapeID floorID = ShapeID(-1);
 
     /// Unit vector pointing into the gravity direction.
     Eigen::Vector3f gravityDirection;

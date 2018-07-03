@@ -21,8 +21,6 @@ SupportGraph UncertaintyDetection::performUncertaintyDetection(
     
     // TODO: floor handling
     
-    
-    
     for (auto vertex : resultGraph.vertices())
     {
         computeSupportAreaRatio(vertex);
@@ -71,7 +69,16 @@ void UncertaintyDetection::computeSupportAreaRatio(SupportGraph::Vertex vertex) 
     
     // write into graph
     vertex.attrib().supportAreaRatio = ratio;
-    vertex.attrib().safe = (ratio >= supportAreaRatioMin);
+    
+    bool safe = (ratio >= supportAreaRatioMin);
+    
+    if (floorAware && supportGraph.object(vertex).getID() == floorID)
+    {
+        // floor is always safe
+        safe = true;
+    }
+    
+    vertex.attrib().safe = safe;
 }
 
 
@@ -85,7 +92,7 @@ void UncertaintyDetection::setSupportAreaRatioMin(float supportAreaRatioMin)
     this->supportAreaRatioMin = supportAreaRatioMin;
 }
 
-void UncertaintyDetection::setFloorID(std::size_t floorID)
+void UncertaintyDetection::setFloorID(ShapeID floorID)
 {
     this->floorAware = true;
     this->floorID = floorID;

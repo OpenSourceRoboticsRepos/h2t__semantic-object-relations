@@ -67,7 +67,7 @@ private:
     {
         typedef typename ProxyT::Graph Graph;
 
-        DescriptorTo(typename ProxyT::Graph* graph)
+        DescriptorTo(Graph* graph)
             : graph(graph)
         { }
 
@@ -597,6 +597,10 @@ void RelationGraph<VA,EA>::graphvizGraphWriter(
     os << "node [ ]" << std::endl;
     os << "edge [ ]" << std::endl;
 }
+
+
+// these methods cannot be implemented inline because of 
+// a cyclic dependency between Vertex and Edge
 
 template <class VA, class EA>
 auto RelationGraph<VA,EA>::ConstEdge::source() const -> ConstVertex

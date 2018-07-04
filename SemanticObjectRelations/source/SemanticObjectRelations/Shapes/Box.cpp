@@ -129,23 +129,23 @@ TriMesh Box::getTriMeshLocal() const
 
     int n1Pos = 0, n1Neg = 1, n2Pos = 2, n2Neg = 3, n3Pos = 4, n3Neg = 5;
 
-    mesh.addTriangle(0, 1, 5, n3Pos);   // 0 4
-    mesh.addTriangle(0, 5, 4, n3Pos);   // 1 5
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 1, 5, n3Pos));   // 0 4
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 5, 4, n3Pos));   // 1 5
 
-    mesh.addTriangle(0, 3, 2, n1Pos);   // 3 0
-    mesh.addTriangle(0, 2, 1, n1Pos);   // 2 1
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 3, 2, n1Pos));   // 3 0
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 2, 1, n1Pos));   // 2 1
 
-    mesh.addTriangle(0, 7, 3, n2Pos);   // 7 4
-    mesh.addTriangle(0, 4, 7, n2Pos);   // 3 0
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 7, 3, n2Pos));   // 7 4
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 4, 7, n2Pos));   // 3 0
 
-    mesh.addTriangle(6, 1, 2, n2Neg);   // 2 1
-    mesh.addTriangle(6, 5, 1, n2Neg);   // 6 5
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 1, 2, n2Neg));   // 2 1
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 5, 1, n2Neg));   // 6 5
 
-    mesh.addTriangle(6, 3, 7, n3Neg);   // 7 3
-    mesh.addTriangle(6, 2, 3, n3Neg);   // 6 2
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 3, 7, n3Neg));   // 7 3
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 2, 3, n3Neg));   // 6 2
 
-    mesh.addTriangle(6, 7, 4, n1Neg);   // 4 7
-    mesh.addTriangle(6, 4, 5, n1Neg);   // 5 6
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 7, 4, n1Neg));   // 4 7
+    mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 4, 5, n1Neg));   // 5 6
 
     return mesh;
 }

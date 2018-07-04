@@ -22,14 +22,13 @@ public:
     class Triangle
     {
     public:
-        /// Initialize to zero.
-        Triangle();
-        /// Initialize with vertex indices, set normal indices to zero.
-        Triangle(int v0, int v1, int v2);
-        /// Full initialization constructor.
-        Triangle(int v0, int v1, int v2, int n0, int n1, int n2);
-        /// Initialize with one normal index for all vertices.
-        Triangle(int v0, int v1, int v2, int n);
+        /// Constructor.
+        explicit Triangle(int v0 = 0, int v1 = 0, int v2 = 0, int n0 = 0, int n1 = 0, int n2 = 0);
+
+        static Triangle singleNormal(int v0, int v1, int v2, int n)
+        {
+            return Triangle(v0, v1, v2, n, n, n);
+        }
 
         /// Vertex indices (indices into the vertex container)
         int v0, v1, v2;
@@ -44,16 +43,8 @@ public:
     void addVertex(const Eigen::Vector3f& vertex);
     /// Add a normal to the normal container.
     void addNormal(const Eigen::Vector3f& normal);
-
     /// Add a triangle.
     void addTriangle(const Triangle& triangle);
-    /// Add a triangle with the given vertex and normal indices.
-    void addTriangle(int v0, int v1, int v2, int n0, int n1, int n2);
-    /// Add a triangle with the given vertex indices and a single normal.
-    void addTriangle(int v0, int v1, int v2, int n);
-    /// Add a triangle with the given vertex indices and no normals.
-    void addTriangle(int v0, int v1, int v2);
-
 
     /// Returns a reference to the vertex at given index.
     Eigen::Vector3f& getVertex(int index);
@@ -80,9 +71,6 @@ public:
     /// Returns the triangles (const).
     const std::vector<Triangle>& getTriangles() const;
 
-
-    /// Writes a human readable string representation of this TriMesh to os.
-    friend std::ostream& operator<<(std::ostream& os, const TriMesh& m);
     /// Returns a human readable string representation of this TriMesh.
     std::string str() const;
 
@@ -96,6 +84,9 @@ private:
     std::vector<Triangle> triangles;
 
 };
+
+/// Writes a human readable string representation of this TriMesh to os.
+std::ostream& operator<<(std::ostream& os, const TriMesh& m);
 
 }
 

@@ -35,7 +35,7 @@ BOOST_AUTO_TEST_CASE(TestLineIntersectionTriangle)
     mesh.addVertex(Vector3f(-1, 0, 3));
     
     // add a triangle behind origin
-    mesh.addTriangle(0, 1, 2);
+    mesh.addTriangle(TriMesh::Triangle(0, 1, 2));
 
     LineIntersectionResult result = shape.intersectWithLine(line, true);
     
@@ -45,7 +45,7 @@ BOOST_AUTO_TEST_CASE(TestLineIntersectionTriangle)
     BOOST_CHECK_MESSAGE(result.found, "Missed a triangle behind ray although asRay=false." LOG_T_P);
     
     // add a triangle in front of 
-    mesh.addTriangle(3, 4, 5);
+    mesh.addTriangle(TriMesh::Triangle(3, 4, 5));
 
     result = shape.intersectWithLine(line, true);
     BOOST_CHECK_MESSAGE(result.found, "Did not intersect a triangle in front of ray." LOG_T_P);

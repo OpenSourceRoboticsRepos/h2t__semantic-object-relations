@@ -120,7 +120,7 @@ TriMesh Sphere::getTriMeshLocal() const
     // indices (vertex and normal indices are equal)
     auto addTriangle = [&mesh](int a, int b, int c)
     {
-        mesh.addTriangle(a, b, c, a, b, c);
+        mesh.addTriangle(TriMesh::Triangle(a, b, c, a, b, c));
     };
 
     // top to upper (<0 1 2> <0 2 3> ... <0 7 8> <0 8 1>)

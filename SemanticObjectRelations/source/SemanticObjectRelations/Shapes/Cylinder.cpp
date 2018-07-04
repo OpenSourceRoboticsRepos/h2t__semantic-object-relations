@@ -175,7 +175,7 @@ TriMesh Cylinder::getTriMeshLocal() const
     {
         for (int i = base + 1; i <= base + 6; ++i)
         {
-            mesh.addTriangle(base, i, i + 1, normal, normal, normal);
+            mesh.addTriangle(TriMesh::Triangle::singleNormal(base, i, i + 1, normal));
         }
     };
 
@@ -206,13 +206,13 @@ TriMesh Cylinder::getTriMeshLocal() const
     for (int i = 0; i <= 6; ++i)
     {
         int n = n0 + i;
-        mesh.addTriangle(i, i + 8, i + 9, n, n, n + 1);
-        mesh.addTriangle(i, i + 9, i + 1, n, n + 1, n + 1);
+        mesh.addTriangle(TriMesh::Triangle(i, i + 8, i + 9, n, n, n + 1));
+        mesh.addTriangle(TriMesh::Triangle(i, i + 9, i + 1, n, n + 1, n + 1));
     }
     /* final rectangle: 15 8
      *                  7  0 */
-    mesh.addTriangle(0, 8, 7, n0, n0, n0 + 7);
-    mesh.addTriangle(15, 7, 8, n0 + 7, n0 + 7, n0);
+    mesh.addTriangle(TriMesh::Triangle(0, 8, 7, n0, n0, n0 + 7));
+    mesh.addTriangle(TriMesh::Triangle(15, 7, 8, n0 + 7, n0 + 7, n0));
 
     return mesh;
 }

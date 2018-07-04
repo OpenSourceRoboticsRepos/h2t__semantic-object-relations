@@ -368,20 +368,20 @@ public:
     virtual std::string name() const { return "RelationGraph"; }
 
     /**
-         * @brief Returns a string representation of the given vertex for usage in str().
-         * By default, returns "[vertex index] [object tag]".
-         */
+     * @brief Returns a string representation of the given vertex for usage in str().
+     * By default, returns "[vertex index] [object tag]".
+     */
     virtual std::string strVertex(ConstVertex v) const;
     /**
-         * @brief Returns a string representation of the given edge for usage in str().
-         * By default, returns "[source object tag] -> [target object tag]".
-         */
+     * @brief Returns a string representation of the given edge for usage in str().
+     * By default, returns "[source object tag] -> [target object tag]".
+     */
     virtual std::string strEdge(ConstEdge e) const;
     /**
-         * @brief Returns a full string representation of the graph.
-         * Vertices and edges are printed using strVertex() and strEdge().
-         * Override these methods to customize the output by this method.
-         */
+     * @brief Returns a full string representation of the graph.
+     * Vertices and edges are printed using strVertex() and strEdge().
+     * Override these methods to customize the output by this method.
+     */
     virtual std::string str() const;
 
     /// Writes a full string representation of the graph to os. @see str()

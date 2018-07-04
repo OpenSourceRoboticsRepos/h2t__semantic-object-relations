@@ -72,7 +72,7 @@ void UncertaintyDetection::computeSupportAreaRatio(SupportGraph::Vertex vertex) 
     
     bool safe = (ratio >= supportAreaRatioMin);
     
-    if (floorAware && supportGraph.object(vertex).getID() == floorID)
+    if (floorAware && vertex.object().getID() == floorID)
     {
         // floor is always safe
         safe = true;

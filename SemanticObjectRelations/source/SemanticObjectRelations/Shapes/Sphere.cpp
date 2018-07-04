@@ -13,12 +13,7 @@ Sphere::Sphere(ShapeID id) :
 {
 }
 
-Sphere::Sphere(Eigen::Vector3f position, float radius) :
-    position(position), radius(radius)
-{
-}
-
-Sphere::Sphere(ShapeID id, Eigen::Vector3f position, float radius) :
+Sphere::Sphere(Eigen::Vector3f position, float radius, ShapeID id) :
     Shape(id), position(position), radius(radius)
 {
 }
@@ -178,7 +173,11 @@ std::string Sphere::name() const
 std::string Sphere::str() const
 {
     std::stringstream ss;
-    ss << *this;
+    ss << "Sphere [ "
+       << "pos: (" << position(0) << " " << position(1) << " " << position(2) << ")"
+       << ", radius: " << radius
+       << ", " << this->Shape::str()
+       << "]";
     return ss.str();
 }
 
@@ -219,16 +218,6 @@ LineIntersectionResult semrel::Sphere::intersectWithLine(const ParametrizedLine3
 std::unique_ptr<btCollisionShape> Sphere::getBulletCollisionShape(float margin) const
 {
     return std::unique_ptr<btCollisionShape>(new btSphereShape(radius + margin));
-}
-
-std::ostream& operator<<(std::ostream& os, const Sphere& s)
-{
-    os << "Sphere [ "
-       << "pos: (" << s.position(0) << " " << s.position(1) << " " << s.position(2) << ")"
-       << ", radius: " << s.radius
-       << ", " << static_cast<const Shape&>(s)
-       << "]";
-    return os;
 }
 
 }

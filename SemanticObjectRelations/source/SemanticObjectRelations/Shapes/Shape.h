@@ -46,11 +46,8 @@ class Shape
 {
 
 public:
-
-    /// No initialization constructor.
-    Shape() = default;
     /// Construct Shape with given ID.
-    Shape(ShapeID id);
+    explicit Shape(ShapeID id = ShapeID(0));
 
     /// Virtual destructor.
     virtual ~Shape() = default;
@@ -94,9 +91,6 @@ public:
      */
     std::string tag() const;
 
-
-    /// Writes a human readable string representation of this Shape to os.
-    friend std::ostream& operator<<(std::ostream& os, const Shape& s);
     /// Returns a human readable string representation of this Shape.
     virtual std::string str() const;
 
@@ -129,6 +123,7 @@ using ShapeList = std::vector<std::unique_ptr<Shape>>;
 bool containsShapeID(const ShapeList& objects, ShapeID id);
 const Shape* findShapeByID(const ShapeList& objects, ShapeID id);
 
+/// Writes a human readable string representation of this Shape to os.
 std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList);
 
 }

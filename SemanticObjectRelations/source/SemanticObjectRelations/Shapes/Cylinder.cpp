@@ -225,7 +225,13 @@ std::string Cylinder::name() const
 std::string Cylinder::str() const
 {
     std::stringstream ss;
-    ss << *this;
+    ss << "Cylinder ["
+       << "axis: (" << axis.origin()(0) << " " << axis.origin()(1) << " " << axis.origin()(2)
+       << ") -> (" << axis.direction()(0) << " " << axis.direction()(1) << " " << axis.direction()(2)
+       << "), radius: " << radius
+       << ", height: " << height
+       << ", " << this->Shape::str()
+       << "]";
     return ss.str();
 }
 
@@ -301,18 +307,6 @@ std::unique_ptr<btCollisionShape> Cylinder::getBulletCollisionShape(float margin
     float halfHeight = 0.5 * this->height + margin;
     return std::unique_ptr<btCollisionShape>(
                 new btCylinderShape(btVector3(radius, halfHeight, radius)));
-}
-
-std::ostream& operator<<(std::ostream& os, const Cylinder& c)
-{
-    os << "Cylinder ["
-       << "axis: (" << c.axis.origin()(0) << " " << c.axis.origin()(1) << " " << c.axis.origin()(2)
-       << ") -> (" << c.axis.direction()(0) << " " << c.axis.direction()(1) << " " << c.axis.direction()(2)
-       << "), radius: " << c.radius
-       << ", height: " << c.height
-       << ", " << static_cast<const Shape&>(c)
-       << "]";
-    return os;
 }
 
 }

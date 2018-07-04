@@ -17,12 +17,11 @@ class Sphere : public Shape
 public:
 
     /// Initialize everything to zero, with optional ID.
-    Sphere(ShapeID id = ShapeID(0));
+    explicit Sphere(ShapeID id = ShapeID(0));
     /// Initialize with position and radius.
-    Sphere(Eigen::Vector3f position, float radius);
-    /// Initialize with ID, position and radius.
-    Sphere(ShapeID id, Eigen::Vector3f position, float radius);
+    Sphere(Eigen::Vector3f position, float radius, ShapeID id = ShapeID(0));
 
+    // Shape interface
 
     Eigen::Vector3f getPosition() const override;
     void setPosition(const Eigen::Vector3f& position) override;
@@ -30,22 +29,21 @@ public:
     Eigen::Quaternionf getOrientation() const override;
     void setOrientation(const Eigen::Quaternionf& orientation) override;
 
+    TriMesh getTriMeshLocal() const override;
+
+    std::string name() const override;
+
+    std::string str() const override;
+
+    LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
+    std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
+
+    // Sphere interface
 
     /// Returns the radius.
     float getRadius() const;
     /// Sets the radius.
     void setRadius(float radius);
-
-
-    TriMesh getTriMeshLocal() const override;
-
-    std::string name() const override;
-
-    friend std::ostream& operator<<(std::ostream& os, const Sphere& s);
-    std::string str() const override;
-
-    LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
-    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const;
 
     
 private:

@@ -40,9 +40,6 @@ public:
 
 public:
 
-    /// Initializes an empty TriMesh.
-    TriMesh();
-
     /// Add a vertex to the vertex container.
     void addVertex(const Eigen::Vector3f& vertex);
     /// Add a normal to the normal container.

@@ -33,7 +33,7 @@ std::string Shape::tag() const
 std::string Shape::str() const
 {
     std::stringstream ss;
-    ss << *this;
+    ss << "ID: " << id;
     return ss.str();
 }
 
@@ -64,8 +64,7 @@ std::ostream& operator <<(std::ostream& os, const ShapeID& id)
 
 std::ostream& operator <<(std::ostream& os, const Shape& s)
 {
-    os << "ID: " << s.id;
-    return os;
+    return os << s.str();
 }
 
 // ShapeList functions

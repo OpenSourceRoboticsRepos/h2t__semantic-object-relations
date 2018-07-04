@@ -24,7 +24,7 @@ class Cylinder : public Shape
 public:
 
     /// Inizialize everything with zero with optional ID.
-    Cylinder(ShapeID id = ShapeID(0));
+    explicit Cylinder(ShapeID id = ShapeID(0));
 
     /// Construct a cylinder from position and direction, radius and height.
     Cylinder(const Eigen::Vector3f& position, const Eigen::Vector3f& direction,
@@ -34,9 +34,26 @@ public:
     Cylinder(const ParametrizedLine3f& centralAxis,
              float radius, float height = 0);
 
+    // Shape interface
 
     Eigen::Vector3f getPosition() const override;
     void setPosition(const Eigen::Vector3f& position) override;
+
+    /// Returns the orientation (w.r.t. a central axis aligned with the Y-axis).
+    Eigen::Quaternionf getOrientation() const override;
+    /// Sets the orientation (w.r.t. a central axis aligned with the Y-axis).
+    void setOrientation(const Eigen::Quaternionf& orientation) override;
+
+    TriMesh getTriMeshLocal() const override;
+
+    std::string name() const override;
+
+    std::string str() const override;
+
+    LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
+    std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
+
+    // Cylinder interface
 
     /// Return the axis direction (normalized).
     Eigen::Vector3f getAxisDirection() const;
@@ -45,12 +62,6 @@ public:
      * If the given vector is not normalized, this function takes care of normalizing.
      */
     void setAxisDirection(const Eigen::Vector3f& direction);
-
-
-    /// Returns the orientation (w.r.t. a central axis aligned with the Y-axis).
-    Eigen::Quaternionf getOrientation() const override;
-    /// Sets the orientation (w.r.t. a central axis aligned with the Y-axis).
-    void setOrientation(const Eigen::Quaternionf& orientation) override;
 
     /// Return the central axis as parametrized line.
     ParametrizedLine3f getAxis() const;
@@ -81,17 +92,6 @@ public:
     Hyperplane3f getTopPlane() const;
     /// Returns the plane of the bottom circle, with the normal pointing outwards.
     Hyperplane3f getBottomPlane() const;
-
-
-    TriMesh getTriMeshLocal() const override;
-
-    std::string name() const override;
-
-    friend std::ostream& operator<<(std::ostream& os, const Cylinder& cyl);
-    std::string str() const override;
-
-    LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
-    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const;
     
 
 private:

@@ -67,7 +67,13 @@ std::string MeshShape::name() const
 std::string MeshShape::str() const
 {
     std::stringstream ss;
-    ss << *this;
+    ss << name() << " ["
+       << "pos: (" << position(0) << " " << position(1) << " " << position(2) << ")"
+       << ", ori: (" << orientation.w() << " | " << " " << orientation.x() << " "
+       << orientation.y() << " " << orientation.z() << ")"
+       << ", " << mesh_
+       << ", " << this->Shape::str()
+       << "]";
     return ss.str();
 }
 
@@ -174,18 +180,6 @@ std::unique_ptr<btCollisionShape> MeshShape::getBulletCollisionShape(float margi
     }
 
     return std::unique_ptr<btCollisionShape>(new btBvhTriangleMeshShape(btTrimesh, true));
-}
-
-std::ostream& operator<<(std::ostream& os, const MeshShape& m)
-{
-    os << m.name() << " ["
-       << "pos: (" << m.position(0) << " " << m.position(1) << " " << m.position(2) << ")"
-       << ", ori: (" << m.orientation.w() << " | " << " " << m.orientation.x() << " "
-       << m.orientation.y() << " " << m.orientation.z() << ")"
-       << ", " << m.mesh_
-       << ", " << static_cast<const Shape&>(m)
-       << "]";
-    return os;
 }
 
 }

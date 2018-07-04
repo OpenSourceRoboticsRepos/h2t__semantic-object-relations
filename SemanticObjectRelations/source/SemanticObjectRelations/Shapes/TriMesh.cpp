@@ -3,11 +3,6 @@
 namespace semrel
 {
 
-TriMesh::TriMesh()
-{
-    
-}
-
 void TriMesh::addVertex(const Eigen::Vector3f& vertex)
 {
     vertices.push_back(vertex);

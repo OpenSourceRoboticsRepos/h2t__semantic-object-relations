@@ -31,7 +31,7 @@ class Box : public Shape
 public:
 
     /// Initialize to zero with optional ID.
-    Box(ShapeID id = ShapeID(0));
+    explicit Box(ShapeID id = ShapeID(0));
 
     /// Initialize with position, orientation and extents.
     Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
@@ -41,12 +41,25 @@ public:
     Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes,
         const Eigen::Vector3f& extents);
 
+    // Shape interface
 
     Eigen::Vector3f getPosition() const override;
     void setPosition(const Eigen::Vector3f& position) override;
 
     Eigen::Quaternionf getOrientation() const override;
     void setOrientation(const Eigen::Quaternionf& orientation) override;
+
+    TriMesh getTriMeshLocal() const override;
+
+
+    std::string name() const override;
+
+    std::string str() const override;
+    
+    LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
+    std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
+
+    // Box interface
 
     /// Returns the local axes as column vectors in a 3x3 matrix (or rotation matrix).
     Eigen::Matrix3f getAxes() const;
@@ -88,17 +101,6 @@ public:
      *         x ----->
      */
     std::vector<Eigen::Vector3f> getCorners() const;
-
-    TriMesh getTriMeshLocal() const override;
-
-
-    std::string name() const override;
-
-    friend std::ostream& operator<<(std::ostream& os, const Box& b);
-    std::string str() const override;
-    
-    virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
-    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const;
     
     
 private:

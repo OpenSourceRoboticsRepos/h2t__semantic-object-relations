@@ -164,7 +164,13 @@ Eigen::Quaternionf Box::orientationFromAxes(const Eigen::Matrix3f& axes)
 std::string Box::str() const
 {
     std::stringstream ss;
-    ss << *this;
+    ss << name() << " ["
+       << "pos: (" << position(0) << " " << position(1) << " " << position(2) << ")"
+       << ", ori: (" << orientation.w() << " | " << " " << orientation.x() << " "
+       << orientation.y() << " " << orientation.z() << ")"
+       << ", extents: (" << extents(0) << " " << extents(1) << " " << extents(2) << ")"
+       << ", " << this->Shape::str()
+       << "]";
     return ss.str();
 }
 
@@ -231,18 +237,6 @@ std::unique_ptr<btCollisionShape> Box::getBulletCollisionShape(float margin) con
     Eigen::Vector3f btExtents = 0.5 * extents + margin * Eigen::Vector3f(1, 1, 1);
     return std::unique_ptr<btBoxShape>(
                 new btBoxShape(btVector3(btExtents(0), btExtents(1), btExtents(2))));
-}
-
-std::ostream& operator<<(std::ostream& os, const Box& b)
-{
-    os << b.name() << " ["
-       << "pos: (" << b.position(0) << " " << b.position(1) << " " << b.position(2) << ")"
-       << ", ori: (" << b.orientation.w() << " | " << " " << b.orientation.x() << " "
-       << b.orientation.y() << " " << b.orientation.z() << ")"
-       << ", extents: (" << b.extents(0) << " " << b.extents(1) << " " << b.extents(2) << ")"
-       << ", " << static_cast<const Shape&>(b)
-       << "]";
-    return os;
 }
 
 }

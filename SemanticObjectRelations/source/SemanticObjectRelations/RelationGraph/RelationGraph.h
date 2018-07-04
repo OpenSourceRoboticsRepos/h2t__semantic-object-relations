@@ -1,17 +1,13 @@
 #pragma once
 
-
+#include <SemanticObjectRelations/RelationGraph/VertexEdge.h>
 #include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
 #include <SemanticObjectRelations/Shapes/Shape.h>
 
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/graphviz.hpp>
 
-#include <boost/iterator/transform_iterator.hpp>
-
 #include <cstdio>
-#include <functional>
-
 
 namespace semrel
 {
@@ -36,7 +32,6 @@ VertexAttrib, EdgeAttrib>;
 // boost::listS as vertex container does not work with boost::write_graphviz and
 // adds some other complications (may be caused by a bug in our boost version)
 
-
 /**
  * @brief Representation of a binary relation between objects as a directed graph.
  *
@@ -58,162 +53,35 @@ VertexAttrib, EdgeAttrib>;
  * @param VertexAttrib Vertex attributes (default: ShapeVertex)
  * @param EdgeAttrib Edge attributes (default: no attributes)
  */
-template <class VertexAttrib = ShapeVertex, class EdgeAttrib = NoAttrib>
-class RelationGraph : public RelationGraphBoost<VertexAttrib, EdgeAttrib>
+template <class VertexAttribT = ShapeVertex, class EdgeAttribT = NoAttrib>
+class RelationGraph : public RelationGraphBoost<VertexAttribT, EdgeAttribT>
 {
-private:
-    template <typename ProxyT>
-    struct DescriptorTo : std::unary_function<typename ProxyT::Descriptor, ProxyT>
-    {
-        typedef typename ProxyT::Graph Graph;
-
-        DescriptorTo(Graph* graph)
-            : graph(graph)
-        { }
-
-        ProxyT operator ()(typename ProxyT::Descriptor descriptor) const
-        {
-            return ProxyT(graph, descriptor);
-        }
-
-        Graph* graph;
-    };
-
-    template <class Iter, class Transform>
-    class Range
-    {
-        typedef boost::transform_iterator<Transform, Iter> TransformedIter;
-
-    public:
-        /// Construct from begin and end iterators.
-        Range(typename Transform::Graph* graph, Iter begin, Iter end)
-            : begin_(begin, Transform(graph)), end_(end, Transform(graph))
-        {}
-        /// Construct from std::pair of begin and end iterators.
-        Range(typename Transform::Graph* graph, std::pair<Iter, Iter> beginEnd)
-            : Range(graph, beginEnd.first, beginEnd.second)
-        {}
-
-        TransformedIter begin() { return begin_; }
-        TransformedIter end() { return end_; }
-
-    private:
-        TransformedIter begin_;
-        TransformedIter end_;
-    };
-
 public:
 
     // TYPE DEFINITIONS
 
+    using VertexAttrib = VertexAttribT;
+    using EdgeAttrib = EdgeAttribT;
     using Base = RelationGraphBoost<VertexAttrib, EdgeAttrib>;
     using Traits = boost::graph_traits<RelationGraph>; ///< Graph traits.
+
+    // TODO: Do we need the typedefs for descriptors?
     using VertexDescriptor = typename Traits::vertex_descriptor; ///< Vertex descriptor.
     using EdgeDescriptor = typename Traits::edge_descriptor; ///< Edge descriptor.
-    using VertIter = typename Traits::vertex_iterator; ///< Vertex iterator.
-    using EdgeIter = typename Traits::edge_iterator; ///< Edge iterator.
-    using InEdgeIter = typename Traits::in_edge_iterator; ///< In edge iterator.
-    using OutEdgeIter = typename Traits::out_edge_iterator; ///< Out edge iterator.
 
-    struct ConstVertex;
-    struct Vertex;
-
-    struct ConstEdge
-    {
-        typedef const RelationGraph Graph;
-        typedef EdgeDescriptor Descriptor;
-
-        explicit ConstEdge(Graph* graph = nullptr, EdgeDescriptor descriptor = EdgeDescriptor())
-            : descriptor(descriptor), graph(const_cast<RelationGraph*>(graph))
-        { }
-
-        VertexDescriptor sourceDescriptor() const { return boost::source(descriptor, *graph); }
-        VertexDescriptor targetDescriptor() const { return boost::target(descriptor, *graph); }
-
-        ConstVertex source() const;
-        ConstVertex target() const;
-
-        EdgeAttrib const& attrib() const { return (*this->graph)[this->descriptor]; };
-
-        EdgeDescriptor descriptor;
-
-    protected:
-        RelationGraph* graph;
-    };
-
-    struct Edge : ConstEdge
-    {
-        typedef RelationGraph Graph;
-
-        explicit Edge(Graph* graph = nullptr, EdgeDescriptor descriptor = EdgeDescriptor())
-            : ConstEdge(graph, descriptor)
-        { }
-
-        Vertex source() const;
-        Vertex target() const;
-
-        EdgeAttrib& attrib() const { return (*this->graph)[this->descriptor]; };
-    };
+    using ConstEdge = ConstEdgeT<RelationGraph>;
+    using Edge = EdgeT<RelationGraph>;
+    using ConstVertex = ConstVertexT<RelationGraph>;
+    using Vertex = VertexT<RelationGraph>;
 
     /// Mutable edge range.
-    using EdgeRange = Range<EdgeIter, DescriptorTo<Edge>>;
+    using EdgeRange = detail::Range<typename Traits::edge_iterator, detail::DescriptorTo<Edge>>;
     /// Constant edge range.
-    using ConstEdgeRange = Range<EdgeIter, DescriptorTo<ConstEdge>>;
-    /// Mutable edge range.
-    using InEdgeRange = Range<InEdgeIter, DescriptorTo<Edge>>;
-    /// Constant Edge range.
-    using ConstInEdgeRange = Range<InEdgeIter, DescriptorTo<ConstEdge>>;
-    /// Mutable out edge range.
-    using OutEdgeRange = Range<OutEdgeIter, DescriptorTo<Edge>>;
-    /// Constant out edge range.
-    using ConstOutEdgeRange = Range<OutEdgeIter, DescriptorTo<ConstEdge>>;
-    
-    struct ConstVertex
-    {
-        typedef const RelationGraph Graph;
-        typedef VertexDescriptor Descriptor;
-
-        explicit ConstVertex(Graph* graph = nullptr, VertexDescriptor descriptor = VertexDescriptor())
-            : descriptor(descriptor), graph(const_cast<RelationGraph*>(graph))
-        { }
-
-
-        const VertexAttrib& attrib() const { return (*graph)[descriptor]; }
-        const Shape& object() const { return *attrib().object; }
-
-        ConstInEdgeRange inEdges() const { return ConstInEdgeRange(graph, boost::in_edges(descriptor, *graph)); }
-        ConstOutEdgeRange outEdges() const { return ConstOutEdgeRange(graph, boost::out_edges(descriptor, *graph)); }
-
-        std::size_t inDegree() const { return boost::in_degree(descriptor, *graph); }
-        std::size_t outDegree() const { return boost::out_degree(descriptor, *graph); }
-          
-        VertexDescriptor descriptor;
-
-    protected:
-        RelationGraph* graph;
-    };
-
-    struct Vertex : public ConstVertex
-    {
-        typedef RelationGraph Graph;
-
-        explicit Vertex(Graph* graph = nullptr, VertexDescriptor descriptor = VertexDescriptor())
-            : ConstVertex(graph, descriptor)
-        { }
-
-        VertexAttrib& attrib() const { return const_cast<VertexAttrib&>(ConstVertex::attrib()); }
-        Shape& object() const { return const_cast<Shape&>(ConstVertex::object()); }
-
-        InEdgeRange inEdges() const { return InEdgeRange(this->graph, boost::in_edges(this->descriptor, *this->graph)); }
-        OutEdgeRange outEdges() const { return OutEdgeRange(this->graph, boost::out_edges(this->descriptor, *this->graph)); }
-    };
-    
+    using ConstEdgeRange = detail::Range<typename Traits::edge_iterator, detail::DescriptorTo<ConstEdge>>;
     /// Mutable vertex range.
-    using VertRange = Range<VertIter, DescriptorTo<Vertex>>;
+    using VertRange = detail::Range<typename Traits::vertex_iterator, detail::DescriptorTo<Vertex>>;
     /// Constant vertex range.
-    using ConstVertRange = Range<VertIter, DescriptorTo<ConstVertex>>;
-
-public:
+    using ConstVertRange = detail::Range<typename Traits::vertex_iterator, detail::DescriptorTo<ConstVertex>>;
 
     // CONSTRUCTORS AND METHODS
 
@@ -221,7 +89,7 @@ public:
     RelationGraph() = default;
 
     /// Constructs a graph with the given number of vertices.
-    RelationGraph(const ShapeList& objects);
+    explicit RelationGraph(const ShapeList& objects);
 
     /**
      * @brief Construct from raw boost graph.
@@ -232,7 +100,7 @@ public:
      * boost graph type). In that case, use asBoost() to get this graph
      * as raw boost object.
      */
-    RelationGraph(RelationGraphBoost<VertexAttrib, EdgeAttrib> boost)
+    explicit RelationGraph(RelationGraphBoost<VertexAttrib, EdgeAttrib> boost)
         : Base(boost)
     { }
 
@@ -417,224 +285,6 @@ protected:
     static void graphvizGraphWriter(std::ostream& os, const RelationGraph& graph);
 };
 
-
-// CONSTRUCTORS
-
-template <class VA, class EA>
-RelationGraph<VA,EA>::RelationGraph(const ShapeList &objects)
-    : Base(objects.size())
-{
-    // assign objects
-    auto si = objects.begin();
-    VertRange vertices = this->vertices();
-    for (Vertex v : vertices)
-    {
-        ShapeVertex& sv= v.attrib();
-        sv.object = (*si).get();
-        ++si;
-    }
 }
 
-// VERTEX ACCESS
-
-template <class VA, class EA>
-bool RelationGraph<VA,EA>::hasVertex(ShapeID id) const
-{
-    for (auto v : this->vertices())
-    {
-        if (v.object().getID() == id)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-template <class VA, class EA>
-typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::vertex(std::size_t index)
-{
-    if (index >= numVertices())
-    {
-        std::stringstream ss;
-        ss << "No vertex at index " << index << " (number of vertices: " << numVertices() << ")";
-        throw std::out_of_range(ss.str());
-    }
-    return Vertex(this, boost::vertex(index, *this));
-}
-
-template <class VA, class EA>
-typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::vertex(ShapeID id)
-{
-    for (auto v : this->vertices())
-    {
-        const ShapeVertex& sv = v.attrib();
-        if (sv.object && sv.object->getID() == id)
-        {
-            return v;
-        }
-    }
-    std::stringstream ss;
-    ss << "No vertex with object ID " << id << " found in " << this->str();
-    throw std::out_of_range(ss.str());
-}
-
-
-// EDGE ACCESS
-
-template <class VA, class EA>
-typename RelationGraph<VA,EA>::EdgeDescriptor RelationGraph<VA,EA>::edgeDescriptor(
-        typename RelationGraph<VA,EA>::VertexDescriptor u, typename RelationGraph<VA,EA>::VertexDescriptor v) const
-{
-    EdgeDescriptor e;
-    bool exists;
-    boost::tie(e, exists) = boost::edge(u, v, *this);
-    if (!exists)
-    {
-        std::stringstream ss;
-        ss << "Edge from " << u << " to " << v << " does not exist.\n" << *this;
-        throw std::invalid_argument(ss.str());
-    }
-    return e;
-}
-
-
-// VERTEX MODIFIERS
-
-template <class VA, class EA>
-auto RelationGraph<VA,EA>::addVertex(const Shape& object, const VA& attr) -> VertexDescriptor
-{
-    VertexDescriptor v = boost::add_vertex(attr, *this);
-    (*this)[v].object = &object;
-    return v;
-}
-
-template <class VA, class EA>
-void RelationGraph<VA,EA>::removeVertex(typename RelationGraph<VA,EA>::VertexDescriptor v)
-{
-    boost::clear_vertex(v, *this);
-    boost::remove_vertex(v, *this);
-}
-
-template <class VA, class EA>
-auto RelationGraph<VA,EA>::addEdge(VertexDescriptor u, VertexDescriptor v, const EA& attr) -> EdgeDescriptor
-{
-    // if edge exists, do not add another
-    return hasEdge(u, v) ? edgeDescriptor(u, v) : boost::add_edge(u, v, attr, *this).first;
-}
-
-
-// STRING OUTPUT
-
-template <class VA, class EA>
-std::string RelationGraph<VA,EA>::strVertex(ConstVertex v) const
-{
-    std::stringstream ss;
-    ss << v.descriptor << " " << v.object().tag();
-    return ss.str();
-}
-
-template <class VA, class EA>
-std::string RelationGraph<VA,EA>::strEdge(ConstEdge e) const
-{
-    const Shape& sourceObject = e.source().object();
-    const Shape& targetObject = e.target().object();
-    std::stringstream ss;
-    ss << sourceObject.tag() << " -> " << targetObject.tag();
-    return ss.str();
-}
-
-template <class VA, class EA>
-std::string RelationGraph<VA,EA>::str() const
-{
-    std::stringstream ss;
-    ss << name() << " (" << numVertices() << " vertices, " << numEdges() << " edges)\n";
-    ss << " == Vertices ==\n";
-    for (auto v : vertices())
-    {
-        ss << " | " << strVertex(v) << "\n";
-    }
-    ss << " == Edges =====\n";
-    for (auto v : vertices())
-    {
-        for (auto e : v.outEdges())
-        {
-            ss << " | " << strEdge(e) << "\n";
-        }
-    }
-    return ss.str();
-}
-
-template <class VA, class EA>
-GraphvizWriter<RelationGraph<VA,EA>> RelationGraph<VA,EA>::getGraphvizWriter()
-{
-    return GraphvizWriter<RelationGraph>(graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
-}
-
-
-template <class VA, class EA>
-void RelationGraph<VA,EA>::graphvizVertexWriter(
-        std::ostream& os, ConstVertex vertex)
-{
-    const Shape& shape = vertex.object();
-    os << "[ label=\"" << shape.tag() << "\" ]";
-}
-
-template <class VA, class EA>
-void RelationGraph<VA,EA>::graphvizEdgeWriter(
-        std::ostream& os, ConstEdge edge)
-{
-    // all unused
-    (void) os;
-    (void) edge;
-}
-
-template <class VA, class EA>
-void RelationGraph<VA,EA>::graphvizGraphWriter(
-        std::ostream& os, const RelationGraph<VA,EA>& g)
-{
-    (void) g; //unused
-    os << "graph [ ]" << std::endl;
-    os << "node [ ]" << std::endl;
-    os << "edge [ ]" << std::endl;
-}
-
-
-// these methods cannot be implemented inline because of 
-// a cyclic dependency between Vertex and Edge
-
-template <class VA, class EA>
-auto RelationGraph<VA,EA>::ConstEdge::source() const -> ConstVertex
-{
-    return this->graph->vertex(this->sourceDescriptor());
-}
-
-template <class VA, class EA>
-auto RelationGraph<VA,EA>::ConstEdge::target() const -> ConstVertex
-{
-    return this->graph->vertex(this->targetDescriptor());
-}
-
-
-template <class VA, class EA>
-auto RelationGraph<VA,EA>::Edge::source() const -> Vertex
-{
-    return this->graph->vertex(this->sourceDescriptor());
-}
-
-template <class VA, class EA>
-auto RelationGraph<VA,EA>::Edge::target() const -> Vertex
-{
-    return this->graph->vertex(this->targetDescriptor());
-}
-
-
-// OPERATORS
-
-template <class VA, class EA>
-std::ostream& operator<<(std::ostream& os, const RelationGraph<VA, EA>& graph)
-{
-    os << graph.str();
-    return os;
-}
-
-}
+#include "RelationGraphImpl.h"

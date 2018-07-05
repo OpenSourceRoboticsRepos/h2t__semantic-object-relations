@@ -3,7 +3,6 @@
 #include <SemanticObjectRelations/Shapes/Shape.h>
 
 #include "SupportGraph.h"
-#include "SupportPolygon.h"
 
 
 namespace semrel

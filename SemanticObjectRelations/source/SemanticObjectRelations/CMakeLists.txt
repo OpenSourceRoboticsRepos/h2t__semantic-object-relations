@@ -33,42 +33,118 @@ set(LIBRARIES
     ${PCL_LIBRARIES}
 )
 
-set(SOURCES
-    
+# These headers make up the public interface of the library
+# They are installed via "make install" and should not include
+# private headers which are only used for implementation.
+set(PUBLIC_HEADERS
+    # ContactDetection
+    ContactDetection/ContactDetection.h
+    ContactDetection/ContactGraph.h
+    ContactDetection/ContactPoint.h
+    ContactDetection/VisualizerInterface.h
+    # Hooks
+    Hooks/VisualizerInterface.h
+    Hooks/Log.h
+    # RelationGraph
+    RelationGraph/GraphvizWriter.h
+    RelationGraph/RelationGraph.h
+    RelationGraph/RelationGraphImpl.h
+    RelationGraph/VertexEdge.h
+    # ShapeExtraction
+    ShapeExtraction/ShapeExtraction.h
+    ShapeExtraction/PointCloudSegments.h
+    ShapeExtraction/VisualizerInterface.h
+    # TODO: Can we move the RANSAC stuff into the private headers?
+    ShapeExtraction/ransac/BoxFitter.h
+    ShapeExtraction/ransac/BoxRansac.h
+    ShapeExtraction/ransac/CylinderRansac.h
+    ShapeExtraction/ransac/SphereRansac.h
+    ShapeExtraction/ransac/RansacPCL.h
+    ShapeExtraction/ransac/RansacBase.h
+    ShapeExtraction/ransac/ShapeErrorFunction.h
+    ShapeExtraction/util/PlaneIntersection.h
+
+    # Shapes
+    Shapes/Box.h
+    Shapes/Cylinder.h
+    Shapes/EigenTypedefs.h
+    Shapes/MeshShape.h
+    Shapes/Shape.h
+    Shapes/Shapes.h
+    Shapes/Sphere.h
+    Shapes/TriMesh.h
+    # SupportAnalysis
+    SupportAnalysis/ActReasoning.h
+    SupportAnalysis/GeometricReasoning.h
+    SupportAnalysis/SupportAnalysis.h
+    SupportAnalysis/SupportGraph.h    
+    SupportAnalysis/UncertaintyDetection.h
+    SupportAnalysis/VisualizerInterface.h
 )
 
 set(HEADERS
-    
+    # ContactDetection
+    ContactDetection/BulletRigidBody.h
+    ContactDetection/BulletWorld.h
+    # ShapeExtraction
+    ShapeExtraction/util/Histogram.h
+    ShapeExtraction/util/SoftMinMax.h
+    # Shapes
+    Shapes/utils/LineIntersection.h
+    # SupportAnalysis
+    SupportAnalysis/SupportPolygon.h
+
+    ${PUBLIC_HEADERS}
 )
 
-
-macro(add_files SRC_LIST HDR_LIST)
-    get_filename_component(DIR ${CMAKE_CURRENT_SOURCE_DIR} NAME)
-    
-    foreach(file ${SRC_LIST})
-        list(APPEND SOURCES "${DIR}/${file}")
-    endforeach()
-    
-    foreach(file ${HDR_LIST})
-        list(APPEND HEADERS "${DIR}/${file}")
-    endforeach()
-    
-    set(SOURCES ${SOURCES} PARENT_SCOPE)
-    set(HEADERS ${HEADERS} PARENT_SCOPE)
-endmacro()
-
-
-add_subdirectory(ContactDetection)
-add_subdirectory(Hooks)
-add_subdirectory(RelationGraph)
-add_subdirectory(ShapeExtraction)
-add_subdirectory(Shapes)
-add_subdirectory(SupportAnalysis)
-
+set(SOURCES
+    # ContactDetection
+    ContactDetection/BulletRigidBody.cpp
+    ContactDetection/BulletWorld.cpp
+    ContactDetection/ContactDetection.cpp
+    ContactDetection/ContactGraph.cpp
+    ContactDetection/ContactPoint.cpp
+    ContactDetection/VisualizerInterface.cpp
+    # Hooks
+    Hooks/Log.cpp
+    # RelationGraph
+    RelationGraph/GraphvizWriter.cpp
+    RelationGraph/RelationGraph.cpp
+    RelationGraph/VertexEdge.cpp
+    # ShapeExtraction
+    ShapeExtraction/ShapeExtraction.cpp
+    ShapeExtraction/PointCloudSegments.cpp
+    ShapeExtraction/ransac/BoxFitter.cpp
+    ShapeExtraction/ransac/BoxRansac.cpp
+    ShapeExtraction/ransac/CylinderRansac.cpp
+    ShapeExtraction/ransac/SphereRansac.cpp
+    ShapeExtraction/ransac/RansacPCL.cpp
+    ShapeExtraction/ransac/RansacBase.cpp
+    ShapeExtraction/ransac/ShapeErrorFunction.cpp
+    ShapeExtraction/util/Histogram.cpp
+    ShapeExtraction/util/PlaneIntersection.cpp
+    ShapeExtraction/util/SoftMinMax.cpp
+    # Shapes
+    Shapes/Box.cpp
+    Shapes/Cylinder.cpp
+    Shapes/MeshShape.cpp
+    Shapes/Shape.cpp
+    Shapes/Sphere.cpp
+    Shapes/TriMesh.cpp
+    Shapes/utils/LineIntersection.cpp
+    # SupportAnalysis
+    SupportAnalysis/ActReasoning.cpp
+    SupportAnalysis/GeometricReasoning.cpp
+    SupportAnalysis/SupportAnalysis.cpp
+    SupportAnalysis/SupportGraph.cpp
+    SupportAnalysis/SupportPolygon.cpp
+    SupportAnalysis/UncertaintyDetection.cpp
+    SupportAnalysis/VisualizerInterface.cpp
+)
 
 add_library(${TARGET_NAME} SHARED ${SOURCES} ${HEADERS})
 target_link_libraries(${TARGET_NAME} ${LIBRARIES})
-set_target_properties(${TARGET_NAME} PROPERTIES PUBLIC_HEADER "${HEADERS}")
+set_target_properties(${TARGET_NAME} PROPERTIES PUBLIC_HEADER "${PUBLIC_HEADERS}")
 
 
 install(TARGETS ${TARGET_NAME}

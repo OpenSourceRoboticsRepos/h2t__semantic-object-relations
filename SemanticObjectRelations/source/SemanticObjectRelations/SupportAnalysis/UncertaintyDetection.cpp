@@ -1,6 +1,7 @@
 #include "UncertaintyDetection.h"
 
 #include "SupportAnalysis.h"
+#include "SupportPolygon.h"
 
 #include <boost/geometry/algorithms/area.hpp>
 

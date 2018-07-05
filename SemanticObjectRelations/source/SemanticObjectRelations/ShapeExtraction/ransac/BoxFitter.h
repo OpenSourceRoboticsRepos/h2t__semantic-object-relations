@@ -2,7 +2,6 @@
 
 #include <SemanticObjectRelations/Shapes/Box.h>
 #include <SemanticObjectRelations/ShapeExtraction/VisualizerInterface.h>
-#include <SemanticObjectRelations/ShapeExtraction/util/Histogram.h>
 
 
 namespace semrel
@@ -73,9 +72,6 @@ private:
             const ParametrizedLine3f& line,
             const ParametrizedLine3f& line12,
             const Hyperplane3f& plane);
-
-    void dumpHistogram(const Histogram& histo, const std::string& name);
-
 
 
     /// The outlier rate.

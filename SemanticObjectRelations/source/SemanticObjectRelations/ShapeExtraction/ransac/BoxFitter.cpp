@@ -1,6 +1,7 @@
 #include "BoxFitter.h"
 
 #include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
+#include <SemanticObjectRelations/ShapeExtraction/util/Histogram.h>
 #include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
 
 #include <SemanticObjectRelations/Hooks/Log.h>
@@ -12,6 +13,37 @@
 
 namespace semrel
 {
+
+static void dumpHistogram(const Histogram& histo, const std::string& name)
+{
+    std::chrono::microseconds ms = std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::system_clock::now().time_since_epoch());
+
+    char* homePath = std::getenv("HOME");
+    if (homePath == NULL)
+    {
+        return;
+    }
+
+    std::stringstream ss;
+    ss << homePath << "/Documents/Histograms/" << name << "_" << ms.count() << ".csv";
+
+    std::string filePath = ss.str();
+
+    std::ofstream file;
+    file.open(filePath);
+    if (file.is_open())
+    {
+        file << histo;
+        file.close();
+
+        SR_LOG_INFO << "Histogram dumped to " << filePath;
+    }
+    else
+    {
+        SR_LOG_INFO << "Failed to open " << filePath;
+    }
+}
 
 BoxFitter::BoxFitter(float outlierRate) : outlierRate(outlierRate)
 {
@@ -32,7 +64,7 @@ Eigen::Matrix3f BoxFitter::fitBoxAxesToMSS(const std::vector<Eigen::Vector3f>& m
     Hyperplane3f planeOne = Hyperplane3f::Through(p1, p2, p3);
 
     // bad MSS
-    if (abs(planeOne.signedDistance(p4)) < 0.01 || abs(planeOne.signedDistance(p5)) < 0.01)
+    if (std::abs(planeOne.signedDistance(p4)) < 0.01 || std::abs(planeOne.signedDistance(p5)) < 0.01)
     {
         return Eigen::Matrix3f::Zero();
     }
@@ -342,39 +374,6 @@ void BoxFitter::sortByNumberOfInliers(std::vector<Hyperplane3f>& visiblePlanes,
     if (planeInliers[1].size() < planeInliers[2].size())
     {
         swap(1, 2);
-    }
-
-}
-
-
-void BoxFitter::dumpHistogram(const Histogram& histo, const std::string& name)
-{
-    std::chrono::microseconds ms = std::chrono::duration_cast<std::chrono::microseconds>(
-                std::chrono::system_clock::now().time_since_epoch());
-
-    char* homePath = std::getenv("HOME");
-    if (homePath == NULL)
-    {
-        return;
-    }
-
-    std::stringstream ss;
-    ss << homePath << "/Documents/Histograms/" << name << "_" << ms.count() << ".csv";
-
-    std::string filePath = ss.str();
-
-    std::ofstream file;
-    file.open(filePath);
-    if (file.is_open())
-    {
-        file << histo;
-        file.close();
-
-        SR_LOG_INFO << "Histogram dumped to " << filePath;
-    }
-    else
-    {
-        SR_LOG_INFO << "Failed to open " << filePath;
     }
 
 }

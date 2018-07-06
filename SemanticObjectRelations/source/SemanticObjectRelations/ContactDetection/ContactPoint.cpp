@@ -19,8 +19,8 @@ std::ostream& operator<<(std::ostream& os, const ContactPoint& cp)
     Eigen::IOFormat iofNorm = iofPos;
     iofNorm.precision = 3;
 
-    os << "ContactPoint (" << cp.shapeA->getID() << "--" << cp.shapeB->getID()
-       << " at " << cp.position.format(iofPos)
+    os << "ContactPoint (" << cp.getShapeA()->getID() << "--" << cp.getShapeB()->getID()
+       << " at " << cp.getPosition().format(iofPos)
        << " with normal " << cp.getNormalOnA().format(iofNorm) << " on A)";
     return os;
 }

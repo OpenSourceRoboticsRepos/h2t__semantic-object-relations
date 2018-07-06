@@ -1,6 +1,8 @@
 #pragma once
 
 #include <boost/graph/graphviz.hpp>
+#include <boost/algorithm/string/split.hpp>
+#include <boost/algorithm/string/classification.hpp>
 
 #include <functional>
 #include <string>
@@ -155,21 +157,6 @@ public:
 
 
 private:
-
-    /// Splits a string at the given delimiter.
-    static std::vector<std::string> split(const std::string& str, char delim)
-    {
-        std::vector<std::string> items;
-        std::stringstream ss(str);
-        std::string item;
-        while (std::getline(ss, item, delim))
-        {
-            items.push_back(item);
-        }
-        return items;
-    }
-
-
     /// The vertex writer. No-op by default.
     VizVertexWriter vertexWriter = [](std::ostream&, ConstVertex) {};
     /// The edge writer. No-op by default.
@@ -187,7 +174,8 @@ void GraphvizWriter<RelationGraphT>::write(
         const RelationGraphT& graph, const std::string& filename) const
 {
     // try to split filename on a .
-    std::vector<std::string> filenameSplit = split(filename, '.');
+    std::vector<std::string> filenameSplit;
+    boost::split(filenameSplit, filename, boost::is_any_of("."));
     std::string filenameBase = filenameSplit.at(0); // works on any value of filename
 
     std::stringstream filenameDot;

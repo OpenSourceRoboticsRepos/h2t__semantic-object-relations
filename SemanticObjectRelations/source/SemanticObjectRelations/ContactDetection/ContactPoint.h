@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Eigen/Core>
+#include <iosfwd>
 
 namespace semrel
 {
@@ -56,10 +57,6 @@ public:
     /// Set the normal on B (getNormalOnA() will return `-value`).
     void setNormalOnB(const Eigen::Vector3f& value) { normalOnB = value; }
 
-
-    friend std::ostream& operator<<(std::ostream& os, const ContactPoint& cp);
-
-
 private:
 
     /// The first object.
@@ -72,6 +69,8 @@ private:
     Eigen::Vector3f normalOnB;
 
 };
+
+std::ostream& operator<<(std::ostream& os, const ContactPoint& cp);
 
 
 /// Vector of ContactPoints.

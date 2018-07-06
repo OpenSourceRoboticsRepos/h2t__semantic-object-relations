@@ -1,7 +1,6 @@
 
 #include <SemanticObjectRelations/Shapes/Shapes.h>
 
-#define BOOST_TEST_MODULE TestLineIntersection
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
 
@@ -13,6 +12,8 @@ IOFormat iof = IOFormat(4, 0, " ", "", "", "", "[", "]");
 #define LOG_T_P \
     << "\n\tt = " << result.parameter << ", " \
     << "P = " << result.point.format(iof)
+
+BOOST_AUTO_TEST_SUITE(LineIntersectionTest)
 
 BOOST_AUTO_TEST_CASE(TestLineIntersectionTriangle)
 {
@@ -56,3 +57,5 @@ BOOST_AUTO_TEST_CASE(TestLineIntersectionTriangle)
     BOOST_CHECK_LT(result.parameter, 0);
     
 }
+
+BOOST_AUTO_TEST_SUITE_END()

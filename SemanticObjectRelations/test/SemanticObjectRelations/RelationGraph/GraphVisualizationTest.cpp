@@ -2,7 +2,6 @@
 #include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
 #include "../ShapeSetFactory.h"
 
-#define BOOST_TEST_MODULE GraphVisualizationTest
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
 
@@ -65,6 +64,8 @@ void checkFileNotExists(const std::string& filename)
     BOOST_CHECK_MESSAGE(!ifs.good(), "File '" << filename 
                         << "' should not exist, but does.");
 }
+
+BOOST_AUTO_TEST_SUITE(GraphVisualizationTest)
 
 BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
 {
@@ -143,4 +144,4 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     
 }
 
-
+BOOST_AUTO_TEST_SUITE_END()

@@ -1,7 +1,6 @@
 
 #include <SemanticObjectRelations/SupportAnalysis/SupportGraph.h>
 
-#define BOOST_TEST_MODULE SupportGraphTest
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
 
@@ -17,6 +16,8 @@ ShapeList makeShapeSet()
     shapeSet.emplace_back(new Box(ShapeID(6)));
     return shapeSet;
 }
+
+BOOST_AUTO_TEST_SUITE(SupportGraphTest)
 
 BOOST_AUTO_TEST_CASE(TestSupportGraphStringOutput)
 {
@@ -65,3 +66,5 @@ BOOST_AUTO_TEST_CASE(TestTransposeGraph)
 
     
 }
+
+BOOST_AUTO_TEST_SUITE_END()

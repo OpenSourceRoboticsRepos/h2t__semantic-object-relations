@@ -3,11 +3,12 @@
 
 #include <iostream>
 
-#define BOOST_TEST_MODULE ShapeSetTest
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
 
 using namespace semrel;
+
+BOOST_AUTO_TEST_SUITE(ShapeSetTest)
 
 BOOST_AUTO_TEST_CASE(TestShapeSet)
 {
@@ -51,3 +52,5 @@ BOOST_AUTO_TEST_CASE(TestShapeSet)
 //    BOOST_CHECK_EQUAL(shapeSet.size(), 4);
     
 }
+
+BOOST_AUTO_TEST_SUITE_END()

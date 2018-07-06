@@ -4,7 +4,6 @@
 
 #include "../ShapeSetFactory.h"
 
-#define BOOST_TEST_MODULE RelationGraphTest
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
 
@@ -20,6 +19,7 @@ struct EA
     int edgeData;
 };
 
+BOOST_AUTO_TEST_SUITE(RelationGraphTest)
 
 BOOST_AUTO_TEST_CASE(TestRelationGraphConstructors)
 {
@@ -161,3 +161,4 @@ BOOST_AUTO_TEST_CASE(TestAttributeAccess)
     
 }
 
+BOOST_AUTO_TEST_SUITE_END()

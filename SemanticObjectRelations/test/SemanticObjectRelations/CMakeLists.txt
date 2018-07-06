@@ -11,70 +11,64 @@ if(PCL_FOUND)
     #link_directories(${PCL_LIBRARY_DIRS})
 endif()
 
-
-set(NON_TEST_SOURCES
-    ShapeSetFactory.cpp
-)
-set(NON_TEST_HEADERS
-    ShapeSetFactory.h
-)
-
-
 set(LIBS
     ${PROJECT_NAME}
     ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY}
     #${PCL_LIBRARIES}    
 )
 
+# Maybe we should execute all boost tests in a suite in a single CTest
+function(add_boost_tests NAME TEST_SOURCE_FILES TEST_SOURCE_HEADERS)
 
-# make paths absolute
-function(make_absolute FILE_LIST_NAME)
-    foreach(rel_file ${${FILE_LIST_NAME}})
-        get_filename_component(abs_file ${rel_file} ABSOLUTE)
-        list(APPEND ABSOLUTE_FILES ${abs_file})
-    endforeach()
-    set(${FILE_LIST_NAME} ${ABSOLUTE_FILES} PARENT_SCOPE)
-endfunction()
+    set(TEST_EXECUTABLE_NAME ${NAME})
 
-make_absolute(NON_TEST_SOURCES)
-make_absolute(NON_TEST_HEADERS)
-
-# == usage ==
-# set(TEST_SOURCE_FILES TestOne.cpp TestTwo.cpp)
-# add_tests("${TEST_SOURCE_FILES}")
-
-function(add_boost_tests TEST_SOURCE_FILES)
+    add_executable(${TEST_EXECUTABLE_NAME}
+        ${TEST_SOURCE_FILES} ${NON_TEST_SOURCES} ${TEST_SOURCE_HEADERS})
+    target_link_libraries(${TEST_EXECUTABLE_NAME} "${LIBS}")
 
     foreach(TEST_SOURCE_FILE ${TEST_SOURCE_FILES})
-    
-        get_filename_component(TEST_EXECUTABLE_NAME ${TEST_SOURCE_FILE} NAME_WE)
-    
-        add_executable(${TEST_EXECUTABLE_NAME} 
-            ${TEST_SOURCE_FILE} ${NON_TEST_SOURCES} ${NON_TEST_HEADERS})
-        target_link_libraries(${TEST_EXECUTABLE_NAME} "${LIBS}")
-    
         file(READ "${TEST_SOURCE_FILE}" SOURCE_FILE_CONTENTS)
-        
+
+        string(REGEX MATCH "BOOST_AUTO_TEST_SUITE\\( *([A-Za-z_0-9]+) *\\)"
+               FOUND_SUITE ${SOURCE_FILE_CONTENTS})
+        string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *\\).*" "\\1"
+               SUITE_NAME "${FOUND_SUITE}")
+
         string(REGEX MATCHALL "BOOST_AUTO_TEST_CASE\\( *([A-Za-z_0-9]+) *\\)"
                FOUND_TESTS ${SOURCE_FILE_CONTENTS})
-        
+
         foreach(HIT ${FOUND_TESTS})
-            string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *\\).*" "\\1" 
+            string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *\\).*" "\\1"
                    TEST_NAME ${HIT})
-               
+
                add_test(
                    NAME "${TEST_EXECUTABLE_NAME}.${TEST_NAME}"
                    COMMAND ${TEST_EXECUTABLE_NAME}
-                   --run_test=${TEST_NAME} --catch_system_error=yes
+                   --run_test=${SUITE_NAME}/${TEST_NAME} --catch_system_error=yes
                )
         endforeach()
-        
+
     endforeach()
-    
+
 endfunction()
 
+set(TEST_SOURCES
+    main.cpp
+    ShapeSetFactory.cpp
 
-add_subdirectory(RelationGraph)
-add_subdirectory(ShapeExtraction)
-add_subdirectory(Shapes)
-add_subdirectory(SupportAnalysis)
+    RelationGraph/GraphVisualizationTest.cpp
+    RelationGraph/RelationGraphTest.cpp
+    ShapeExtraction/ShapeErrorTest.cpp
+    Shapes/LineIntersectionTest.cpp
+    Shapes/ShapeSetTest.cpp
+    SupportAnalysis/SupportGraphTest.cpp
+)
+
+set(TEST_HEADERS
+    ShapeSetFactory.h
+)
+
+add_boost_tests(SemanticObjectRelationsTest
+    "${TEST_SOURCES}"
+    "${TEST_HEADERS}"
+)

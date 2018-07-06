@@ -6,7 +6,6 @@
 #include <SemanticObjectRelations/ShapeExtraction/ransac/ShapeErrorFunction.h>
 #include <SemanticObjectRelations/Shapes/Shapes.h>
 
-#define BOOST_TEST_MODULE ShapeErrorTest
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
 
@@ -99,6 +98,8 @@ pcl::PointCloud<Point> createErrorRasterPointCloud(
     return pointCloud;
 }
 
+BOOST_AUTO_TEST_SUITE(ShapeErrorTest)
+
 BOOST_AUTO_TEST_CASE(TestBoxError)
 {
     Vector3f position(0, 0, 0);
@@ -184,3 +185,5 @@ BOOST_AUTO_TEST_CASE(TestSphereError)
     pcl::io::savePCDFileASCII("sphere_error.pcd", pointCloud);
     
 }
+
+BOOST_AUTO_TEST_SUITE_END()

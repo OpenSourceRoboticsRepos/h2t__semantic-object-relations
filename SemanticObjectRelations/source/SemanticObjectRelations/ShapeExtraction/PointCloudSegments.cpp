@@ -108,10 +108,7 @@ pcl::PointCloud<PointCloudSegments::PointT>::Ptr PointCloudSegments::merged() co
     pcl::PointCloud<PointT>::Ptr wholePointCloud(new pcl::PointCloud<PointT>());
     for (auto segmentEntry : segmentMap)
     {
-        for (const PointT& point : *segmentEntry.second)
-        {
-            wholePointCloud->push_back(point);
-        }
+        (*wholePointCloud) += *segmentEntry.second;
     }
     return wholePointCloud;
 }

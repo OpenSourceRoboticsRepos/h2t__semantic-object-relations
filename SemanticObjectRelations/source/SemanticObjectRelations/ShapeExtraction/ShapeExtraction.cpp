@@ -28,7 +28,7 @@ ShapeExtraction::ShapeExtraction(float modelErrorThreshold) :
 ShapeExtractionResult ShapeExtraction::extract(
         const pcl::PointCloud<pcl::PointXYZRGBL>& labeledPointCloud)
 {
-    PointCloudSegments inputSegments = PointCloudSegments(labeledPointCloud);
+    PointCloudSegments inputSegments(labeledPointCloud);
     
     std::vector<uint32_t> labels = inputSegments.getLabels();
 

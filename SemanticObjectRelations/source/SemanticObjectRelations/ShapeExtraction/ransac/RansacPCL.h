@@ -11,7 +11,7 @@ namespace semrel
 /**
  * @brief Base class for RANSAC shape fitting based on PCL sample consensus.
  *
- * The main logic is implemented in `setPointCloud()` and `computeModel()`.
+ * The main logic is implemented in `fitShape()`.
  * To specialize this class for a specific shape type, implement the pure
  * virtual methods `getSampleConsensusModel()` and `makeShape()` for the
  * specific shape type.

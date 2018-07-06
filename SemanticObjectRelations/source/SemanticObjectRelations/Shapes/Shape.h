@@ -4,7 +4,7 @@
 #include <memory>
 #include <vector>
 
-#include <Eigen/Eigen>
+#include <Eigen/Geometry>
 
 #include <boost/strong_typedef.hpp>
 

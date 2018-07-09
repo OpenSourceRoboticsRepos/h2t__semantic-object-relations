@@ -13,6 +13,8 @@ set(SemantiX_INTERFACE_DEPEND
 # List of slice files to include in the interface library
 set(SLICE_FILES
     SegmentFilter.ice
+    ShapeExtractor.ice
+    Shapes.ice
 )
 
 # generate the interface library

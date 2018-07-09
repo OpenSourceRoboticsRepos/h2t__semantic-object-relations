@@ -48,7 +48,7 @@ struct ShapeExtractionResult
  * - Maximal model error (default: 10000)
  *   A model is discarded if its error is above this threshold.
  * 
- * ### Other parameters from:
+ * ### Other parameters:
  * @see RansacBase
  * @see BoxRansac
  * @see CylinderRansac

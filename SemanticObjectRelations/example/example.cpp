@@ -53,9 +53,10 @@ int main(int argc, const char* argv[])
     supportAnalysis.setVertSepPlaneAngleMax(10);
     supportAnalysis.setSupportAreaRatioMin(0.7);
     
-    std::cout << "Performing support analysis ..." << std::endl;;
+    std::cout << "Performing support analysis ..." << std::endl;
     semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(shapexResult.objects);
-    std::cout << "Support graph: " << supportGraph.str() << std::endl;
+    
+    std::cout << "Support graph: " << supportGraph << std::endl;
     
     // write a png file of the support graph
     semrel::SupportGraph::getGraphvizWriter().write(supportGraph, graphOutputFilename);

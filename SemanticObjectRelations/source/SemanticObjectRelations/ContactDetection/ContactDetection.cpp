@@ -174,7 +174,7 @@ ContactDetection::ContactDetection(float margin) : margin(margin)
 ContactGraph ContactDetection::computeContacts(const ShapeList &objects) const
 {
     visu().clearLayer();
-    SR_LOG_INFO << "Finding contacts of " << objects;
+    SR_LOG_VERBOSE << "Finding contacts of " << objects;
 
     SR_LOG_VERBOSE << "Preparing world and rigid bodies";
     BulletWorld world;

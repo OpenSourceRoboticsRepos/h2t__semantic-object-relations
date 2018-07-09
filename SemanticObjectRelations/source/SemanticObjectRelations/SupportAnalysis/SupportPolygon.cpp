@@ -55,10 +55,10 @@ void SupportPolygon::setObjectsFromSupportGraph(SupportGraph::Vertex supportedVe
 
     setSupportedObject(supportedVertex.object());
     
-    for (SupportGraph::Edge e : supportedVertex.inEdges())
+    for (SupportGraph::Edge edge : supportedVertex.inEdges())
     {
         // e = (other, object)
-        addSupportingObject(e.source().object());
+        addSupportingObject(edge.source().object());
     }
 }
 

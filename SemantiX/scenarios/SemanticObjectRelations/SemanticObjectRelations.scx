@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<scenario name="SemanticObjectRelations" creation="2018-07-09.14:09:04" globalConfigName="./config/global.cfg" package="SemantiX">
+	<application name="SegmentFilterApp" instance="" package="SemantiX" enabled="true"/>
+	<application name="FakePointCloudProviderApp" instance="" package="VisionX" enabled="true"/>
+	<application name="RobotStateComponent" instance="" package="RobotAPI" enabled="true"/>
+</scenario>
+

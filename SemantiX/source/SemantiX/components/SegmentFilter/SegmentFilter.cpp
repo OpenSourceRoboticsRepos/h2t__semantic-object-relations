@@ -73,7 +73,7 @@ void SegmentFilter::onConnectPointCloudProcessor()
 
     robotStateComponent = getProxy<RobotStateComponentInterfacePrx>(getProperty<std::string>("RobotStateComponentName").getValue());
     robot = RemoteRobot::createLocalClone(robotStateComponent->getSynchronizedRobot());
-    
+
     segmentFilterListenerPrx = getTopic<armarx::SegmentFilterListenerPrx>(offeredTopicName);
 }
 
@@ -104,7 +104,8 @@ void SegmentFilter::process()
         return;
     }
 
-    ARMARX_INFO << "Received point cloud with " << pointCloudPtr->size() << " points.";
+    ARMARX_INFO << deactivateSpam(5)
+                << "Received point cloud with " << pointCloudPtr->size() << " points.";
 
 
     // PROCESS
@@ -119,7 +120,8 @@ void SegmentFilter::process()
     // PROCESS END
 
 
-    ARMARX_INFO << "Publishing point cloud of filtered segments ... ("
+    ARMARX_INFO << deactivateSpam(5)
+                << "Publishing point cloud of filtered segments ... ("
                 << outputPointCloud->size() << " points)";
 
     provideResultPointClouds<pcl::PointXYZRGBL>(outputPointCloud, resultPointCloudName);

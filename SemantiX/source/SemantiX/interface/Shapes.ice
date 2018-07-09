@@ -8,7 +8,7 @@ module armarx
 {
 
     ["cpp:virtual"]
-    class ShapeBase extends armarx::VariantDataClass
+    class ShapeBase extends VariantDataClass
     {
         long id;
     };
@@ -16,16 +16,16 @@ module armarx
     ["cpp:virtual"]
     class BoxBase extends ShapeBase
     {
-        armarx::Vector3Base position;
-        armarx::QuaternionBase orientation;
-        armarx::Vector3Base extents;
+        Vector3Base position;
+        QuaternionBase orientation;
+        Vector3Base extents;
     };
 
     ["cpp:virtual"]
     class CylinderBase extends ShapeBase
     {
-        armarx::Vector3Base position;
-        armarx::Vector3Base direction;
+        Vector3Base position;
+        Vector3Base direction;
         float radius;
         float height;
     };
@@ -33,10 +33,39 @@ module armarx
     ["cpp:virtual"]
     class SphereBase extends ShapeBase
     {
-        armarx::Vector3Base position;
+        Vector3Base position;
         float radius;
     };
     
-    sequence<ShapeBase> ShapeListBase;
+    
+    class TriangleBase
+    {
+        int v0;
+        int v1;
+        int v2;
+        int n0;
+        int n1;
+        int n2;
+    };
+    
+    sequence<TriangleBase> TriangleBaseList;
+    
+    class TriMeshBase
+    {
+        Vector3BaseList vertices;
+        Vector3BaseList normals;
+        TriangleBaseList triangles;
+    };
+    
+    
+    ["cpp:virtual"]
+    class MeshShapeBase extends ShapeBase
+    {
+        Vector3Base position;
+        QuaternionBase orientation;
+        TriMeshBase mesh;
+    };
+    
+    sequence<ShapeBase> ShapeBaseList;
     
 };

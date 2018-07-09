@@ -14,17 +14,17 @@ module armarx
          * Returns the latest extracted object hypotheses.
          * Does not wait for a running process to finish.
          */
-        ShapeListBase getLatestObjectHypotheses();
+        ShapeBaseList getLatestObjectHypotheses();
         /** 
          * Returns the current object hypotheses. 
          * Waits for a currently running process to finish and returns its result.
          */
-        ShapeListBase getCurrentObjectHypotheses();
+        ShapeBaseList getCurrentObjectHypotheses();
     };
 
     interface ShapeExtractorListener
     {
-        void reportExtractedShapes(ShapeListBase shapes);
+        void reportExtractedShapes(ShapeBaseList shapes);
     };
 
 };

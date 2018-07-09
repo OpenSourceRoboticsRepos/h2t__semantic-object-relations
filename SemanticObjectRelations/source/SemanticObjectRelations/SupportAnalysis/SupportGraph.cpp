@@ -12,11 +12,11 @@ std::string SupportGraph::strVertex(ConstVertex v) const
 {
     const SupportVertex& sv = v.attrib();
     std::stringstream ss;
-    ss << RelationGraph::strVertex(v) << ", [UD: ";
+    ss << RelationGraph::strVertex(v) << " [UD: ";
     if (sv.ud.enabled) 
     {
-        std::string safety[2] = { "safe", "unsafe" };
-        ss << ", suppAreaRatio=" << sv.ud.supportAreaRatio
+        std::string safety[2] = { "unsafe", "safe" };
+        ss << "suppAreaRatio=" << sv.ud.supportAreaRatio
            << " (" << safety[int(sv.ud.safe)] << ")";
     }
     else
@@ -33,9 +33,9 @@ std::string SupportGraph::strEdge(ConstEdge e) const
     std::stringstream ss;
     ss << RelationGraph::strEdge(e) << ": ";
     if (se.verticalSeparatingPlane)
-        ss << "vertical separating plane, ";
+        ss << "VSP ";
     if (se.fromUncertaintyDetection)
-        ss << "from uncertainty detection, ";
+        ss << "UD ";
     
     return ss.str();
 }
@@ -62,11 +62,11 @@ void SupportGraph::graphvizEdgeWriter(std::ostream& os, ConstEdge edge)
     
     if (se.verticalSeparatingPlane)
     {
-        os << "color=blue ";
+        os << "color=blue fontcolor=blue";
     }
     if (se.fromUncertaintyDetection)
     {
-        os << "color=red ";
+        os << "color=red fontcolor=red";
     }
     
     os << "]";

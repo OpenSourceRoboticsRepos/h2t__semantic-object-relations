@@ -13,17 +13,33 @@ armarx_set_target("Library: ${LIB_NAME}")
 #    include_directories(${MyLib_INCLUDE_DIRS})
 #endif()
 
+find_package(Eigen3 QUIET)
+armarx_build_if(Eigen3_FOUND "Eigen3 not available")
+if(Eigen3_FOUND)
+    include_directories(${Eigen3_INCLUDE_DIR})
+endif()
+
+find_package(Simox QUIET)
+armarx_build_if(Simox_FOUND "Simox not available")
+if (Simox_FOUND)
+    include_directories(${Simox_INCLUDE_DIRS})
+endif()
+
 set(LIBS
-	ArmarXCoreInterfaces 
-	ArmarXCore
+	ArmarXCoreInterfaces ArmarXCore
+    RobotAPICore
+    
+    ${Simox_LIBRARIES}
+    
+    SemantiXInterfaces
 )
 
 set(LIB_FILES
-./ShapeVariants.cpp
+    ShapeVariants.cpp
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.cpp
 )
 set(LIB_HEADERS
-./ShapeVariants.h
+    ShapeVariants.h
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.h
 )
 

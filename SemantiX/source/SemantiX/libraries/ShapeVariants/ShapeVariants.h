@@ -22,9 +22,22 @@
 
 #pragma once
 
+#include <ArmarXCore/observers/variant/Variant.h>
+
 
 namespace armarx
 {
+    namespace VariantType
+    {
+
+        const VariantTypeId ShapeVariant = Variant::addTypeName("::armarx::ShapeBase");
+        const VariantTypeId BoxVariant = Variant::addTypeName("::armarx::BoxBase");
+        const VariantTypeId CylinderVariant = Variant::addTypeName("::armarx::CylinderBase");
+        const VariantTypeId SphereVariant = Variant::addTypeName("::armarx::SphereBase");
+        const VariantTypeId MeshShapeVariant = Variant::addTypeName("::armarx::MeshShapeBase");
+
+    }
+
     /**
     * @defgroup Library-ShapeVariants ShapeVariants
     * @ingroup SemantiX

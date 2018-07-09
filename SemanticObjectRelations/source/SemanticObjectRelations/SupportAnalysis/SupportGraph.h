@@ -11,10 +11,18 @@ namespace semrel
 
 struct SupportVertex : public ShapeVertex
 {
-    /// Support area ratio of the object.
-    float supportAreaRatio = 0;
-    /// Whether the object is considered safe or unsafe.
-    bool safe = true;
+    /// Uncertainty detection data
+    struct UD 
+    {
+        /// Whether UD was enabled or not.
+        bool enabled = false;
+        /// Support area ratio of the object.
+        float supportAreaRatio = 0;
+        /// Whether the object is considered safe or unsafe.
+        bool safe = true;
+    };
+    
+    UD ud;
 };
 struct SupportEdge
 {

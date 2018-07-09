@@ -11,11 +11,19 @@ std::string SupportGraph::name() const
 std::string SupportGraph::strVertex(ConstVertex v) const
 {
     const SupportVertex& sv = v.attrib();
-    std::string safety[2] = { "safe", "unsafe" };
     std::stringstream ss;
-    ss << RelationGraph::strVertex(v)
-       << ", suppAreaRatio=" << sv.supportAreaRatio
-       << " (" << safety[int(sv.safe)] << ")";
+    ss << RelationGraph::strVertex(v) << ", [UD: ";
+    if (sv.ud.enabled) 
+    {
+        std::string safety[2] = { "safe", "unsafe" };
+        ss << ", suppAreaRatio=" << sv.ud.supportAreaRatio
+           << " (" << safety[int(sv.ud.safe)] << ")";
+    }
+    else
+    {
+        ss << "disabled";
+    }
+    ss << " ]";
     return ss.str();
 }
 

@@ -30,7 +30,7 @@ SupportGraph UncertaintyDetection::performUncertaintyDetection(
     // for each unsafe object, add edges from all objects the unsafe object is supporting
     for (SupportGraph::Vertex v : resultGraph.vertices())
     {
-        if (!v.attrib().safe)
+        if (!v.attrib().ud.safe)
         {
             // add edges from all supported objects, i.e. targets of outgoing edges
             for (SupportGraph::Edge e : v.outEdges())
@@ -67,10 +67,6 @@ void UncertaintyDetection::computeSupportAreaRatio(SupportGraph::Vertex vertex) 
     float objectArea = bg::area(objectProjection);
     
     float ratio = supportedArea / objectArea;
-    
-    // write into graph
-    vertex.attrib().supportAreaRatio = ratio;
-    
     bool safe = (ratio >= supportAreaRatioMin);
     
     if (floorAware && vertex.object().getID() == floorID)
@@ -79,7 +75,10 @@ void UncertaintyDetection::computeSupportAreaRatio(SupportGraph::Vertex vertex) 
         safe = true;
     }
     
-    vertex.attrib().safe = safe;
+    // write into graph
+    vertex.attrib().ud.enabled = true;
+    vertex.attrib().ud.supportAreaRatio = ratio;
+    vertex.attrib().ud.safe = safe;
 }
 
 

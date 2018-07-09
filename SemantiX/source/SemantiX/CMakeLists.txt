@@ -6,3 +6,6 @@
 # followed by `components` and finalized by `applications`.
 
 add_subdirectory(interface)
+
+add_subdirectory(components)
+add_subdirectory(applications)

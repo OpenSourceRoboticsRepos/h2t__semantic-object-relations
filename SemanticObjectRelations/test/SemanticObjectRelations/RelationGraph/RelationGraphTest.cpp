@@ -76,8 +76,8 @@ BOOST_AUTO_TEST_CASE(TestRelationGraphNodeP)
     BOOST_CHECK(!graph.hasEdge(v1, v0));
     
     Edge e = graph.edge(v0, v1);
-    BOOST_CHECK_EQUAL(e.source().descriptor, v0.descriptor);
-    BOOST_CHECK_EQUAL(e.target().descriptor, v1.descriptor);
+    BOOST_CHECK_EQUAL(e.source(), v0);
+    BOOST_CHECK_EQUAL(e.target(), v1);
     
     BOOST_CHECK(!graph.hasEdge(v1, v2));
     BOOST_CHECK_THROW(graph.edge(v1, v2), std::invalid_argument);
@@ -110,9 +110,9 @@ BOOST_AUTO_TEST_CASE(TestAttributeAccess)
     ShapeID id2 = box2->getID();
     
     
-    graph.addEdge(v1.descriptor, v2.descriptor);
+    graph.addEdge(v1, v2);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
-    graph.addEdge(v1.descriptor, v2.descriptor);
+    graph.addEdge(v1, v2);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
     graph.addEdge(id1, id2);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
@@ -120,7 +120,7 @@ BOOST_AUTO_TEST_CASE(TestAttributeAccess)
     graph.addEdge(id2, id1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
     
-    graph.addEdge(v2.descriptor, v1.descriptor);
+    graph.addEdge(v2, v1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
     
     
@@ -152,8 +152,8 @@ BOOST_AUTO_TEST_CASE(TestAttributeAccess)
     BOOST_CHECK_EQUAL(graph.vertex(box2->getID()).attrib().object, box2);
     
     // check vertex-based operator []
-    BOOST_CHECK_EQUAL(graph[v1.descriptor].object, box1);
-    BOOST_CHECK_EQUAL(graph[v2.descriptor].object, box2);
+    BOOST_CHECK_EQUAL(graph[v1].object, box1);
+    BOOST_CHECK_EQUAL(graph[v2].object, box2);
     
     // check id-based operator []
     BOOST_CHECK_EQUAL(graph[box1->getID()].object, box1);

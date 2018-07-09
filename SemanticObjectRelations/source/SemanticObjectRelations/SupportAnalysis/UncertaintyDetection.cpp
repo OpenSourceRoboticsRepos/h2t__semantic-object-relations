@@ -26,17 +26,17 @@ SupportGraph UncertaintyDetection::performUncertaintyDetection(
     }
     
     // for each unsafe object, add edges from all objects the unsafe object is supporting
-    for (SupportGraph::Vertex v : resultGraph.vertices())
+    for (SupportGraph::Vertex vertex : resultGraph.vertices())
     {
-        if (!v.attrib().ud.safe)
+        if (!vertex.attrib().ud.safe)
         {
             // add edges from all supported objects, i.e. targets of outgoing edges
-            for (SupportGraph::Edge e : v.outEdges())
+            for (SupportGraph::Edge e : vertex.outEdges())
             {
-                if (!resultGraph.hasEdge(e.targetDescriptor(), e.sourceDescriptor()))
+                if (!resultGraph.hasEdge(e.target(), e.source()))
                 {
                     SupportGraph::Vertex supported = e.target();
-                    SupportGraph::Edge newEdge = resultGraph.addEdge(supported, v);
+                    SupportGraph::Edge newEdge = resultGraph.addEdge(supported, vertex);
                     newEdge.attrib().fromUncertaintyDetection = true;
                 }
             }

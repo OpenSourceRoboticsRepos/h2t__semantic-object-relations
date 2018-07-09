@@ -1,13 +1,14 @@
 #pragma once
 
-#include <SemanticObjectRelations/RelationGraph/VertexEdge.h>
-#include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
-#include <SemanticObjectRelations/Shapes/Shape.h>
+#include <cstdio>
 
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/graphviz.hpp>
 
-#include <cstdio>
+#include <SemanticObjectRelations/RelationGraph/VertexEdge.h>
+#include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
+#include <SemanticObjectRelations/Shapes/Shape.h>
+
 
 namespace semrel
 {
@@ -31,6 +32,7 @@ VertexAttrib, EdgeAttrib>;
 
 // boost::listS as vertex container does not work with boost::write_graphviz and
 // adds some other complications (may be caused by a bug in our boost version)
+
 
 /**
  * @brief Representation of a binary relation between objects as a directed graph.
@@ -62,17 +64,18 @@ public:
 
     using VertexAttrib = VertexAttribT;
     using EdgeAttrib = EdgeAttribT;
-    using Base = RelationGraphBoost<VertexAttrib, EdgeAttrib>;
-    using Traits = boost::graph_traits<RelationGraph>; ///< Graph traits.
+    using Base = RelationGraphBoost<VertexAttrib, EdgeAttrib>; ///< Native boost type.
+    using Traits = boost::graph_traits<RelationGraph>;         ///< Graph traits.
 
-    // TODO: Do we need the typedefs for descriptors?
-    using VertexDescriptor = typename Traits::vertex_descriptor; ///< Vertex descriptor.
-    using EdgeDescriptor = typename Traits::edge_descriptor; ///< Edge descriptor.
+    using ConstVertex = ConstVertexT<RelationGraph>; ///< Vertex (const).
+    using Vertex = VertexT<RelationGraph>;           ///< Vertex (non-const).
+    using ConstEdge = ConstEdgeT<RelationGraph>;     ///< Edge (non-const).
+    using Edge = EdgeT<RelationGraph>;               ///< Edge (non-const).
 
-    using ConstEdge = ConstEdgeT<RelationGraph>;
-    using Edge = EdgeT<RelationGraph>;
-    using ConstVertex = ConstVertexT<RelationGraph>;
-    using Vertex = VertexT<RelationGraph>;
+    /// Native boost vertex descriptor.
+    using VertexDescriptor = typename Traits::vertex_descriptor;
+    /// Native boost edge descriptor.
+    using EdgeDescriptor = typename Traits::edge_descriptor;
 
     /// Mutable edge range.
     using EdgeRange = detail::Range<typename Traits::edge_iterator, detail::DescriptorTo<Edge>>;
@@ -83,6 +86,7 @@ public:
     /// Constant vertex range.
     using ConstVertRange = detail::Range<typename Traits::vertex_iterator, detail::DescriptorTo<ConstVertex>>;
 
+    
     // CONSTRUCTORS AND METHODS
 
     /// Constructs an empty graph.
@@ -148,12 +152,13 @@ public:
     Vertex vertex(const Shape& object) { return vertex(object.getID()); }
     ConstVertex vertex(const Shape& object) const { return const_cast<RelationGraph*>(this)->vertex(object); }
 
+    
     // EDGE ACCESS
 
     /// Indicates whether the graph contains an edge from u to v.
     bool hasEdge(VertexDescriptor u, VertexDescriptor v) const { return boost::edge(u, v, *this).second; }
-
-    bool hasEdge(Vertex u, Vertex v) const { return hasEdge(u.descriptor, v.descriptor); }
+    /// Indicates whether the graph contains an edge from u to v.
+    bool hasEdge(Vertex u, Vertex v) const { return hasEdge(u.descriptor(), v.descriptor()); }
     /**
      * @brief Indicates whether the graph contains an edge from vertex(id1) to vertex(id2).
      * @throw std::out_of_range if there is no vertex with id1 or id2.
@@ -166,14 +171,19 @@ public:
     bool hasEdge(const Shape& obj1, const Shape& obj2) const { return hasEdge(vertex(obj1), vertex(obj2)); }
 
     /**
-     * @brief Returns the edge from u to v, if that edge exists.
+     * @brief Returns the descriptor of the edge from u to v, if that edge exists.
      * @throw std::invalid_argument if there is no edge from u to v.
      */
     EdgeDescriptor edgeDescriptor(VertexDescriptor u, VertexDescriptor v) const;
 
-    ConstEdge edge(Vertex u, Vertex v) const { return ConstEdge(this, edgeDescriptor(u.descriptor, v.descriptor)); }
-    Edge edge(Vertex u, Vertex v) { return Edge(this, edgeDescriptor(u.descriptor, v.descriptor)); }
+    /**
+     * @brief Returns the edge from u to v, if that edge exists.
+     * @throw std::invalid_argument if there is no edge from u to v.
+     */
+    ConstEdge edge(Vertex u, Vertex v) const { return ConstEdge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
+    Edge edge(Vertex u, Vertex v) { return Edge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
 
+    
     // ITERATORATION RANGES
 
     /// Returns the number of vertices in the graph.
@@ -190,25 +200,29 @@ public:
     ConstEdgeRange edges() const { return ConstEdgeRange(this, boost::edges(*this)); }
     EdgeRange edges() { return EdgeRange(this, boost::edges(*this)); }
 
+    
     // VERTEX MODIFIERS
 
     /// Adds a new vertex with the given attributes (attribute object will be the given object).
     VertexDescriptor addVertex(const Shape& obj, const VertexAttrib& attr = VertexAttrib());
 
     /**
-         * @brief Remove the given vertex (and all edges from or to v).
-         * This invalidates all vertex and edge descriptors and as well as iterators.
-         */
+     * @brief Remove the given vertex (and all edges from or to v).
+     * This invalidates all vertex and edge descriptors and as well as iterators.
+     */
     void removeVertex(VertexDescriptor v);
+    
+    void removeVertex(Vertex v) { removeVertex(v.descriptor()); }
 
-    void removeVertex(Vertex v) { removeVertex(v.descriptor); }
-
+    
     // EDGE MODIFIERS
+    
     /**
      * @brief Add an edge from u to v with given attributes. If the edge already exists,
      * nothing is added, no attributes are changed, and the existing edge is returned.
      */
     EdgeDescriptor addEdge(VertexDescriptor u, VertexDescriptor v, const EdgeAttrib& attr = EdgeAttrib());
+
     /**
      * @brief Add an edge vertex(id1) to vertex(id2) with given attributes. If the edge already
      * exists, nothing is added, no attributes are changed, and the existing edge is returned.
@@ -222,14 +236,15 @@ public:
      */
     Edge addEdge(const Shape& obj1, const Shape& obj2, const EdgeAttrib& attr = EdgeAttrib()) { return addEdge(vertex(obj1), vertex(obj2), attr); }
 
-    Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = EdgeAttrib()) { return Edge(this, addEdge(v1.descriptor, v2.descriptor, attr)); }
+    Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = EdgeAttrib()) { return Edge(this, addEdge(v1.descriptor(), v2.descriptor(), attr)); }
 
 
     /// Removes the edge e. This invalidates edge iterators.
     void removeEdge(EdgeDescriptor e) { boost::remove_edge(e, *this); }
 
-    void removeEdge(Edge e) { removeEdge(e.descriptor); }
+    void removeEdge(Edge e) { removeEdge(e.descriptor()); }
 
+    
     // STRING OUTPUT
 
     /// Returns a name of this graph (type) for use by operator<<() and str().
@@ -262,9 +277,12 @@ public:
     /// Returns the vertex attributes of the given vertex.
     VertexAttrib& operator [](VertexDescriptor v) { return this->Base::operator[](v); }
     const VertexAttrib& operator [](VertexDescriptor v) const { return this->Base::operator[](v); }
+    
+    VertexAttrib& operator [](Vertex v) { return this->Base::operator[](v.descriptor()); }
+    const VertexAttrib& operator [](Vertex v) const { return this->Base::operator[](v.descriptor()); }
 
-    VertexAttrib& operator [](ShapeID id) { return (*this)[vertex(id).descriptor]; }
-    const VertexAttrib& operator [](ShapeID id) const { return (*this)[vertex(id).descriptor]; }
+    VertexAttrib& operator [](ShapeID id) { return (*this)[vertex(id).descriptor()]; }
+    const VertexAttrib& operator [](ShapeID id) const { return (*this)[vertex(id).descriptor()]; }
 
     /// Returns the edge attributes of the given edge.
     EdgeAttrib& operator [](EdgeDescriptor e) { return this->Base::operator[](e);  }
@@ -283,6 +301,7 @@ protected:
     static void graphvizEdgeWriter(std::ostream& os, ConstEdge edge);
     /// Default graphviz graph writer.
     static void graphvizGraphWriter(std::ostream& os, const RelationGraph& graph);
+    
 };
 
 }

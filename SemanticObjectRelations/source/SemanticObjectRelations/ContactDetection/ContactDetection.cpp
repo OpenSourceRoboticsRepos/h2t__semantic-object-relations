@@ -116,7 +116,7 @@ ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList&
 
         ContactGraph::Edge edge;
 
-        if (!graph.hasEdge(vertexA.descriptor, vertexB.descriptor)) // if edge does not exist
+        if (!graph.hasEdge(vertexA, vertexB)) // if edge does not exist
         {
             SR_LOG_DEBUG << "| Adding edge (" << objA->tag() << ", " << objB->tag() << ")";
             edge = graph.addEdge(vertexA, vertexB);

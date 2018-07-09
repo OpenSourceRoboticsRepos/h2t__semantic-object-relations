@@ -1,16 +1,18 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/Shape.h>
+#include <functional>
 
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/iterator/transform_iterator.hpp>
 
-#include <functional>
+#include <SemanticObjectRelations/Shapes/Shape.h>
+
 
 namespace semrel
 {
 namespace detail
 {
+
 
 /**
  * @brief The DescriptorTo function object transform a boost graph descriptor into a proxy.
@@ -22,7 +24,7 @@ namespace detail
 template <typename ProxyT>
 struct DescriptorTo : std::unary_function<typename ProxyT::Descriptor, ProxyT>
 {
-    typedef typename ProxyT::Graph Graph;
+    using Graph = typename ProxyT::Graph;
 
     DescriptorTo(Graph* graph)
         : graph(graph)
@@ -36,6 +38,7 @@ struct DescriptorTo : std::unary_function<typename ProxyT::Descriptor, ProxyT>
     Graph* graph;
 };
 
+
 /**
  * @brief The Range class applies a transform to another range.
  *
@@ -45,9 +48,10 @@ struct DescriptorTo : std::unary_function<typename ProxyT::Descriptor, ProxyT>
 template <class Iter, class Transform>
 class Range
 {
-    typedef boost::transform_iterator<Transform, Iter> TransformedIter;
+    using TransformedIter = boost::transform_iterator<Transform, Iter>;
 
 public:
+    
     /// Construct from begin and end iterators.
     Range(typename Transform::Graph* graph, Iter begin, Iter end)
         : begin_(begin, Transform(graph)), end_(end, Transform(graph))
@@ -61,11 +65,16 @@ public:
     TransformedIter end() { return end_; }
 
 private:
+    
     TransformedIter begin_;
     TransformedIter end_;
+    
 };
 
 }
+
+
+// forward declaration vertex types
 
 template <typename RelationGraph>
 struct ConstVertexT;
@@ -73,46 +82,91 @@ struct ConstVertexT;
 template <typename RelationGraph>
 struct VertexT;
 
+
+/**
+ * @brief A graph edge (const).
+ * 
+ * Provides access to source and target vertex as well as 
+ * the edge attributes.
+ */
 template <typename RelationGraph>
 struct ConstEdgeT
 {
     using Graph = const RelationGraph;
     using Descriptor = typename Graph::EdgeDescriptor;
 
+    
+    /// Construct from graph and descriptor.
     explicit ConstEdgeT(Graph* graph = nullptr, Descriptor descriptor = Descriptor())
-        : descriptor(descriptor), graph(const_cast<RelationGraph*>(graph))
+        : _descriptor(descriptor), graph(const_cast<RelationGraph*>(graph))
     { }
 
-    typename Graph::VertexDescriptor sourceDescriptor() const { return boost::source(descriptor, *graph); }
-    typename Graph::VertexDescriptor targetDescriptor() const { return boost::target(descriptor, *graph); }
-
+    /// Get the source vertex.
     ConstVertexT<RelationGraph> source() const;
+    /// Get the target vertex.
     ConstVertexT<RelationGraph> target() const;
 
-    typename Graph::EdgeAttrib const& attrib() const { return (*this->graph)[this->descriptor]; };
+    /// Get the descriptor of the source vertex.
+    typename Graph::VertexDescriptor sourceDescriptor() const { return boost::source(_descriptor, *graph); }
+    /// Get the descriptor of the target vertex.
+    typename Graph::VertexDescriptor targetDescriptor() const { return boost::target(_descriptor, *graph); }
+    
+    /// Get the object of the source vertex.
+    const Shape& sourceObject() const { return source().object(); }
+    /// Get the object of the target vertex.
+    const Shape& targetObject() const { return target().object(); }
 
-    Descriptor descriptor;
+    /// Get the edge attributes.
+    typename Graph::EdgeAttrib const& attrib() const { return (*this->graph)[this->_descriptor]; }
 
+    /// Get the edge descriptor.
+    Descriptor descriptor() const { return _descriptor; }
+    
+    /// Equality operator (defined in terms of descriptor equality).
+    bool operator ==(const ConstEdgeT<RelationGraph>& e) const { return this->_descriptor== e._descriptor; }
+    
+    
 protected:
-    RelationGraph* graph;
+    
+    Descriptor _descriptor; ///< The edge descriptor.
+    RelationGraph* graph;  ///< The graph.
+    
 };
 
+
+/**
+ * @brief A graph edge (non-const).
+ * @see ConstEdgeT
+ */
 template <typename RelationGraph>
 struct EdgeT : ConstEdgeT<RelationGraph>
 {
     using Graph = RelationGraph;
     using Descriptor = typename ConstEdgeT<RelationGraph>::Descriptor;
 
+    
+    /// Construct from graph and descriptor.
     explicit EdgeT(Graph* graph = nullptr, Descriptor descriptor = Descriptor())
         : ConstEdgeT<RelationGraph>(graph, descriptor)
     { }
 
+    // Non-const overloads
+    
     VertexT<RelationGraph> source() const;
     VertexT<RelationGraph> target() const;
+    
+    Shape& sourceObject() const { return source().object(); }
+    Shape& targetObject() const { return target().object(); }
 
-    typename RelationGraph::EdgeAttrib& attrib() const { return (*this->graph)[this->descriptor]; };
+    typename RelationGraph::EdgeAttrib& attrib() const { return (*this->graph)[this->_descriptor]; }
 };
 
+
+/**
+ * @brief A graph vertex (const).
+ * 
+ * Provides access to in- and out-edges as well as vertex attributes.
+ */
 template <typename RelationGraph>
 struct ConstVertexT
 {
@@ -121,26 +175,46 @@ struct ConstVertexT
     using ConstInEdgeRange = detail::Range<typename Graph::Traits::in_edge_iterator, detail::DescriptorTo<ConstEdgeT<RelationGraph>>>;
     using ConstOutEdgeRange = detail::Range<typename Graph::Traits::out_edge_iterator, detail::DescriptorTo<ConstEdgeT<RelationGraph>>>;
 
+    
+    /// Construct from graph and descriptor.
     explicit ConstVertexT(Graph* graph = nullptr, Descriptor descriptor = Descriptor())
-        : descriptor(descriptor), graph(const_cast<RelationGraph*>(graph))
+        : _descriptor(descriptor), graph(const_cast<RelationGraph*>(graph))
     { }
 
-
-    const typename Graph::VertexAttrib& attrib() const { return (*graph)[descriptor]; }
+    /// Get the vertex attributes.
+    const typename Graph::VertexAttrib& attrib() const { return (*graph)[_descriptor]; }
+    /// Get the vertex object.
     const Shape& object() const { return *attrib().object; }
 
-    ConstInEdgeRange inEdges() const { return ConstInEdgeRange(graph, boost::in_edges(descriptor, *graph)); }
-    ConstOutEdgeRange outEdges() const { return ConstOutEdgeRange(graph, boost::out_edges(descriptor, *graph)); }
+    /// Get a range over the in-edges.
+    ConstInEdgeRange inEdges() const { return ConstInEdgeRange(graph, boost::in_edges(_descriptor, *graph)); }
+    /// Get a range over the the out-edges.
+    ConstOutEdgeRange outEdges() const { return ConstOutEdgeRange(graph, boost::out_edges(_descriptor, *graph)); }
 
-    std::size_t inDegree() const { return boost::in_degree(descriptor, *graph); }
-    std::size_t outDegree() const { return boost::out_degree(descriptor, *graph); }
+    /// Get the number of in-edges.
+    std::size_t inDegree() const { return boost::in_degree(_descriptor, *graph); }
+    /// Get the number of out-edges.
+    std::size_t outDegree() const { return boost::out_degree(_descriptor, *graph); }
 
-    Descriptor descriptor;
-
+    /// Return the vertex descriptor.
+    Descriptor descriptor() const { return _descriptor; }    
+    
+    /// Equality operator (defined in terms of descriptor equality).
+    bool operator ==(const ConstVertexT<RelationGraph>& v) const { return this->_descriptor== v._descriptor; }
+    
+    
 protected:
-    RelationGraph* graph;
+    
+    Descriptor _descriptor; ///< The vertex descriptor.
+    RelationGraph* graph;   ///< The graph.
+    
 };
 
+
+/**
+ * @brief A graph vertex (non-const).
+ * @see ConstVertexT
+ */
 template <typename RelationGraph>
 struct VertexT : public ConstVertexT<RelationGraph>
 {
@@ -149,16 +223,21 @@ struct VertexT : public ConstVertexT<RelationGraph>
     using InEdgeRange = detail::Range<typename Graph::Traits::in_edge_iterator, detail::DescriptorTo<EdgeT<RelationGraph>>>;
     using OutEdgeRange = detail::Range<typename Graph::Traits::out_edge_iterator, detail::DescriptorTo<EdgeT<RelationGraph>>>;
 
+    /// Construct from graph and descriptor.
     explicit VertexT(Graph* graph = nullptr, Descriptor descriptor = Descriptor())
         : ConstVertexT<RelationGraph>(graph, descriptor)
     { }
 
-    typename Graph::VertexAttrib& attrib() const { return (*this->graph)[this->descriptor]; }
+    // Non-const overloads
+    
+    typename Graph::VertexAttrib& attrib() const { return (*this->graph)[this->_descriptor]; }
     Shape& object() const { return *attrib().object; }
 
-    InEdgeRange inEdges() const { return InEdgeRange(this->graph, boost::in_edges(this->descriptor, *this->graph)); }
-    OutEdgeRange outEdges() const { return OutEdgeRange(this->graph, boost::out_edges(this->descriptor, *this->graph)); }
+    InEdgeRange inEdges() const { return InEdgeRange(this->graph, boost::in_edges(this->_descriptor, *this->graph)); }
+    OutEdgeRange outEdges() const { return OutEdgeRange(this->graph, boost::out_edges(this->_descriptor, *this->graph)); }
+    
 };
+
 
 // These methods cannot be implemented inline because of
 // a cyclic dependency between Vertex and Edge
@@ -185,6 +264,20 @@ template <typename RelationGraph>
 VertexT<RelationGraph> EdgeT<RelationGraph>::target() const
 {
     return this->graph->vertex(this->targetDescriptor());
+}
+
+template <typename RelationGraph>
+std::ostream& operator <<(std::ostream& os, const ConstVertexT<RelationGraph>& v)
+{
+    os << v.descriptor();
+    return os;
+}
+
+template <typename RelationGraph>
+std::ostream& operator <<(std::ostream& os, const ConstEdgeT<RelationGraph>& e)
+{
+    os << e.descriptor();
+    return os;
 }
 
 }

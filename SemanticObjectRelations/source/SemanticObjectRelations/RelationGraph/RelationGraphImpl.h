@@ -111,7 +111,7 @@ template <class VA, class EA>
 std::string RelationGraph<VA,EA>::strVertex(ConstVertex v) const
 {
     std::stringstream ss;
-    ss << v.descriptor << " " << v.object().tag();
+    ss << v.descriptor() << " " << v.object().tag();
     return ss.str();
 }
 

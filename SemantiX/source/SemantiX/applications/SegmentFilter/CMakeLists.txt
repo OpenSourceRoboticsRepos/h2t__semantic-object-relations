@@ -9,10 +9,25 @@ armarx_component_set_name("SegmentFilterApp")
 #    include_directories(${MyLib_INCLUDE_DIRS})
 #endif()
 
+find_package(PCL 1.8 QUIET)
+armarx_build_if(PCL_FOUND "PCL not available")
+if(PCL_FOUND)
+    include_directories(${PCL_INCLUDE_DIRS})
+    link_directories(${PCL_LIBRARY_DIRS})
+endif()
+
+find_package(Simox QUIET)
+armarx_build_if(Simox_FOUND "Simox not available")
+if (Simox_FOUND)
+    include_directories(${Simox_INCLUDE_DIRS})
+endif()
+
+
 set(COMPONENT_LIBS
     ArmarXCoreInterfaces
     ArmarXCore
     SegmentFilter
+    VisionXInterfaces
 )
 
 set(EXE_SOURCE main.cpp)

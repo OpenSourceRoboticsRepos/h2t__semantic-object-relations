@@ -15,8 +15,11 @@ armarx_project("SemantiX")
 
 # Specify each ArmarX Package dependency with the following macro
 depends_on_armarx_package(ArmarXGui "OPTIONAL")
+#depends_on_armarx_package(ArmarXSimulation)
 depends_on_armarx_package(MemoryX)
 depends_on_armarx_package(RobotAPI)
+#depends_on_armarx_package(RobotComponents)
+#depends_on_armarx_package(RobotSkillTemplates)
 depends_on_armarx_package(VisionX)
 
 

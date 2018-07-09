@@ -1,11 +1,12 @@
 #pragma once
 
+#include <SemanticObjectRelations/Shapes/Shape.h>
+
 #include "GeometricReasoning.h"
 #include "SupportGraph.h"
 #include "UncertaintyDetection.h"
 #include "VisualizerInterface.h"
 
-#include <SemanticObjectRelations/Shapes/Shape.h>
 
 namespace semrel
 {
@@ -13,10 +14,14 @@ namespace semrel
  * @brief Support analysis determines the support relation between a
  * number of objects in a scene.
  *
- * @param Enable Uncertainty Detection: (default: true)
- *      Whether or not to run uncertainty detection on support graph.
- * @param @see GeometricReasoning
- * @param @see UncertaintyDetection
+ * 
+ * ## Parameters:
+ * - Enable Uncertainty Detection: (default: true)
+ *   Whether or not to run uncertainty detection on support graph.
+ * 
+ * ### Other parameters: 
+ * @see GeometricReasoning
+ * @see UncertaintyDetection
  */
 class SupportAnalysis
 {
@@ -35,8 +40,19 @@ public:
     SupportAnalysis(bool enableUncertaintyDetection = true);
 
 
-    /// Extract the support relation of the given shapes and return it as support graph.
-    SupportGraph performSupportAnalysis(const ShapeList& objects) const;
+    /**
+     * 
+     * @brief Extract the support relation of the given shapes and return it
+     * as support graph.
+     * @param objects the objects
+     * @param safeObjectIDs Specified objects will always be labeled safe by
+     *  Uncertainty Detection (if enabled). If empty, all objects who are
+     *  unsupported in the intermediate support graph (as determined by the 
+     *  act relation) will be used instead.
+     * @return the support graph
+     */
+    SupportGraph performSupportAnalysis(const ShapeList& objects,
+                                        std::set<ShapeID> safeObjectIDs = {}) const;
 
 
     // PARAMETERS
@@ -56,10 +72,6 @@ public:
 
     /// @see UncertaintyDetection
     void setSupportAreaRatioMin(float supportAreaRatioMin);
-    /// @see UncertaintyDetection
-    void setFloorID(ShapeID floorID);
-    /// @see UncertaintyDetection
-    void setFloorAgnostic();
 
 
 private:
@@ -67,6 +79,8 @@ private:
     /// The visualizer.
     static SupportAnalysisVisualizerInterfacePtr visualizer;
 
+    /// Returns the IDs of all vertices which have no in-edges.
+    static void insertUnsupportedObjects(const SupportGraph& supportGraph, std::set<ShapeID>& ids);
 
     /// Build the support graph from act graph.
     SupportGraph buildSupportGraph(const SupportGraph& act) const;

@@ -7,6 +7,17 @@
 namespace semrel
 {
 
+std::ostream& operator <<(std::ostream& os, const std::set<ShapeID>& idSet)
+{
+    os << "{ ";
+    for (ShapeID id : idSet)
+    {
+        os << id << " ";
+    }
+    os << "}";
+    return os;
+}
+
 SupportAnalysisVisualizerInterfacePtr SupportAnalysis::visualizer( 
         new SupportAnalysisVisualizerInterface());
 
@@ -27,18 +38,32 @@ SupportAnalysis::SupportAnalysis(bool enableUncertaintyDetection) :
 }
 
 
-SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeList& objects) const
+SupportGraph SupportAnalysis::performSupportAnalysis(
+        const ShapeList& objects, std::set<ShapeID> safeObjectIDs) const
 {
+    SR_LOG_INFO << "=== STARTING SUPPORT ANALYSIS ===";
+    
+    SR_LOG_INFO << "-- Determining act relation --";
     SupportGraph actGraph = geometricReasoning.performGeometricReasoning(objects);
 
+    SR_LOG_INFO << "-- Building support graph from act graph --";
     SupportGraph supportGraph = buildSupportGraph(actGraph);
-
+    
     if (uncertaintyDetectionEnabled)
     {
-        supportGraph = uncertaintyDetection.performUncertaintyDetection(supportGraph);
+        SR_LOG_INFO << "-- Uncertainty Detection --";
+        if (safeObjectIDs.empty())
+        {
+            insertUnsupportedObjects(supportGraph, safeObjectIDs);
+        }
+        SR_LOG_INFO << "-- (Safe object IDs: " << safeObjectIDs << ")";
+        
+        supportGraph = uncertaintyDetection.performUncertaintyDetection(
+                    supportGraph, safeObjectIDs);
     }
 
-    return supportGraph;  
+    SR_LOG_INFO << "=== SUPPORT ANALYSIS FINISHED ===";
+    return supportGraph;
 }
 
 SupportGraph SupportAnalysis::buildSupportGraph(const SupportGraph& act) const
@@ -80,14 +105,16 @@ void SupportAnalysis::setSupportAreaRatioMin(float supportAreaRatioMin)
     uncertaintyDetection.setSupportAreaRatioMin(supportAreaRatioMin);
 }
 
-void SupportAnalysis::setFloorID(ShapeID floorID)
+void SupportAnalysis::insertUnsupportedObjects(
+        const SupportGraph& supportGraph, std::set<ShapeID>& ids)
 {
-    uncertaintyDetection.setFloorID(floorID);
-}
-
-void SupportAnalysis::setFloorAgnostic()
-{
-    uncertaintyDetection.setFloorAgnostic();
+    for (SupportGraph::ConstVertex v : supportGraph.vertices())
+    {
+        if (v.inDegree() == 0)
+        {
+            ids.insert(v.object().getID());
+        }
+    }
 }
 
 }

@@ -2,6 +2,7 @@
  
 #include <ArmarXCore/interface/observers/VariantBase.ice>
 #include <RobotAPI/interface/core/PoseBase.ice>
+#include <RobotAPI/interface/visualization/DebugDrawerInterface.ice>
 
 
 module armarx
@@ -37,33 +38,12 @@ module armarx
         float radius;
     };
     
-    
-    class TriangleBase
-    {
-        int v0;
-        int v1;
-        int v2;
-        int n0;
-        int n1;
-        int n2;
-    };
-    
-    sequence<TriangleBase> TriangleBaseList;
-    
-    class TriMeshBase
-    {
-        Vector3BaseList vertices;
-        Vector3BaseList normals;
-        TriangleBaseList triangles;
-    };
-    
-    
     ["cpp:virtual"]
     class MeshShapeBase extends ShapeBase
     {
         Vector3Base position;
         QuaternionBase orientation;
-        TriMeshBase mesh;
+        DebugDrawerTriMesh mesh;
     };
     
     sequence<ShapeBase> ShapeBaseList;

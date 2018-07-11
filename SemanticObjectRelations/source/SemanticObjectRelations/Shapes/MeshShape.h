@@ -17,13 +17,14 @@ public:
     
     /// Initialize with zero position and orientation and empty mesh, with optional ID.
     explicit MeshShape(ShapeID id = ShapeID(0));
-    /// Initialize with given position and orientation and empty mesh.
-    MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation);
-    /// Initialize with zero position and orientation and given mesh.
-    explicit MeshShape(const TriMesh& mesh);
-    /// Initialize with given position, orientation and mesh.
+    /// Initialize with given position, orientation, optional ID, and empty mesh.
     MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
-              const TriMesh& mesh);
+              ShapeID id = ShapeID(0));
+    /// Initialize with zero position and orientation and given mesh, and optional ID.
+    explicit MeshShape(const TriMesh& mesh, ShapeID id = ShapeID(0));
+    /// Initialize with given position, orientation, mesh, and optional ID.
+    MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
+              const TriMesh& mesh, ShapeID id = ShapeID(0));
     
     
     // Shape interface

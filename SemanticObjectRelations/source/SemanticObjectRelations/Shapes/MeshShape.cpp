@@ -6,21 +6,25 @@
 namespace semrel
 {
 
-MeshShape::MeshShape(ShapeID id) : Shape(id)
+MeshShape::MeshShape(ShapeID id) : 
+    Shape(id)
 {
 }
 
-MeshShape::MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation) :
-    position(position), orientation(orientation)
+MeshShape::MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
+                     ShapeID id) :
+    Shape(id), position(position), orientation(orientation)
 {
 }
 
-MeshShape::MeshShape(const TriMesh& mesh) : mesh_(mesh)
+MeshShape::MeshShape(const TriMesh& mesh, ShapeID id) : 
+    Shape(id), mesh_(mesh)
 {
 }
 
-MeshShape::MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, const TriMesh& mesh) :
-    position(position), orientation(orientation), mesh_(mesh)
+MeshShape::MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
+                     const TriMesh& mesh, ShapeID id) : 
+    Shape(id), position(position), orientation(orientation), mesh_(mesh)
 {
 }
 

@@ -18,8 +18,8 @@ public:
 
     /// Initialize everything to zero, with optional ID.
     explicit Sphere(ShapeID id = ShapeID(0));
-    /// Initialize with position and radius.
-    Sphere(Eigen::Vector3f position, float radius, ShapeID id = ShapeID(0));
+    /// Initialize with position and radius, and optional ID.
+    Sphere(const Eigen::Vector3f& position, float radius, ShapeID id = ShapeID(0));
 
     // Shape interface
 
@@ -35,7 +35,7 @@ public:
 
     std::string str() const override;
 
-    LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
+    LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;
     std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
 
     // Sphere interface
@@ -45,7 +45,7 @@ public:
     /// Sets the radius.
     void setRadius(float radius);
 
-    
+
 private:
 
     /// The position.

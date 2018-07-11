@@ -33,17 +33,13 @@ public:
     /// Initialize to zero with optional ID.
     explicit Box(ShapeID id = ShapeID(0));
     
-    /// Initialize with position, orientation and extents.
+    /// Initialize with position, orientation, extents and optional ID.
     Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
-        const Eigen::Vector3f& extents);
+        const Eigen::Vector3f& extents, ShapeID id = ShapeID{0});
     
-    /// Inizialize with position, orientation from box axes, and extents.
+    /// Inizialize with position, orientation from box axes, extents and optional ID.
     Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes,
-        const Eigen::Vector3f& extents);
-    
-    /// Initialize with ID, position, orientation and extents.
-    Box(ShapeID id, const Eigen::Vector3f& position,
-        const Eigen::Quaternionf& orientation, const Eigen::Vector3f& extents);
+        const Eigen::Vector3f& extents, ShapeID id = ShapeID{0});
     
     
     // Shape interface

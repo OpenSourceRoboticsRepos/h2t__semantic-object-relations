@@ -15,13 +15,15 @@ Cylinder::Cylinder(ShapeID id) : Shape(id)
 {
 }
 
-Cylinder::Cylinder(const Vector3f& position, const Vector3f& direction, float radius, float height) :
-    axis(position, direction.normalized()), radius(radius), height(height)
+Cylinder::Cylinder(const Vector3f& position, const Vector3f& direction,
+                   float radius, float height, ShapeID id) :
+    Shape(id), axis(position, direction.normalized()), radius(radius), height(height)
 {
 }
 
-Cylinder::Cylinder(const ParametrizedLine3f& centralAxis, float radius, float height) :
-    axis(centralAxis), radius(radius), height(height)
+Cylinder::Cylinder(const ParametrizedLine3f& centralAxis,
+                   float radius, float height, ShapeID id) :
+    Shape(id), axis(centralAxis), radius(radius), height(height)
 {
 }
 
@@ -124,7 +126,7 @@ Hyperplane3f Cylinder::getBottomPlane() const
 TriMesh Cylinder::getTriMeshLocal() const
 {
     TriMesh mesh;
-
+    
     /* sample the top and bottom circle with 8 points each
      * standard orientation: central axis = y-axis
      *
@@ -138,13 +140,13 @@ TriMesh Cylinder::getTriMeshLocal() const
      *
      * scaled to radius r
      */
-
+    
     // generate vertices
-
+    
     Vector3f x = Vector3f::UnitX();
     Vector3f y = Vector3f::UnitY();
     Vector3f z = Vector3f::UnitZ();
-
+    
     auto addCircle = [&](Vector3f ctr)
     {
         mesh.addVertex(ctr + radius * x);
@@ -156,21 +158,21 @@ TriMesh Cylinder::getTriMeshLocal() const
         mesh.addVertex(ctr + radius * (-z));
         mesh.addVertex(ctr + radius * (x - z).normalized());
     };
-
+    
     addCircle(height / 2 * y); // top
     addCircle(-height / 2 * y); // bottom
-
+    
     // normals
     mesh.addNormal(y);
     mesh.addNormal(-y);
     int normalTop = 0;
     int normalBottom = 1;
-
+    
     // generate indices
-
+    
     // top circle and bottom circle: 6 triangles each (triangle fan)
     // 0-7 = top circle, 8-15 = bottom circle
-
+    
     auto triangulateCircle = [&](int base, int normal)
     {
         for (int i = base + 1; i <= base + 6; ++i)
@@ -178,11 +180,11 @@ TriMesh Cylinder::getTriMeshLocal() const
             mesh.addTriangle(TriMesh::Triangle::singleNormal(base, i, i + 1, normal));
         }
     };
-
+    
     triangulateCircle(0, normalTop); // top
     triangulateCircle(8, normalBottom); // bottom
-
-
+    
+    
     /* mantle = sequence of rectangles
      *
      * t: i--(i+)
@@ -191,7 +193,7 @@ TriMesh Cylinder::getTriMeshLocal() const
      *
      * => (i i+8 i+9), (i i+9 i+1) with i in [0, ..., 6] (i+1 <= 7)
      */
-
+    
     // vertices i and i+8 have same normal => add 8 normals
     int n0 = mesh.getNormals().size();
     for (int i = 0; i < 8; ++i)
@@ -202,7 +204,7 @@ TriMesh Cylinder::getTriMeshLocal() const
         mesh.addNormal(n.normalized());
     }
     // vertex i and i+8 have normal n0 + i
-
+    
     for (int i = 0; i <= 6; ++i)
     {
         int n = n0 + i;
@@ -210,10 +212,10 @@ TriMesh Cylinder::getTriMeshLocal() const
         mesh.addTriangle(TriMesh::Triangle(i, i + 9, i + 1, n, n + 1, n + 1));
     }
     /* final rectangle: 15 8
-     *                  7  0 */
+         *                  7  0 */
     mesh.addTriangle(TriMesh::Triangle(0, 8, 7, n0, n0, n0 + 7));
     mesh.addTriangle(TriMesh::Triangle(15, 7, 8, n0 + 7, n0 + 7, n0));
-
+    
     return mesh;
 }
 
@@ -235,13 +237,13 @@ std::string Cylinder::str() const
     return ss.str();
 }
 
-LineIntersectionResult Cylinder::intersectWithLine(const ParametrizedLine3f &line, bool asRay) const
+LineIntersectionResult Cylinder::intersectWithLine(const ParametrizedLine3f& line, bool asRay) const
 {
     std::vector<float> intersections;
     intersections.reserve(4);
-
+    
     float radius = getRadius();
-
+    
     auto intersectTopBot = [&](Hyperplane3f plane, Vector3f center)
     {
         float t = line.intersectionParameter(plane);
@@ -250,22 +252,22 @@ LineIntersectionResult Cylinder::intersectWithLine(const ParametrizedLine3f &lin
             intersections.push_back(t);
         }
     };
-
+    
     intersectTopBot(getTopPlane(), getTop());
     intersectTopBot(getBottomPlane(), getBottom());
-
-
+    
+    
     // intersect with mantle
-
+    
     // rotate line to space where cylinder axis is aligned with y axis and solve quadratic equation
     // (rotation keeps length)
-
+    
     Quaternionf orientation = getOrientation(); // rotates y axis to cylinder axis
     Quaternionf toYAligned = orientation.inverse();
-
+    
     Vector3f origin = toYAligned * line.origin();
     Vector3f dir = toYAligned * line.direction();
-
+    
     /* Solve equation system for t:
      * Line: p = origin + t * dir
      * Cyl:  x^2 + z^2 = r^2
@@ -280,16 +282,16 @@ LineIntersectionResult Cylinder::intersectWithLine(const ParametrizedLine3f &lin
      *
      * t1/2 = (-b +- sqrt(b^2 - 4ac)) / 2a
      */
-
+    
     float ox = origin(0), oz = origin(2);
     float dx = dir(0), dz = dir(2);
-
+    
     float a = dx * dx + dz * dz;
     float b = 2 * (ox * dx + oz * dz);
     float c = ox * ox + oz * oz - radius * radius;
-
+    
     solveQuadratic(a, b, c, asRay, &intersections);
-
+    
     LineIntersectionResult result;
     result.found = (intersections.size() > 0);
     if (result.found)

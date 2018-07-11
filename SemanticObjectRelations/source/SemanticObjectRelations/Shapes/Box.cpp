@@ -14,21 +14,16 @@ Box::Box(ShapeID id) : Shape(id)
 {
 }
 
-Box::Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, const Eigen::Vector3f& extents) :
-    position(position), orientation(orientation), extents(extents)
-{
-}
-
-Box::Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes, const Eigen::Vector3f& dimensions) :
-    position(position), orientation(axes), extents(dimensions)
-{
-}
-
-Box::Box(ShapeID id, const Eigen::Vector3f& position,
-         const Eigen::Quaternionf& orientation, const Eigen::Vector3f& extents) :
+Box::Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
+         const Eigen::Vector3f& extents, ShapeID id) :
     Shape(id), position(position), orientation(orientation), extents(extents)
 {
-    
+}
+
+Box::Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes, 
+         const Eigen::Vector3f& extents, ShapeID id) :
+    Shape(id), position(position), orientation(axes), extents(extents)
+{
 }
 
 Eigen::Vector3f Box::getPosition() const

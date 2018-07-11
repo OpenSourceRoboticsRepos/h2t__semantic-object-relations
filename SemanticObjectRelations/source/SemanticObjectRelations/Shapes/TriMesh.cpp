@@ -75,8 +75,10 @@ const std::vector<TriMesh::Triangle>& TriMesh::getTriangles() const
 std::string TriMesh::str() const
 {
     std::stringstream ss;
-    ss << "TriMesh (" << numTriangles() << " triangles, "
-       << numVertices() << " vertices"
+    ss << "TriMesh ("
+       << numVertices() << " vertices, "
+       << numNormals() << " normals, "
+       << numTriangles() << " triangles"
        << ")";
     return ss.str();
 }
@@ -101,10 +103,30 @@ TriMesh::Triangle::Triangle(int v0, int v1, int v2, int n0, int n1, int n2) :
 {
 }
 
-std::ostream& operator<<(std::ostream& os, const TriMesh& m)
+bool TriMesh::Triangle::operator==(const TriMesh::Triangle& rhs)
 {
-    return os << m.str();
+    return v0 == rhs.v0 && v1 == rhs.v1 && v2 == rhs.v2
+           && n0 == rhs.n0 && n1 == rhs.n1 && n2 == rhs.n2;
 }
 
+bool TriMesh::Triangle::operator!=(const TriMesh::Triangle& rhs)
+{
+    return !(*this == rhs);
 }
+
+
+namespace semrel
+{
+    std::ostream& operator<<(std::ostream& os, const TriMesh& m)
+    {
+        return os << m.str();
+    }
+
+    std::ostream& operator<<(std::ostream& os, const TriMesh::Triangle& t)
+    {
+        return os << "Triangle [v: " << t.v0 << " " << t.v1 << " " << t.v2
+               << " |n: " << t.n0 << " " << t.n1 << " " << t.n2 << " ]";
+    }
+}
+
 

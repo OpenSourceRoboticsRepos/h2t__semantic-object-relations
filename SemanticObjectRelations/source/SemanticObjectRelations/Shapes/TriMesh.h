@@ -34,6 +34,11 @@ public:
         int v0, v1, v2;
         /// Normal indices (indices into the normal container)
         int n0, n1, n2;
+        
+        // Operators
+        bool operator==(const Triangle& rhs);
+        bool operator!=(const Triangle& rhs);
+        friend std::ostream& operator<<(std::ostream& os, const Triangle& t);
     };
 
 
@@ -97,7 +102,7 @@ private:
 
 };
 
-/// Writes a human readable string representation of this TriMesh to os.
+/// Writes a human readable summary of this TriMesh to os.
 std::ostream& operator<<(std::ostream& os, const TriMesh& m);
 
 }

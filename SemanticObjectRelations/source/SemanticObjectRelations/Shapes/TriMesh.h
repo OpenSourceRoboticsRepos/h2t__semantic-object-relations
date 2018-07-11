@@ -38,7 +38,11 @@ public:
 
 
 public:
-
+    
+    /// Constructor.
+    TriMesh();
+    
+    
     /// Add a vertex to the vertex container.
     void addVertex(const Eigen::Vector3f& vertex);
     /// Add a normal to the normal container.
@@ -73,7 +77,15 @@ public:
 
     /// Returns a human readable string representation of this TriMesh.
     std::string str() const;
-
+    
+    /// Returns the number of vertices.
+    std::size_t numVertices() const;
+    /// Returns the number of normals.
+    std::size_t numNormals() const;
+    /// Returns the number of triangles.
+    std::size_t numTriangles() const;
+    
+    
 private:
 
     /// The vertex container.

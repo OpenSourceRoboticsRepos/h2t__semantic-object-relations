@@ -3,6 +3,10 @@
 namespace semrel
 {
 
+TriMesh::TriMesh()
+{
+}
+
 void TriMesh::addVertex(const Eigen::Vector3f& vertex)
 {
     vertices.push_back(vertex);
@@ -18,22 +22,22 @@ void TriMesh::addTriangle(const TriMesh::Triangle& triangle)
     triangles.push_back(triangle);
 }
 
-Eigen::Vector3f&TriMesh::getVertex(int index)
+Eigen::Vector3f& TriMesh::getVertex(int index)
 {
     return vertices[index];
 }
 
-const Eigen::Vector3f&TriMesh::getVertex(int index) const
+const Eigen::Vector3f& TriMesh::getVertex(int index) const
 {
     return vertices[index];
 }
 
-Eigen::Vector3f&TriMesh::getNormal(int index)
+Eigen::Vector3f& TriMesh::getNormal(int index)
 {
     return normals[index];
 }
 
-const Eigen::Vector3f&TriMesh::getNormal(int index) const
+const Eigen::Vector3f& TriMesh::getNormal(int index) const
 {
     return normals[index];
 }
@@ -71,10 +75,25 @@ const std::vector<TriMesh::Triangle>& TriMesh::getTriangles() const
 std::string TriMesh::str() const
 {
     std::stringstream ss;
-    ss << "TriMesh (" << triangles.size() << " triangles, "
-       << vertices.size() << " vertices"
+    ss << "TriMesh (" << numTriangles() << " triangles, "
+       << numVertices() << " vertices"
        << ")";
     return ss.str();
+}
+
+std::size_t TriMesh::numVertices() const
+{
+    return vertices.size();
+}
+
+std::size_t TriMesh::numNormals() const
+{
+    return normals.size();
+}
+
+std::size_t TriMesh::numTriangles() const
+{
+    return triangles.size();
 }
 
 TriMesh::Triangle::Triangle(int v0, int v1, int v2, int n0, int n1, int n2) :

@@ -24,6 +24,10 @@
 
 #include <ArmarXCore/observers/variant/Variant.h>
 
+#include <SemantiX/interface/Shapes.h>
+
+#include <SemanticObjectRelations/Shapes/Shapes.h>
+
 
 namespace armarx
 {
@@ -38,21 +42,165 @@ namespace armarx
 
     }
 
-    /**
-    * @defgroup Library-ShapeVariants ShapeVariants
-    * @ingroup SemantiX
-    * A description of the library ShapeVariants.
-    *
-    * @class ShapeVariants
-    * @ingroup Library-ShapeVariants
-    * @brief Brief description of class ShapeVariants.
-    *
-    * Detailed description of class ShapeVariants.
-    */
-    class ShapeVariants
+
+    class ShapeVariant : virtual public ShapeBase
     {
+        template <class BaseClass, class VariantClass> friend class GenericFactory;
+
     public:
 
+        ShapeVariant();
+        ShapeVariant(long id);
+        ShapeVariant(const semrel::Shape& shape);
+
+        long getID() const;
+
+        virtual Ice::ObjectPtr ice_clone() const override;
+
+        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
+        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
+        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
+        virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
+
+        // Serializable interface
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+
+    protected:
+
+        /// Init the attributes of the given shape with the attributes belonging to Shape.
+        void initShape(semrel::Shape& shape) const;
+
     };
+
+    using ShapeVariantPtr = IceInternal::Handle<ShapeVariant>;
+
+
+    class BoxVariant : virtual public BoxBase, virtual public ShapeVariant
+    {
+        template <class BaseClass, class VariantClass> friend class GenericFactory;
+
+    public:
+
+        BoxVariant();
+        BoxVariant(long id,
+                   const Vector3BasePtr& position,
+                   const QuaternionBasePtr& orientation,
+                   const Vector3BasePtr& extents);
+        BoxVariant(const semrel::Box& box);
+
+        Vector3BasePtr getPosition() const;
+        QuaternionBasePtr getOrientation() const;
+        Vector3BasePtr getExtents() const;
+
+        semrel::Box toBox() const;
+
+        virtual Ice::ObjectPtr ice_clone() const override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
+        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
+        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
+
+        // Serializable interface
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+
+    };
+
+    using BoxVariantPtr = IceInternal::Handle<BoxVariant>;
+
+
+    class CylinderVariant : virtual public CylinderBase, virtual public ShapeVariant
+    {
+        template <class BaseClass, class VariantClass> friend class GenericFactory;
+
+    public:
+
+        CylinderVariant();
+        CylinderVariant(long id,
+                        const Vector3BasePtr& position,
+                        const Vector3BasePtr& direction,
+                        float radius, float height);
+        CylinderVariant(const semrel::Cylinder& cyl);
+
+        Vector3BasePtr getPosition() const;
+        Vector3BasePtr getDirection() const;
+        float getRadius() const;
+        float getHeight() const;
+
+        semrel::Cylinder toCylinder() const;
+
+        virtual Ice::ObjectPtr ice_clone() const override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
+        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
+        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
+
+        // Serializable interface
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+
+    };
+
+    using CylinderVariantPtr = IceInternal::Handle<CylinderVariant>;
+
+
+    class SphereVariant : virtual public SphereBase, virtual public ShapeVariant
+    {
+        template <class BaseClass, class VariantClass> friend class GenericFactory;
+
+    public:
+
+        SphereVariant();
+        SphereVariant(long id, const Vector3BasePtr& position, float radius);
+        SphereVariant(const semrel::Sphere& sphere);
+
+        Vector3BasePtr getPosition() const;
+        float getRadius() const;
+
+        semrel::Sphere toSphere() const;
+
+        virtual Ice::ObjectPtr ice_clone() const override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
+        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
+        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
+
+        // Serializable interface
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+
+    };
+
+    using SphereVariantPtr = IceInternal::Handle<SphereVariant>;
+
+#include <RobotAPI/interface/visualization/DebugDrawerInterface.h>
+
+    class MeshShapeVariant : virtual public MeshShapeBase, virtual public ShapeVariant
+    {
+        template <class BaseClass, class VariantClass> friend class GenericFactory;
+
+    public:
+
+        MeshShapeVariant();
+        MeshShapeVariant(long id, const Vector3BasePtr& position, const QuaternionBasePtr& orientation,
+                         const DebugDrawerTriMesh& mesh);
+        MeshShapeVariant(const semrel::MeshShape& meshShape);
+
+        Vector3BasePtr getPosition() const;
+        QuaternionBasePtr getOrientation() const;
+        DebugDrawerTriMesh getMesh() const;
+
+        semrel::MeshShape toMeshShape() const;
+
+        virtual Ice::ObjectPtr ice_clone() const override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
+        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
+        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
+
+        // Serializable interface
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+
+    };
+
+    using SphereVariantPtr = IceInternal::Handle<SphereVariant>;
 
 }

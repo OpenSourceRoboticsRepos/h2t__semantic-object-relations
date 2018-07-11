@@ -25,21 +25,32 @@ if (Simox_FOUND)
     include_directories(${Simox_INCLUDE_DIRS})
 endif()
 
+find_package(SemanticObjectRelations)
+armarx_build_if(SemanticObjectRelations_FOUND "SemanticObjectRelations not available")
+if (SemanticObjectRelations_FOUND)
+    include_directories(${SemanticObjectRelations_INCLUDE_DIRS})
+endif()
+
+
 set(LIBS
 	ArmarXCoreInterfaces ArmarXCore
     RobotAPICore
     
     ${Simox_LIBRARIES}
+    ${SemanticObjectRelations_LIBRARIES}
     
     SemantiXInterfaces
 )
 
 set(LIB_FILES
     ShapeVariants.cpp
+    ShapeVariantsFactories.cpp
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.cpp
 )
 set(LIB_HEADERS
     ShapeVariants.h
+    ShapeVariantsFactories.h
+    VariantListSerialization.h
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.h
 )
 

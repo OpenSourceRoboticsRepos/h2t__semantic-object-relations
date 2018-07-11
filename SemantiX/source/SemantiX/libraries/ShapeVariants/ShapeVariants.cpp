@@ -22,7 +22,633 @@
 
 #include "ShapeVariants.h"
 
+#include <ArmarXCore/observers/AbstractObjectSerializer.h>
+#include <RobotAPI/libraries/core/Pose.h>
+
 
 using namespace armarx;
 
 
+std::string str(const Vector3BasePtr& v)
+{
+    std::stringstream ss;
+    ss << "(" << v->x << " " << v->y << " " << v->z << ")";
+    return ss.str();
+}
+std::string str(const QuaternionBasePtr& q)
+{
+    std::stringstream ss;
+    ss << q->qw << " | " << q->qx << " "  << q->qy << " " << q->qz << ")";
+    return ss.str();
+}
+
+Eigen::Vector3f toEigen(const Vector3BasePtr& v)
+{
+    return Eigen::Vector3f(v->x, v->y, v->z);
+}
+Eigen::Quaternionf toEigen(const QuaternionBasePtr& q)
+{
+    return Eigen::Quaternionf(q->qw, q->qx, q->qy, q->qz);
+}
+
+
+ShapeVariant::ShapeVariant() : ShapeVariant(0)
+{
+}
+
+ShapeVariant::ShapeVariant(long id) : ShapeBase(id)
+{
+}
+
+ShapeVariant::ShapeVariant(const semrel::Shape& shape) : ShapeBase(shape.getID())
+{
+}
+
+
+Ice::ObjectPtr ShapeVariant::ice_clone() const
+{
+    return this->clone();
+}
+
+armarx::VariantDataClassPtr ShapeVariant::clone(const Ice::Current&) const
+{
+    return new ShapeVariant(*this);
+}
+
+std::string ShapeVariant::output(const Ice::Current&) const
+{
+    std::stringstream ss;
+    ss << "id: " << id;
+    return ss.str();
+}
+
+Ice::Int ShapeVariant::getType(const Ice::Current&) const
+{
+    return armarx::VariantType::ShapeVariant;
+}
+
+bool ShapeVariant::validate(const Ice::Current&)
+{
+    return true;
+}
+
+void ShapeVariant::serialize(const armarx::ObjectSerializerBasePtr& serializer, const Ice::Current&) const
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+    obj->setInt("id", id);
+}
+
+void ShapeVariant::deserialize(const armarx::ObjectSerializerBasePtr& serializer, const Ice::Current&)
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+    id = obj->getInt("id");
+}
+
+void ShapeVariant::initShape(semrel::Shape& shape) const
+{
+    shape.setID(semrel::ShapeID(id));
+}
+
+
+
+BoxVariant::BoxVariant() : BoxVariant(0, new Vector3(), new Quaternion(), new Vector3())
+{
+}
+
+BoxVariant::BoxVariant(long id,
+                       const Vector3BasePtr& position,
+                       const QuaternionBasePtr& orientation,
+                       const Vector3BasePtr& dimensions) :
+    BoxBase(id, position, orientation, dimensions), ShapeVariant(id)
+{
+}
+
+BoxVariant::BoxVariant(const semrel::Box& box) :
+    BoxVariant(box.getID(),
+               new Vector3(box.getPosition()),
+               new Quaternion(box.getOrientation()),
+               new Vector3(box.getExtents()))
+{
+}
+
+Vector3BasePtr BoxVariant::getPosition() const
+{
+    return position;
+}
+
+QuaternionBasePtr BoxVariant::getOrientation() const
+{
+    return orientation;
+}
+
+Vector3BasePtr BoxVariant::getExtents() const
+{
+    return extents;
+}
+
+semrel::Box BoxVariant::toBox() const
+{
+    semrel::Box box(toEigen(position), toEigen(orientation), toEigen(extents));
+    initShape(box);
+    return box;
+}
+
+Ice::ObjectPtr BoxVariant::ice_clone() const
+{
+    return this->clone();
+}
+
+VariantDataClassPtr BoxVariant::clone(const Ice::Current&) const
+{
+    return new BoxVariant(*this);
+}
+
+std::string BoxVariant::output(const Ice::Current&) const
+{
+    std::stringstream ss;
+    ss << "Box [ "
+       << "pos: " << str(position) << ", "
+       << "ori: " << str(orientation) << ", "
+       << "exts: " << str(extents) << ", "
+       << ShapeVariant::output()
+       << " ]";
+    return ss.str();
+}
+
+Ice::Int BoxVariant::getType(const Ice::Current&) const
+{
+    return VariantType::BoxVariant;
+}
+
+void BoxVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c) const
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    ShapeVariant::serialize(serializer, c);
+
+    AbstractObjectSerializerPtr pos = obj->createElement();
+    position->serialize(pos, c);
+    obj->setElement("position", pos);
+
+    AbstractObjectSerializerPtr ori = obj->createElement();
+    orientation->serialize(ori, c);
+    obj->setElement("orientation", ori);
+
+    AbstractObjectSerializerPtr exts = obj->createElement();
+    extents->serialize(exts, c);
+    obj->setElement("extents", exts);
+}
+
+void BoxVariant::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c)
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    ShapeVariant::deserialize(serializer, c);
+
+    position = new Vector3();
+    orientation = new Quaternion();
+    extents = new Vector3();
+
+    position->deserialize(obj->getElement("position"));
+    orientation->deserialize(obj->getElement("orientation"));
+    extents->deserialize(obj->getElement("extents"));
+}
+
+CylinderVariant::CylinderVariant() : CylinderVariant(0, new Vector3(), new Vector3(), 0, 0)
+{
+}
+
+CylinderVariant::CylinderVariant(long id, const Vector3BasePtr& position,
+                                 const Vector3BasePtr& direction, float radius, float height) :
+    CylinderBase(id, position, direction, radius, height)
+{
+}
+
+CylinderVariant::CylinderVariant(const semrel::Cylinder& cyl) :
+    CylinderVariant(cyl.getID(),
+                    new Vector3(cyl.getPosition()),
+                    new Vector3(cyl.getAxisDirection()),
+                    cyl.getRadius(), cyl.getHeight())
+{
+}
+
+Vector3BasePtr CylinderVariant::getPosition() const
+{
+    return position;
+}
+
+Vector3BasePtr CylinderVariant::getDirection() const
+{
+    return direction;
+}
+
+float CylinderVariant::getRadius() const
+{
+    return radius;
+}
+
+float CylinderVariant::getHeight() const
+{
+    return height;
+}
+
+semrel::Cylinder CylinderVariant::toCylinder() const
+{
+    semrel::Cylinder cyl(toEigen(position), toEigen(direction), radius, height);
+    initShape(cyl);
+    return cyl;
+}
+
+Ice::ObjectPtr CylinderVariant::ice_clone() const
+{
+    return this->clone();
+}
+
+VariantDataClassPtr CylinderVariant::clone(const Ice::Current&) const
+{
+    return new CylinderVariant(*this);
+}
+
+std::string CylinderVariant::output(const Ice::Current&) const
+{
+    std::stringstream ss;
+    ss << "Cylinder [ "
+       << "pos: " << str(position) << ", "
+       << "dir: " << str(direction) << ", "
+       << "radius: " << radius << ", "
+       << "height: " << height << ", "
+       << ShapeVariant::output()
+       << " ]";
+    return ss.str();
+}
+
+Ice::Int CylinderVariant::getType(const Ice::Current&) const
+{
+    return VariantType::CylinderVariant;
+}
+
+void CylinderVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c) const
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    ShapeVariant::serialize(serializer, c);
+
+    AbstractObjectSerializerPtr pos = obj->createElement();
+    position->serialize(pos, c);
+    obj->setElement("position", pos);
+
+    AbstractObjectSerializerPtr dir = obj->createElement();
+    direction->serialize(dir, c);
+    obj->setElement("direction", dir);
+
+    obj->setFloat("radius", radius);
+    obj->setFloat("height", height);
+}
+
+void CylinderVariant::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c)
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    position = new Vector3();
+    direction = new Vector3();
+
+    ShapeVariant::deserialize(serializer, c);
+    position->deserialize(obj->getElement("position"));
+    direction->deserialize(obj->getElement("direction"));
+    radius = obj->getFloat("radius");
+    height = obj->getFloat("height");
+}
+
+SphereVariant::SphereVariant() : SphereVariant(0, new Vector3(), 0)
+{
+}
+
+SphereVariant::SphereVariant(long id, const Vector3BasePtr& position, float radius) :
+    SphereBase(id, position, radius), ShapeVariant(id)
+{
+}
+
+SphereVariant::SphereVariant(const semrel::Sphere& sphere) :
+    SphereVariant(sphere.getID(), new Vector3(sphere.getPosition()), sphere.getRadius())
+{
+}
+
+Vector3BasePtr SphereVariant::getPosition() const
+{
+    return position;
+}
+
+float SphereVariant::getRadius() const
+{
+    return radius;
+}
+
+semrel::Sphere SphereVariant::toSphere() const
+{
+    semrel::Sphere sph(toEigen(position), radius);
+    initShape(sph);
+    return sph;
+}
+
+Ice::ObjectPtr SphereVariant::ice_clone() const
+{
+    return this->clone();
+}
+
+VariantDataClassPtr SphereVariant::clone(const Ice::Current&) const
+{
+    return new SphereVariant(*this);
+}
+
+std::string SphereVariant::output(const Ice::Current&) const
+{
+    std::stringstream ss;
+    ss << "Sphere [ "
+       << "pos: " << str(position) << ", "
+       << "radius: " << radius << ", "
+       << ShapeVariant::output()
+       << " ]";
+    return ss.str();
+}
+
+Ice::Int SphereVariant::getType(const Ice::Current&) const
+{
+    return VariantType::SphereVariant;
+}
+
+void SphereVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c) const
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    ShapeVariant::serialize(serializer, c);
+
+    AbstractObjectSerializerPtr pos = obj->createElement();
+    position->serialize(pos, c);
+    obj->setElement("position", pos);
+    obj->setFloat("radius", radius);
+}
+
+void SphereVariant::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c)
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    ShapeVariant::deserialize(serializer, c);
+
+    position = new Vector3();
+
+    position->deserialize(obj->getElement("position"));
+    radius = obj->getFloat("radius");
+}
+
+
+MeshShapeVariant::MeshShapeVariant()
+{
+}
+
+MeshShapeVariant::MeshShapeVariant(
+    long id,
+    const Vector3BasePtr& position,
+    const QuaternionBasePtr& orientation,
+    const DebugDrawerTriMesh& mesh) :
+    MeshShapeBase(id, position, orientation, mesh)
+{
+}
+
+MeshShapeVariant::MeshShapeVariant(const semrel::MeshShape& meshShape) :
+    MeshShapeBase(meshShape.getID(),
+                  new Vector3(meshShape.getPosition()),
+                  new Quaternion(meshShape.getOrientation()),
+                  DebugDrawerTriMesh())
+{
+    // fill internal tri mesh
+
+    semrel::TriMesh triMesh = meshShape.getTriMeshLocal();
+
+    // add vertices
+    for (Eigen::Vector3f& v : triMesh.getVertices())
+    {
+        mesh.vertices.push_back(DebugDrawerVertex {v(0), v(1), v(2)});
+    }
+
+    // add normals
+    int normalIndexOffset = mesh.vertices.size();
+    for (Eigen::Vector3f& n : triMesh.getNormals())
+    {
+        mesh.vertices.push_back(DebugDrawerVertex {n(0), n(1), n(2)});
+    }
+
+    // add normals
+    for (auto tri : triMesh.getTriangles())
+    {
+        // debug drawer face allows only one normal per face, not per vertex
+        // => compute face normal
+
+        Eigen::Vector3f n = (triMesh.getNormal(tri.n0)
+                             + triMesh.getNormal(tri.n1)
+                             + triMesh.getNormal(tri.n2)).normalized();
+
+        mesh.faces.push_back(DebugDrawerFace
+        {
+            DebugDrawerVertexID { tri.v0, tri.n0 + normalIndexOffset, 0 },
+            DebugDrawerVertexID { tri.v1, tri.n1 + normalIndexOffset, 0 },
+            DebugDrawerVertexID { tri.v2, tri.n2 + normalIndexOffset, 0 },
+            DebugDrawerNormal { n(0), n(1), n(2) }
+        });
+    }
+
+    // add one generic color
+    mesh.colors.push_back(DrawColor { 0.5, 0.5, 0.5, 1.0 });
+}
+
+Vector3BasePtr MeshShapeVariant::getPosition() const
+{
+    return position;
+}
+
+QuaternionBasePtr MeshShapeVariant::getOrientation() const
+{
+    return orientation;
+}
+
+DebugDrawerTriMesh MeshShapeVariant::getMesh() const
+{
+    return mesh;
+}
+
+Eigen::Vector3f toEigen(DebugDrawerVertex v)
+{
+    return Eigen::Vector3f(v.x, v.y, v.z);
+}
+
+semrel::MeshShape MeshShapeVariant::toMeshShape() const
+{
+    // build TriMesh
+    semrel::TriMesh triMesh;
+
+    std::vector<Eigen::Vector3f>& vertices = triMesh.getVertices();
+    std::vector<Eigen::Vector3f>& normals = triMesh.getNormals();
+
+    auto insert = [this](std::vector<Eigen::Vector3f>& container, int vertexID)
+    {
+        if (vertexID >= 0 && container.size() <= std::size_t(vertexID))
+        {
+            container.resize(vertexID + 1);
+        }
+        container[vertexID] = toEigen(mesh.vertices.at(vertexID));
+        // vertices may be written more than once, but I guess it is still
+        // faster than tracking which vertices have been written so far
+    };
+
+    for (const DebugDrawerFace& face : mesh.faces)
+    {
+        insert(vertices, face.vertex1.vertexID);
+        insert(vertices, face.vertex2.vertexID);
+        insert(vertices, face.vertex3.vertexID);
+
+        insert(normals, face.vertex1.normalID);
+        insert(normals, face.vertex2.normalID);
+        insert(normals, face.vertex3.normalID);
+
+        triMesh.addTriangle(semrel::TriMesh::Triangle(
+                                face.vertex1.vertexID, face.vertex2.vertexID, face.vertex3.vertexID,
+                                face.vertex1.normalID, face.vertex2.normalID, face.vertex3.normalID));
+    }
+
+    semrel::MeshShape meshShape(toEigen(position), toEigen(orientation), triMesh);
+    initShape(meshShape);
+    return meshShape;
+}
+
+Ice::ObjectPtr MeshShapeVariant::ice_clone() const
+{
+    return this->clone();
+}
+
+VariantDataClassPtr MeshShapeVariant::clone(const Ice::Current&) const
+{
+    return new MeshShapeVariant(*this);
+}
+
+std::string MeshShapeVariant::output(const Ice::Current&) const
+{
+    return toMeshShape().str();
+}
+
+Ice::Int MeshShapeVariant::getType(const Ice::Current&) const
+{
+    return VariantType::MeshShapeVariant;
+}
+
+#include "VariantListSerialization.h"
+
+
+void MeshShapeVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c) const
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    ShapeVariant::serialize(serializer, c);
+
+    AbstractObjectSerializerPtr pos = obj->createElement();
+    position->serialize(pos, c);
+    obj->setElement("position", pos);
+
+    AbstractObjectSerializerPtr ori = obj->createElement();
+    orientation->serialize(ori, c);
+    obj->setElement("orientation", ori);
+
+
+    auto serializeDrawColor = [](AbstractObjectSerializerPtr obj, const DrawColor & col)
+    {
+        obj->setFloat("r", col.r);
+        obj->setFloat("g", col.g);
+        obj->setFloat("b", col.b);
+        obj->setFloat("a", col.a);
+    };
+
+    auto serializeVertex = [](AbstractObjectSerializerPtr obj, const DebugDrawerVertex & v)
+    {
+        obj->setFloat("x", v.x);
+        obj->setFloat("y", v.y);
+        obj->setFloat("z", v.z);
+    };
+
+    auto serializeFace = [](AbstractObjectSerializerPtr obj, const DebugDrawerFace & f)
+    {
+        obj->setInt("v1", f.vertex1.vertexID);
+        obj->setInt("v2", f.vertex2.vertexID);
+        obj->setInt("v3", f.vertex3.vertexID);
+
+        obj->setInt("n1", f.vertex1.normalID);
+        obj->setInt("n2", f.vertex2.normalID);
+        obj->setInt("n3", f.vertex3.normalID);
+
+        obj->setInt("c1", f.vertex1.colorID);
+        obj->setInt("c2", f.vertex2.colorID);
+        obj->setInt("c3", f.vertex3.colorID);
+
+        obj->setFloat("nx", f.normal.x);
+        obj->setFloat("ny", f.normal.y);
+        obj->setFloat("nz", f.normal.z);
+    };
+
+    serializeVariantList<DrawColor>(mesh.colors, "mesh.colors", obj, serializeDrawColor);
+    serializeVariantList<DebugDrawerVertex>(mesh.vertices, "mesh.vertices", obj, serializeVertex);
+    serializeVariantList<DebugDrawerFace>(mesh.faces, "mesh.faces", obj, serializeFace);
+}
+
+void MeshShapeVariant::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c)
+{
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    ShapeVariant::deserialize(serializer, c);
+
+    position = new Vector3();
+    orientation = new Quaternion();
+
+    position->deserialize(obj->getElement("position"));
+    orientation->deserialize(obj->getElement("orientation"));
+
+    auto deserializeDrawColor = [](AbstractObjectSerializerPtr obj)
+    {
+        DrawColor col;
+        col.r = obj->getFloat("r");
+        col.g = obj->getFloat("g");
+        col.b = obj->getFloat("b");
+        col.a = obj->getFloat("a");
+        return col;
+    };
+
+    auto deserializeVertex = [](AbstractObjectSerializerPtr obj)
+    {
+        DebugDrawerVertex v;
+        v.x = obj->getFloat("x");
+        v.y = obj->getFloat("y");
+        v.z = obj->getFloat("z");
+        return v;
+    };
+
+    auto deserializeFace = [](AbstractObjectSerializerPtr obj)
+    {
+        DebugDrawerFace f;
+        f.vertex1.vertexID = obj->getInt("v1");
+        f.vertex2.vertexID = obj->getInt("v2");
+        f.vertex3.vertexID = obj->getInt("v3");
+
+        f.vertex1.normalID = obj->getInt("n1");
+        f.vertex2.normalID = obj->getInt("n2");
+        f.vertex3.normalID = obj->getInt("n3");
+
+        f.vertex1.colorID = obj->getInt("c1");
+        f.vertex2.colorID = obj->getInt("c2");
+        f.vertex3.colorID = obj->getInt("c3");
+
+        f.normal.x = obj->getFloat("nx");
+        f.normal.y = obj->getFloat("ny");
+        f.normal.z = obj->getFloat("nz");
+        return f;
+    };
+
+    mesh.colors = deserializeVariantList<DrawColor>("mesh.colors", obj, deserializeDrawColor);
+    mesh.vertices = deserializeVariantList<DebugDrawerVertex>("mesh.vertices", obj, deserializeVertex);
+    mesh.faces = deserializeVariantList<DebugDrawerFace>("mesh.faces", obj, deserializeFace);
+}

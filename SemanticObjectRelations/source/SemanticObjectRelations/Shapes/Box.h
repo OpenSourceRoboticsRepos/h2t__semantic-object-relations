@@ -29,49 +29,54 @@ namespace semrel
 class Box : public Shape
 {
 public:
-
+    
     /// Initialize to zero with optional ID.
     explicit Box(ShapeID id = ShapeID(0));
-
+    
     /// Initialize with position, orientation and extents.
     Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
         const Eigen::Vector3f& extents);
-
+    
     /// Inizialize with position, orientation from box axes, and extents.
     Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes,
         const Eigen::Vector3f& extents);
-
+    
+    /// Initialize with ID, position, orientation and extents.
+    Box(ShapeID id, const Eigen::Vector3f& position,
+        const Eigen::Quaternionf& orientation, const Eigen::Vector3f& extents);
+    
+    
     // Shape interface
-
+    
     Eigen::Vector3f getPosition() const override;
     void setPosition(const Eigen::Vector3f& position) override;
-
+    
     Eigen::Quaternionf getOrientation() const override;
     void setOrientation(const Eigen::Quaternionf& orientation) override;
-
+    
     TriMesh getTriMeshLocal() const override;
-
-
+    
+    
     std::string name() const override;
-
+    
     std::string str() const override;
     
-    LineIntersectionResult intersectWithLine(const ParametrizedLine3f &line, bool asRay) const override;
+    LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;
     std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
-
+    
     // Box interface
-
+    
     /// Returns the local axes as column vectors in a 3x3 matrix (or rotation matrix).
     Eigen::Matrix3f getAxes() const;
     /// Sets the orientation according to the given axes (or rotation matrix).
     void setAxes(const Eigen::Matrix3f& axes);
-
+    
     /// Returns the extents.
     Eigen::Vector3f getExtents() const;
     /// Sets the extents.
     void setExtents(const Eigen::Vector3f& extents);
-
-
+    
+    
     /**
      * @brief Returns the six faces of the box.
      * Every face's normal points towards the outside of the box.
@@ -81,7 +86,7 @@ public:
      * positioned at positive (+) / negative (-) side of the box
      */
     std::vector<Hyperplane3f> getFaces() const;
-
+    
     /**
      * @brief Returns the eight corners of the box.
      * The order of the vectors is as follows (w.r.t. local axes):
@@ -114,10 +119,10 @@ private:
     
     /// The orientations.
     Eigen::Quaternionf orientation = Eigen::Quaternionf::Identity();
-
+    
     /// The box extents along the normals, aka width, height, depth.
     Eigen::Vector3f extents = Eigen::Vector3f::Zero();
-
+    
 };
 
 }

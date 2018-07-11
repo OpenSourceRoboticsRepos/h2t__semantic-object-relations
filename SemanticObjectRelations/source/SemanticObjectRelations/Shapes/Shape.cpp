@@ -1,7 +1,6 @@
 #include "Shape.h"
 
-namespace semrel
-{
+using namespace semrel;
 
 Shape::Shape(ShapeID id) : id(id)
 {
@@ -56,45 +55,44 @@ TriMesh Shape::getTriMesh() const
     return mesh;
 }
 
-std::ostream& operator <<(std::ostream& os, const ShapeID& id)
+bool ShapeList::containsShapeID(ShapeID id)
 {
-    os << long(id);
-    return os;
+    return findShapeByID(id) != nullptr;
 }
 
-std::ostream& operator <<(std::ostream& os, const Shape& s)
+const Shape* ShapeList::findShapeByID(ShapeID id)
 {
-    return os << s.str();
-}
-
-// ShapeList functions
-
-bool containsShapeID(const ShapeList& objects, ShapeID id)
-{
-    return findShapeByID(objects, id) != nullptr;
-}
-
-const Shape* findShapeByID(const ShapeList& objects, ShapeID id)
-{
-    for (auto&& object : objects)
+    for (auto && shape : *this)
     {
-        if (object->getID() == id)
+        if (shape->getID() == id)
         {
-            return object.get();
+            return shape.get();
         }
     }
     return nullptr;
 }
 
-std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList)
+namespace semrel
 {
-    os << "ShapeSet { ";
-    for (auto&& shape : shapeList)
+    std::ostream& operator <<(std::ostream& os, const ShapeID& id)
     {
-        os << shape->tag() << " ";
+        os << long(id);
+        return os;
     }
-    os << "}";
-    return os;
-}
 
+    std::ostream& operator <<(std::ostream& os, const Shape& s)
+    {
+        return os << s.str();
+    }
+
+    std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList)
+    {
+        os << "ShapeList [ ";
+        for (auto && shape : shapeList)
+        {
+            os << shape->tag() << " ";
+        }
+        os << "]";
+        return os;
+    }
 }

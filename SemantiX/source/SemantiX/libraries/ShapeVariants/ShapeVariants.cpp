@@ -25,6 +25,8 @@
 #include <ArmarXCore/observers/AbstractObjectSerializer.h>
 #include <RobotAPI/libraries/core/Pose.h>
 
+#include "VariantListSerialization.h"
+
 
 using namespace armarx;
 
@@ -56,7 +58,9 @@ ShapeVariant::ShapeVariant() : ShapeVariant(0)
 {
 }
 
-ShapeVariant::ShapeVariant(long id) : ShapeBase(id)
+ShapeVariant::ShapeVariant(long id) :
+    // v-this-v base constructor call is omitted due to virtual inheritance
+    ShapeBase(id)
 {
 }
 
@@ -106,20 +110,16 @@ void ShapeVariant::deserialize(const armarx::ObjectSerializerBasePtr& serializer
 
 void ShapeVariant::initShape(semrel::Shape& shape) const
 {
-    shape.setID(semrel::ShapeID(id));
+    shape.setID(semrel::ShapeID {id});
 }
-
-
 
 BoxVariant::BoxVariant() : BoxVariant(0, new Vector3(), new Quaternion(), new Vector3())
 {
 }
 
-BoxVariant::BoxVariant(long id,
-                       const Vector3BasePtr& position,
-                       const QuaternionBasePtr& orientation,
-                       const Vector3BasePtr& dimensions) :
-    BoxBase(id, position, orientation, dimensions), ShapeVariant(id)
+BoxVariant::BoxVariant(long id, const Vector3BasePtr& position,
+                       const QuaternionBasePtr& orientation, const Vector3BasePtr& extents) :
+    ShapeBase(id), BoxBase(id, position, orientation, extents), ShapeVariant(id)
 {
 }
 
@@ -165,14 +165,7 @@ VariantDataClassPtr BoxVariant::clone(const Ice::Current&) const
 
 std::string BoxVariant::output(const Ice::Current&) const
 {
-    std::stringstream ss;
-    ss << "Box [ "
-       << "pos: " << str(position) << ", "
-       << "ori: " << str(orientation) << ", "
-       << "exts: " << str(extents) << ", "
-       << ShapeVariant::output()
-       << " ]";
-    return ss.str();
+    return toBox().str();
 }
 
 Ice::Int BoxVariant::getType(const Ice::Current&) const
@@ -219,8 +212,9 @@ CylinderVariant::CylinderVariant() : CylinderVariant(0, new Vector3(), new Vecto
 }
 
 CylinderVariant::CylinderVariant(long id, const Vector3BasePtr& position,
-                                 const Vector3BasePtr& direction, float radius, float height) :
-    CylinderBase(id, position, direction, radius, height)
+                                 const Vector3BasePtr& direction,
+                                 float radius, float height) :
+    ShapeBase(id), CylinderBase(id, position, direction, radius, height), ShapeVariant(id)
 {
 }
 
@@ -271,15 +265,7 @@ VariantDataClassPtr CylinderVariant::clone(const Ice::Current&) const
 
 std::string CylinderVariant::output(const Ice::Current&) const
 {
-    std::stringstream ss;
-    ss << "Cylinder [ "
-       << "pos: " << str(position) << ", "
-       << "dir: " << str(direction) << ", "
-       << "radius: " << radius << ", "
-       << "height: " << height << ", "
-       << ShapeVariant::output()
-       << " ]";
-    return ss.str();
+    return toCylinder().str();
 }
 
 Ice::Int CylinderVariant::getType(const Ice::Current&) const
@@ -319,12 +305,13 @@ void CylinderVariant::deserialize(const ObjectSerializerBasePtr& serializer, con
     height = obj->getFloat("height");
 }
 
-SphereVariant::SphereVariant() : SphereVariant(0, new Vector3(), 0)
+SphereVariant::SphereVariant() :
+    SphereVariant(0, new Vector3(), 0)
 {
 }
 
 SphereVariant::SphereVariant(long id, const Vector3BasePtr& position, float radius) :
-    SphereBase(id, position, radius), ShapeVariant(id)
+    ShapeBase(id), SphereBase(id, position, radius), ShapeVariant(id)
 {
 }
 
@@ -362,13 +349,7 @@ VariantDataClassPtr SphereVariant::clone(const Ice::Current&) const
 
 std::string SphereVariant::output(const Ice::Current&) const
 {
-    std::stringstream ss;
-    ss << "Sphere [ "
-       << "pos: " << str(position) << ", "
-       << "radius: " << radius << ", "
-       << ShapeVariant::output()
-       << " ]";
-    return ss.str();
+    return toSphere().str();
 }
 
 Ice::Int SphereVariant::getType(const Ice::Current&) const
@@ -406,33 +387,31 @@ MeshShapeVariant::MeshShapeVariant()
 }
 
 MeshShapeVariant::MeshShapeVariant(
-    long id,
-    const Vector3BasePtr& position,
-    const QuaternionBasePtr& orientation,
-    const DebugDrawerTriMesh& mesh) :
-    MeshShapeBase(id, position, orientation, mesh)
+    long id, const Vector3BasePtr& position,
+    const QuaternionBasePtr& orientation, const DebugDrawerTriMesh& mesh) :
+    ShapeBase(id), MeshShapeBase(id, position, orientation, mesh), ShapeVariant(id)
 {
 }
 
 MeshShapeVariant::MeshShapeVariant(const semrel::MeshShape& meshShape) :
-    MeshShapeBase(meshShape.getID(),
-                  new Vector3(meshShape.getPosition()),
-                  new Quaternion(meshShape.getOrientation()),
-                  DebugDrawerTriMesh())
+    MeshShapeVariant(meshShape.getID(),
+                     new Vector3(meshShape.getPosition()),
+                     new Quaternion(meshShape.getOrientation()),
+                     DebugDrawerTriMesh())
 {
-    // fill internal tri mesh
+    // fill internal debug drawer tri mesh
 
-    semrel::TriMesh triMesh = meshShape.getTriMeshLocal();
+    const semrel::TriMesh& triMesh = meshShape.mesh();
 
     // add vertices
-    for (Eigen::Vector3f& v : triMesh.getVertices())
+    for (const Eigen::Vector3f& v : triMesh.getVertices())
     {
         mesh.vertices.push_back(DebugDrawerVertex {v(0), v(1), v(2)});
     }
 
     // add normals
     int normalIndexOffset = mesh.vertices.size();
-    for (Eigen::Vector3f& n : triMesh.getNormals())
+    for (const Eigen::Vector3f& n : triMesh.getNormals())
     {
         mesh.vertices.push_back(DebugDrawerVertex {n(0), n(1), n(2)});
     }
@@ -488,30 +467,53 @@ semrel::MeshShape MeshShapeVariant::toMeshShape() const
     std::vector<Eigen::Vector3f>& vertices = triMesh.getVertices();
     std::vector<Eigen::Vector3f>& normals = triMesh.getNormals();
 
-    auto insert = [this](std::vector<Eigen::Vector3f>& container, int vertexID)
+    // first, find highest vertex ID (normal indices must be offset)
+    int maxVertexID = 0;
+    for (const DebugDrawerFace& face : mesh.faces)
     {
-        if (vertexID >= 0 && container.size() <= std::size_t(vertexID))
+        maxVertexID = std::max(maxVertexID,
+                               std::max(face.vertex1.vertexID,
+                                        std::max(face.vertex2.vertexID, face.vertex3.vertexID)));
+    }
+
+    int normalOffset = maxVertexID + 1;
+
+    auto insert = [this](std::vector<Eigen::Vector3f>& container, int vertexID, int offset)
+    {
+        int newID = vertexID - offset;
+        if (newID < 0)
         {
-            container.resize(vertexID + 1);
+            std::stringstream ss;
+            ss << "normalID " << vertexID << " pointing to out of normal range (min normal index: " << offset << ")";
+            throw std::logic_error(ss.str());
         }
-        container[vertexID] = toEigen(mesh.vertices.at(vertexID));
+
+        if (newID >= 0 && container.size() <= std::size_t(newID))
+        {
+            container.resize(newID + 1);
+        }
+        container[newID] = toEigen(mesh.vertices.at(vertexID));
         // vertices may be written more than once, but I guess it is still
         // faster than tracking which vertices have been written so far
     };
 
     for (const DebugDrawerFace& face : mesh.faces)
     {
-        insert(vertices, face.vertex1.vertexID);
-        insert(vertices, face.vertex2.vertexID);
-        insert(vertices, face.vertex3.vertexID);
+        insert(vertices, face.vertex1.vertexID, 0);
+        insert(vertices, face.vertex2.vertexID, 0);
+        insert(vertices, face.vertex3.vertexID, 0);
 
-        insert(normals, face.vertex1.normalID);
-        insert(normals, face.vertex2.normalID);
-        insert(normals, face.vertex3.normalID);
+        insert(normals, face.vertex1.normalID, normalOffset);
+        insert(normals, face.vertex2.normalID, normalOffset);
+        insert(normals, face.vertex3.normalID, normalOffset);
 
         triMesh.addTriangle(semrel::TriMesh::Triangle(
-                                face.vertex1.vertexID, face.vertex2.vertexID, face.vertex3.vertexID,
-                                face.vertex1.normalID, face.vertex2.normalID, face.vertex3.normalID));
+                                face.vertex1.vertexID,
+                                face.vertex2.vertexID,
+                                face.vertex3.vertexID,
+                                face.vertex1.normalID - normalOffset,
+                                face.vertex2.normalID - normalOffset,
+                                face.vertex3.normalID - normalOffset));
     }
 
     semrel::MeshShape meshShape(toEigen(position), toEigen(orientation), triMesh);
@@ -538,8 +540,6 @@ Ice::Int MeshShapeVariant::getType(const Ice::Current&) const
 {
     return VariantType::MeshShapeVariant;
 }
-
-#include "VariantListSerialization.h"
 
 
 void MeshShapeVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c) const

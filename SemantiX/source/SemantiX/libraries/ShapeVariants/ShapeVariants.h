@@ -50,8 +50,8 @@ namespace armarx
     public:
 
         ShapeVariant();
-        ShapeVariant(long id);
-        ShapeVariant(const semrel::Shape& shape);
+        explicit ShapeVariant(long id);
+        explicit ShapeVariant(const semrel::Shape& shape);
 
         long getID() const;
 
@@ -87,7 +87,7 @@ namespace armarx
                    const Vector3BasePtr& position,
                    const QuaternionBasePtr& orientation,
                    const Vector3BasePtr& extents);
-        BoxVariant(const semrel::Box& box);
+        explicit BoxVariant(const semrel::Box& box);
 
         Vector3BasePtr getPosition() const;
         QuaternionBasePtr getOrientation() const;
@@ -120,7 +120,7 @@ namespace armarx
                         const Vector3BasePtr& position,
                         const Vector3BasePtr& direction,
                         float radius, float height);
-        CylinderVariant(const semrel::Cylinder& cyl);
+        explicit CylinderVariant(const semrel::Cylinder& cyl);
 
         Vector3BasePtr getPosition() const;
         Vector3BasePtr getDirection() const;
@@ -151,7 +151,7 @@ namespace armarx
 
         SphereVariant();
         SphereVariant(long id, const Vector3BasePtr& position, float radius);
-        SphereVariant(const semrel::Sphere& sphere);
+        explicit SphereVariant(const semrel::Sphere& sphere);
 
         Vector3BasePtr getPosition() const;
         float getRadius() const;
@@ -182,7 +182,7 @@ namespace armarx
         MeshShapeVariant();
         MeshShapeVariant(long id, const Vector3BasePtr& position, const QuaternionBasePtr& orientation,
                          const DebugDrawerTriMesh& mesh);
-        MeshShapeVariant(const semrel::MeshShape& meshShape);
+        explicit MeshShapeVariant(const semrel::MeshShape& meshShape);
 
         Vector3BasePtr getPosition() const;
         QuaternionBasePtr getOrientation() const;

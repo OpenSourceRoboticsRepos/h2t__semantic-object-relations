@@ -1,7 +1,6 @@
 #include "TriMesh.h"
 
-namespace semrel
-{
+using namespace semrel;
 
 TriMesh::TriMesh()
 {
@@ -14,7 +13,7 @@ void TriMesh::addVertex(const Eigen::Vector3f& vertex)
 
 void TriMesh::addNormal(const Eigen::Vector3f& normal)
 {
-    vertices.push_back(normal);
+    normals.push_back(normal);
 }
 
 void TriMesh::addTriangle(const TriMesh::Triangle& triangle)
@@ -24,22 +23,22 @@ void TriMesh::addTriangle(const TriMesh::Triangle& triangle)
 
 Eigen::Vector3f& TriMesh::getVertex(int index)
 {
-    return vertices[index];
+    return vertices.at(index);
 }
 
 const Eigen::Vector3f& TriMesh::getVertex(int index) const
 {
-    return vertices[index];
+    return vertices.at(index);
 }
 
 Eigen::Vector3f& TriMesh::getNormal(int index)
 {
-    return normals[index];
+    return normals.at(index);
 }
 
 const Eigen::Vector3f& TriMesh::getNormal(int index) const
 {
-    return normals[index];
+    return normals.at(index);
 }
 
 std::vector<Eigen::Vector3f>& TriMesh::getVertices()

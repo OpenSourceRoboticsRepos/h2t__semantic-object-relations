@@ -17,19 +17,19 @@ namespace semrel
 class TriMesh
 {
 public:
-
+    
     /// A single triangle with 3 vertex indices and 3 normal indices.
     class Triangle
     {
     public:
         /// Constructor.
         explicit Triangle(int v0 = 0, int v1 = 0, int v2 = 0, int n0 = 0, int n1 = 0, int n2 = 0);
-
+        
         static Triangle singleNormal(int v0, int v1, int v2, int n)
         {
             return Triangle(v0, v1, v2, n, n, n);
         }
-
+        
         /// Vertex indices (indices into the vertex container)
         int v0, v1, v2;
         /// Normal indices (indices into the normal container)
@@ -40,8 +40,8 @@ public:
         bool operator!=(const Triangle& rhs);
         friend std::ostream& operator<<(std::ostream& os, const Triangle& t);
     };
-
-
+    
+    
 public:
     
     /// Constructor.
@@ -54,32 +54,32 @@ public:
     void addNormal(const Eigen::Vector3f& normal);
     /// Add a triangle.
     void addTriangle(const Triangle& triangle);
-
+    
     /// Returns a reference to the vertex at given index.
     Eigen::Vector3f& getVertex(int index);
     /// Returns a the vertex at given index.
     const Eigen::Vector3f& getVertex(int index) const;
-
+    
     /// Returns a reference to the normal at given index.
     Eigen::Vector3f& getNormal(int index);
     /// Returns a the normal at given index.
     const Eigen::Vector3f& getNormal(int index) const;
-
+    
     /// Returns the vertex vector.
     std::vector<Eigen::Vector3f>& getVertices();
     /// Returns the vertex vector (const).
     const std::vector<Eigen::Vector3f>& getVertices() const;
-
+    
     /// Returns the normal vector.
     std::vector<Eigen::Vector3f>& getNormals();
     /// Returns the normal vector (const).
     const std::vector<Eigen::Vector3f>& getNormals() const;
-
+    
     /// Returns the triangles.
     std::vector<Triangle>& getTriangles();
     /// Returns the triangles (const).
     const std::vector<Triangle>& getTriangles() const;
-
+    
     /// Returns a human readable string representation of this TriMesh.
     std::string str() const;
     
@@ -92,14 +92,14 @@ public:
     
     
 private:
-
+    
     /// The vertex container.
     std::vector<Eigen::Vector3f> vertices;
     /// The normal container.
     std::vector<Eigen::Vector3f> normals;
     /// The triangles.
     std::vector<Triangle> triangles;
-
+    
 };
 
 /// Writes a human readable summary of this TriMesh to os.

@@ -15,7 +15,6 @@ namespace armarx
             ObjectFactoryMap getFactories()
             {
                 ObjectFactoryMap map;
-                add<armarx::ShapeBase, ShapeVariant>(map);
                 add<armarx::BoxBase, BoxVariant>(map);
                 add<armarx::CylinderBase, CylinderVariant>(map);
                 add<armarx::SphereBase, SphereVariant>(map);

@@ -46,6 +46,11 @@ module armarx
         DebugDrawerTriMesh mesh;
     };
     
-    sequence<ShapeBase> ShapeBaseList;
+    sequence<ShapeBase> ShapeSequence;
+    
+    class ShapeBaseList extends VariantDataClass
+    {
+        ShapeSequence list;
+    };
     
 };

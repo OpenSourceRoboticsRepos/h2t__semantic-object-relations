@@ -212,19 +212,32 @@ namespace armarx
     using MeshShapeVariantPtr = IceInternal::Handle<MeshShapeVariant>;
 
 
-    class ShapeVariantList :
-        public ShapeBaseList, // aka std::vector<ShapeBasePtr>
-        public VariantDataClass
-
+    class ShapeVariantList : public ShapeBaseList
     {
 
     public:
 
         ShapeVariantList();
 
-        ShapeVariantList(const semrel::ShapeList& shapeList);
+        explicit ShapeVariantList(const ShapeSequence& list);
+        explicit ShapeVariantList(const semrel::ShapeList& shapeList);
 
         semrel::ShapeList toShapeList() const;
+
+        ShapeSequence& getList();
+        const ShapeSequence& getList() const;
+
+        // forward some operations on internal list
+        std::size_t size() const;
+
+        ShapeBasePtr& at(std::size_t i);
+        const ShapeBasePtr& at(std::size_t i) const;
+
+        ShapeBasePtr& operator[](std::size_t i);
+        const ShapeBasePtr& operator[](std::size_t i) const;
+
+        void clear();
+        void push_back(const ShapeBasePtr& item);
 
 
         // VariantDataClass interface

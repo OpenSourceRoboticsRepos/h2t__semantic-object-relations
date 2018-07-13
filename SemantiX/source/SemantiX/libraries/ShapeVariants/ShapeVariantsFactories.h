@@ -19,6 +19,7 @@ namespace armarx
                 add<armarx::CylinderBase, CylinderVariant>(map);
                 add<armarx::SphereBase, SphereVariant>(map);
                 add<armarx::MeshShapeBase, MeshShapeVariant>(map);
+                add<armarx::ShapeBaseList, ShapeVariantList>(map);
                 return map;
             }
             static const FactoryCollectionBaseCleanUp ShapePrimitivesFactoriesVar;

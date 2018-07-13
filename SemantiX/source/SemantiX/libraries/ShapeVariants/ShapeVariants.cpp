@@ -678,9 +678,14 @@ ShapeVariantList::ShapeVariantList()
 
 }
 
+ShapeVariantList::ShapeVariantList(const ShapeSequence& list) :
+    ShapeBaseList(list)
+{
+}
+
 ShapeVariantList::ShapeVariantList(const semrel::ShapeList& shapeList)
 {
-    this->reserve(shapeList.size());
+    list.reserve(shapeList.size());
     for (auto && shape : shapeList)
     {
         ShapeBasePtr shapeBase;
@@ -708,7 +713,7 @@ ShapeVariantList::ShapeVariantList(const semrel::ShapeList& shapeList)
         {
             throw std::logic_error("Unknown/unsupported shape type (all attempted casts failed).");
         }
-        this->push_back(shapeBase);
+        list.push_back(shapeBase);
     }
 }
 
@@ -716,13 +721,58 @@ semrel::ShapeList ShapeVariantList::toShapeList() const
 {
     semrel::ShapeList shapeList;
 
-    for (ShapeBasePtr shapeBase : (*this))
+    for (ShapeBasePtr shapeBase : list)
     {
         ShapeVariantPtr shapeVariant = dyncast(shapeBase);
         shapeList.push_back(shapeVariant->toShapePtr());
     }
 
     return shapeList;
+}
+
+ShapeSequence& ShapeVariantList::getList()
+{
+    return list;
+}
+
+const ShapeSequence& ShapeVariantList::getList() const
+{
+    return list;
+}
+
+std::size_t ShapeVariantList::size() const
+{
+    return list.size();
+}
+
+void ShapeVariantList::push_back(const ShapeBasePtr& item)
+{
+    list.push_back(item);
+}
+
+ShapeBasePtr& ShapeVariantList::at(std::size_t i)
+{
+    return list.at(i);
+}
+
+const ShapeBasePtr& ShapeVariantList::at(std::size_t i) const
+{
+    return list.at(i);
+}
+
+ShapeBasePtr& ShapeVariantList::operator[](std::size_t i)
+{
+    return list[i];
+}
+
+const ShapeBasePtr& ShapeVariantList::operator[](std::size_t i) const
+{
+    return list[i];
+}
+
+void ShapeVariantList::clear()
+{
+    list.clear();
 }
 
 VariantDataClassPtr ShapeVariantList::clone(const Ice::Current&) const
@@ -734,7 +784,7 @@ std::string ShapeVariantList::output(const Ice::Current&) const
 {
     std::stringstream ss;
     ss << "+-- ShapeVariantList --\n";
-    for (const ShapeBasePtr& shape : *this)
+    for (const ShapeBasePtr& shape : list)
     {
         ShapeVariantPtr variant = dyncast(shape);
         ss << "| " << variant->toShapePtr()->str() << "\n";
@@ -754,7 +804,7 @@ bool ShapeVariantList::validate(const Ice::Current&)
 
 void ShapeVariantList::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&) const
 {
-    serializeVariantList<ShapeBasePtr>(*this, "list", serializer, VariantPtrSerializer<ShapeBasePtr>);
+    serializeVariantList<ShapeBasePtr>(list, "list", serializer, VariantPtrSerializer<ShapeBasePtr>);
 }
 
 void ShapeVariantList::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&)
@@ -804,7 +854,7 @@ void ShapeVariantList::deserialize(const ObjectSerializerBasePtr& serializer, co
         return shapeVar;
     };
 
-    deserializeVariantList<ShapeBasePtr>(*this, "list", serializer, deserialize);
+    deserializeVariantList<ShapeBasePtr>(list, "list", serializer, deserialize);
 }
 
 ShapeVariantPtr ShapeVariantList::dyncast(const ShapeBasePtr& shapeBasePtr)

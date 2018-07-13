@@ -118,12 +118,23 @@ private:
 };
 
 
-using ShapeList = std::vector<std::unique_ptr<Shape>>;
+class ShapeList : public std::vector<std::unique_ptr<Shape>>
+{
+public:
+    
+    using std::vector<std::unique_ptr<Shape>>::vector;
+    
+    /// Indicates whether the shape list containts a shape with the fiven ID.
+    bool containsShapeID(ShapeID id);
+    /// Searches the list for a shape with the givden ID and returns a pointer to it.
+    /// Returns nullptr if there is no shape with the given ID.
+    const Shape* findShapeByID(ShapeID id);
+    
+    /// Writes a human readable string representation of this Shape to os.
+    friend std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList);
+};
 
-bool containsShapeID(const ShapeList& objects, ShapeID id);
-const Shape* findShapeByID(const ShapeList& objects, ShapeID id);
 
-/// Writes a human readable string representation of this Shape to os.
-std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList);
+
 
 }

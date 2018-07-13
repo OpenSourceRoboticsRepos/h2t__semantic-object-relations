@@ -6,21 +6,25 @@
 namespace semrel
 {
 
-MeshShape::MeshShape(ShapeID id) : Shape(id)
+MeshShape::MeshShape(ShapeID id) : 
+    Shape(id)
 {
 }
 
-MeshShape::MeshShape(const Eigen::Vector3f& position, Eigen::Quaternionf& orientation) :
-    position(position), orientation(orientation)
+MeshShape::MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
+                     ShapeID id) :
+    Shape(id), position(position), orientation(orientation)
 {
 }
 
-MeshShape::MeshShape(const TriMesh& mesh) : mesh_(mesh)
+MeshShape::MeshShape(const TriMesh& mesh, ShapeID id) : 
+    Shape(id), mesh_(mesh)
 {
 }
 
-MeshShape::MeshShape(const Eigen::Vector3f& position, Eigen::Quaternionf& orientation, const TriMesh& mesh) :
-    position(position), orientation(orientation), mesh_(mesh)
+MeshShape::MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
+                     const TriMesh& mesh, ShapeID id) : 
+    Shape(id), position(position), orientation(orientation), mesh_(mesh)
 {
 }
 
@@ -77,75 +81,75 @@ std::string MeshShape::str() const
     return ss.str();
 }
 
-LineIntersectionResult MeshShape::intersectWithLine(const ParametrizedLine3f &line, bool asRay) const
+LineIntersectionResult MeshShape::intersectWithLine(const ParametrizedLine3f& line, bool asRay) const
 {
     TriMesh const& mesh = this->mesh();
-
+    
     const Eigen::Vector3f& origin = line.origin();
     const Eigen::Vector3f& dir = line.direction();
-
+    
     bool hit = false;
-
+    
     float tMin = std::numeric_limits<float>::max();
-
+    
     for (const TriMesh::Triangle& triangle : mesh.getTriangles())
     {
         // from: http://fileadmin.cs.lth.se/cs/Personal/Tomas_Akenine-Moller/raytri/
-
+        
         const Eigen::Vector3f& v0 = mesh.getVertex(triangle.v0);
         const Eigen::Vector3f& v1 = mesh.getVertex(triangle.v1);
         const Eigen::Vector3f& v2 = mesh.getVertex(triangle.v2);
-
+        
         Eigen::Vector3f edge2 = v2 - v0;
         Eigen::Vector3f edge1 = v1 - v0;
-
+        
         Eigen::Vector3f pvec = dir.cross(edge2);
-
+        
         float det = edge1.dot(pvec);
-
+        
         // if determinant is near zero, the ray lies in plane of triangle
         if (std::abs(det) < 1e-6)
         {
             continue;
         }
-
+        
         float detInv = 1.0 / det;
-
+        
         // calculate distance from v0 to origin
         Eigen::Vector3f tvec = origin - v0;
-
+        
         // calculate U parameter and test bounds
         float u = tvec.dot(pvec) * detInv;
         if (u < 0.0 || u > 1.0)
         {
             continue;
         }
-
+        
         // prepare to test V parameter
         Eigen::Vector3f qvec = tvec.cross(edge1);
-
+        
         // calculate V parameter and test bounds
         float v = dir.dot(qvec) * detInv;
         if (v < 0.0 || u + v > 1.0)
         {
             continue;
         }
-
+        
         // calculate t, ray intersects triangle
         float t = edge2.dot(qvec) * detInv;
-
+        
         if (t < 0 && asRay)
         {
             continue;
         }
-
+        
         hit = true;
         if (std::abs(t) < std::abs(tMin))
         {
             tMin = t;
         }
     }
-
+    
     LineIntersectionResult result;
     result.found = hit;
     if (result.found)

@@ -8,12 +8,12 @@
 namespace semrel
 {
 
-Sphere::Sphere(ShapeID id) : 
+Sphere::Sphere(ShapeID id) :
     Shape(id), position(Eigen::Vector3f::Zero()), radius(0)
 {
 }
 
-Sphere::Sphere(Eigen::Vector3f position, float radius, ShapeID id) :
+Sphere::Sphere(const Eigen::Vector3f& position, float radius, ShapeID id) :
     Shape(id), position(position), radius(radius)
 {
 }
@@ -181,7 +181,7 @@ std::string Sphere::str() const
     return ss.str();
 }
 
-LineIntersectionResult semrel::Sphere::intersectWithLine(const ParametrizedLine3f &line, bool asRay) const
+LineIntersectionResult semrel::Sphere::intersectWithLine(const ParametrizedLine3f& line, bool asRay) const
 {
     Eigen::Vector3f originRel = line.origin() - getPosition();
     Eigen::Vector3f dir = line.direction();

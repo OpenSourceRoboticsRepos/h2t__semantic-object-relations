@@ -1,9 +1,11 @@
 #include "Box.h"
 
+#include <set>
+
 #include <btBulletCollisionCommon.h>
 
 #include <SemanticObjectRelations/Shapes/utils/LineIntersection.h>
-#include <set>
+
 
 namespace semrel
 {
@@ -12,13 +14,15 @@ Box::Box(ShapeID id) : Shape(id)
 {
 }
 
-Box::Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, const Eigen::Vector3f& extents) :
-    position(position), orientation(orientation), extents(extents)
+Box::Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
+         const Eigen::Vector3f& extents, ShapeID id) :
+    Shape(id), position(position), orientation(orientation), extents(extents)
 {
 }
 
-Box::Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes, const Eigen::Vector3f& dimensions) :
-    position(position), orientation(axes), extents(dimensions)
+Box::Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes, 
+         const Eigen::Vector3f& extents, ShapeID id) :
+    Shape(id), position(position), orientation(axes), extents(extents)
 {
 }
 
@@ -102,12 +106,12 @@ std::vector<Eigen::Vector3f> Box::getCorners() const
 TriMesh Box::getTriMeshLocal() const
 {
     TriMesh mesh;
-
+    
     Eigen::Matrix3f axes = getAxes();
     const Eigen::Vector3f& nx = axes.col(0);
     const Eigen::Vector3f& ny = axes.col(1);
     const Eigen::Vector3f& nz = axes.col(2);
-
+    
     auto addFaceVertices = [&](Eigen::Vector3f base)
     {
         mesh.addVertex(base + extents[1] / 2 * ny + extents[2] / 2 * nz);
@@ -115,10 +119,10 @@ TriMesh Box::getTriMeshLocal() const
         mesh.addVertex(base - extents[1] / 2 * ny - extents[2] / 2 * nz);
         mesh.addVertex(base + extents[1] / 2 * ny - extents[2] / 2 * nz);
     };
-
+    
     addFaceVertices(extents[0] / 2 * nx); // first face: along +n1
     addFaceVertices(- extents[0] / 2 * nx); // second face along -n1
-
+    
     // normals
     mesh.addNormal(nx);
     mesh.addNormal(-nx);
@@ -126,27 +130,27 @@ TriMesh Box::getTriMeshLocal() const
     mesh.addNormal(-ny);
     mesh.addNormal(nz);
     mesh.addNormal(-nz);
-
+    
     int n1Pos = 0, n1Neg = 1, n2Pos = 2, n2Neg = 3, n3Pos = 4, n3Neg = 5;
-
+    
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 1, 5, n3Pos));   // 0 4
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 5, 4, n3Pos));   // 1 5
-
+    
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 3, 2, n1Pos));   // 3 0
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 2, 1, n1Pos));   // 2 1
-
+    
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 7, 3, n2Pos));   // 7 4
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 4, 7, n2Pos));   // 3 0
-
+    
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 1, 2, n2Neg));   // 2 1
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 5, 1, n2Neg));   // 6 5
-
+    
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 3, 7, n3Neg));   // 7 3
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 2, 3, n3Neg));   // 6 2
-
+    
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 7, 4, n1Neg));   // 4 7
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 4, 5, n1Neg));   // 5 6
-
+    
     return mesh;
 }
 
@@ -174,35 +178,35 @@ std::string Box::str() const
     return ss.str();
 }
 
-LineIntersectionResult Box::intersectWithLine(const ParametrizedLine3f &line, bool asRay) const
+LineIntersectionResult Box::intersectWithLine(const ParametrizedLine3f& line, bool asRay) const
 {
     // intersect with the six planes
     std::vector<float> intersections;
     intersections.reserve(6);
-
+    
     std::vector<Hyperplane3f> faces = getFaces();
     Eigen::Vector3f dimensions = getExtents();
     Eigen::Matrix3f axes = getAxes();
-
+    
     for (std::size_t i = 0; i < faces.size(); ++i)
     {
         Hyperplane3f const& face = faces[i];
-
+        
         int axisNum = i / 2; // 0,1 -> 0 | 2,3 -> 2 | 4,5 -> 3
         std::set<int> otherAxes = {0, 1, 2};
         otherAxes.erase(axisNum);
-
+        
         // intersect
         float t = line.intersectionParameter(face);
         if (asRay && t < 0)
         {
             continue; // ingore negative values
         }
-
+        
         // check whether the intersection is inside the face
         Eigen::Vector3f point = line.pointAt(t);
         Eigen::Vector3f pointRel = point - getPosition();
-
+        
         // project point onto other axes and check for boundaries
         bool inside = true;
         for (int axisIndex : otherAxes)
@@ -215,13 +219,13 @@ LineIntersectionResult Box::intersectWithLine(const ParametrizedLine3f &line, bo
                 break;
             }
         }
-
+        
         if (inside)
         {
             intersections.push_back(t);
         }
     }
-
+    
     LineIntersectionResult result;
     result.found = (intersections.size() > 0);
     if (result.found)

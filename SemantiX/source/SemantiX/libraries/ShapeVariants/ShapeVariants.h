@@ -217,6 +217,9 @@ namespace armarx
         public VariantDataClass
 
     {
+
+    public:
+
         ShapeVariantList();
 
         ShapeVariantList(const semrel::ShapeList& shapeList);

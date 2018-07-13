@@ -49,6 +49,16 @@ namespace Eigen
     {
         return lhs.isApprox(rhs);
     }
+    bool operator==(const Vector3f& lhs, const Vector3BasePtr& rhs)
+    {
+        return lhs(0) == rhs->x && lhs(1) == rhs->y && lhs(2) == rhs->z;
+    }
+    bool operator==(const Quaternionf& lhs, const QuaternionBasePtr& rhs)
+    {
+        return lhs.x() == rhs->qx && lhs.y() == rhs->qy && lhs.z() == rhs->qz
+               && lhs.w() == rhs->qw;
+    }
+
     std::ostream& operator<<(std::ostream& os, const Vector3f& v)
     {
         IOFormat iof(7, 0, " ", "", "", "", "[ ", " ]");
@@ -59,20 +69,6 @@ namespace Eigen
         return os << "[ " << q.w() << " | " << q.x() << " " << q.y() << " " << q.z() << " ]";
     }
 }
-
-
-#define CHECK_EQUAL_VECTOR(eigenVector, armarxVectorPtr) do { \
-        BOOST_CHECK_EQUAL(eigenVector(0), armarxVectorPtr->x); \
-        BOOST_CHECK_EQUAL(eigenVector(1), armarxVectorPtr->y); \
-        BOOST_CHECK_EQUAL(eigenVector(2), armarxVectorPtr->z); \
-    } while(false)
-
-#define CHECK_EQUAL_QUATERNION(eigenQuaternion, armarxQuaternionPtr) do { \
-        BOOST_CHECK_EQUAL(eigenQuaternion.x(), armarxQuaternionPtr->qx); \
-        BOOST_CHECK_EQUAL(eigenQuaternion.y(), armarxQuaternionPtr->qy); \
-        BOOST_CHECK_EQUAL(eigenQuaternion.z(), armarxQuaternionPtr->qz); \
-        BOOST_CHECK_EQUAL(eigenQuaternion.w(), armarxQuaternionPtr->qw); \
-    } while(false)
 
 
 struct BoxFixture
@@ -133,9 +129,9 @@ struct MeshShapeFixture
 
 #define CHECK_EQUAL_BOXVARIANT(b, bv) do { \
         BOOST_CHECK_EQUAL(b.getID(), bv.id); \
-        CHECK_EQUAL_VECTOR(b.getPosition(), bv.position); \
-        CHECK_EQUAL_QUATERNION(b.getOrientation(), bv.orientation); \
-        CHECK_EQUAL_VECTOR(b.getExtents(), bv.extents); \
+        BOOST_CHECK_EQUAL(b.getPosition(), bv.position); \
+        BOOST_CHECK_EQUAL(b.getOrientation(), bv.orientation); \
+        BOOST_CHECK_EQUAL(b.getExtents(), bv.extents); \
     } while (false)
 
 
@@ -172,8 +168,8 @@ BOOST_FIXTURE_TEST_CASE(testBoxVariantSerialization, BoxFixture)
 
 #define CHECK_EQUAL_CYLINDERVARIANT(c, cv) do { \
         BOOST_CHECK_EQUAL(c.getID(), cv.id); \
-        CHECK_EQUAL_VECTOR(c.getPosition(), cv.position); \
-        CHECK_EQUAL_VECTOR(c.getAxisDirection(), cv.direction); \
+        BOOST_CHECK_EQUAL(c.getPosition(), cv.position); \
+        BOOST_CHECK_EQUAL(c.getAxisDirection(), cv.direction); \
         BOOST_CHECK_EQUAL(c.getRadius(), cv.radius); \
         BOOST_CHECK_EQUAL(c.getHeight(), cv.height); \
     } while (false)
@@ -209,7 +205,7 @@ BOOST_FIXTURE_TEST_CASE(testCylinderVariantSerialization, CylinderFixture)
 
 #define CHECK_EQUAL_SPHEREVARIANT(s, sv) do { \
         BOOST_CHECK_EQUAL(s.getID(), sv.id); \
-        CHECK_EQUAL_VECTOR(s.getPosition(), sv.position); \
+        BOOST_CHECK_EQUAL(s.getPosition(), sv.position); \
         BOOST_CHECK_EQUAL(s.getRadius(), sv.radius); \
     } while (false)
 
@@ -257,8 +253,8 @@ BOOST_FIXTURE_TEST_CASE(testSphereVariantSerialization, SphereFixture)
 BOOST_FIXTURE_TEST_CASE(testMeshShapeVariantConversion, MeshShapeFixture)
 {
     BOOST_CHECK_EQUAL(msh.getID(), mv.id);
-    CHECK_EQUAL_VECTOR(msh.getPosition(), mv.position);
-    CHECK_EQUAL_QUATERNION(msh.getOrientation(), mv.orientation);
+    BOOST_CHECK_EQUAL(msh.getPosition(), mv.position);
+    BOOST_CHECK_EQUAL(msh.getOrientation(), mv.orientation);
 
     // rough checking against internal mesh structure in MeshShapeVariant
     CHECK_EQUAL_MESHSHAPEVARIANT(msh, mv);
@@ -280,5 +276,103 @@ BOOST_FIXTURE_TEST_CASE(testMeshShapeVariantSerialization, MeshShapeFixture)
     MeshShape msh2 = mv2.toMeshShape();
     CHECK_EQUAL_MESHSHAPE(msh, msh2);
 }
+
+
+struct ShapeVariantListFixture :
+        public BoxFixture, public CylinderFixture,
+        public SphereFixture, public MeshShapeFixture
+{
+    ShapeVariantListFixture() :
+        list(), varList()
+    {
+        list.push_back(std::unique_ptr<Box>(new Box(box)));
+        list.push_back(std::unique_ptr<Cylinder>(new Cylinder(cyl)));
+        list.push_back(std::unique_ptr<Sphere>(new Sphere(sph)));
+        list.push_back(std::unique_ptr<MeshShape>(new MeshShape(msh)));
+
+        varList = ShapeVariantList(list);
+    }
+
+    ShapeList list;
+    ShapeVariantList varList;
+
+    static Box& getBox(ShapeList& list)
+    {
+        return *dynamic_cast<Box*>(list[0].get());
+    }
+    static Cylinder& getCyl(ShapeList& list)
+    {
+        return *dynamic_cast<Cylinder*>(list[1].get());
+    }
+    static Sphere& getSph(ShapeList& list)
+    {
+        return *dynamic_cast<Sphere*>(list[2].get());
+    }
+    static MeshShape& getMsh(ShapeList& list)
+    {
+        return *dynamic_cast<MeshShape*>(list[3].get());
+    }
+
+    static BoxVariant& getBoxVar(ShapeVariantList& varList)
+    {
+        return *BoxVariantPtr::dynamicCast(varList[0]);
+    }
+    static CylinderVariant& getCylVar(ShapeVariantList& varList)
+    {
+        return *CylinderVariantPtr::dynamicCast(varList[1]);
+    }
+    static SphereVariant& getSphVar(ShapeVariantList& varList)
+    {
+        return *SphereVariantPtr::dynamicCast(varList[2]);
+    }
+    static MeshShapeVariant& getMshVar(ShapeVariantList& varList)
+    {
+        return *MeshShapeVariantPtr::dynamicCast(varList[3]);
+    }
+
+};
+
+
+#define CHECK_EQUAL_SHAPELIST(list1, list2) do { \
+        BOOST_CHECK_EQUAL(list1.size(), list2.size()); \
+        CHECK_EQUAL_BOX(getBox(list1), getBox(list2)); \
+        CHECK_EQUAL_CYLINDER(getCyl(list1), getCyl(list2)); \
+        CHECK_EQUAL_SPHERE(getSph(list1), getSph(list2)); \
+        CHECK_EQUAL_MESHSHAPE(getMsh(list1), getMsh(list2)); \
+    } while (false);
+
+#define CHECK_EQUAL_SHAPELISTVARIANT(list, varList) do { \
+        BOOST_CHECK_EQUAL(list.size(), varList.size()); \
+        CHECK_EQUAL_BOXVARIANT(getBox(list), getBoxVar(varList)); \
+        CHECK_EQUAL_CYLINDERVARIANT(getCyl(list), getCylVar(varList)); \
+        CHECK_EQUAL_SPHEREVARIANT(getSph(list), getSphVar(varList)); \
+        CHECK_EQUAL_MESHSHAPEVARIANT(getMsh(list), getMshVar(varList)); \
+    } while (false);
+
+
+BOOST_FIXTURE_TEST_CASE(testShapeVariantListConversion, ShapeVariantListFixture)
+{
+    CHECK_EQUAL_SHAPELISTVARIANT(list, varList);
+
+    ShapeList list2 = varList.toShapeList();
+    CHECK_EQUAL_SHAPELIST(list, list2);
+}
+
+
+BOOST_FIXTURE_TEST_CASE(testShapeVariantListSerialization, ShapeVariantListFixture)
+{
+    AbstractObjectSerializerPtr serializer = new JSONObject();
+    varList.serialize(serializer);
+
+    ShapeVariantList varList2;
+    varList2.deserialize(serializer);
+    CHECK_EQUAL_SHAPELISTVARIANT(list, varList2);
+
+    ShapeList list2 = varList2.toShapeList();
+    CHECK_EQUAL_SHAPELIST(list, list2);
+}
+
+
+
 
 

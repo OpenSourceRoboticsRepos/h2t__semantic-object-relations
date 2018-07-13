@@ -733,7 +733,7 @@ VariantDataClassPtr ShapeVariantList::clone(const Ice::Current&) const
 std::string ShapeVariantList::output(const Ice::Current&) const
 {
     std::stringstream ss;
-    ss << "+-- ShapeVariantList --";
+    ss << "+-- ShapeVariantList --\n";
     for (const ShapeBasePtr& shape : *this)
     {
         ShapeVariantPtr variant = dyncast(shape);
@@ -796,7 +796,7 @@ void ShapeVariantList::deserialize(const ObjectSerializerBasePtr& serializer, co
                 msh->deserialize(obj);
                 shapeVar = msh;
                 break;
-                
+
             default:
                 throw std::logic_error("Unknown/unsupported shape type in deserialization");
                 break;

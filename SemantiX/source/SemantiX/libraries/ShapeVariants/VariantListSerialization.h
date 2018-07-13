@@ -7,23 +7,39 @@
 namespace armarx
 {
 
-    template<class Variant>
-    using ItemSerializer = std::function<void(AbstractObjectSerializerPtr, const Variant&)>;
+    template <class VariantT>
+    using ItemSerializer = std::function<void(AbstractObjectSerializerPtr, const VariantT&)>;
 
-    template<class Variant>
-    using ItemDeserializer = std::function<Variant(AbstractObjectSerializerPtr)>;
+    template <class VariantT>
+    using ItemDeserializer = std::function<VariantT(AbstractObjectSerializerPtr)>;
 
 
-    template<class Variant>
-    void serializeVariantList(const std::vector<Variant>& list, const std::string& key,
-                              const ObjectSerializerBasePtr& serializer,
-                              ItemSerializer<Variant> itemSerializer)
+    template <class VariantPtrT>
+    void VariantPtrSerializer(AbstractObjectSerializerPtr obj, const VariantPtrT& v)
+    {
+        v->serialize(obj);
+    }
+
+    template <class VariantT>
+    auto VariantPtrDeserializer(AbstractObjectSerializerPtr obj) -> VariantT
+    {
+        IceInternal::Handle<VariantT> var(new VariantT());
+        var->deserialize(obj);
+        return var;
+    }
+
+    template<class VariantT>
+    void serializeVariantList(
+        const std::vector<VariantT>& list,
+        const std::string& key,
+        const ObjectSerializerBasePtr& serializer,
+        ItemSerializer<VariantT> itemSerializer)
     {
         armarx::AbstractObjectSerializerPtr obj = armarx::AbstractObjectSerializerPtr::dynamicCast(serializer);
 
         armarx::AbstractObjectSerializerPtr array = obj->createElement();
         array->setElementType(armarx::ElementTypes::eArray);
-        for (const Variant& item : list)
+        for (const VariantT& item : list)
         {
             armarx::AbstractObjectSerializerPtr obj = array->createElement();
             obj->setElementType(armarx::ElementTypes::eObject);
@@ -33,20 +49,22 @@ namespace armarx
         obj->setElement(key, array);
     }
 
-    template<class Variant>
-    std::vector<Variant> deserializeVariantList(const std::string& key,
-            const armarx::ObjectSerializerBasePtr& serializer,
-            ItemDeserializer<Variant> itemDeserializer)
+    template<class VariantT>
+    void deserializeVariantList(
+        std::vector<VariantT>& targetList,
+        const std::string& key,
+        const armarx::ObjectSerializerBasePtr& serializer,
+        ItemDeserializer<VariantT> itemDeserializer)
     {
         armarx::AbstractObjectSerializerPtr obj = armarx::AbstractObjectSerializerPtr::dynamicCast(serializer);
 
         armarx::AbstractObjectSerializerPtr array = obj->getElement(key);
-        std::vector<Variant> list(array->size());
+        targetList.clear();
+        targetList.resize(array->size());
         for (std::size_t i = 0; i < array->size(); ++i)
         {
-            list[i] = itemDeserializer(array->getElement(i));
+            targetList[i] = itemDeserializer(array->getElement(i));
         }
-        return list;
     }
 
 }

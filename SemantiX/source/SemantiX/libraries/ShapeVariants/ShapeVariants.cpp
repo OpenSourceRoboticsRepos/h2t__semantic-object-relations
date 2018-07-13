@@ -53,6 +53,11 @@ Eigen::Quaternionf toEigen(const QuaternionBasePtr& q)
     return Eigen::Quaternionf(q->qw, q->qx, q->qy, q->qz);
 }
 
+enum class ShapeType
+{
+    BOX, CYLINDER, SPHERE, MESH_SHAPE
+};
+
 
 ShapeVariant::ShapeVariant() : ShapeVariant(0)
 {
@@ -63,27 +68,14 @@ ShapeVariant::ShapeVariant(long id) :
     ShapeBase(id)
 {
 }
-
+/*
 ShapeVariant::ShapeVariant(const semrel::Shape& shape) : ShapeBase(shape.getID())
 {
 }
-
-
-Ice::ObjectPtr ShapeVariant::ice_clone() const
-{
-    return this->clone();
-}
-
-armarx::VariantDataClassPtr ShapeVariant::clone(const Ice::Current&) const
-{
-    return new ShapeVariant(*this);
-}
-
+*/
 std::string ShapeVariant::output(const Ice::Current&) const
 {
-    std::stringstream ss;
-    ss << "id: " << id;
-    return ss.str();
+    return toShapePtr()->str();
 }
 
 Ice::Int ShapeVariant::getType(const Ice::Current&) const
@@ -153,6 +145,11 @@ semrel::Box BoxVariant::toBox() const
     return box;
 }
 
+std::unique_ptr<semrel::Shape> BoxVariant::toShapePtr() const
+{
+    return std::unique_ptr<semrel::Box>(new semrel::Box(toBox()));
+}
+
 Ice::ObjectPtr BoxVariant::ice_clone() const
 {
     return this->clone();
@@ -176,6 +173,8 @@ Ice::Int BoxVariant::getType(const Ice::Current&) const
 void BoxVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c) const
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    obj->setInt("type", int(ShapeType::BOX)); // type indicator for ShapeVariantList
 
     ShapeVariant::serialize(serializer, c);
 
@@ -253,6 +252,11 @@ semrel::Cylinder CylinderVariant::toCylinder() const
     return cyl;
 }
 
+std::unique_ptr<semrel::Shape> CylinderVariant::toShapePtr() const
+{
+    return std::unique_ptr<semrel::Cylinder>(new semrel::Cylinder(toCylinder()));
+}
+
 Ice::ObjectPtr CylinderVariant::ice_clone() const
 {
     return this->clone();
@@ -276,6 +280,8 @@ Ice::Int CylinderVariant::getType(const Ice::Current&) const
 void CylinderVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c) const
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    obj->setInt("type", int(ShapeType::CYLINDER)); // type indicator for ShapeVariantList
 
     ShapeVariant::serialize(serializer, c);
 
@@ -337,6 +343,11 @@ semrel::Sphere SphereVariant::toSphere() const
     return sph;
 }
 
+std::unique_ptr<semrel::Shape> SphereVariant::toShapePtr() const
+{
+    return std::unique_ptr<semrel::Sphere>(new semrel::Sphere(toSphere()));
+}
+
 Ice::ObjectPtr SphereVariant::ice_clone() const
 {
     return this->clone();
@@ -360,6 +371,8 @@ Ice::Int SphereVariant::getType(const Ice::Current&) const
 void SphereVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c) const
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    obj->setInt("type", int(ShapeType::SPHERE)); // type indicator for ShapeVariantList
 
     ShapeVariant::serialize(serializer, c);
 
@@ -521,6 +534,11 @@ semrel::MeshShape MeshShapeVariant::toMeshShape() const
     return meshShape;
 }
 
+std::unique_ptr<semrel::Shape> MeshShapeVariant::toShapePtr() const
+{
+    return std::unique_ptr<semrel::MeshShape>(new semrel::MeshShape(toMeshShape()));
+}
+
 Ice::ObjectPtr MeshShapeVariant::ice_clone() const
 {
     return this->clone();
@@ -545,6 +563,8 @@ Ice::Int MeshShapeVariant::getType(const Ice::Current&) const
 void MeshShapeVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& c) const
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+
+    obj->setInt("type", int(ShapeType::MESH_SHAPE)); // type indicator for ShapeVariantList
 
     ShapeVariant::serialize(serializer, c);
 
@@ -648,7 +668,154 @@ void MeshShapeVariant::deserialize(const ObjectSerializerBasePtr& serializer, co
         return f;
     };
 
-    mesh.colors = deserializeVariantList<DrawColor>("mesh.colors", obj, deserializeDrawColor);
-    mesh.vertices = deserializeVariantList<DebugDrawerVertex>("mesh.vertices", obj, deserializeVertex);
-    mesh.faces = deserializeVariantList<DebugDrawerFace>("mesh.faces", obj, deserializeFace);
+    deserializeVariantList<DrawColor>(mesh.colors, "mesh.colors", obj, deserializeDrawColor);
+    deserializeVariantList<DebugDrawerVertex>(mesh.vertices, "mesh.vertices", obj, deserializeVertex);
+    deserializeVariantList<DebugDrawerFace>(mesh.faces, "mesh.faces", obj, deserializeFace);
+}
+
+ShapeVariantList::ShapeVariantList()
+{
+
+}
+
+ShapeVariantList::ShapeVariantList(const semrel::ShapeList& shapeList)
+{
+    this->reserve(shapeList.size());
+    for (auto && shape : shapeList)
+    {
+        ShapeBasePtr shapeBase;
+        if (dynamic_cast<semrel::Box*>(shape.get()))
+        {
+            semrel::Box* box = dynamic_cast<semrel::Box*>(shape.get());
+            shapeBase = BoxVariantPtr(new BoxVariant(*box));
+        }
+        else if (dynamic_cast<semrel::Cylinder*>(shape.get()))
+        {
+            semrel::Cylinder* cyl = dynamic_cast<semrel::Cylinder*>(shape.get());
+            shapeBase = CylinderVariantPtr(new CylinderVariant(*cyl));
+        }
+        else if (dynamic_cast<semrel::Sphere*>(shape.get()))
+        {
+            semrel::Sphere* sph = dynamic_cast<semrel::Sphere*>(shape.get());
+            shapeBase = SphereVariantPtr(new SphereVariant(*sph));
+        }
+        else if (dynamic_cast<semrel::MeshShape*>(shape.get()))
+        {
+            semrel::MeshShape* msh = dynamic_cast<semrel::MeshShape*>(shape.get());
+            shapeBase = MeshShapeVariantPtr(new MeshShapeVariant(*msh));
+        }
+        else
+        {
+            throw std::logic_error("Unknown/unsupported shape type (all attempted casts failed).");
+        }
+        this->push_back(shapeBase);
+    }
+}
+
+semrel::ShapeList ShapeVariantList::toShapeList() const
+{
+    semrel::ShapeList shapeList;
+
+    for (ShapeBasePtr shapeBase : (*this))
+    {
+        ShapeVariantPtr shapeVariant = dyncast(shapeBase);
+        shapeList.push_back(shapeVariant->toShapePtr());
+    }
+
+    return shapeList;
+}
+
+VariantDataClassPtr ShapeVariantList::clone(const Ice::Current&) const
+{
+    return new ShapeVariantList(*this);
+}
+
+std::string ShapeVariantList::output(const Ice::Current&) const
+{
+    std::stringstream ss;
+    ss << "+-- ShapeVariantList --";
+    for (const ShapeBasePtr& shape : *this)
+    {
+        ShapeVariantPtr variant = dyncast(shape);
+        ss << "| " << variant->toShapePtr()->str() << "\n";
+    }
+    return ss.str();
+}
+
+Ice::Int ShapeVariantList::getType(const Ice::Current&) const
+{
+    return VariantType::ShapeVariantList;
+}
+
+bool ShapeVariantList::validate(const Ice::Current&)
+{
+    return true;
+}
+
+void ShapeVariantList::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&) const
+{
+    serializeVariantList<ShapeBasePtr>(*this, "list", serializer, VariantPtrSerializer<ShapeBasePtr>);
+}
+
+void ShapeVariantList::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&)
+{
+    auto deserialize = [](AbstractObjectSerializerPtr obj) -> ShapeBasePtr
+    {
+        ShapeType type = ShapeType(obj->getInt("type"));
+
+        // switch needs declaration out of switch scope
+        BoxVariantPtr box;
+        CylinderVariantPtr cyl;
+        SphereVariantPtr sph;
+        MeshShapeVariantPtr msh;
+
+        ShapeVariantPtr shapeVar;
+
+        switch (type)
+        {
+            case ShapeType::BOX:
+                box = new BoxVariant();
+                box->deserialize(obj);
+                shapeVar = box;
+                break;
+
+            case ShapeType::CYLINDER:
+                cyl = new CylinderVariant();
+                cyl->deserialize(obj);
+                shapeVar = cyl;
+                break;
+
+            case ShapeType::SPHERE:
+                sph = new SphereVariant();
+                sph->deserialize(obj);
+                shapeVar = sph;
+                break;
+
+            case ShapeType::MESH_SHAPE:
+                msh = new MeshShapeVariant();
+                msh->deserialize(obj);
+                shapeVar = msh;
+                break;
+                
+            default:
+                throw std::logic_error("Unknown/unsupported shape type in deserialization");
+                break;
+        }
+        return shapeVar;
+    };
+
+    deserializeVariantList<ShapeBasePtr>(*this, "list", serializer, deserialize);
+}
+
+ShapeVariantPtr ShapeVariantList::dyncast(const ShapeBasePtr& shapeBasePtr)
+{
+    ShapeVariantPtr variant = ShapeVariantPtr::dynamicCast(shapeBasePtr);
+    if (variant)
+    {
+        return variant;
+    }
+    else
+    {
+        throw std::logic_error("Could not cast ShapeBasePtr to ShapeVariantPtr (item of ShapeVariantList)");
+    }
 }

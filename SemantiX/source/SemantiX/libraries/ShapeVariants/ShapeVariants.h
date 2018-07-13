@@ -23,10 +23,11 @@
 #pragma once
 
 #include <ArmarXCore/observers/variant/Variant.h>
-
-#include <SemantiX/interface/Shapes.h>
+#include <RobotAPI/interface/visualization/DebugDrawerInterface.h>
 
 #include <SemanticObjectRelations/Shapes/Shapes.h>
+
+#include <SemantiX/interface/Shapes.h>
 
 
 namespace armarx
@@ -39,7 +40,7 @@ namespace armarx
         const VariantTypeId CylinderVariant = Variant::addTypeName("::armarx::CylinderBase");
         const VariantTypeId SphereVariant = Variant::addTypeName("::armarx::SphereBase");
         const VariantTypeId MeshShapeVariant = Variant::addTypeName("::armarx::MeshShapeBase");
-
+        const VariantTypeId ShapeVariantList = Variant::addTypeName("::armarx::ShapeVariantList");
     }
 
 
@@ -51,13 +52,10 @@ namespace armarx
 
         ShapeVariant();
         explicit ShapeVariant(long id);
-        explicit ShapeVariant(const semrel::Shape& shape);
+        //explicit ShapeVariant(const semrel::Shape& shape);
 
         long getID() const;
 
-        virtual Ice::ObjectPtr ice_clone() const override;
-
-        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
         virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
         virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
         virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
@@ -65,6 +63,10 @@ namespace armarx
         // Serializable interface
         virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
         virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+
+        // ShapeVariant interface
+        virtual std::unique_ptr<semrel::Shape> toShapePtr() const = 0;
+
 
     protected:
 
@@ -94,6 +96,7 @@ namespace armarx
         Vector3BasePtr getExtents() const;
 
         semrel::Box toBox() const;
+        virtual std::unique_ptr<semrel::Shape> toShapePtr() const;
 
         virtual Ice::ObjectPtr ice_clone() const override;
         virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
@@ -128,6 +131,8 @@ namespace armarx
         float getHeight() const;
 
         semrel::Cylinder toCylinder() const;
+        virtual std::unique_ptr<semrel::Shape> toShapePtr() const;
+
 
         virtual Ice::ObjectPtr ice_clone() const override;
         virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
@@ -157,6 +162,8 @@ namespace armarx
         float getRadius() const;
 
         semrel::Sphere toSphere() const;
+        virtual std::unique_ptr<semrel::Shape> toShapePtr() const;
+
 
         virtual Ice::ObjectPtr ice_clone() const override;
         virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
@@ -171,7 +178,6 @@ namespace armarx
 
     using SphereVariantPtr = IceInternal::Handle<SphereVariant>;
 
-#include <RobotAPI/interface/visualization/DebugDrawerInterface.h>
 
     class MeshShapeVariant : virtual public MeshShapeBase, virtual public ShapeVariant
     {
@@ -189,6 +195,8 @@ namespace armarx
         DebugDrawerTriMesh getMesh() const;
 
         semrel::MeshShape toMeshShape() const;
+        virtual std::unique_ptr<semrel::Shape> toShapePtr() const;
+
 
         virtual Ice::ObjectPtr ice_clone() const override;
         virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
@@ -201,6 +209,37 @@ namespace armarx
 
     };
 
-    using SphereVariantPtr = IceInternal::Handle<SphereVariant>;
+    using MeshShapeVariantPtr = IceInternal::Handle<MeshShapeVariant>;
+
+
+    class ShapeVariantList :
+        public ShapeBaseList, // aka std::vector<ShapeBasePtr>
+        public VariantDataClass
+
+    {
+        ShapeVariantList();
+
+        ShapeVariantList(const semrel::ShapeList& shapeList);
+
+        semrel::ShapeList toShapeList() const;
+
+
+        // VariantDataClass interface
+        virtual VariantDataClassPtr clone(const Ice::Current&) const override;
+        virtual std::string output(const Ice::Current&) const override;
+        virtual Ice::Int getType(const Ice::Current&) const override;
+        virtual bool validate(const Ice::Current&) override;
+
+        // Serializable interface
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+
+
+    private:
+
+        static ShapeVariantPtr dyncast(const ShapeBasePtr& shapeBasePtr);
+
+    };
+
 
 }

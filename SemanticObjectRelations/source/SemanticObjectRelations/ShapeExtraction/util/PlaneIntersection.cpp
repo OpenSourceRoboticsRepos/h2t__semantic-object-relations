@@ -65,7 +65,7 @@ ParametrizedLine3f intersectPlanes(
     Eigen::Vector2f b;
     b << -plane1.offset(), -plane2.offset();
 
-    Eigen::Vector3f x = A.colPivHouseholderQr().solve(b);
+    Eigen::Vector2f x = A.colPivHouseholderQr().solve(b);
 
     Eigen::Vector3f point;
     point(iNonZero) = 0;

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <Eigen/Core>
+#include <iosfwd>
+#include <vector>
 
 namespace semrel
 {

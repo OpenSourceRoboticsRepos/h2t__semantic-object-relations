@@ -6,7 +6,7 @@
 
 #include <Eigen/Geometry>
 
-#include <boost/strong_typedef.hpp>
+#include <boost/serialization/strong_typedef.hpp>
 
 #include "EigenTypedefs.h"
 #include "TriMesh.h"

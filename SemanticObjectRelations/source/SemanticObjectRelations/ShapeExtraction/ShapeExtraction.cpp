@@ -31,7 +31,7 @@ ShapeExtractionResult ShapeExtraction::extract(
     PointCloudSegments inputSegments(labeledPointCloud);
     
     std::vector<uint32_t> labels = inputSegments.getLabels();
-
+    
     SR_LOG_INFO << "=== STARTING SHAPE EXTRACTION ===";
     SR_LOG_INFO << "Point cloud: " << inputSegments.numPoints() << " points in "
                 << inputSegments.numSegments() << " segments.";
@@ -98,7 +98,7 @@ ShapeExtractionResult ShapeExtraction::extract(
         RansacResult finalResult;
         finalResult.info.error = std::numeric_limits<float>::max();
         
-        auto keepBestResult = [&](RansacResult& result)
+        auto keepBestResult = [&](RansacResult & result)
         {
             if (result.shape && result.info.error < finalResult.info.error)
             {
@@ -115,7 +115,7 @@ ShapeExtractionResult ShapeExtraction::extract(
             // "no shape found"
             finalResult.shape = nullptr;
         }
-
+        
         SR_LOG_VERBOSE << "Segment " << label << ": error: " << finalResult.info.error << ", shape: "
                        << (finalResult.shape ? finalResult.shape->str() : "--");
         
@@ -124,7 +124,7 @@ ShapeExtractionResult ShapeExtraction::extract(
             finalResult.shape->setID(ShapeID(label));
             result.objects.push_back(std::move(finalResult.shape));
         }
-
+        
         result.extractionInfo.emplace(label, finalResult.info);
     }
     
@@ -193,6 +193,22 @@ void ShapeExtraction::setSizePenalty(float factor, float exponent)
     for (RansacBase& ransac : allRansacs)
     {
         ransac.setSizePenalty(factor, exponent);
+    }
+}
+
+void ShapeExtraction::setSizePenaltyFactor(float factor)
+{
+    for (RansacBase& ransac : allRansacs)
+    {
+        ransac.setSizePenaltyFactor(factor);
+    }
+}
+
+void ShapeExtraction::setSizePenaltyExponent(float exponent)
+{
+    for (RansacBase& ransac : allRansacs)
+    {
+        ransac.setSizePenaltyExponent(exponent);
     }
 }
 

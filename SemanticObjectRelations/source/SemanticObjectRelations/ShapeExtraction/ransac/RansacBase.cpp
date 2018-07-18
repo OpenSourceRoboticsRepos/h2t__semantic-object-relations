@@ -4,8 +4,8 @@
 
 #include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
 
-namespace semrel
-{
+using namespace semrel;
+
 
 RansacBase::RansacBase(int maxIterations, float distanceThreshold, float outlierRate,
                        float sizePenaltyFactor, float sizePenaltyExponent) :
@@ -34,10 +34,10 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
 {
     // allow some points to be ignored for error sum to cope with outliers
     std::size_t numInliers = 0;
-
+    
     std::vector<float> errors;
     SoftMinMax errorSoftMax(outlierRate, points.size());
-
+    
     for (const Eigen::Vector3f& point : points)
     {
         float pointError = std::abs(errorFunction(point, model));
@@ -48,21 +48,21 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
         errors.push_back(pointError);
         errorSoftMax.add(pointError);
     }
-
+    
     float maxError = errorSoftMax.getSoftMax();
-
+    
     // only add errors <= maxError
     float errorSum = 0;
     for (float pointError : errors)
     {
         errorSum += (pointError <= maxError ? pointError : 0);
     }
-
+    
     //float error = errorSum / numInliers;
     float error = (numInliers > 0 ? errorSum / points.size() : std::numeric_limits<float>::max());
     error += sizePenalty(model);
     
-    float coverage = numInliers / (float) points.size();
+    float coverage = numInliers / float(points.size());
     
     return Evaluation {error, coverage};
 }
@@ -96,12 +96,22 @@ void RansacBase::setSizePenalty(float factor, float exponent)
     this->sizePenaltyExponent = exponent;
 }
 
+void RansacBase::setSizePenaltyFactor(float factor)
+{
+    this->sizePenaltyFactor = factor;
+}
+
+void RansacBase::setSizePenaltyExponent(float exponent)
+{
+    this->sizePenaltyExponent = exponent;
+}
+
 RansacResult::RansacResult() : RansacResult(nullptr, 0, 0)
 {
 }
 
-RansacResult::RansacResult(std::unique_ptr<Shape> &&shape, float error, float coverage)
-    : shape(std::move(shape)), info{error, coverage}{
+RansacResult::RansacResult(std::unique_ptr<Shape>&& shape, float error, float coverage)
+    : shape(std::move(shape)), info {error, coverage}
+{
 }
 
-}

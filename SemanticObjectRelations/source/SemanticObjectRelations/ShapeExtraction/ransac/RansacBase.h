@@ -29,10 +29,10 @@ struct RansacResult
     RansacResult();
     /// Construct with given values.
     RansacResult(std::unique_ptr<Shape>&& shape, float error, float coverage);
-
+    
     /// The computed model. May be nullptr if no good model was found.
     std::unique_ptr<Shape> shape;
-
+    
     /// Computed properties of the result.
     RansacResultInfo info;
 };
@@ -60,45 +60,51 @@ struct RansacResult
 class RansacBase
 {
 public:
-
+    
     /// Constructor with all parameters.
     RansacBase(int maxIterations = 100, float distanceThreshold = 1.0, float outlierRate = 0,
                float sizePenaltyFactor = 0.000125, float sizePenaltyExponent = 2.0);
-
-
+    
+    
     /**
      * @brief Fit a shape to the given point cloud.
      * The result may contain a nullptr if no good model was found
      * or the point cloud was too small.
      */
     virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud) = 0;
-
-
+    
+    
     // PARAMETERS
-
+    
     /// Set max iterations.
     void setMaxIterations(int maxIterations);
     /// Set distance threshold.
     void setDistanceThreshold(float distanceThreshold);
-
+    
     /// Set size penalty factor and exponent.
     void setSizePenalty(float factor, float exponent);
+    void setSizePenaltyFactor(float factor);
+    void setSizePenaltyExponent(float exponent);
     /// Set the soft error margin (must be in [0..0.5]).
     void setOutlierRate(float outlierRate);
-
-
+    
+    
 protected:
-
-    struct Evaluation { float error; float coverage; };
-
+    
+    struct Evaluation
+    {
+        float error;
+        float coverage;
+    };
+    
     /// Return the extracted shape's name for logging.
     virtual std::string shapeName() const = 0;
     /// Return a measure of the shape's size for size penalty.
     virtual float getSizeMeasure(const Shape& shape) const = 0;
-
+    
     /// Fill `points` with the given point cloud.
     virtual void setPointCloud(const pcl::PointCloud<PointL>& pointCloud);
-
+    
     /**
      * @brief Evaluates the given model.
      *
@@ -109,7 +115,7 @@ protected:
      * @return error and coverage
      */
     Evaluation evaluate(const Shape& model) const;
-
+    
     /**
      * @brief Evaluates the given model.
      *
@@ -121,40 +127,40 @@ protected:
      * @return error and coverage
      */
     Evaluation evaluate(const Shape& model, float inlierErrorThreshold) const;
-
-
+    
+    
     // INPUT
-
+    
     /// The point cloud (as Eigen points).
     std::vector<Eigen::Vector3f> points;
-
-
+    
+    
     // PARAMETERS
-
+    
     /// Maximal number of iterations.
     int maxIterations;
     /// Maximal distance for inliers.
     float distanceThreshold;
-
+    
     /// The outlier rate.
     float outlierRate;
-
+    
     ShapeErrorFunction* errorFunction;
-
-
+    
+    
 private:
-
+    
     /// Returns the size penalty of the given model.
     float sizePenalty(const Shape& model) const;
-
+    
     
     // PARAMETERS
-
+    
     /// Proportional factor for size penalty.
     float sizePenaltyFactor;
     /// Exponent of size penalty.
     float sizePenaltyExponent;
-
+    
 };
 
 }

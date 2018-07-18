@@ -9,7 +9,29 @@ armarx_component_set_name("ShapeExtractor")
 #    include_directories(${MyLib_INCLUDE_DIRS})
 #endif()
 
-set(COMPONENT_LIBS ArmarXCoreInterfaces ArmarXCore)
+find_package(PCL 1.8 QUIET)
+armarx_build_if(PCL_FOUND "PCL not available")
+if(PCL_FOUND)
+    include_directories(${PCL_INCLUDE_DIRS})
+    link_directories(${PCL_LIBRARY_DIRS})
+endif()
+
+find_package(SemanticObjectRelations)
+armarx_build_if(SemanticObjectRelations_FOUND "SemanticObjectRelations not available")
+if (SemanticObjectRelations_FOUND)
+    include_directories(${SemanticObjectRelations_INCLUDE_DIRS})
+endif()
+
+
+set(COMPONENT_LIBS 
+    ArmarXCoreInterfaces ArmarXCore
+    VisionXInterfaces VisionXPointCloud VisionXCore
+    
+    ${PCL_LIBRARIES}
+    ${SemanticObjectRelations_LIBRARIES}
+    
+    ShapeVariants
+)
 
 set(SOURCES
 ./ShapeExtractor.cpp

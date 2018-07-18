@@ -24,12 +24,9 @@ endif()
 
 
 set(COMPONENT_LIBS 
-    ArmarXCoreInterfaces 
-    ArmarXCore
+    ArmarXCoreInterfaces ArmarXCore
     RobotAPICore
-    VisionXCore
-    VisionXPointCloud
-    VisionXInterfaces
+    VisionXCore VisionXPointCloud VisionXInterfaces
     #ArmarXSimulationInterfaces
 
     ${PCL_LIBRARIES}

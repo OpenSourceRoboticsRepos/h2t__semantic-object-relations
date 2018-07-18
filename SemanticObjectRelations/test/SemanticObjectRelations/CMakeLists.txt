@@ -11,6 +11,12 @@ if(PCL_FOUND)
     #link_directories(${PCL_LIBRARY_DIRS})
 endif()
 
+find_package(Bullet REQUIRED)
+if(BULLET_FOUND)
+    include_directories(SYSTEM ${BULLET_INCLUDE_DIR})
+    BulletCheckPrecision()
+endif()
+
 set(LIBS
     ${PROJECT_NAME}
     ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY}

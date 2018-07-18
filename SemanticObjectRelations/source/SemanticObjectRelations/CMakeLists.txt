@@ -17,7 +17,6 @@ endif()
 find_package(Bullet REQUIRED)
 if(BULLET_FOUND)
     include_directories(SYSTEM ${BULLET_INCLUDE_DIR})
-
     BulletCheckPrecision()
 endif()
 

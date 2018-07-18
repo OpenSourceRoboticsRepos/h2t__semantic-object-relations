@@ -6,24 +6,30 @@
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 
+#include "EvaluationParameters.h"
 
 int main(int argc, const char* argv[])
 {
     semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::INFO);
     
-    // pcd file with example point cloud
-    std::string pcdFilename = "segmented-point-cloud.pcd";
-    if (argc > 1)
+    if (argc < 3)
     {
-        pcdFilename = argv[1];
+        std::cout << "Usage: " << argv[0] 
+                  << " labeled-pointcloud.pcd parameters.txt output_graph_dir" << std::endl;
     }
-    // output filename
-    std::string graphOutputFilename = "support-graph";
-    if (argc > 2)
-    {
-        graphOutputFilename = argv[2];
-    }
-      
+    
+    // pcd file input point cloud
+    std::string pcdFilename = argv[1];
+    // output directory
+    std::string graphOutputDirectory = argv[2];
+    // parameter set file
+    std::string parameterFilename = argv[3];
+    
+    
+    
+    
+    
+    
     // load point cloud
     std::cout << "Loading point cloud from '" << pcdFilename << "' ..." << std::endl;
     pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointcloud(new pcl::PointCloud<pcl::PointXYZRGBL>());

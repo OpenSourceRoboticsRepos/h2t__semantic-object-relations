@@ -85,4 +85,4 @@ install(EXPORT ${PROJECT_NAME}Targets DESTINATION
     "${INSTALL_CMAKE_DIR}" COMPONENT dev
 )
 
-add_subdirectory(example)
+add_subdirectory(applications)

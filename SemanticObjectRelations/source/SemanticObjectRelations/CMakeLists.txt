@@ -14,18 +14,12 @@ if(PCL_FOUND)
     include_directories(${PCL_INCLUDE_DIRS})
 endif()
 
-
 find_package(Bullet REQUIRED)
 if(BULLET_FOUND)
     include_directories(SYSTEM ${BULLET_INCLUDE_DIR})
-endif()
 
-if(BULLET_USE_SINGLE_PRECISION)
-    message("Using Bullet single precision")
-else(BULLET_USE_SINGLE_PRECISION)
-    message("Using Bullet double precision")
-    add_definitions(-DBT_USE_DOUBLE_PRECISION)
-endif(BULLET_USE_SINGLE_PRECISION)
+    BulletCheckPrecision()
+endif()
 
 
 set(LIBRARIES

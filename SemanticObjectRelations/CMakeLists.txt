@@ -27,6 +27,8 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror -Wall -Wextra -Wpedantic -Wno-lo
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,defs ")
 add_definitions(-D_REENTRANT)
 
+include(cmake/BulletCheckPrecision.cmake)
+
 
 # Set source directory
 set(PROJECT_SOURCE_DIR "${PROJECT_SOURCE_DIR}/source")

@@ -1,30 +1,30 @@
 --- a0
-angle_max = 0
+angle_max = 0.0
 vertical_sepplane_support = false
 uncertainty_detection = false
 
 --- a10N
-angle_max = 10
+angle_max = 10.0
 vertical_sepplane_support = false
 uncertainty_detection = false
 
 --- a10S
-angle_max = 10
-vertical_sepplane_support = false
+angle_max = 10.0
+vertical_sepplane_support = true
 uncertainty_detection = false
 
 --- a0+UD
-angle_max = 0
+angle_max = 0.0
 vertical_sepplane_support = false
-uncertainty_detection = false
+uncertainty_detection = true
 
 --- a10N+UD
-angle_max = 10
+angle_max = 10.0
 vertical_sepplane_support = false
-uncertainty_detection = false
+uncertainty_detection = true
 
 --- a10S+UD
-angle_max = 10
-vertical_sepplane_support = false
-uncertainty_detection = false
+angle_max = 10.0
+vertical_sepplane_support = true
+uncertainty_detection = true
 

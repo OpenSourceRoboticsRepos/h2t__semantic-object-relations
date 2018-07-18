@@ -34,10 +34,11 @@ set(LIBRARIES
 
 set(SOURCES
     evaluation.cpp
+    EvaluationParameters.cpp
 )
 
 set(HEADERS
-    
+    EvaluationParameters.h
 )
 
 file (COPY parameters.txt DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})

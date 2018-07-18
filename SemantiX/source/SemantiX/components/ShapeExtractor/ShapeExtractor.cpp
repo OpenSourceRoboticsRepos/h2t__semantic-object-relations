@@ -26,32 +26,94 @@
 using namespace armarx;
 
 
-void ShapeExtractor::onInitComponent()
+void ShapeExtractor::onInitPointCloudProcessor()
+{
+    auto getFloatParam = [this](const std::string & name) -> float
+    {
+        return getProperty<float>(name).getValue();
+    };
+
+    providerName = getProperty<std::string>("LabeledPointCloudName").getValue();
+
+    extractOnDemand = getProperty<bool>("ExtractOnDemand").getValue();
+    enableLifeVisualization = getProperty<bool>("EnableLifeVisualization").getValue();
+
+    // published topics
+    offeringTopic(getProperty<std::string>("DebugDrawerTopicName").getValue());
+    offeringTopic(getProperty<std::string>("ExtractedShapesTopicName").getValue());
+
+    // register to the provider
+    usingPointCloudProvider(providerName);
+
+
+    // initialize shapeExtraction with parameters
+    shapeExtraction.setMaxModelError(getFloatParam("ransac.maxModelError"));
+    shapeExtraction.setMaxIterations(getProperty<int>("ransac.maxIterations").getValue());
+
+    shapeExtraction.setDistanceThresholdBox(getFloatParam("ransac.distanceThresholdBox"));
+    shapeExtraction.setDistanceThresholdPCL(getFloatParam("ransac.distanceThresholdPCL"));
+
+    shapeExtraction.setOutlierRate(getFloatParam("ransac.outlierRate"));
+
+    shapeExtraction.setMinInlierRate(getFloatParam("ransac.minInlierRate"));
+
+    shapeExtraction.setSizePenaltyFactor(getFloatParam("ransac.sizePenaltyFactor"));
+    shapeExtraction.setSizePenaltyExponent(getFloatParam("ransac.sizePenaltyExponent"));
+    
+    // target shapes
+    
+    std::string targetShapes = getProperty<std::string>("TargetShapes").getValue();
+
+    // make targetShapes all lowercase
+    std::transform(targetShapes.begin(), targetShapes.end(), targetShapes.begin(), ::tolower);
+
+    // find != npos <=> string contained
+    shapeExtraction.setBoxExtractionEnabled(targetShapes.find("box") != std::string::npos);
+    shapeExtraction.setCylinderExtractionEnabled(targetShapes.find("cylinder") != std::string::npos);
+    shapeExtraction.setSphereExtractionEnabled(targetShapes.find("sphere") != std::string::npos);
+    
+}
+
+
+void ShapeExtractor::onConnectPointCloudProcessor()
+{
+    // Topic proxies
+    debugDrawerPrx = getTopic<DebugDrawerInterfacePrx>(
+                         getProperty<std::string>("DebugDrawerTopicName").getValue());
+
+    shapeListener = getTopic<ShapeExtractorListenerPrx>(
+                        getProperty<std::string>("ExtractedShapesTopicName").getValue());
+
+    // visualizer: todo
+    //semrel::ShapeExtraction::setVisualizer();
+}
+
+
+void ShapeExtractor::onExitPointCloudProcessor()
+{
+
+}
+
+void ShapeExtractor::process()
 {
 
 }
 
 
-void ShapeExtractor::onConnectComponent()
+ShapeBaseListPtr ShapeExtractor::getLatestObjectHypotheses(const Ice::Current&)
 {
 
 }
 
-
-void ShapeExtractor::onDisconnectComponent()
+ShapeBaseListPtr ShapeExtractor::getCurrentObjectHypotheses(const Ice::Current&)
 {
 
 }
 
-
-void ShapeExtractor::onExitComponent()
-{
-
-}
 
 armarx::PropertyDefinitionsPtr ShapeExtractor::createPropertyDefinitions()
 {
     return armarx::PropertyDefinitionsPtr(new ShapeExtractorPropertyDefinitions(
-                                      getConfigIdentifier()));
+            getConfigIdentifier()));
 }
 

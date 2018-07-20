@@ -34,14 +34,19 @@ set(LIBRARIES
 
 set(SOURCES
     evaluation.cpp
-    EvaluationParameters.cpp
+    CommonParameterSet.cpp
+    ParameterSet.cpp
+    StrategyParameterSet.cpp
 )
 
 set(HEADERS
-    EvaluationParameters.h
+    CommonParameterSet.h
+    ParameterSet.h
+    StrategyParameterSet.h
 )
 
-file (COPY parameters.txt DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+file (COPY params-strategy.txt DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+file (COPY params-common.txt DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 
 
 add_executable(${TARGET_NAME} ${SOURCES} ${HEADERS})

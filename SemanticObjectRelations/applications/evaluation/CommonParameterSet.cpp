@@ -232,18 +232,18 @@ std::ostream& operator<<(std::ostream& os, const CommonParameterSet& ps)
     std::string boolStr[2] = {"false", "true"};
     return os <<   "+-- Common parameters --"
               << "\n| maxIterations = " << ps.maxIterations
-              << "\n| distanceThresholdBox  = " << ps.distanceThresholdBox
-              << "\n| distanceThresholdPCL  = " << ps.distanceThresholdPCL
+              << "\n| distanceThresholdBox = " << ps.distanceThresholdBox
+              << "\n| distanceThresholdPCL = " << ps.distanceThresholdPCL
 
-              << "\n| minInlierRate  = " << ps.minInlierRate
-              << "\n| outlierRate  = " << ps.outlierRate
-              << "\n| sizePenaltyFactor  = " << ps.sizePenaltyFactor
-              << "\n| sizePenaltyExponent  = " << ps.sizePenaltyExponent
-              << "\n| concurrencyEnabled  = " << boolStr[ps.concurrencyEnabled]
+              << "\n| minInlierRate = " << ps.minInlierRate
+              << "\n| outlierRate = " << ps.outlierRate
+              << "\n| sizePenaltyFactor = " << ps.sizePenaltyFactor
+              << "\n| sizePenaltyExponent = " << ps.sizePenaltyExponent
+              << "\n| concurrencyEnabled = " << boolStr[ps.concurrencyEnabled]
     
               << "\n| gravity = " << ps.gravity.format(iof)
     
-              << "\n| contactMargin  = " << ps.contactMargin
-              << "\n| supportAreaRatioMin  = " << ps.supportAreaRatioMin
+              << "\n| contactMargin = " << ps.contactMargin
+              << "\n| supportAreaRatioMin = " << ps.supportAreaRatioMin
               << std::endl;
 }

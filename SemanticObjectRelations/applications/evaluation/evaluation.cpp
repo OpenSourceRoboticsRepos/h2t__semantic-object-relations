@@ -65,7 +65,7 @@ int main(int argc, const char* argv[])
     std::cout << "Support graph: " << supportGraph << std::endl;
     
     // write a png file of the support graph
-    semrel::SupportGraph::getGraphvizWriter().write(supportGraph, graphOutputFilename);
+    //semrel::SupportGraph::getGraphvizWriter().write(supportGraph, graphOutputFilename);
 
     return 0;
 }

@@ -61,11 +61,27 @@ std::vector<EvaluationParameters> EvaluationParameters::loadParameters(
         {
             // parse assignment
             std::size_t indexOfAssignemnt = line.find('=');
-            todo
+            if (indexOfAssignemnt == std::string::npos)
+            {
+                std::stringstream msg;
+                msg << "Cannot parse parameter ('=' not found): '" << line << "'";
+                throw ParameterParsingError(msg.str(), lineNr, line);
+            }
             
-            // (attempt to) parse the parameter
+            std::string name = line.substr(0, indexOfAssignemnt);
+            std::string value = line.substr(indexOfAssignemnt+1, line.size());
             
-            //currentParams.setParameter();
+            trim(name);
+            trim(value);
+            
+            // (attempt to) parse the parameter (may throw)
+            try {
+                currentParams.setParameter(name, value);
+            } catch (ParameterParsingError& e) {
+                e.setLineNr(lineNr);
+                e.setLine(line);
+                throw e;
+            }
         }
         
         ++lineNr;
@@ -89,7 +105,7 @@ EvaluationParameters::EvaluationParameters(
     
 }
 
-void EvaluationParameters::setParameter(const std::string& name, const std::string& value, int lineNr)
+void EvaluationParameters::setParameter(const std::string& name, const std::string& value)
 {
     if (name == "angle_max")
     {
@@ -108,8 +124,7 @@ void EvaluationParameters::setParameter(const std::string& name, const std::stri
         else
         {
             std::stringstream ss;
-            ss << "[line " << lineNr << "]" 
-               << "Could not parse '" << value << "' to bool for parameter '" << name << "'";
+            ss << "Cannot parse '" << value << "' to bool for parameter '" << name << "'";
             throw ParameterParsingError(ss.str());
         }
     }
@@ -126,16 +141,14 @@ void EvaluationParameters::setParameter(const std::string& name, const std::stri
         else
         {
             std::stringstream ss;
-            ss << "[line " << lineNr << "]" 
-               << "Could not parse '" << value << "' to bool for parameter '" << name << "'";
+            ss << "Cannot parse '" << value << "' to bool for parameter '" << name << "'";
             throw ParameterParsingError(ss.str());
         }
     }
     else
     {
         std::stringstream ss;
-        ss << "[line " << lineNr << "]" 
-           << "Unknown parameter '" << name << "'";
+        ss << "Unknown parameter: '" << name << "'";
         throw ParameterParsingError(ss.str());
     }
 }
@@ -170,6 +183,24 @@ void EvaluationParameters::setUncertaintyDetection(bool value)
     uncertaintyDetection = value;
 }
 
+bool EvaluationParameters::parseBool(const std::string& boolString)
+{
+    if (boolString == "true" || boolString == "1")
+    {
+        return true;
+    }
+    else if (boolString == "false" || boolString == "0")
+    {
+        return false;
+    }
+    else
+    {
+        std::stringstream ss;
+        ss << "Cannot parse '" << boolString << "' to bool";
+        throw ParameterParsingError(ss.str());
+    }
+}
+
 void EvaluationParameters::setName(const std::string& value)
 {
     name = value;
@@ -178,4 +209,86 @@ void EvaluationParameters::setName(const std::string& value)
 std::string EvaluationParameters::getName() const
 {
     return name;
+}
+
+std::ostream& operator<<(std::ostream& os, const EvaluationParameters& ps)
+{
+    return os << "Evaluation parameters '" << ps.name << "':"
+              << "\n\t angleMax = " << ps.angleMax
+              << "\n\t verticalSepplaneSupport = " << ps.verticalSepplaneSupport
+              << "\n\t uncertaintyDetection = " << ps.uncertaintyDetection;
+}
+
+
+#include <boost/lexical_cast.hpp>
+
+ParameterParsingError::ParameterParsingError(const std::string& msg) :
+    std::runtime_error(msg), msg(msg)
+{
+    updateMessage();
+}
+
+ParameterParsingError::ParameterParsingError(
+        const std::string& msg, int lineNr, const std::string& line) :
+    std::runtime_error(msg), msg(msg), lineNr(lineNr), line(line)
+{
+    updateMessage();
+}
+
+const char* ParameterParsingError::what() const noexcept
+{
+    return fullMsg.c_str();
+}
+
+int ParameterParsingError::getLineNr() const
+{
+    return lineNr;
+}
+
+void ParameterParsingError::setLineNr(int value)
+{
+    lineNr = value;
+    updateMessage();
+}
+
+std::string ParameterParsingError::getMsg() const
+{
+    return msg;
+}
+
+void ParameterParsingError::setMsg(const std::string& value)
+{
+    msg = value;
+    updateMessage();
+}
+
+void ParameterParsingError::updateMessage()
+{
+    std::stringstream ss;
+    ss << msg;
+    
+    if (lineNr >= 0 || !line.empty())
+    {
+        ss << "\n in line";
+        if (lineNr >= 0)
+        {
+            ss << " " << lineNr;
+        }
+        if (!line.empty())
+        {
+            ss << ": '" << line << "'";
+        }
+    }
+    
+    fullMsg = ss.str();
+}
+
+std::string ParameterParsingError::getLine() const
+{
+    return line;
+}
+
+void ParameterParsingError::setLine(const std::string& value)
+{
+    line = value;
 }

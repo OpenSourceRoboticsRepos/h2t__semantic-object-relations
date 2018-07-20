@@ -1,0 +1,8 @@
+# Ground truth support relation of scene scene06 
+# seemingly supported box (nesquik) does not fall
+# hand-labeled
+
+table -> box
+box -> nesquik
+nesquik -> tea
+tea ->

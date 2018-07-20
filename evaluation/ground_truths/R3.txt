@@ -1,0 +1,8 @@
+# Ground truth support relation of scene scene03 (simple scene)
+# hand-labeled
+
+table -> tea pringles muffins
+tea -> juice
+juice -> pringles
+pringles -> 
+muffins -> pringles

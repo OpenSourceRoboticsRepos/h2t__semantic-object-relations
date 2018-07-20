@@ -1,0 +1,10 @@
+# Ground truth support relation of scene scene02
+# hand-labeled
+
+table -> boxL boxM
+boxL -> ball
+boxM -> boxL cylinder juice
+ball ->
+cylinder -> ball
+juice -> muffins
+muffins -> juice

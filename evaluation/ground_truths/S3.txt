@@ -1,0 +1,14 @@
+# Ground truth support relation of scene 'SimpleSetup03'
+# 2017-12-12 13:03:48
+# manually reduced (2018-02-20)
+
+# Syntax: supporting -> supported1 supported2
+
+milk ->
+pringles ->
+softcake -> milk pringles
+tablec -> pringles softcake tomato
+tomato ->
+
+# The following objects were blacklisted and thus ignored:
+# 	 controltable uppersideboard uppersink wallsink windows dishwasher fridge lowersideboard lowersink oven tablea tableb)

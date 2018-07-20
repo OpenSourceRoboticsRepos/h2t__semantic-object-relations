@@ -1,0 +1,21 @@
+# Ground truth support relation of scene scene08
+# super complex scene
+# hand-labeled
+
+table -> milk boxL boxM multivitamin nesquikR
+milk -> vitalis
+vitalis -> 
+popcorn -> vitalis
+pringles -> 
+muffins -> pringles vanillacookies
+boxL -> popcorn multivitamin muffins
+boxM -> nesquikL vanillacookies cylinder boxR
+# orangejuice could or could not support nesquikL
+nesquikL -> orangejuice
+orangejuice -> nesquikL
+boxR -> tea orangejuice
+multivitamin -> 
+vanillacookies -> 
+tea -> 
+nesquikR -> 
+cylinder -> 

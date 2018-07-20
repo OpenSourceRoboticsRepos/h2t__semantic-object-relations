@@ -44,7 +44,7 @@ void writeGraph(const std::string& filename,
 
 int main(int argc, const char* argv[])
 {
-    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::INFO);
+    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::DEBUG);
     
     if (argc < 5)
     {
@@ -122,6 +122,7 @@ int main(int argc, const char* argv[])
     
     semrel::SupportAnalysis supportAnalysis;
     supportAnalysis.setGravityVector(commonParams.getGravity());
+    supportAnalysis.setContactMargin(commonParams.getContactMargin());
     supportAnalysis.setSupportAreaRatioMin(commonParams.getSupportAreaRatioMin());
     
     for (StrategyParameterSet& sp : strategyParamSets)
@@ -129,8 +130,8 @@ int main(int argc, const char* argv[])
         std::cout << "=== Strategy '" << sp.getName() << "' ===" << std::endl;
         
         // set strategy params
-        supportAnalysis.setContactMargin(sp.getAngleMax());
-        supportAnalysis.setVertSepPlaneAngleMax(sp.getVerticalSepplaneSupport());
+        supportAnalysis.setVertSepPlaneAngleMax(sp.getAngleMax());
+        supportAnalysis.setVertSepPlaneAssumeSupport(sp.getVerticalSepplaneSupport());
         supportAnalysis.setUncertaintyDetectionEnabled(sp.getUncertaintyDetection());
         
         

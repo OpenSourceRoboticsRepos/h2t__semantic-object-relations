@@ -1,3 +1,5 @@
+# 6 parameter sets for evaluation
+
 --- a0
 angle_max = 0.0
 vertical_sepplane_support = false

@@ -15,19 +15,34 @@ int main(int argc, const char* argv[])
     if (argc < 3)
     {
         std::cout << "Usage: " << argv[0] 
-                  << " labeled-pointcloud.pcd parameters.txt output_graph_dir" << std::endl;
+                  << " labeled-pointcloud.pcd output_graph_name parameters.txt" << std::endl;
+        return 1;
     }
     
     // pcd file input point cloud
     std::string pcdFilename = argv[1];
-    // output directory
-    std::string graphOutputDirectory = argv[2];
+    // output graph name
+    std::string outputGraphName = argv[2];
     // parameter set file
     std::string parameterFilename = argv[3];
     
+    std::cout << "Loading parameters from '" << parameterFilename << "' ..." << std::endl;
+    std::vector<EvaluationParameters> parameterSets;
+    try
+    {
+        parameterSets = EvaluationParameters::loadParameters(parameterFilename);
+    }
+    catch(ParameterParsingError& e)
+    {
+        std::cerr << "Error while loading parameters from file '" << parameterFilename << "':\n"
+                  << e.what();
+        std::cerr << "Abort.";
+        return 1;
+    }
+    std::cout << "Loaded " << parameterSets.size() << " parameter sets: \n" 
+              << parameterSets << std::endl;
     
-    
-    
+    return 0;
     
     
     // load point cloud

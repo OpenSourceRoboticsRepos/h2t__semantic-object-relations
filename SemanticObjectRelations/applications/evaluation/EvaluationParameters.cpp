@@ -87,6 +87,12 @@ std::vector<EvaluationParameters> EvaluationParameters::loadParameters(
         ++lineNr;
     }
     
+    if (!currentParams.getName().empty())
+    {
+        // store last parameter set
+        parameterSets.push_back(currentParams);
+    }
+    
     return parameterSets;
 }
 
@@ -213,10 +219,20 @@ std::string EvaluationParameters::getName() const
 
 std::ostream& operator<<(std::ostream& os, const EvaluationParameters& ps)
 {
+    std::string boolString[2] = { "false", "true" };
     return os << "Evaluation parameters '" << ps.name << "':"
               << "\n\t angleMax = " << ps.angleMax
-              << "\n\t verticalSepplaneSupport = " << ps.verticalSepplaneSupport
-              << "\n\t uncertaintyDetection = " << ps.uncertaintyDetection;
+              << "\n\t verticalSepplaneSupport = " << boolString[ps.verticalSepplaneSupport]
+              << "\n\t uncertaintyDetection = " << boolString[ps.uncertaintyDetection];
+}
+
+std::ostream& operator<<(std::ostream& os, const std::vector<EvaluationParameters>& pss)
+{
+    for (const auto& ps : pss)
+    {
+        os << ps << "\n";
+    }
+    return os;
 }
 
 
@@ -292,3 +308,4 @@ void ParameterParsingError::setLine(const std::string& value)
 {
     line = value;
 }
+

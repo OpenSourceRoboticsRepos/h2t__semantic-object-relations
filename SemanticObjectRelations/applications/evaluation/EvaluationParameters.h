@@ -73,3 +73,5 @@ private:
     bool uncertaintyDetection = false;
     
 };
+
+    std::ostream& operator<<(std::ostream& os, const std::vector<EvaluationParameters>& pss);

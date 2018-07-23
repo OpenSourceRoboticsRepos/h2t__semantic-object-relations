@@ -1,6 +1,3 @@
-# Ground truth support relation of scene scene01
-# hand-labeled
-
 table -> boxL boxM boxR
 boxL ->
 boxM -> boxL ball cylinder boxR

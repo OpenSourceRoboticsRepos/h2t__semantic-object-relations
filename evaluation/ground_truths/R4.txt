@@ -1,6 +1,3 @@
-# Ground truth support relation of scene scene04 (bridge)
-# hand-labeled
-
 table -> boxL boxR
 boxL -> boxM muffins
 boxM -> orangejuice tea multivitamin

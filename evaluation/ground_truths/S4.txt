@@ -1,9 +1,3 @@
-# Ground truth support relation of scene 'Uncertain'
-# 2017-12-07 11:14:33
-# manually reduced (2018-02-20)
-
-# Syntax: supporting -> supported1 supported2
-
 tablec -> softcake vanillacookies vanillacookies_2
 softcake -> vitaliscereal
 vanillacookies -> coffeefilters coffeefilters_2
@@ -12,6 +6,3 @@ coffeefilters -> popcorn
 coffeefilters_2 -> popcorn
 popcorn -> coffeefilters
 vitaliscereal ->
-
-# The following objects were blacklisted and thus ignored:
-# 	 controltable uppersideboard uppersink wallsink windows dishwasher fridge lowersideboard lowersink oven tablea tableb)

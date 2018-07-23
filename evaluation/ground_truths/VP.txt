@@ -1,6 +1,3 @@
-# Ground truth support relation of scene scene-lift
-# hand-labeled
-
 table -> box popcorn nesquik
 popcorn ->
 box -> cereals popcorn

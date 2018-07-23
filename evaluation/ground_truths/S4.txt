@@ -1,8 +1,8 @@
-tablec -> softcake vanillacookies vanillacookies_2
-softcake -> vitaliscereal
+table -> softcake vanillacookies vanillacookies_2
+softcake -> cereal
 vanillacookies -> coffeefilters coffeefilters_2
 vanillacookies_2 ->
 coffeefilters -> popcorn
 coffeefilters_2 -> popcorn
 popcorn -> coffeefilters
-vitaliscereal ->
+cereal ->

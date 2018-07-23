@@ -1,5 +1,5 @@
-0 -> tablec
-1 -> milk
-2 -> tomato
-3 -> softcake
-4 -> pringles 
+0 table
+1 milk
+2 pringles 
+3 cereal
+4 softcake

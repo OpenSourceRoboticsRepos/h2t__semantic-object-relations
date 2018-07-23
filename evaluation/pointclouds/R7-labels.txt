@@ -1,4 +1,4 @@
-3 table
-2 box
-1 nesquik
-0 tea
+0 table
+1 box
+2 nesquik
+3 tea

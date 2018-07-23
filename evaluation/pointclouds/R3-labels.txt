@@ -1,5 +1,5 @@
-1 table
-4 tea
-0 juice
-2 pringles
-3 muffins
+0 table
+1 pringles
+2 juice
+3 tea
+5 muffins

@@ -1,5 +1,5 @@
 milk ->
 pringles ->
 softcake -> milk
-tablec -> pringles softcake tomato
-tomato ->
+table -> pringles softcake cereal
+cereal ->

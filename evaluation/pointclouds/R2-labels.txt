@@ -1,7 +1,9 @@
-5 table
-2 boxL
-3 boxM
+0 table
+1 boxL
+2 boxM
+3 juice
+4 muffins
+5 cylinder
 6 ball
-0 cylinder
-4 juice
-1 muffins
+
+

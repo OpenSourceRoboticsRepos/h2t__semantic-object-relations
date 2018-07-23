@@ -1,0 +1,16 @@
+12 table
+9 milk
+0 vitalis
+4 popcorn
+14 pringles
+1 muffins
+6 boxL
+10 boxM
+2 orangejuice
+5 boxR
+8 multivitamin
+7 nesquikL
+13 vanillacookies
+3 tea
+11 nesquikR
+15 cylinder

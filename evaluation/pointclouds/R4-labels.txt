@@ -1,0 +1,11 @@
+0 multivitamin
+1 popcorn
+2 orangejuice
+3 tea
+4 boxM
+5 boxR
+6 muffins
+7 boxL
+8 table
+9 cylinder
+10 pringles

@@ -1,0 +1,7 @@
+0 cylinder
+1 boxR
+2 boxM
+3 table
+4 boxL
+5 ball
+

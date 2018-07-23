@@ -1,0 +1,7 @@
+5 table
+2 boxL
+3 boxM
+6 ball
+0 cylinder
+4 juice
+1 muffins

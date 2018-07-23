@@ -1,0 +1,7 @@
+0 table
+1 wood
+2 nesquik
+3 box
+4 cereals
+5 coffeefilters
+6 popcorn

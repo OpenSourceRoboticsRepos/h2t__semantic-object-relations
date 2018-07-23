@@ -1,0 +1,4 @@
+3 table
+1 box
+2 nesquik
+0 tea

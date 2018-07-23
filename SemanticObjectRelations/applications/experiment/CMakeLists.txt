@@ -1,5 +1,5 @@
 
-set(TARGET_NAME "${PROJECT_NAME}Evaluation")
+set(TARGET_NAME "${PROJECT_NAME}Experiment")
 
 find_package(Eigen3 REQUIRED)
 include_directories(System ${Eigen3_INCLUDE_DIR})
@@ -33,7 +33,7 @@ set(LIBRARIES
 )
 
 set(SOURCES
-    evaluation.cpp
+    experiment.cpp
     CommonParameterSet.cpp
     ParameterSet.cpp
     StrategyParameterSet.cpp

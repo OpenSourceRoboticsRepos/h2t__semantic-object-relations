@@ -1,0 +1,32 @@
+# 6 parameter sets for evaluation
+
+--- a0
+angleMax = 0.0
+verticalSepPlaneSupport = false
+uncertaintyDetection = false
+
+--- a10N
+angleMax = 10.0
+verticalSepPlaneSupport = false
+uncertaintyDetection = false
+
+--- a10S
+angleMax = 10.0
+verticalSepPlaneSupport = true
+uncertaintyDetection = false
+
+--- a0+UD
+angleMax = 0.0
+verticalSepPlaneSupport = false
+uncertaintyDetection = true
+
+--- a10N+UD
+angleMax = 10.0
+verticalSepPlaneSupport = false
+uncertaintyDetection = true
+
+--- a10S+UD
+angleMax = 10.0
+verticalSepPlaneSupport = true
+uncertaintyDetection = true
+

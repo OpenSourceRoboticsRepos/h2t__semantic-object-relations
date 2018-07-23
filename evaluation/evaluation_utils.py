@@ -167,7 +167,7 @@ def loadGraph(filename):
 
 #%%        
 
-def loadGraphStrategy(scene_name, strategy_name, relabeled=True):
+def loadGraphHypo(scene_name, strategy_name, relabeled=True):
     return loadGraph(graphFilePath(scene_name, strategy_name, relabeled))
     
 

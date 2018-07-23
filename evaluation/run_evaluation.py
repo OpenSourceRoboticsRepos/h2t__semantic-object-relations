@@ -101,6 +101,10 @@ def run_evaluation():
     
     #%% Store results
     
+    print("Storing results in {} and {}".format(
+            cfg.evaluation_data_file,
+            cfg.evaluation_data_file.replace(".", "_means.")))
+    
     eval_data.to_csv(cfg.evaluation_data_file)
     means.to_csv(cfg.evaluation_data_file.replace(".", "_means."))
 

@@ -16,17 +16,17 @@ import evaluation_utils as utils
     
 class ConfusionMatrix:
     
-    def __init__(self, scene_name, hypo_name):
+    def __init__(self, scene_name, strategy_name):
         
         self.scene_name = scene_name
-        self.hypo_name = hypo_name
+        self.strategy_name = strategy_name
         
-        self.graph_hypo = utils.loadGraphHypo(scene_name, hypo_name)
+        self.graph_hypo = utils.loadGraphHypo(scene_name, strategy_name)
         self.graph_gt = utils.loadGraphGT(scene_name)
         
         if not self.graph_hypo.keys() == self.graph_gt.keys():
-            print("[WARNING] Vertex sets differ:\n\tGround Truth ({}): {}\n\tHypo ({}): {}".format(
-                    scene_name, self.graph_gt.keys(), hypo_name, self.graph_hypo.keys()))
+            print("[WARNING] Vertex sets differ:\n\tGround Truth ({}): {}\n\tStrategy ({}): {}".format(
+                    scene_name, self.graph_gt.keys(), strategy_name, self.graph_hypo.keys()))
         
         vertices = list(self.graph_gt.keys())
     
@@ -42,7 +42,7 @@ class ConfusionMatrix:
                 hypoList.append(v in self.graph_hypo[u])
                 gtList.append(v in self.graph_gt[u])
     
-        hypoSeries = pd.Series(hypoList, name = scene_name + "_" + hypo_name)
+        hypoSeries = pd.Series(hypoList, name = scene_name + "_" + strategy_name)
         gtSeries = pd.Series(gtList, name = scene_name + "_GT")
         
         self.cm = pd.crosstab(hypoSeries, gtSeries, margins=True)
@@ -77,20 +77,6 @@ class ConfusionMatrix:
     
     def recall(self):
         return self.tp() / self.pos()
-        
-    
-    def asDfRow(self):
-        return pd.DataFrame(data={
-                "scene": [self.scene_name],
-                "hypo": [self.hypo_name],
-                "tp": [self.tp()],
-                "fp": [self.fp()],
-                "fn": [self.fn()],
-                "tn": [self.tn()],
-                "prec": [self.precision()],
-                "rec": [self.recall()]
-                })
-        
         
     
     def __repr__(self):

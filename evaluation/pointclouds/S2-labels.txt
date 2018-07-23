@@ -1,5 +1,5 @@
-0 table
-1 milk
-2 pringles 
-3 cereal
-4 softcake
+1 table
+2 milk
+3 pringles 
+4 cereal
+5 softcake

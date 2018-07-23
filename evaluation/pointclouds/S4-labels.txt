@@ -1,8 +1,8 @@
-0 softcake
-1 coffeefilters
-2 vanillacookies_2
-3 coffeefilters_2
-4 vanillacookies_2
-5 popcorn
-6 cereal
-7 table
+1 softcake
+2 coffeefilters
+3 vanillacookies
+4 coffeefilters_2
+5 vanillacookies_2
+6 popcorn
+7 cereal
+8 table

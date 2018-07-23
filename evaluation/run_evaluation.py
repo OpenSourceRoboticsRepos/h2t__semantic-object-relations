@@ -32,19 +32,25 @@ def run_evaluation():
         
         pointcloud_file = utils.pointcloudFilePath(scene_name)
         
-        output_dir = os.path.join(cfg.experiments_dir, scene_name)
+        output_dir = utils.sceneResultsDir(scene_name)
         utils.resetDirectory(scene_name, cfg.experiments_dir)
         
         output_graph_name = os.path.join(output_dir, cfg.output_graph_name)
         
+        
         # call the experiment executable
         print("Running experiment ...")
-        
-        args = [ pointcloud_file, output_graph_name, 
-                cfg.params_common, cfg.params_strategy ]
+
+
+        args = [ cfg.experiment_binary ]
+        args += [ pointcloud_file, output_graph_name, 
+                cfg.params_common, cfg.params_strategy ]        
+        logfile = os.path.join(output_dir, "experiment-log.txt")
         
         try:
-            ret = subprocess.call( [ cfg.experiment_binary ] + args )
+            with open(logfile, "w") as logfile:
+                ret = subprocess.call(args, stdout=logfile)                
+                
         except FileNotFoundError as e:
             print("[error] Experiment executable not found.")
             print("[error] Please build the experiment executable '{}'".format(
@@ -64,8 +70,8 @@ def run_evaluation():
     
     for scene_name in cfg.scene_names:
         print("Relabeling result graphs for scene {}".format(scene_name))
-        for hypo_name in cfg.hypo_names:
-            utils.relabelResultGraph(scene_name, hypo_name)
+        for strategy_name in cfg.strategy_names:
+            utils.relabelResultGraph(scene_name, strategy_name)
         
         
     #%% Run evaluation
@@ -77,11 +83,11 @@ def run_evaluation():
         
         print("Evaluating results for scene {} ...".format(scene_name))
         
-        for hypo_name in cfg.hypo_names:
+        for strategy_name in cfg.strategy_names:
             
-            cm = ConfusionMatrix(scene_name, hypo_name)
+            cm = ConfusionMatrix(scene_name, strategy_name)
             
-            row = eval_data.loc[scene_name, hypo_name]
+            row = eval_data.loc[scene_name, strategy_name]
             
             row.tp = cm.tp()
             row.fp = cm.fp()
@@ -91,12 +97,12 @@ def run_evaluation():
             row.rec = cm.recall()
             
     
-    means = eval_data.groupby("hypo").mean()
+    means = eval_data.groupby("strategy").mean()
     
     #%% Store results
     
-    eval_data.to_csv("evaluation_data.csv")
-    means.to_csv("evaluation_data_means.csv")
+    eval_data.to_csv(cfg.evaluation_data_file)
+    means.to_csv(cfg.evaluation_data_file.replace(".", "_means."))
 
 #%%
     

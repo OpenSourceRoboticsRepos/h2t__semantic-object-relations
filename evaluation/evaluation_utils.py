@@ -32,16 +32,16 @@ def sceneResultsDir(scene_name):
     return os.path.join(cfg.experiments_dir, scene_name)
 
 
-def graphFilename(scene_name, hypo_name, relabeled=True):
-    filename = cfg.output_graph_name + "_" + hypo_name
+def graphFilename(scene_name, strategy_name, relabeled=True):
+    filename = cfg.output_graph_name + "_" + strategy_name
     if relabeled:
         filename += cfg.relabel_suffix
     return filename + ".txt"
 
 
-def graphFilePath(scene_name, hypo_name, relabeled=True):
+def graphFilePath(scene_name, strategy_name, relabeled=True):
     return os.path.join(sceneResultsDir(scene_name), 
-                   graphFilename(scene_name, hypo_name, relabeled))
+                   graphFilename(scene_name, strategy_name, relabeled))
 
 
 
@@ -101,12 +101,12 @@ def loadLabelFile(scene_name):
 
 #%% 
 
-def relabelResultGraph(scene_name, hypo_name):
+def relabelResultGraph(scene_name, strategy_name):
     
     relabelMap = loadLabelFile(scene_name)
     
     out_lines = []
-    with open(graphFilePath(scene_name, hypo_name, relabeled=False)) as file:
+    with open(graphFilePath(scene_name, strategy_name, relabeled=False)) as file:
         for line in file:
             
             if ignoredLine(line):
@@ -125,7 +125,7 @@ def relabelResultGraph(scene_name, hypo_name):
             out_line = " ".join(out_split) + "\n"
             out_lines.append(out_line)
             
-    with open(graphFilePath(scene_name, hypo_name, relabeled=True), "w") as file:
+    with open(graphFilePath(scene_name, strategy_name, relabeled=True), "w") as file:
         file.writelines(out_lines)
     
 
@@ -167,8 +167,8 @@ def loadGraph(filename):
 
 #%%        
 
-def loadGraphHypo(scene_name, hypo_name, relabeled=True):
-    return loadGraph(graphFilePath(scene_name, hypo_name, relabeled))
+def loadGraphStrategy(scene_name, strategy_name, relabeled=True):
+    return loadGraph(graphFilePath(scene_name, strategy_name, relabeled))
     
 
 def loadGraphGT(scene_name):
@@ -188,17 +188,17 @@ def repeat(lst, times):
     
 def createEvalDataFrame():
     
-    num_rows = len(cfg.scene_names) * len(cfg.hypo_names)
+    num_rows = len(cfg.scene_names) * len(cfg.strategy_names)
     zeros = [0] * num_rows
     
     data = pd.DataFrame({ 
-            "scene": repeat(cfg.scene_names, len(cfg.hypo_names)),
-            "hypo": (cfg.hypo_names * len(cfg.scene_names)),
+            "scene": repeat(cfg.scene_names, len(cfg.strategy_names)),
+            "strategy": (cfg.strategy_names * len(cfg.scene_names)),
             "tp": zeros, "fp": zeros, "fn": zeros, 
             "tn": zeros, "prec": zeros, "rec": zeros},
             dtype = np.float32
         )
-    data = data.set_index(["scene", "hypo"])
+    data = data.set_index(["scene", "strategy"])
     
     return data
 

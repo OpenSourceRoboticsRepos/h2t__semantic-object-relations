@@ -28,6 +28,7 @@ params_strategy = "params-strategy.txt"
 
 output_graph_name = "graph"
 
+evaluation_data_file = "evaluation_data.csv"
 
 #%% names of all scenes
 
@@ -39,8 +40,8 @@ scene_names += ["VL", "VP"] # validation scenes
 
 #%% names of hypotheses
 
-hypo_names = "a0 a10N a10S".split(" ")
-hypo_names += [ n + "+UD" for n in hypo_names ]
+strategy_names = "a0 a10N a10S".split(" ")
+strategy_names += [ n + "+UD" for n in strategy_names ]
 
 
 #%%

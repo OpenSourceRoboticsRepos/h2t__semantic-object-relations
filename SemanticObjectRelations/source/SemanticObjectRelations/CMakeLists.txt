@@ -34,7 +34,7 @@ set(PUBLIC_HEADERS
     ContactDetection/ContactDetection.h
     ContactDetection/ContactGraph.h
     ContactDetection/ContactPoint.h
-    ContactDetection/VisualizerInterface.h
+    ContactDetection/Visualizer.h
  
     # Hooks
     Hooks/VisualizerInterface.h
@@ -108,7 +108,7 @@ set(SOURCES
     ContactDetection/ContactDetection.cpp
     ContactDetection/ContactGraph.cpp
     ContactDetection/ContactPoint.cpp
-    ContactDetection/VisualizerInterface.cpp
+    ContactDetection/Visualizer.cpp
     
     # Hooks
     Hooks/Log.cpp

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <SemanticObjectRelations/Shapes/Box.h>
-#include <SemanticObjectRelations/ShapeExtraction/VisualizerInterface.h>
+#include <SemanticObjectRelations/ShapeExtraction/Visualizer.h>
 
 
 namespace semrel
@@ -53,7 +53,7 @@ public:
 private:
 
     /// Shortcut for ShapeExtraction::visu().
-    static ShapeExtractionVisualizerInterface& visu();
+    static ShapeExtractionVisualizer& visu();
 
     /// The number of points in the minimal sample set.
     static const int MSS_SIZE = 5;

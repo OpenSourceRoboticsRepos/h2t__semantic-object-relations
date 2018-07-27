@@ -18,15 +18,15 @@ std::ostream& operator <<(std::ostream& os, const std::set<ShapeID>& idSet)
     return os;
 }
 
-SupportAnalysisVisualizerInterfacePtr SupportAnalysis::visualizer( 
-        new SupportAnalysisVisualizerInterface());
+SupportAnalysisVisualizerPtr SupportAnalysis::visualizer( 
+        new SupportAnalysisVisualizer());
 
-void SupportAnalysis::setVisualizer(SupportAnalysisVisualizerInterfacePtr&& visualizer)
+void SupportAnalysis::setVisualizer(SupportAnalysisVisualizerPtr&& visualizer)
 {
     SupportAnalysis::visualizer = std::move(visualizer);
 }
 
-SupportAnalysisVisualizerInterface& SupportAnalysis::visu()
+SupportAnalysisVisualizer& SupportAnalysis::visu()
 {
     return *visualizer;
 }

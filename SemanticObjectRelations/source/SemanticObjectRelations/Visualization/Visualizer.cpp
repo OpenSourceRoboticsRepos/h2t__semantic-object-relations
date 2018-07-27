@@ -6,10 +6,6 @@ Visualizer::Visualizer(const std::string& layer) : layer(layer)
 {
 }
 
-Visualizer::~Visualizer() 
-{
-}
-
 void Visualizer::shortSleep()
 {
     impl().shortSleep();

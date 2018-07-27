@@ -12,7 +12,6 @@ class Visualizer
 public:
     
     Visualizer(const std::string& layer);
-    virtual ~Visualizer();
 
     
     void shortSleep();

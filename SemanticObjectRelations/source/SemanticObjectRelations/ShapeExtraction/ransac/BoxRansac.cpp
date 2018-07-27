@@ -10,6 +10,9 @@
 namespace semrel
 {
 
+const std::string BoxRansac::visuPointCloudName = "BoxRansac_Pointcloud";
+
+
 BoxRansac::BoxRansac(int maxIterations, float distanceThreshold, 
                      float minInlierRate, float outlierRate) :
     RansacBase(maxIterations, distanceThreshold, outlierRate), 
@@ -35,7 +38,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
     goodModels = 0;
     trivialFails = 0;
 
-    visu().drawPointCloud(points);
+    visu().drawPointCloud(visuPointCloudName, points);
 
     
     boost::optional<Box> bestModel;
@@ -48,7 +51,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
     {
         visu().clearLayer();
 
-        visu().drawPointCloud(points);
+        visu().drawPointCloud(visuPointCloudName, points);
 
         std::vector<Eigen::Vector3f> mss = selectMSS();
         visu().drawMSS(mss);
@@ -199,7 +202,7 @@ boost::optional<Box> BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, i
     visu().clearLayer();
     visu().shortSleep();
 
-    visu().drawPointCloud(points);
+    visu().drawPointCloud(visuPointCloudName, points);
     visu().drawBox(*result);
     visu().longSleep();
 
@@ -216,7 +219,7 @@ float BoxRansac::getSizeMeasure(const Shape& shape) const
     return static_cast<const Box&>(shape).getExtents().maxCoeff();
 }
 
-ShapeExtractionVisualizerInterface&BoxRansac::visu()
+ShapeExtractionVisualizer& BoxRansac::visu()
 {
     return ShapeExtraction::visu();
 }

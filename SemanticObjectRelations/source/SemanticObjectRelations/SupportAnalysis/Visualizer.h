@@ -11,22 +11,21 @@
 namespace semrel
 {
 
-class SupportAnalysisVisualizerInterface : public Visualizer
+class SupportAnalysisVisualizer : public Visualizer
 {
 public:
     
-    SupportAnalysisVisualizerInterface() : Visualizer("SupportAnalysis") {}
-    virtual ~SupportAnalysisVisualizerInterface() {}
+    SupportAnalysisVisualizer() : Visualizer("SupportAnalysis") {}
 
     // Contact detection
-    virtual void drawShapeMargin(const Shape& shape, float margin) {}
-    virtual void drawContactPoints(const ContactPointList& contactPointList) {}
+    virtual void drawShapeMargin(const Shape& shape, float margin);
+    virtual void drawContactPoints(const ContactPointList& contactPointList);
 
     // Geometric Reasoning
-    virtual void drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at) {}
+    virtual void drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at);
     // @Cleanup: These draw methods do not need to know the ShapeList since the graph references the objects directly
-    virtual void drawActGraph(const SupportGraph& graph, const ShapeList& objects) {}
-    virtual void drawSupportGraph(const SupportGraph& graph, const ShapeList& objects) {}
+    virtual void drawActGraph(const SupportGraph& graph, const ShapeList& objects);
+    virtual void drawSupportGraph(const SupportGraph& graph, const ShapeList& objects);
 
     // Uncertainty Detection
     using Point2D = boost::geometry::model::point<float, 2, boost::geometry::cs::cartesian>;
@@ -35,10 +34,10 @@ public:
 
     virtual void drawProjectionPolygons(
             const Polygon2D& object, const MultiPolygon2D& others, const Polygon2D& supportPolygon,
-            const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB) {}
+            const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB);
 
 };
 
-using SupportAnalysisVisualizerInterfacePtr = std::unique_ptr<SupportAnalysisVisualizerInterface>;
+using SupportAnalysisVisualizerPtr = std::unique_ptr<SupportAnalysisVisualizer>;
 
 }

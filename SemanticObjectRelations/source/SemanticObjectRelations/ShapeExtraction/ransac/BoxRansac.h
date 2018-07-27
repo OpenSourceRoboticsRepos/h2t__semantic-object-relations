@@ -5,7 +5,7 @@
 #include "BoxFitter.h"
 
 #include <SemanticObjectRelations/Shapes/Box.h>
-#include <SemanticObjectRelations/ShapeExtraction/VisualizerInterface.h>
+#include <SemanticObjectRelations/ShapeExtraction/Visualizer.h>
 
 #include <boost/optional/optional.hpp>
 
@@ -34,7 +34,7 @@ public:
     BoxRansac(int maxIterations = 100,
               float distanceThreshold = 5.0,
               float minInlierRate = 0.75,
-              float outlierRate = 0.01);
+              float outlierRate = 0.01f);
 
 
     /// @see RansacBase
@@ -56,7 +56,7 @@ protected:
 private:
 
     /// Shortcut for ShapeExtraction::visu().
-    static ShapeExtractionVisualizerInterface& visu();
+    static ShapeExtractionVisualizer& visu();
 
 
     /// Select a minimal sampling set from points with random, unique points.
@@ -94,6 +94,8 @@ private:
 
     /// The minimal inlier rate for a good model.
     float minInlierRate;
+    
+    static const std::string visuPointCloudName;
     
 };
 

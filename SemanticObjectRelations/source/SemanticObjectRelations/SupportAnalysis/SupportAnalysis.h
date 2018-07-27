@@ -5,7 +5,7 @@
 #include "GeometricReasoning.h"
 #include "SupportGraph.h"
 #include "UncertaintyDetection.h"
-#include "VisualizerInterface.h"
+#include "Visualizer.h"
 
 
 namespace semrel
@@ -29,9 +29,9 @@ class SupportAnalysis
 public:
 
     /// Set the visualizer for support analysis.
-    static void setVisualizer(SupportAnalysisVisualizerInterfacePtr&& visualizer);
+    static void setVisualizer(SupportAnalysisVisualizerPtr&& visualizer);
     /// Get the visualizer for support analysis.
-    static SupportAnalysisVisualizerInterface& visu();
+    static SupportAnalysisVisualizer& visu();
 
 
 public:
@@ -77,7 +77,7 @@ public:
 private:
 
     /// The visualizer.
-    static SupportAnalysisVisualizerInterfacePtr visualizer;
+    static SupportAnalysisVisualizerPtr visualizer;
 
     /// Returns the IDs of all vertices which have no in-edges.
     static void insertUnsupportedObjects(const SupportGraph& supportGraph, std::set<ShapeID>& ids);

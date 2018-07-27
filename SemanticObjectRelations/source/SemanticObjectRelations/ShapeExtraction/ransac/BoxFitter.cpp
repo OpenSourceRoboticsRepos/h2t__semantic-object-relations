@@ -300,7 +300,7 @@ int BoxFitter::getMssSize() const
     return MSS_SIZE;
 }
 
-ShapeExtractionVisualizerInterface&BoxFitter::visu()
+ShapeExtractionVisualizer& BoxFitter::visu()
 {
     return ShapeExtraction::visu();
 }

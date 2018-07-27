@@ -7,15 +7,15 @@
 namespace semrel
 {
 
-ShapeExtractionVisualizerInterfacePtr ShapeExtraction::visualizer(
-        new ShapeExtractionVisualizerInterface());
+ShapeExtractionVisualizerPtr ShapeExtraction::visualizer(
+        new ShapeExtractionVisualizer());
 
-void ShapeExtraction::setVisualizer(ShapeExtractionVisualizerInterfacePtr&& visualizer)
+void ShapeExtraction::setVisualizer(ShapeExtractionVisualizerPtr&& visualizer)
 {
     ShapeExtraction::visualizer = std::move(visualizer);
 }
 
-ShapeExtractionVisualizerInterface& ShapeExtraction::visu()
+ShapeExtractionVisualizer& ShapeExtraction::visu()
 {
     return *visualizer;
 }

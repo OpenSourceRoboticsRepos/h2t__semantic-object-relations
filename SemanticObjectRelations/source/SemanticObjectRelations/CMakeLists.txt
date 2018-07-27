@@ -34,7 +34,6 @@ set(PUBLIC_HEADERS
     ContactDetection/ContactDetection.h
     ContactDetection/ContactGraph.h
     ContactDetection/ContactPoint.h
-    ContactDetection/Visualizer.h
  
     # Hooks
     Hooks/VisualizerInterface.h
@@ -49,7 +48,6 @@ set(PUBLIC_HEADERS
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.h
     ShapeExtraction/PointCloudSegments.h
-    ShapeExtraction/Visualizer.h
 
     # TODO: Can we move the RANSAC stuff into the private headers?
     ShapeExtraction/ransac/BoxFitter.h
@@ -60,7 +58,6 @@ set(PUBLIC_HEADERS
     ShapeExtraction/ransac/RansacBase.h
     ShapeExtraction/ransac/ShapeErrorFunction.h
     ShapeExtraction/util/PlaneIntersection.h
-
  
     # Shapes
     Shapes/Box.h
@@ -78,7 +75,12 @@ set(PUBLIC_HEADERS
     SupportAnalysis/SupportAnalysis.h
     SupportAnalysis/SupportGraph.h    
     SupportAnalysis/UncertaintyDetection.h
-    SupportAnalysis/Visualizer.h
+    
+    # Visualization
+    Visualization/Visualizer.h
+    Visualization/ContactDetectionVisualizer.h
+    Visualization/ShapeExtractionVisualizer.h
+    Visualization/SupportAnalysisVisualizer.h
 )
 
 set(HEADERS
@@ -95,9 +97,6 @@ set(HEADERS
    
     # SupportAnalysis
     SupportAnalysis/SupportPolygon.h
-    
-    # Visualization
-    Visualization/Visualizer.h
 
     ${PUBLIC_HEADERS}
 )
@@ -109,7 +108,6 @@ set(SOURCES
     ContactDetection/ContactDetection.cpp
     ContactDetection/ContactGraph.cpp
     ContactDetection/ContactPoint.cpp
-    ContactDetection/Visualizer.cpp
     
     # Hooks
     Hooks/Log.cpp
@@ -123,7 +121,6 @@ set(SOURCES
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.cpp
     ShapeExtraction/PointCloudSegments.cpp
-    ShapeExtraction/Visualizer.cpp
     ShapeExtraction/ransac/BoxFitter.cpp
     ShapeExtraction/ransac/BoxRansac.cpp
     ShapeExtraction/ransac/CylinderRansac.cpp
@@ -151,10 +148,12 @@ set(SOURCES
     SupportAnalysis/SupportGraph.cpp
     SupportAnalysis/SupportPolygon.cpp
     SupportAnalysis/UncertaintyDetection.cpp
-    SupportAnalysis/Visualizer.cpp
     
     # Visualization
     Visualization/Visualizer.cpp
+    Visualization/ContactDetectionVisualizer.cpp
+    Visualization/ShapeExtractionVisualizer.cpp
+    Visualization/SupportAnalysisVisualizer.cpp
 )
 
 add_library(${TARGET_NAME} SHARED ${SOURCES} ${HEADERS})

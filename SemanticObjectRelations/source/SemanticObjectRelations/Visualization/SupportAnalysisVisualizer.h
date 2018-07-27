@@ -31,16 +31,16 @@ public:
     void drawProjectionPolygons(
             const Polygon2D& object, const MultiPolygon2D& others, const Polygon2D& supportPolygon,
             const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB, ShapeID objectID);
+    
+    static SupportAnalysisVisualizer& getInstance();
 
     
 private:
     
-    void drawProjectionPolygon(VisuID id, const Polygon2D& polygon,
+    void drawProjectionPolygon(VisuMetaInfo id, const Polygon2D& polygon,
                                const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB,
                                const DrawColor& color, float lineWidth);
     
 };
-
-using SupportAnalysisVisualizerPtr = std::unique_ptr<SupportAnalysisVisualizer>;
 
 }

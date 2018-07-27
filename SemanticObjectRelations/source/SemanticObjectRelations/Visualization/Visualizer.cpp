@@ -34,10 +34,13 @@ void Visualizer::drawLine(const ParametrizedLine3f& line, const Eigen::Vector3f&
     
     Eigen::Vector3f atLine = line.projection(at);
     
+    // LineDrawing ld;    
+    draw(level, 
+         [&]{
     impl().drawLine(visuID(i, "line_"), 
                     atLine - length/2 * line.direction(),
                     atLine + length/2 * line.direction(),
-                    width, color);
+                    width, color);});
 }
 
 void Visualizer::drawLine(const ParametrizedLine3f& line, float minT, float maxT, int i)
@@ -135,6 +138,14 @@ VisualizerInterface& Visualizer::impl()
     return VisualizerInterface::get();
 }
 
+void Visualizer::draw(VisuLevel level, std::function<void ()> drawCall)
+{
+    if (level >= VisualizerInterface::getMinimumVisuLevel())
+    {
+        drawCall();
+    }
+}
+
 DrawColor Visualizer::redGreenBlue(int rgb, float alpha)
 {
     DrawColor color(0, 0, 0, alpha);
@@ -156,23 +167,23 @@ DrawColor Visualizer::redGreenBlue(int rgb, float alpha)
     return color;
 }
 
-VisuID Visualizer::visuID(const std::string& name)
+VisuMetaInfo Visualizer::visuID(const std::string& name)
 {
-    return VisuID(layer, name);
+    return VisuMetaInfo(layer, name);
 }
 
-VisuID Visualizer::visuID(int id, const std::string& prefix, const std::string& suffix)
+VisuMetaInfo Visualizer::visuID(int id, const std::string& prefix, const std::string& suffix)
 {
     std::stringstream ss;
     ss << prefix << id << suffix;
-    return VisuID(layer, ss.str());
+    return VisuMetaInfo(layer, ss.str());
 }
 
-VisuID Visualizer::visuID(const Shape& shape, const std::string& idPrefix, const std::string& idSuffix) const
+VisuMetaInfo Visualizer::visuID(const Shape& shape, const std::string& idPrefix, const std::string& idSuffix) const
 {
     std::stringstream id;
     id << idPrefix << shape.tag() << idSuffix;
-    return VisuID(layer, id.str());
+    return VisuMetaInfo(layer, id.str());
 }
 
 void Visualizer::drawImportantPoint(const std::string& name, const Eigen::Vector3f& pos, float size, DrawColor color)

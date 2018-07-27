@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 #include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
 
 
@@ -53,12 +55,14 @@ public:
 protected:
 
     static VisualizerInterface& impl();
+    static void draw(VisuLevel level, std::function<void(void)> drawCall);
     
     static DrawColor redGreenBlue(int rgb, float alpha = 1.0);
     
-    VisuID visuID(const std::string& name);
-    VisuID visuID(int id, const std::string& prefix = "", const std::string& suffix = "");
-    VisuID visuID(const Shape& shape, const std::string& idPrefix = "", const std::string& idSuffix = "") const;
+    
+    VisuMetaInfo visuID(const std::string& name);
+    VisuMetaInfo visuID(int id, const std::string& prefix = "", const std::string& suffix = "");
+    VisuMetaInfo visuID(const Shape& shape, const std::string& idPrefix = "", const std::string& idSuffix = "") const;
     
     
     void drawImportantPoint(const std::string& name, const Eigen::Vector3f& pos, float size, DrawColor color);

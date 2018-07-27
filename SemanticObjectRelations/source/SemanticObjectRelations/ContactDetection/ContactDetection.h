@@ -1,7 +1,7 @@
 #pragma once
 
 #include <SemanticObjectRelations/ContactDetection/ContactGraph.h>
-#include <SemanticObjectRelations/ContactDetection/VisualizerInterface.h>
+#include <SemanticObjectRelations/ContactDetection/Visualizer.h>
 
 #include <SemanticObjectRelations/Shapes/Shape.h>
 
@@ -25,9 +25,9 @@ class ContactDetection
 public:
 
     /// Set the visualizer for ContactDetection.
-    static void setVisualizer(ContactDetectionVisualizerInterfacePtr&& visualizer);
+    static void setVisualizer(ContactDetectionVisualizerPtr&& visualizer);
     /// Get the visualizer for ContactDetection.
-    static ContactDetectionVisualizerInterface& visu();
+    static ContactDetectionVisualizer& visu();
 
 
 public:
@@ -47,7 +47,7 @@ public:
 private:
 
     /// The visualizer.
-    static ContactDetectionVisualizerInterfacePtr visualizer;
+    static ContactDetectionVisualizerPtr visualizer;
 
     /// Distance by which objects are enlarged for contact computation.
     float margin = 0.0f;

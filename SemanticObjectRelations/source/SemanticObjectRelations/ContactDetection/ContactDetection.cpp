@@ -154,15 +154,14 @@ std::vector<BulletRigidBody> buildRigidBodies(const ShapeList &objects, float ma
 
 }
 
-ContactDetectionVisualizerInterfacePtr ContactDetection::visualizer(
-        new ContactDetectionVisualizerInterface());
+ContactDetectionVisualizerPtr ContactDetection::visualizer(new ContactDetectionVisualizer());
 
-void ContactDetection::setVisualizer(ContactDetectionVisualizerInterfacePtr&& visualizer)
+void ContactDetection::setVisualizer(ContactDetectionVisualizerPtr&& visualizer)
 {
     ContactDetection::visualizer = std::move(visualizer);
 }
 
-ContactDetectionVisualizerInterface& ContactDetection::visu()
+ContactDetectionVisualizer& ContactDetection::visu()
 {
     return *visualizer;
 }

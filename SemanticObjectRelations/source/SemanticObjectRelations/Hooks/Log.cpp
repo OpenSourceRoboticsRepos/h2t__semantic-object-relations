@@ -33,6 +33,10 @@ LogInterface::LogInterface()
 {
 }
 
+LogInterface::~LogInterface()
+{
+}
+
 Log::Log(LogMetaInfo info) : info(info) 
 {
     

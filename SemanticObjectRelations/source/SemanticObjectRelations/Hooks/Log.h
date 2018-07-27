@@ -6,6 +6,7 @@
 namespace semrel
 {
 
+
 /// The verbosity levels, in roughly descending order of relevance.
 enum class LogLevel {
     DEBUG,     ///< For debugging.
@@ -16,6 +17,7 @@ enum class LogLevel {
     ERROR,     ///< A true error.
 };
 
+
 /// Meta information passed to the logger.
 struct LogMetaInfo
 {
@@ -25,11 +27,17 @@ struct LogMetaInfo
     std::string func; ///< The current function.
 };
 
+
 /**
- * @brief The LogInterface class
+ * @brief The LogInterface. 
+ * 
+ * To use your own logging facility, derive from this interface and implement
+ * the virtual method `log()`. Then, use `LogInterface::setImplementation()`
+ * to set your logging implementation.
  */
 class LogInterface
 {
+
 public:
 
     /// Get the current LogInterface implementation.
@@ -41,8 +49,13 @@ public:
     static LogLevel getMinimumLogLevel();
     static void setMinimumLogLevel(LogLevel level);
 
+    
+public:
+    
     /// Constructor.
     LogInterface();
+    /// Virtual destructor.
+    virtual ~LogInterface();
 
     /**
      * @brief Log the given message under the given meta information.
@@ -59,6 +72,7 @@ public:
      */
     virtual void log(LogMetaInfo info, const std::string& message) = 0;
 
+    
 private:
 
     /**
@@ -70,6 +84,7 @@ private:
     static LogLevel minimumLevel;
     
 };
+
 
 /**
  * @brief Handler for log instructions.
@@ -125,6 +140,7 @@ public:
     NoLog();
     virtual void log(LogMetaInfo info, const std::string& message) override;
 };
+
 
 /**
  * @brief Streams log messages to std::cout or std::cerr (for errors).

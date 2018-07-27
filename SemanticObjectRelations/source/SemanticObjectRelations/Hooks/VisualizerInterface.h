@@ -11,7 +11,7 @@ namespace semrel
 struct DrawColor
 {
     DrawColor();
-    DrawColor(float r, float g, float b, float a = 1) : r(r), g(g), b(b), a(a) {}
+    DrawColor(float r, float g, float b, float a = 1);
 
     float r = 0;
     float g = 0;
@@ -22,6 +22,9 @@ struct DrawColor
 
 struct VisuID
 {
+    VisuID();
+    VisuID(const std::string layer, const std::string& id);
+    
     std::string layer;
     std::string id;
 };
@@ -96,49 +99,5 @@ private:
     static std::shared_ptr<VisualizerInterface> implementation;
     
 };
-
-
-class Visualizer
-{
-    
-public:
-    
-    Visualizer() {}
-    virtual ~Visualizer() {}
-
-    virtual void shortSleep() {}
-    virtual void longSleep() {}
-
-    virtual void clearAll() {}
-    virtual void clearLayer() {}
-
-
-    // SHAPES AND TEXT
-
-    virtual void drawBox(const Box& box, DrawColor color = DrawColor(0., 0., 0.8, 0.5)) {}
-    virtual void drawCylinder(const Cylinder& cylinder, DrawColor color = DrawColor(0., 0.8, 0., 0.5)) {}
-    virtual void drawSphere(const Sphere& sphere, DrawColor color = DrawColor(0.8, 0., 0., 0.5)) {}
-    virtual void drawMesh(const MeshShape& meshShape, DrawColor color = DrawColor(0.8, 0., 0., 0.5)) {}
-    virtual void drawID(const Shape& shape) {}
-    virtual void drawText(const std::string& visuName, const std::string& text, const Eigen::Vector3f& at, int size = 20) {}
-
-
-    // POINT CLOUD
-
-    virtual void drawPointCloud(const std::vector<Eigen::Vector3f>& cloud) {}
-
-
-    // GEOMETRY
-
-    virtual void drawLine(const ParametrizedLine3f& line, const Eigen::Vector3f& at, std::size_t i) {}
-    virtual void drawLine(const ParametrizedLine3f& line, float minT, float maxT, std::size_t i) {}
-
-    virtual void drawPlane(const Hyperplane3f& plane, const Eigen::Vector3f& at,
-                           std::size_t i, float planeSize = 750., float normalLength = 400.) {}
-    virtual void drawPlanes(const std::vector<Hyperplane3f>& planes, const Eigen::Vector3f& at) {}
-    
-};
-
-using VisualizerInterfacePtr = std::unique_ptr<VisualizerInterface>;
 
 }

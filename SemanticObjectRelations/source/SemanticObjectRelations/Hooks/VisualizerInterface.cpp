@@ -1,6 +1,26 @@
 #include "VisualizerInterface.h"
 
+
 using namespace semrel;
+
+
+DrawColor::DrawColor() : DrawColor(0, 0, 0, 1)
+{
+}
+
+DrawColor::DrawColor(float r, float g, float b, float a) : r(r), g(g), b(b), a(a)
+{
+}
+
+VisuID::VisuID() : VisuID("", "")
+{
+}
+
+VisuID::VisuID(const std::string layer, const std::string& id) : 
+    layer(layer), id(id)
+{
+}
+
 
 std::shared_ptr<VisualizerInterface> VisualizerInterface::implementation = 
         std::make_shared<VisualizerInterface>();
@@ -23,7 +43,10 @@ void VisualizerInterface::shortSleep() {}
 void VisualizerInterface::longSleep() {}
 
 void VisualizerInterface::clearAll() {}
-void VisualizerInterface::clearLayer(const std::string& layer) { (void) layer; }
+void VisualizerInterface::clearLayer(const std::string& layer)
+{ 
+    (void) layer; 
+}
 
 void VisualizerInterface::drawLine(VisuID id, const Eigen::Vector3f& start, const Eigen::Vector3f& end, float lineWidth, DrawColor color)
 {
@@ -64,3 +87,5 @@ void VisualizerInterface::drawText(VisuID id, const std::string& text, const Eig
 {
     (void) id, (void) text, (void) position, (void) color;
 }
+
+

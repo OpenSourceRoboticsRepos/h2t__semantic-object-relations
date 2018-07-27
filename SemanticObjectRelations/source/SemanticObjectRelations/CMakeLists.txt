@@ -49,7 +49,8 @@ set(PUBLIC_HEADERS
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.h
     ShapeExtraction/PointCloudSegments.h
-    ShapeExtraction/VisualizerInterface.h
+    ShapeExtraction/Visualizer.h
+
     # TODO: Can we move the RANSAC stuff into the private headers?
     ShapeExtraction/ransac/BoxFitter.h
     ShapeExtraction/ransac/BoxRansac.h
@@ -77,7 +78,7 @@ set(PUBLIC_HEADERS
     SupportAnalysis/SupportAnalysis.h
     SupportAnalysis/SupportGraph.h    
     SupportAnalysis/UncertaintyDetection.h
-    SupportAnalysis/VisualizerInterface.h
+    SupportAnalysis/Visualizer.h
 )
 
 set(HEADERS
@@ -122,6 +123,7 @@ set(SOURCES
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.cpp
     ShapeExtraction/PointCloudSegments.cpp
+    ShapeExtraction/Visualizer.cpp
     ShapeExtraction/ransac/BoxFitter.cpp
     ShapeExtraction/ransac/BoxRansac.cpp
     ShapeExtraction/ransac/CylinderRansac.cpp
@@ -149,7 +151,7 @@ set(SOURCES
     SupportAnalysis/SupportGraph.cpp
     SupportAnalysis/SupportPolygon.cpp
     SupportAnalysis/UncertaintyDetection.cpp
-    SupportAnalysis/VisualizerInterface.cpp
+    SupportAnalysis/Visualizer.cpp
     
     # Visualization
     Visualization/Visualizer.cpp

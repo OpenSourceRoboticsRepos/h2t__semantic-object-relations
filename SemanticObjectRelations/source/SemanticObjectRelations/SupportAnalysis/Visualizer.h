@@ -3,18 +3,20 @@
 #include <boost/geometry.hpp>
 #include <boost/geometry/multi/geometries/multi_polygon.hpp>
 
-#include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
 #include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
+#include <SemanticObjectRelations/Visualization/Visualizer.h>
 
 #include "SupportGraph.h"
 
 namespace semrel
 {
 
-class SupportAnalysisVisualizerInterface : public VisualizerInterface
+class SupportAnalysisVisualizerInterface : public Visualizer
 {
 public:
-    SupportAnalysisVisualizerInterface() {}
+    
+    SupportAnalysisVisualizerInterface() : Visualizer("SupportAnalysis") {}
+    virtual ~SupportAnalysisVisualizerInterface() {}
 
     // Contact detection
     virtual void drawShapeMargin(const Shape& shape, float margin) {}

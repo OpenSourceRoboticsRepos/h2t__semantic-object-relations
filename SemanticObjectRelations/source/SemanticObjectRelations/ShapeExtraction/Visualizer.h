@@ -1,14 +1,14 @@
 #pragma once
 
-#include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
+#include <SemanticObjectRelations/Visualization/Visualizer.h>
 
 namespace semrel
 {
 
-class ShapeExtractionVisualizerInterface : public VisualizerInterface
+class ShapeExtractionVisualizer : public Visualizer
 {
 public:
-    ShapeExtractionVisualizerInterface() {}
+    ShapeExtractionVisualizer() : Visualizer("ShapeExtraction") {}
 
     virtual void drawMSS(const std::vector<Eigen::Vector3f>& mss) {}
 
@@ -19,6 +19,6 @@ public:
 
 };
 
-using ShapeExtractionVisualizerInterfacePtr = std::unique_ptr<ShapeExtractionVisualizerInterface>;
+using ShapeExtractionVisualizerPtr = std::unique_ptr<ShapeExtractionVisualizer>;
 
 }

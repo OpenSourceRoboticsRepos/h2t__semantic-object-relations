@@ -81,6 +81,8 @@ set(PUBLIC_HEADERS
 )
 
 set(HEADERS
+    Visualizer.h
+    
     # ContactDetection
     ContactDetection/BulletRigidBody.h
     ContactDetection/BulletWorld.h
@@ -99,6 +101,8 @@ set(HEADERS
 )
 
 set(SOURCES
+    Visualizer.cpp
+    
     # ContactDetection
     ContactDetection/BulletRigidBody.cpp
     ContactDetection/BulletWorld.cpp

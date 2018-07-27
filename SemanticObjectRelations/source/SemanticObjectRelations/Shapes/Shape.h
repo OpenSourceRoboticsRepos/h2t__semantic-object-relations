@@ -109,6 +109,9 @@ public:
     /// Return a bullet BtCollisionShape of this shape.
     virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const = 0;
 
+    /// Increase the shape size by the given margin.
+    virtual void addMargin(float margin) = 0;
+    
     
 private:
     

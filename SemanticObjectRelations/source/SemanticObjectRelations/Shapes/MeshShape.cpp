@@ -108,19 +108,19 @@ LineIntersectionResult MeshShape::intersectWithLine(const ParametrizedLine3f& li
         float det = edge1.dot(pvec);
         
         // if determinant is near zero, the ray lies in plane of triangle
-        if (std::abs(det) < 1e-6)
+        if (std::abs(det) < 1e-6f)
         {
             continue;
         }
         
-        float detInv = 1.0 / det;
+        float detInv = 1.f / det;
         
         // calculate distance from v0 to origin
         Eigen::Vector3f tvec = origin - v0;
         
         // calculate U parameter and test bounds
         float u = tvec.dot(pvec) * detInv;
-        if (u < 0.0 || u > 1.0)
+        if (u < 0.f || u > 1.f)
         {
             continue;
         }
@@ -130,7 +130,7 @@ LineIntersectionResult MeshShape::intersectWithLine(const ParametrizedLine3f& li
         
         // calculate V parameter and test bounds
         float v = dir.dot(qvec) * detInv;
-        if (v < 0.0 || u + v > 1.0)
+        if (v < 0.f || u + v > 1.f)
         {
             continue;
         }
@@ -184,6 +184,15 @@ std::unique_ptr<btCollisionShape> MeshShape::getBulletCollisionShape(float margi
     }
 
     return std::unique_ptr<btCollisionShape>(new btBvhTriangleMeshShape(btTrimesh, true));
+}
+
+void MeshShape::addMargin(float margin)
+{
+    // add margin to all vertices
+    for (Eigen::Vector3f& vertex : mesh_.getVertices())
+    {
+        vertex += margin * vertex.normalized();
+    }
 }
 
 }

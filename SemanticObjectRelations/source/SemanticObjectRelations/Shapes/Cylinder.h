@@ -35,22 +35,24 @@ public:
     
     // Shape interface
     
-    Eigen::Vector3f getPosition() const override;
-    void setPosition(const Eigen::Vector3f& position) override;
+    virtual Eigen::Vector3f getPosition() const override;
+    virtual void setPosition(const Eigen::Vector3f& position) override;
     
     /// Returns the orientation (w.r.t. a central axis aligned with the Y-axis).
-    Eigen::Quaternionf getOrientation() const override;
+    virtual Eigen::Quaternionf getOrientation() const override;
     /// Sets the orientation (w.r.t. a central axis aligned with the Y-axis).
-    void setOrientation(const Eigen::Quaternionf& orientation) override;
+    virtual void setOrientation(const Eigen::Quaternionf& orientation) override;
     
-    TriMesh getTriMeshLocal() const override;
+    virtual TriMesh getTriMeshLocal() const override;
     
-    std::string name() const override;
+    virtual std::string name() const override;
     
-    std::string str() const override;
+    virtual std::string str() const override;
     
-    LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;
-    std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
+    virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;
+    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
+    virtual void addMargin(float margin) override;
+    
     
     // Cylinder interface
     

@@ -20,24 +20,26 @@ public:
     explicit Sphere(ShapeID id = ShapeID(0));
     /// Initialize with position and radius, and optional ID.
     Sphere(const Eigen::Vector3f& position, float radius, ShapeID id = ShapeID(0));
-
+    
+    
     // Shape interface
 
-    Eigen::Vector3f getPosition() const override;
-    void setPosition(const Eigen::Vector3f& position) override;
+    virtual Eigen::Vector3f getPosition() const override;
+    virtual void setPosition(const Eigen::Vector3f& position) override;
 
-    Eigen::Quaternionf getOrientation() const override;
-    void setOrientation(const Eigen::Quaternionf& orientation) override;
+    virtual Eigen::Quaternionf getOrientation() const override;
+    virtual void setOrientation(const Eigen::Quaternionf& orientation) override;
 
-    TriMesh getTriMeshLocal() const override;
+    virtual TriMesh getTriMeshLocal() const override;
 
-    std::string name() const override;
+    virtual std::string name() const override;
+    virtual std::string str() const override;
 
-    std::string str() const override;
+    virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;
+    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
+    virtual void addMargin(float margin) override;
 
-    LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;
-    std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
-
+    
     // Sphere interface
 
     /// Returns the radius.
@@ -54,6 +56,7 @@ private:
     float radius = 0;
 
     // A sphere does not have a meaningful orientation.
+    
 };
 
 }

@@ -243,4 +243,9 @@ std::unique_ptr<btCollisionShape> Box::getBulletCollisionShape(float margin) con
                 new btBoxShape(btVector3(btExtents(0), btExtents(1), btExtents(2))));
 }
 
+void Box::addMargin(float margin)
+{
+    extents += 2 * margin * Eigen::Vector3f(1, 1, 1);
+}
+
 }

@@ -220,4 +220,9 @@ std::unique_ptr<btCollisionShape> Sphere::getBulletCollisionShape(float margin) 
     return std::unique_ptr<btCollisionShape>(new btSphereShape(radius + margin));
 }
 
+void Sphere::addMargin(float margin)
+{
+    radius += margin;
+}
+
 }

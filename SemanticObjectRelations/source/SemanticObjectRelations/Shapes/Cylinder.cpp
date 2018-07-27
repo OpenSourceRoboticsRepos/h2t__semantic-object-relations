@@ -100,7 +100,7 @@ void Cylinder::setHeight(float value)
 
 bool Cylinder::hasHeight() const
 {
-    return std::abs(height) > 1e-6;
+    return std::abs(height) > 1e-6f;
 }
 
 Vector3f Cylinder::getTop() const
@@ -306,9 +306,15 @@ std::unique_ptr<btCollisionShape> Cylinder::getBulletCollisionShape(float margin
 {
     // btCylinderShape is Y-aligned => half extents x and z = radius, half extent y = height/2
     float radius = this->radius + margin;
-    float halfHeight = 0.5 * this->height + margin;
+    float halfHeight = 0.5f * this->height + margin;
     return std::unique_ptr<btCollisionShape>(
                 new btCylinderShape(btVector3(radius, halfHeight, radius)));
+}
+
+void Cylinder::addMargin(float margin)
+{
+    radius += margin;
+    height += 2 * margin;
 }
 
 }

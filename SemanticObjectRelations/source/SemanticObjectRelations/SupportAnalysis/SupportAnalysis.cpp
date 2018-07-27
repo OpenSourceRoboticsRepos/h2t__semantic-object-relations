@@ -62,6 +62,8 @@ SupportGraph SupportAnalysis::performSupportAnalysis(
                     supportGraph, safeObjectIDs);
     }
 
+    SupportAnalysis::visu().drawSupportGraph(supportGraph);
+    
     SR_LOG_INFO << "=== SUPPORT ANALYSIS FINISHED ===";
     return supportGraph;
 }

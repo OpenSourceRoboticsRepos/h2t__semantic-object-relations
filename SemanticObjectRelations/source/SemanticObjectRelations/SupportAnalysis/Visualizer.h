@@ -17,25 +17,28 @@ public:
     
     SupportAnalysisVisualizer() : Visualizer("SupportAnalysis") {}
 
-    // Contact detection
-    virtual void drawShapeMargin(const Shape& shape, float margin);
-    virtual void drawContactPoints(const ContactPointList& contactPointList);
 
     // Geometric Reasoning
-    virtual void drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at);
-    // @Cleanup: These draw methods do not need to know the ShapeList since the graph references the objects directly
-    virtual void drawActGraph(const SupportGraph& graph, const ShapeList& objects);
-    virtual void drawSupportGraph(const SupportGraph& graph, const ShapeList& objects);
+    void drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at);
+    void drawActGraph(const SupportGraph& act);
+    void drawSupportGraph(const SupportGraph& graph);
 
     // Uncertainty Detection
     using Point2D = boost::geometry::model::point<float, 2, boost::geometry::cs::cartesian>;
     using Polygon2D = boost::geometry::model::polygon<Point2D>;
     using MultiPolygon2D = boost::geometry::model::multi_polygon<Polygon2D>;
 
-    virtual void drawProjectionPolygons(
+    void drawProjectionPolygons(
             const Polygon2D& object, const MultiPolygon2D& others, const Polygon2D& supportPolygon,
-            const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB);
+            const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB, ShapeID objectID);
 
+    
+private:
+    
+    void drawProjectionPolygon(VisuID id, const Polygon2D& polygon,
+                               const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB,
+                               const DrawColor& color, float lineWidth);
+    
 };
 
 using SupportAnalysisVisualizerPtr = std::unique_ptr<SupportAnalysisVisualizer>;

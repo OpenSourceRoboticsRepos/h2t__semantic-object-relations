@@ -7,7 +7,7 @@
 namespace semrel
 {
 
-GeometricReasoning::GeometricReasoning(float verticalSeparatingPlaneAssumeSupport) :
+GeometricReasoning::GeometricReasoning(bool verticalSeparatingPlaneAssumeSupport) :
     vertSepPlaneAssumeSupport(verticalSeparatingPlaneAssumeSupport)
 {
 }
@@ -99,7 +99,11 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
         }
     }
 
-    SupportAnalysis::visu().drawActGraph(act, objects);
+    bool drawActGraph = false; // disabled
+    if (drawActGraph)
+    {
+        SupportAnalysis::visu().drawActGraph(act);
+    }
 
     return act;
 }

@@ -23,7 +23,7 @@ class GeometricReasoning
 public:
 
     /// Constructor.
-    GeometricReasoning(float vertSepPlaneAssumeSupport = false);
+    GeometricReasoning(bool vertSepPlaneAssumeSupport = false);
 
 
     /// Compute contacts and act relation.

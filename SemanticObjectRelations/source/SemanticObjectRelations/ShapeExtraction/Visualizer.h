@@ -16,7 +16,7 @@ public:
 
     void drawAxes(const Eigen::Matrix3f& axes, const Eigen::Vector3f& at);
 
-    void drawInliers(const std::vector<Eigen::Vector3f>& inliers, std::size_t i = 0);
+    void drawInliers(const std::vector<Eigen::Vector3f>& inliers, int i = 0);
     void drawPlaneInliers(const std::vector<std::vector<Eigen::Vector3f>>& planeInliers);
 
 };

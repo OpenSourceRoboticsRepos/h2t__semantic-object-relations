@@ -60,7 +60,8 @@ void UncertaintyDetection::computeSupportAreaRatio(
     
     SupportAnalysis::visu().drawProjectionPolygons(
                 objectProjection, supportingPolygons, objectSupportPolygon,
-                supportPolygon.getBasis().first, supportPolygon.getBasis().second);
+                supportPolygon.getBasis().first, supportPolygon.getBasis().second,
+                vertex.object().getID());
     
     
     // compute supported area ratio

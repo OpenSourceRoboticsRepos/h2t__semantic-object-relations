@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Hooks/VisualizerInterface.h"
+#include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
 
 
 namespace semrel {

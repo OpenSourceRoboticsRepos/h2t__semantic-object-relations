@@ -81,8 +81,6 @@ set(PUBLIC_HEADERS
 )
 
 set(HEADERS
-    Visualizer.h
-    
     # ContactDetection
     ContactDetection/BulletRigidBody.h
     ContactDetection/BulletWorld.h
@@ -96,13 +94,14 @@ set(HEADERS
    
     # SupportAnalysis
     SupportAnalysis/SupportPolygon.h
+    
+    # Visualization
+    Visualization/Visualizer.h
 
     ${PUBLIC_HEADERS}
 )
 
 set(SOURCES
-    Visualizer.cpp
-    
     # ContactDetection
     ContactDetection/BulletRigidBody.cpp
     ContactDetection/BulletWorld.cpp
@@ -151,6 +150,9 @@ set(SOURCES
     SupportAnalysis/SupportPolygon.cpp
     SupportAnalysis/UncertaintyDetection.cpp
     SupportAnalysis/VisualizerInterface.cpp
+    
+    # Visualization
+    Visualization/Visualizer.cpp
 )
 
 add_library(${TARGET_NAME} SHARED ${SOURCES} ${HEADERS})

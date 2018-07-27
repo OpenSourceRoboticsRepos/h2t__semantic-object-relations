@@ -35,14 +35,17 @@ set(PUBLIC_HEADERS
     ContactDetection/ContactGraph.h
     ContactDetection/ContactPoint.h
     ContactDetection/VisualizerInterface.h
+ 
     # Hooks
     Hooks/VisualizerInterface.h
     Hooks/Log.h
+ 
     # RelationGraph
     RelationGraph/GraphvizWriter.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
     RelationGraph/VertexEdge.h
+  
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.h
     ShapeExtraction/PointCloudSegments.h
@@ -57,6 +60,7 @@ set(PUBLIC_HEADERS
     ShapeExtraction/ransac/ShapeErrorFunction.h
     ShapeExtraction/util/PlaneIntersection.h
 
+ 
     # Shapes
     Shapes/Box.h
     Shapes/Cylinder.h
@@ -66,6 +70,7 @@ set(PUBLIC_HEADERS
     Shapes/Shapes.h
     Shapes/Sphere.h
     Shapes/TriMesh.h
+   
     # SupportAnalysis
     SupportAnalysis/ActReasoning.h
     SupportAnalysis/GeometricReasoning.h
@@ -79,11 +84,14 @@ set(HEADERS
     # ContactDetection
     ContactDetection/BulletRigidBody.h
     ContactDetection/BulletWorld.h
+    
     # ShapeExtraction
     ShapeExtraction/util/Histogram.h
     ShapeExtraction/util/SoftMinMax.h
+    
     # Shapes
     Shapes/utils/LineIntersection.h
+   
     # SupportAnalysis
     SupportAnalysis/SupportPolygon.h
 
@@ -98,12 +106,16 @@ set(SOURCES
     ContactDetection/ContactGraph.cpp
     ContactDetection/ContactPoint.cpp
     ContactDetection/VisualizerInterface.cpp
+    
     # Hooks
     Hooks/Log.cpp
+    Hooks/VisualizerInterface.cpp
+    
     # RelationGraph
     RelationGraph/GraphvizWriter.cpp
     RelationGraph/RelationGraph.cpp
     RelationGraph/VertexEdge.cpp
+    
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.cpp
     ShapeExtraction/PointCloudSegments.cpp
@@ -117,6 +129,7 @@ set(SOURCES
     ShapeExtraction/util/Histogram.cpp
     ShapeExtraction/util/PlaneIntersection.cpp
     ShapeExtraction/util/SoftMinMax.cpp
+    
     # Shapes
     Shapes/Box.cpp
     Shapes/Cylinder.cpp
@@ -125,6 +138,7 @@ set(SOURCES
     Shapes/Sphere.cpp
     Shapes/TriMesh.cpp
     Shapes/utils/LineIntersection.cpp
+    
     # SupportAnalysis
     SupportAnalysis/ActReasoning.cpp
     SupportAnalysis/GeometricReasoning.cpp

@@ -1,8 +1,9 @@
 #pragma once
 
-#include <SemanticObjectRelations/Visualization/Visualizer.h>
-
 #include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
+
+#include "Visualizer.h"
+
 
 namespace semrel
 {
@@ -11,8 +12,10 @@ class ContactDetectionVisualizer : public Visualizer
 {
 public:
     
+    static ContactDetectionVisualizer& get();
+    
+    
     ContactDetectionVisualizer() : Visualizer("ContactDetection") {}
-    virtual ~ContactDetectionVisualizer();
 
     void drawContactPoints(const ContactPointList& contactPointList);
     
@@ -30,7 +33,5 @@ private:
     
     
 };
-
-using ContactDetectionVisualizerPtr = std::unique_ptr<ContactDetectionVisualizer>;
 
 }

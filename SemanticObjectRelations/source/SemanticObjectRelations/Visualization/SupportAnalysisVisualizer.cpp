@@ -1,6 +1,12 @@
-#include "Visualizer.h"
+#include "SupportAnalysisVisualizer.h"
 
 using namespace semrel;
+
+SupportAnalysisVisualizer& SupportAnalysisVisualizer::get()
+{
+    static SupportAnalysisVisualizer visu;
+    return visu;
+}
 
 
 void SupportAnalysisVisualizer::drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at)
@@ -101,12 +107,6 @@ void SupportAnalysisVisualizer::drawProjectionPolygons(
 
     drawProjectionPolygon(visuID(int(objectID), "supportPolygon_"),
                           supportPolygon, basisA, basisB, redGreenBlue(1), 2.);
-}
-
-SupportAnalysisVisualizer& SupportAnalysisVisualizer::getInstance()
-{
-    static SupportAnalysisVisualizer visu;
-    return visu;
 }
 
 namespace bg = boost::geometry;

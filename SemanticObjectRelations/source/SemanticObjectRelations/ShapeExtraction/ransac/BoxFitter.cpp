@@ -1,18 +1,24 @@
 #include "BoxFitter.h"
 
-#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
-#include <SemanticObjectRelations/ShapeExtraction/util/Histogram.h>
-#include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
-
-#include <SemanticObjectRelations/Hooks/Log.h>
-
 #include <algorithm>
 #include <iostream>
 #include <fstream>
 #include <chrono>
 
+
+#include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/Visualization/ShapeExtractionVisualizer.h>
+
+#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
+#include <SemanticObjectRelations/ShapeExtraction/util/Histogram.h>
+#include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
+
+
 namespace semrel
 {
+
+static ShapeExtractionVisualizer visu = ShapeExtractionVisualizer::get();
+
 
 static void dumpHistogram(const Histogram& histo, const std::string& name)
 {
@@ -150,14 +156,14 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
 
 
     SR_LOG_DEBUG << "Drawing selected planes and inliers";
-    visu().clearLayer();
-    visu().shortSleep();
+    visu.clearLayer();
+    visu.shortSleep();
 
-    visu().drawPlane(planeOne, inliersOne[0], 0);
-    visu().drawPlane(planeTwo, inliersTwo[0], 1);
-    visu().drawInliers(inliersOne, 0);
-    visu().drawInliers(inliersTwo, 1);
-    visu().shortSleep();
+    visu.drawPlane(planeOne, inliersOne[0], 0);
+    visu.drawPlane(planeTwo, inliersTwo[0], 1);
+    visu.drawInliers(inliersOne, 0);
+    visu.drawInliers(inliersTwo, 1);
+    visu.shortSleep();
 
 
     SR_LOG_DEBUG << "Constructing lines...";
@@ -172,11 +178,11 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
     ParametrizedLine3f line2(lineIntersection, planeTwo.normal());
     ParametrizedLine3f line12(lineIntersection, planeOne.normal().cross(planeTwo.normal()));
 
-    visu().drawLine(line1, line1.origin(), 0);
-    visu().drawLine(line2, line2.origin(), 1);
-    visu().drawLine(line12, line12.origin(), 2);
+    visu.drawLine(line1, line1.origin(), 0);
+    visu.drawLine(line2, line2.origin(), 1);
+    visu.drawLine(line12, line12.origin(), 2);
 
-    visu().shortSleep();
+    visu.shortSleep();
 
 
     // project inliers onto lines and get min/max line parameters
@@ -237,10 +243,10 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
     float maxT12 = std::max(minMaxT12One.getSoftMax(), minMaxT12Two.getSoftMax());
 
     SR_LOG_DEBUG << "Got min/maxTs";
-    visu().drawLine(line1, minT1, maxT1, 0);
-    visu().drawLine(line2, minT2, maxT2, 1);
-    visu().drawLine(line12, minT12, maxT12, 2);
-    visu().shortSleep();
+    visu.drawLine(line1, minT1, maxT1, 0);
+    visu.drawLine(line2, minT2, maxT2, 1);
+    visu.drawLine(line12, minT12, maxT12, 2);
+    visu.shortSleep();
 
 
     // compute dimensions and directed normals
@@ -300,10 +306,6 @@ int BoxFitter::getMssSize() const
     return MSS_SIZE;
 }
 
-ShapeExtractionVisualizer& BoxFitter::visu()
-{
-    return ShapeExtraction::visu();
-}
 
 std::pair<float, Eigen::Vector3f> BoxFitter::computeDimAndNormal(float minT, float maxT,
                                                                  const ParametrizedLine3f& line,

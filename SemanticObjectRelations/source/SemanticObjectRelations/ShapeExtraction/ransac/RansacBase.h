@@ -65,6 +65,8 @@ public:
     RansacBase(int maxIterations = 100, float distanceThreshold = 1.0, float outlierRate = 0,
                float sizePenaltyFactor = 0.000125, float sizePenaltyExponent = 2.0);
     
+    virtual ~RansacBase() = default;
+    
     
     /**
      * @brief Fit a shape to the given point cloud.

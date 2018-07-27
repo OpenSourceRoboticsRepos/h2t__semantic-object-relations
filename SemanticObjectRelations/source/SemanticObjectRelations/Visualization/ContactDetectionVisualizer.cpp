@@ -1,10 +1,12 @@
-#include "Visualizer.h"
+#include "ContactDetectionVisualizer.h"
 
 using namespace semrel;
 
 
-ContactDetectionVisualizer::~ContactDetectionVisualizer()
+ContactDetectionVisualizer& ContactDetectionVisualizer::get()
 {
+    static ContactDetectionVisualizer instance;
+    return instance;
 }
 
 void ContactDetectionVisualizer::drawContactPoints(const ContactPointList& contactPointList)

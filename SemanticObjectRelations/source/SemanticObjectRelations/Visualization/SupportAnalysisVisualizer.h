@@ -4,9 +4,10 @@
 #include <boost/geometry/multi/geometries/multi_polygon.hpp>
 
 #include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
-#include <SemanticObjectRelations/Visualization/Visualizer.h>
+#include <SemanticObjectRelations/SupportAnalysis/SupportGraph.h>
 
-#include "SupportGraph.h"
+#include "Visualizer.h"
+
 
 namespace semrel
 {
@@ -15,9 +16,12 @@ class SupportAnalysisVisualizer : public Visualizer
 {
 public:
     
+    static SupportAnalysisVisualizer& get();
+    
+    
     SupportAnalysisVisualizer() : Visualizer("SupportAnalysis") {}
 
-
+    
     // Geometric Reasoning
     void drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at);
     void drawActGraph(const SupportGraph& act);
@@ -31,8 +35,6 @@ public:
     void drawProjectionPolygons(
             const Polygon2D& object, const MultiPolygon2D& others, const Polygon2D& supportPolygon,
             const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB, ShapeID objectID);
-    
-    static SupportAnalysisVisualizer& getInstance();
 
     
 private:

@@ -4,13 +4,17 @@
 #include <random>
 
 #include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/Visualization/ShapeExtractionVisualizer.h>
+
 #include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
 
 
 namespace semrel
 {
 
-const std::string BoxRansac::visuPointCloudName = "BoxRansac_Pointcloud";
+static ShapeExtractionVisualizer& visu = ShapeExtractionVisualizer::get();
+
+static const std::string BoxRansac::visuPointCloudName = "BoxRansac_Pointcloud";
 
 
 BoxRansac::BoxRansac(int maxIterations, float distanceThreshold, 
@@ -38,7 +42,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
     goodModels = 0;
     trivialFails = 0;
 
-    visu().drawPointCloud(visuPointCloudName, points);
+    visu.drawPointCloud(visuPointCloudName, points);
 
     
     boost::optional<Box> bestModel;
@@ -49,13 +53,13 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
 
     for (int i = 0; i < maxIterations; ++i)
     {
-        visu().clearLayer();
+        visu.clearLayer();
 
-        visu().drawPointCloud(visuPointCloudName, points);
+        visu.drawPointCloud(visuPointCloudName, points);
 
         std::vector<Eigen::Vector3f> mss = selectMSS();
-        visu().drawMSS(mss);
-        visu().shortSleep();
+        visu.drawMSS(mss);
+        visu.shortSleep();
 
         bool trivialFail = false;
         boost::optional<Box> candidate = runIteration(mss, i, trivialFail);
@@ -134,16 +138,16 @@ boost::optional<Box> BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, i
         return result;
     }
 
-    visu().drawAxes(boxAxes, mss[0]);
-    visu().shortSleep();
+    visu.drawAxes(boxAxes, mss[0]);
+    visu.shortSleep();
 
 
     SR_LOG_DEBUG << "[" << it << "] Computing visible planes ...";
 
     std::vector<Hyperplane3f> visiblePlanes = boxFitter.computeVisiblePlanes(boxAxes, points);
 
-    visu().drawPlanes(visiblePlanes, mss[0]);
-    visu().shortSleep();
+    visu.drawPlanes(visiblePlanes, mss[0]);
+    visu.shortSleep();
 
 
     SR_LOG_DEBUG << "[" << it << "] Computing inliers per plane ...";
@@ -164,7 +168,7 @@ boost::optional<Box> BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, i
         }
     }
 
-    visu().drawPlaneInliers(planeInliers);
+    visu.drawPlaneInliers(planeInliers);
 
 
     int numInliers = 0;
@@ -180,7 +184,7 @@ boost::optional<Box> BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, i
     {
         SR_LOG_DEBUG << "Too few inliers (" << numInliers << " < " << minInlierRate * points.size() << ")";
         trivialFails++;
-        visu().shortSleep();
+        visu.shortSleep();
         trivialFail = true;
         return result;
     }
@@ -190,21 +194,21 @@ boost::optional<Box> BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, i
 
     goodModels++;
 
-    visu().longSleep();
+    visu.longSleep();
 
     SR_LOG_DEBUG << "[" << it << "] Found good planes. Computing box ...";
 
     result = boxFitter.computeBox(visiblePlanes, planeInliers);
 
-    visu().drawBox(*result);
-    visu().shortSleep();
+    visu.drawBox(*result);
+    visu.shortSleep();
 
-    visu().clearLayer();
-    visu().shortSleep();
+    visu.clearLayer();
+    visu.shortSleep();
 
-    visu().drawPointCloud(visuPointCloudName, points);
-    visu().drawBox(*result);
-    visu().longSleep();
+    visu.drawPointCloud(visuPointCloudName, points);
+    visu.drawBox(*result);
+    visu.longSleep();
 
     return result;
 }
@@ -217,11 +221,6 @@ std::string BoxRansac::shapeName() const
 float BoxRansac::getSizeMeasure(const Shape& shape) const
 {
     return static_cast<const Box&>(shape).getExtents().maxCoeff();
-}
-
-ShapeExtractionVisualizer& BoxRansac::visu()
-{
-    return ShapeExtraction::visu();
 }
 
 std::vector<Eigen::Vector3f> BoxRansac::selectMSS()

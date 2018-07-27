@@ -1,13 +1,11 @@
 #pragma once
 
+#include <boost/optional/optional.hpp>
+
+#include <SemanticObjectRelations/Shapes/Box.h>
 
 #include "RansacBase.h"
 #include "BoxFitter.h"
-
-#include <SemanticObjectRelations/Shapes/Box.h>
-#include <SemanticObjectRelations/ShapeExtraction/Visualizer.h>
-
-#include <boost/optional/optional.hpp>
 
 
 namespace semrel
@@ -54,10 +52,6 @@ protected:
 
     
 private:
-
-    /// Shortcut for ShapeExtraction::visu().
-    static ShapeExtractionVisualizer& visu();
-
 
     /// Select a minimal sampling set from points with random, unique points.
     std::vector<Eigen::Vector3f> selectMSS();

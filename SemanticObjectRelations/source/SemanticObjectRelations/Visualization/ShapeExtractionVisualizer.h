@@ -1,6 +1,6 @@
 #pragma once
 
-#include <SemanticObjectRelations/Visualization/Visualizer.h>
+#include "Visualizer.h"
 
 namespace semrel
 {
@@ -9,6 +9,9 @@ class ShapeExtractionVisualizer : public Visualizer
 {
     
 public:
+    
+    static ShapeExtractionVisualizer& get();
+    
     
     ShapeExtractionVisualizer() : Visualizer("ShapeExtraction") {}
 
@@ -20,7 +23,5 @@ public:
     void drawPlaneInliers(const std::vector<std::vector<Eigen::Vector3f>>& planeInliers);
 
 };
-
-using ShapeExtractionVisualizerPtr = std::unique_ptr<ShapeExtractionVisualizer>;
 
 }

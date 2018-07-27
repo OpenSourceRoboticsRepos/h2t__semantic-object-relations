@@ -7,19 +7,6 @@
 namespace semrel
 {
 
-ShapeExtractionVisualizerPtr ShapeExtraction::visualizer(
-        new ShapeExtractionVisualizer());
-
-void ShapeExtraction::setVisualizer(ShapeExtractionVisualizerPtr&& visualizer)
-{
-    ShapeExtraction::visualizer = std::move(visualizer);
-}
-
-ShapeExtractionVisualizer& ShapeExtraction::visu()
-{
-    return *visualizer;
-}
-
 ShapeExtraction::ShapeExtraction(float modelErrorThreshold) :
     maxModelError(modelErrorThreshold)
 {

@@ -1,8 +1,11 @@
 #include "ContactDetection.h"
 
-#include <SemanticObjectRelations/ContactDetection/BulletWorld.h>
-#include <SemanticObjectRelations/ContactDetection/BulletRigidBody.h>
 #include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/Visualization/ContactDetectionVisualizer.h>
+
+#include "BulletWorld.h"
+#include "BulletRigidBody.h"
+
 
 namespace semrel
 {
@@ -146,24 +149,12 @@ std::vector<BulletRigidBody> buildRigidBodies(const ShapeList &objects, float ma
         SR_LOG_VERBOSE << "... " << object->str();
 
         rigidBodies.emplace_back(*object, margin);
-        ContactDetection::visu().drawShapeMargin(*object, margin);
+        ContactDetectionVisualizer::get().drawShapeMargin(*object, margin);
     }
 
     return rigidBodies;
 }
 
-}
-
-ContactDetectionVisualizerPtr ContactDetection::visualizer(new ContactDetectionVisualizer());
-
-void ContactDetection::setVisualizer(ContactDetectionVisualizerPtr&& visualizer)
-{
-    ContactDetection::visualizer = std::move(visualizer);
-}
-
-ContactDetectionVisualizer& ContactDetection::visu()
-{
-    return *visualizer;
 }
 
 ContactDetection::ContactDetection(float margin) : margin(margin)

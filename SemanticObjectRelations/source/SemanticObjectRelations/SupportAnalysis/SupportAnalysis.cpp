@@ -4,8 +4,18 @@
 
 #include <boost/graph/transpose_graph.hpp>
 
+#include "Visualizer.h"
+
 namespace semrel
 {
+
+
+static SupportAnalysisVisualizer& visu()
+{
+    static SupportAnalysisVisualizer visualizer;
+    return visualizer;
+}
+
 
 std::ostream& operator <<(std::ostream& os, const std::set<ShapeID>& idSet)
 {
@@ -18,25 +28,13 @@ std::ostream& operator <<(std::ostream& os, const std::set<ShapeID>& idSet)
     return os;
 }
 
-SupportAnalysisVisualizerPtr SupportAnalysis::visualizer( 
-        new SupportAnalysisVisualizer());
-
-void SupportAnalysis::setVisualizer(SupportAnalysisVisualizerPtr&& visualizer)
-{
-    SupportAnalysis::visualizer = std::move(visualizer);
-}
-
-SupportAnalysisVisualizer& SupportAnalysis::visu()
-{
-    return *visualizer;
-}
-
 
 SupportAnalysis::SupportAnalysis(bool enableUncertaintyDetection) :
     uncertaintyDetectionEnabled(enableUncertaintyDetection)
 {
 }
 
+static SupportAnalysisVisualizer& visu = SupportAnalysisVisualizer::getInstance();
 
 SupportGraph SupportAnalysis::performSupportAnalysis(
         const ShapeList& objects, std::set<ShapeID> safeObjectIDs) const
@@ -62,7 +60,7 @@ SupportGraph SupportAnalysis::performSupportAnalysis(
                     supportGraph, safeObjectIDs);
     }
 
-    SupportAnalysis::visu().drawSupportGraph(supportGraph);
+    visu.drawSupportGraph(supportGraph);
     
     SR_LOG_INFO << "=== SUPPORT ANALYSIS FINISHED ===";
     return supportGraph;

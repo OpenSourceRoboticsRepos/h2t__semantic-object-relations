@@ -1,6 +1,12 @@
-#include "Visualizer.h"
+#include "ShapeExtractionVisualizer.h"
 
 using namespace semrel;
+
+ShapeExtractionVisualizer& ShapeExtractionVisualizer::get()
+{
+    static ShapeExtractionVisualizer instance;
+    return instance;
+}
 
 void ShapeExtractionVisualizer::drawMSS(const std::vector<Eigen::Vector3f>& mss)
 {

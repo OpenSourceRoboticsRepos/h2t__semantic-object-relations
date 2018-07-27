@@ -1,7 +1,6 @@
 #pragma once
 
 #include "PointCloudSegments.h"
-#include "Visualizer.h"
 
 #include "ransac/BoxRansac.h"
 #include "ransac/CylinderRansac.h"
@@ -82,14 +81,6 @@ class ShapeExtraction
     
 public:
     
-    /// Set the visualizer for support analysis.
-    static void setVisualizer(ShapeExtractionVisualizerPtr&& visualizer);
-    /// Get the visualizer for support analysis.
-    static ShapeExtractionVisualizer& visu();
-    
-    
-public:
-    
     /// Constructor with default parameters.
     ShapeExtraction(float maxModelError = 10000);
     
@@ -146,9 +137,6 @@ public:
     
     
 private:
-    
-    /// The visualizer.
-    static ShapeExtractionVisualizerPtr visualizer;
     
     /// Whether or not box shall be extracted.
     bool enabledBoxExtraction = true;

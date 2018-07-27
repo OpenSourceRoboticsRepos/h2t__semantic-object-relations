@@ -88,4 +88,9 @@ void VisualizerInterface::drawText(VisuID id, const std::string& text, const Eig
     (void) id, (void) text, (void) position, (void) color;
 }
 
+void VisualizerInterface::drawPointCloud(VisuID id, const std::vector<Eigen::Vector3f>& cloud, DrawColor color)
+{
+    (void) id, (void) cloud, (void) color;
+}
+
 

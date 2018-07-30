@@ -7,7 +7,7 @@
 
 
 #include <SemanticObjectRelations/Hooks/Log.h>
-#include <SemanticObjectRelations/Visualization/ShapeExtractionVisualizer.h>
+#include <SemanticObjectRelations/Visualization/BoxRansacVisualizer.h>
 
 #include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
 #include <SemanticObjectRelations/ShapeExtraction/util/Histogram.h>
@@ -17,7 +17,7 @@
 namespace semrel
 {
 
-static ShapeExtractionVisualizer visu = ShapeExtractionVisualizer::get();
+static BoxRansacVisualizer lifeVisu = BoxRansacVisualizer::get();
 
 
 static void dumpHistogram(const Histogram& histo, const std::string& name)
@@ -26,7 +26,7 @@ static void dumpHistogram(const Histogram& histo, const std::string& name)
                 std::chrono::system_clock::now().time_since_epoch());
 
     char* homePath = std::getenv("HOME");
-    if (homePath == NULL)
+    if (homePath == nullptr)
     {
         return;
     }
@@ -70,7 +70,8 @@ Eigen::Matrix3f BoxFitter::fitBoxAxesToMSS(const std::vector<Eigen::Vector3f>& m
     Hyperplane3f planeOne = Hyperplane3f::Through(p1, p2, p3);
 
     // bad MSS
-    if (std::abs(planeOne.signedDistance(p4)) < 0.01 || std::abs(planeOne.signedDistance(p5)) < 0.01)
+    if (std::abs(planeOne.signedDistance(p4)) < 0.01f 
+            || std::abs(planeOne.signedDistance(p5)) < 0.01f)
     {
         return Eigen::Matrix3f::Zero();
     }
@@ -156,14 +157,14 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
 
 
     SR_LOG_DEBUG << "Drawing selected planes and inliers";
-    visu.clearLayer();
-    visu.shortSleep();
+    lifeVisu.clearLayer();
+    lifeVisu.shortSleep();
 
-    visu.drawPlane(planeOne, inliersOne[0], 0);
-    visu.drawPlane(planeTwo, inliersTwo[0], 1);
-    visu.drawInliers(inliersOne, 0);
-    visu.drawInliers(inliersTwo, 1);
-    visu.shortSleep();
+    lifeVisu.drawFittingPlane(planeOne, inliersOne[0], 0);
+    lifeVisu.drawFittingPlane(planeTwo, inliersTwo[0], 1);
+    lifeVisu.drawInliers(inliersOne, 0);
+    lifeVisu.drawInliers(inliersTwo, 1);
+    lifeVisu.shortSleep();
 
 
     SR_LOG_DEBUG << "Constructing lines...";
@@ -178,11 +179,11 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
     ParametrizedLine3f line2(lineIntersection, planeTwo.normal());
     ParametrizedLine3f line12(lineIntersection, planeOne.normal().cross(planeTwo.normal()));
 
-    visu.drawLine(line1, line1.origin(), 0);
-    visu.drawLine(line2, line2.origin(), 1);
-    visu.drawLine(line12, line12.origin(), 2);
+    lifeVisu.drawFittingLine(line1, line1.origin(), 0);
+    lifeVisu.drawFittingLine(line2, line2.origin(), 1);
+    lifeVisu.drawFittingLine(line12, line12.origin(), 2);
 
-    visu.shortSleep();
+    lifeVisu.shortSleep();
 
 
     // project inliers onto lines and get min/max line parameters
@@ -243,10 +244,10 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
     float maxT12 = std::max(minMaxT12One.getSoftMax(), minMaxT12Two.getSoftMax());
 
     SR_LOG_DEBUG << "Got min/maxTs";
-    visu.drawLine(line1, minT1, maxT1, 0);
-    visu.drawLine(line2, minT2, maxT2, 1);
-    visu.drawLine(line12, minT12, maxT12, 2);
-    visu.shortSleep();
+    lifeVisu.drawFittingLine(line1, minT1, maxT1, 0);
+    lifeVisu.drawFittingLine(line2, minT2, maxT2, 1);
+    lifeVisu.drawFittingLine(line12, minT12, maxT12, 2);
+    lifeVisu.shortSleep();
 
 
     // compute dimensions and directed normals
@@ -354,9 +355,9 @@ void BoxFitter::sortByNumberOfInliers(std::vector<Hyperplane3f>& visiblePlanes,
                                     planeInliers[2].size()
                                    });
 
-    int iMax = std::distance(sizes.begin(), std::max_element(sizes.begin(), sizes.end()));
+    std::size_t iMax = std::distance(sizes.begin(), std::max_element(sizes.begin(), sizes.end()));
 
-    auto swap = [&](int i, int j)
+    auto swap = [&](std::size_t i, std::size_t j)
     {
         auto tempPlane = visiblePlanes[i];
         visiblePlanes[i] = visiblePlanes[j];

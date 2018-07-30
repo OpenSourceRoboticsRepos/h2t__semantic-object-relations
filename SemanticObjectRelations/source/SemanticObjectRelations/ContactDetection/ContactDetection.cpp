@@ -13,6 +13,9 @@ namespace semrel
 namespace
 {
 
+static ContactDetectionVisualizer& visu = ContactDetectionVisualizer::get();
+
+
 Eigen::Vector3f bullet2Eigen(const btVector3& v)
 {
     return Eigen::Vector3f(v.x(), v.y(), v.z());
@@ -149,7 +152,7 @@ std::vector<BulletRigidBody> buildRigidBodies(const ShapeList &objects, float ma
         SR_LOG_VERBOSE << "... " << object->str();
 
         rigidBodies.emplace_back(*object, margin);
-        ContactDetectionVisualizer::get().drawShapeMargin(*object, margin);
+        visu.drawShapeMargin(*object, margin);
     }
 
     return rigidBodies;
@@ -163,7 +166,8 @@ ContactDetection::ContactDetection(float margin) : margin(margin)
 
 ContactGraph ContactDetection::computeContacts(const ShapeList &objects) const
 {
-    visu().clearLayer();
+    visu.clearLayer();
+    
     SR_LOG_VERBOSE << "Finding contacts of " << objects;
 
     SR_LOG_VERBOSE << "Preparing world and rigid bodies";
@@ -173,7 +177,8 @@ ContactGraph ContactDetection::computeContacts(const ShapeList &objects) const
 
     SR_LOG_VERBOSE << "Running contact tests...";
     ContactPointList contactPoints = runContactTests(rigidBodies, world);
-    visu().drawContactPoints(contactPoints);
+    
+    visu.drawContactPoints(contactPoints);
 
     SR_LOG_VERBOSE << "Building contact graph ...";
     ContactGraph graph = buildContactGraph(contactPoints, objects);

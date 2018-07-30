@@ -1,9 +1,12 @@
 #include "UncertaintyDetection.h"
 
+#include <boost/geometry/algorithms/area.hpp>
+
+#include <SemanticObjectRelations/Visualization/SupportAnalysisVisualizer.h>
+
 #include "SupportAnalysis.h"
 #include "SupportPolygon.h"
 
-#include <boost/geometry/algorithms/area.hpp>
 
 namespace semrel
 {
@@ -58,7 +61,7 @@ void UncertaintyDetection::computeSupportAreaRatio(
     Polygon2D objectSupportPolygon = supportPolygon.getSupportPolygon();
     MultiPolygon2D supportingPolygons = supportPolygon.getSupportingPolygons();
     
-    SupportAnalysis::visu().drawProjectionPolygons(
+    SupportAnalysisVisualizer::get().drawProjectionPolygons(
                 objectProjection, supportingPolygons, objectSupportPolygon,
                 supportPolygon.getBasis().first, supportPolygon.getBasis().second,
                 vertex.object().getID());

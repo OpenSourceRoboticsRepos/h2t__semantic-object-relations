@@ -41,7 +41,7 @@ public:
     /// Set the minimal inlier rate.
     void setMinInlierRate(float minInlierRate);
 
-
+    
 protected:
     
     /// Returns "Box".
@@ -52,7 +52,7 @@ protected:
 
     
 private:
-
+    
     /// Select a minimal sampling set from points with random, unique points.
     std::vector<Eigen::Vector3f> selectMSS();
 
@@ -88,8 +88,6 @@ private:
 
     /// The minimal inlier rate for a good model.
     float minInlierRate;
-    
-    static const std::string visuPointCloudName;
     
 };
 

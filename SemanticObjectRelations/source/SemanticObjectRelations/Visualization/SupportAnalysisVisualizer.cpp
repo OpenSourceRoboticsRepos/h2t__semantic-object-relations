@@ -11,77 +11,42 @@ SupportAnalysisVisualizer& SupportAnalysisVisualizer::get()
 
 void SupportAnalysisVisualizer::drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at)
 {
-    DrawColor color(1.0, 0.25, 0., 0.375);
-    float length = 300;
-    float width = 30;
+    draw(VisuLevel::VERBOSE, [&]
+    {
+        DrawColor color(1.0, 0.25, 0., 0.375);
+        float length = 300;
+        float width = 30;
+    
+        impl().drawArrow(visuID("gravity"), at, gravity, length, width, color);
+    });
+}
 
-    impl().drawArrow(visuID("gravity"), at, gravity, length, width, color);
+void SupportAnalysisVisualizer::drawSeparatingPlane(const Hyperplane3f& sepPlane, const Eigen::Vector3f& at, ShapeID idA, ShapeID idB)
+{
+    std::stringstream name;
+    name << "sepplane_" << idA << "_" << idB;
+    drawPlane(VisuLevel::VERBOSE, name.str(), sepPlane, at, 150, 50);
 }
 
 void SupportAnalysisVisualizer::drawActGraph(const SupportGraph& act)
 {
-    for (SupportGraph::ConstEdge edge : act.edges())
+    draw(VisuLevel::VERBOSE, [&]
     {
-        SupportGraph::ConstVertex a = edge.source();
-        SupportGraph::ConstVertex b = edge.target();
-
-        DrawColor color;
-        if (edge.attrib().verticalSeparatingPlane)
+        draw(VisuLevel::VERBOSE, [&]
         {
-            color = redGreenBlue(2);
-        }
-        else
-        {
-            color = redGreenBlue(1);
-        }
-
-        ShapeID idA = a.object().getID();
-        ShapeID idB = b.object().getID();
-
-        Eigen::Vector3f posA = a.object().getPosition();
-        Eigen::Vector3f posB = b.object().getPosition();
-
-        float dist = (posA - posB).norm();
-        float length = dist - 5;
-
-        std::stringstream ss;
-        ss << "actArrow_" << idA << "_" << idB;
-        impl().drawArrow(visuID(ss.str()), posA, (posB - posA) / dist,
-                         length, 2.0, color);
-    }
+            drawGraph("act", act, 
+                      DrawColor(1, .5, 0), DrawColor(1, 0, 1), DrawColor(0, 0, 0));
+        });
+    });
 }
 
 void SupportAnalysisVisualizer::drawSupportGraph(const SupportGraph& graph)
 {
-    for (SupportGraph::ConstEdge edge : graph.edges())
+    draw(VisuLevel::RESULT, [&]
     {
-        SupportGraph::ConstVertex a = edge.source();
-        SupportGraph::ConstVertex b = edge.target();
-
-        DrawColor color;
-        if (edge.attrib().fromUncertaintyDetection)
-        {
-            color.r = 1.0;
-        }
-        else if (edge.attrib().verticalSeparatingPlane)
-        {
-            color.b = 1.0;
-        }
-
-        ShapeID idA = a.object().getID();
-        ShapeID idB = b.object().getID();
-
-        Eigen::Vector3f posA = a.object().getPosition();
-        Eigen::Vector3f posB = b.object().getPosition();
-
-        float dist = (posA - posB).norm();
-        float length = dist - 5;
-
-        std::stringstream ss;
-        ss << "actArrow_" << idA << "_" << idB;
-        impl().drawArrow(visuID(ss.str()), posA, (posB - posA) / dist,
-                         length, 2.0, color);
-    }
+        drawGraph("support", graph, 
+                  DrawColor(), DrawColor(1, 0, 0), DrawColor(0, 0, 1));
+    });
 }
 
 void SupportAnalysisVisualizer::drawProjectionPolygons(
@@ -92,21 +57,59 @@ void SupportAnalysisVisualizer::drawProjectionPolygons(
     const Eigen::Vector3f& basisB,
     ShapeID objectID)
 {
-    drawProjectionPolygon(visuID(int(objectID), "objectProjection_"),
-                          object, basisA, basisB, redGreenBlue(0), 1.);
-
-    DrawColor polyColor = { 0., 1., 1., 1. }; // turquoise
-    std::size_t polyCounter = 0;
-    for (const Polygon2D& poly : others)
+    draw(VisuLevel::VERBOSE, [&]
     {
+        drawProjectionPolygon(visuID(int(objectID), "objectProjection_"),
+                              object, basisA, basisB, redGreenBlue(0), 1.);
+    
+        DrawColor polyColor = { 0., 1., 1. }; // turquoise
+        std::size_t polyCounter = 0;
+        for (const Polygon2D& poly : others)
+        {
+            std::stringstream ss;
+            ss << "otherProjection_" << objectID << polyCounter++;
+    
+            drawProjectionPolygon(visuID(ss.str()), poly, basisA, basisB, polyColor, 1.);
+        }
+    
+        drawProjectionPolygon(visuID(int(objectID), "supportPolygon_"),
+                              supportPolygon, basisA, basisB, redGreenBlue(1), 2.);
+    });
+}
+
+void SupportAnalysisVisualizer::drawGraph(
+        const std::string& namePrefix, const SupportGraph& graph, 
+        DrawColor edgeColorBase, DrawColor edgeColorVert, DrawColor edgeColorUD)
+{
+    for (SupportGraph::ConstEdge edge : graph.edges())
+    {
+        SupportGraph::ConstVertex a = edge.source();
+        SupportGraph::ConstVertex b = edge.target();
+        
+        DrawColor color = edgeColorBase;
+        if (edge.attrib().fromUncertaintyDetection)
+        {
+            color = edgeColorUD;
+        }
+        else if (edge.attrib().verticalSeparatingPlane)
+        {
+            color = edgeColorVert;
+        }
+        
+        ShapeID idA = a.object().getID();
+        ShapeID idB = b.object().getID();
+        
+        Eigen::Vector3f posA = a.object().getPosition();
+        Eigen::Vector3f posB = b.object().getPosition();
+        
+        float dist = (posA - posB).norm();
+        float length = dist - 5;
+        
         std::stringstream ss;
-        ss << "otherProjection_" << objectID << polyCounter++;
-
-        drawProjectionPolygon(visuID(ss.str()), poly, basisA, basisB, polyColor, 1.);
+        ss << namePrefix << "_arrow_" << idA << "_" << idB;
+        impl().drawArrow(visuID(ss.str()), posA, (posB - posA) / dist,
+                         length, 2.0, color);
     }
-
-    drawProjectionPolygon(visuID(int(objectID), "supportPolygon_"),
-                          supportPolygon, basisA, basisB, redGreenBlue(1), 2.);
 }
 
 namespace bg = boost::geometry;

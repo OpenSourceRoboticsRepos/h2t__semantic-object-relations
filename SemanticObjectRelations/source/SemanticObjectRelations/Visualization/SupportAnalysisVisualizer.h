@@ -24,6 +24,10 @@ public:
     
     // Geometric Reasoning
     void drawGravity(const Eigen::Vector3f& gravity, const Eigen::Vector3f& at);
+    
+    void drawSeparatingPlane(const Hyperplane3f& sepPlane, const Eigen::Vector3f& at, 
+                             ShapeID idA, ShapeID idB);
+    
     void drawActGraph(const SupportGraph& act);
     void drawSupportGraph(const SupportGraph& graph);
 
@@ -38,6 +42,8 @@ public:
 
     
 private:
+    
+    void drawGraph(const std::string& namePrefix, const SupportGraph& graph, DrawColor edgeColorBase, DrawColor edgeColorVert, DrawColor edgeColorUD);
     
     void drawProjectionPolygon(VisuMetaInfo id, const Polygon2D& polygon,
                                const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB,

@@ -1,20 +1,13 @@
 #include "SupportAnalysis.h"
 
 #include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/Visualization/SupportAnalysisVisualizer.h>
 
 #include <boost/graph/transpose_graph.hpp>
 
-#include "Visualizer.h"
 
 namespace semrel
 {
-
-
-static SupportAnalysisVisualizer& visu()
-{
-    static SupportAnalysisVisualizer visualizer;
-    return visualizer;
-}
 
 
 std::ostream& operator <<(std::ostream& os, const std::set<ShapeID>& idSet)
@@ -34,7 +27,9 @@ SupportAnalysis::SupportAnalysis(bool enableUncertaintyDetection) :
 {
 }
 
-static SupportAnalysisVisualizer& visu = SupportAnalysisVisualizer::getInstance();
+
+static SupportAnalysisVisualizer& visu = SupportAnalysisVisualizer::get();
+
 
 SupportGraph SupportAnalysis::performSupportAnalysis(
         const ShapeList& objects, std::set<ShapeID> safeObjectIDs) const

@@ -79,7 +79,7 @@ set(PUBLIC_HEADERS
     # Visualization
     Visualization/Visualizer.h
     Visualization/ContactDetectionVisualizer.h
-    Visualization/ShapeExtractionVisualizer.h
+    Visualization/BoxRansacVisualizer.h
     Visualization/SupportAnalysisVisualizer.h
 )
 
@@ -152,7 +152,7 @@ set(SOURCES
     # Visualization
     Visualization/Visualizer.cpp
     Visualization/ContactDetectionVisualizer.cpp
-    Visualization/ShapeExtractionVisualizer.cpp
+    Visualization/BoxRansacVisualizer.cpp
     Visualization/SupportAnalysisVisualizer.cpp
 )
 

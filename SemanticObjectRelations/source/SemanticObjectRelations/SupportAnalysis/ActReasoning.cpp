@@ -1,8 +1,10 @@
 #include "ActReasoning.h"
 
 #include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/Visualization/SupportAnalysisVisualizer.h>
 
 #include "SupportAnalysis.h"
+
 
 namespace semrel
 {
@@ -29,10 +31,8 @@ ActReasoning::Result ActReasoning::decideAct(const Shape &objectA, const Shape &
         upDotNormal *= -1;
     }
 
-    std::size_t visuID = objectA.getID() + (objectB.getID() << 16);
-    SupportAnalysis::visu().drawPlane(sepPlane, getCentroid(contactPoints),
-                                      visuID - (visuID) % 3 + 2, // @Cleanup: What is that calculation for?
-                                      150., 50. /* 0 to disable normals */);
+    SupportAnalysisVisualizer::get().drawSeparatingPlane(sepPlane, getCentroid(contactPoints),
+                                                         objectA.getID(), objectB.getID());
 
     // check for vertical plane <=> normal is horizontal <=> perpendicular to up
 
@@ -40,7 +40,7 @@ ActReasoning::Result ActReasoning::decideAct(const Shape &objectA, const Shape &
     // => theta = arccos(up * normal) in [0 .. PI] (up * normal is positive)
     // theta is 90 deg if normal horizontal, and 0 if normal vertical
 
-    float theta = acos(upDotNormal) * 180. / M_PI;
+    float theta = std::acos(upDotNormal) * 180. / M_PI;
 
     float separatingPlaneAngle = 90 - theta;
     
@@ -113,14 +113,12 @@ Hyperplane3f ActReasoning::constructSeparatingPlane(const ContactPointList& cont
     {
     case 0:
         throw std::logic_error("Got contact edge with 0 contact points.");
-        break;
 
     case 1:
     {
         const ContactPoint& cp = contactPoints.front();
         return Hyperplane3f(cp.getNormalOnB(), cp.getPosition());
     }
-        break;
 
     case 2:
     {
@@ -132,7 +130,6 @@ Hyperplane3f ActReasoning::constructSeparatingPlane(const ContactPointList& cont
 
         return Hyperplane3f(normal, position);
     }
-        break;
 
     case 3:
     {
@@ -140,7 +137,6 @@ Hyperplane3f ActReasoning::constructSeparatingPlane(const ContactPointList& cont
                 contactPoints[1].getPosition(),
                 contactPoints[2].getPosition());
     }
-        break;
 
     default: // > 3
     {
@@ -178,7 +174,6 @@ Hyperplane3f ActReasoning::constructSeparatingPlane(const ContactPointList& cont
 
         return Hyperplane3f(normal, centroid);
     }
-        break;
     }
 }
 

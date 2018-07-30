@@ -3,6 +3,8 @@
 #include "SupportAnalysis.h"
 
 #include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/Visualization/SupportAnalysisVisualizer.h>
+
 
 namespace semrel
 {
@@ -99,11 +101,7 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
         }
     }
 
-    bool drawActGraph = false; // disabled
-    if (drawActGraph)
-    {
-        SupportAnalysis::visu().drawActGraph(act);
-    }
+    SupportAnalysisVisualizer::get().drawActGraph(act);
 
     return act;
 }

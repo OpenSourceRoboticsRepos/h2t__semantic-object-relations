@@ -1,2 +1,3 @@
 
+add_subdirectory(SemanticObjectRelationsHooks)
 add_subdirectory(ShapeVariants)

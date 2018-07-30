@@ -30,6 +30,7 @@ set(COMPONENT_LIBS
     ${PCL_LIBRARIES}
     ${SemanticObjectRelations_LIBRARIES}
     
+    SemanticObjectRelationsHooks
     ShapeVariants
 )
 

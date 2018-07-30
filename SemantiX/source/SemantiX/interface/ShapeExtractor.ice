@@ -11,15 +11,16 @@ module armarx
     interface ShapeExtractorInterface extends visionx::PointCloudProcessorInterface
     {
         /** 
-         * Returns the latest extracted object hypotheses.
-         * Does not wait for a running process to finish.
+         * Performs shape extraction from the latest received point cloud and 
+         * returns the result.
          */
-        ShapeBaseList getLatestObjectHypotheses();
-        /** 
-         * Returns the current object hypotheses. 
-         * Waits for a currently running process to finish and returns its result.
+        ShapeBaseList extractShapes();
+        
+        /**
+         * Returns the previously extracted shapes, if any.
+         * (Call extractShapes() to trigger shape extraction).
          */
-        ShapeBaseList getCurrentObjectHypotheses();
+        ShapeBaseList getExtractedShapes();
     };
 
     interface ShapeExtractorListener

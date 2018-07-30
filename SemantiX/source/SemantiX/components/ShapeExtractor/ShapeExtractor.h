@@ -22,13 +22,14 @@
 
 #pragma once
 
+#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
+
 
 #include <ArmarXCore/core/Component.h>
 #include <VisionX/components/pointcloud_core/PointCloudProcessor.h>
 
 #include <SemantiX/interface/ShapeExtractor.h>
-
-#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
+#include <SemantiX/libraries/ShapeVariants/ShapeVariants.h>
 
 
 namespace armarx
@@ -158,8 +159,8 @@ namespace armarx
 
 
         // ShapeExtractorInterface interface
-        virtual ShapeBaseListPtr getLatestObjectHypotheses(const Ice::Current&) override;
-        virtual ShapeBaseListPtr getCurrentObjectHypotheses(const Ice::Current&) override;
+        virtual ShapeBaseListPtr extractShapes(const Ice::Current&) override;
+        virtual ShapeBaseListPtr getExtractedShapes(const Ice::Current&) override;
 
 
     protected:
@@ -177,18 +178,14 @@ namespace armarx
 
     private:
 
-        // INPUT / OUTPUT
+        
+        // INPUT
 
-        /// The name of the point cloud provider.
-        std::string providerName;
+        /// The latest received point cloud.
+        pcl::PointCloud<pcl::PointXYZRGBL>::Ptr inputPointCloud;
+        std::mutex inputPointCloudMutex;
 
-        /// The debug drawer proxy.
-        DebugDrawerInterfacePrx debugDrawerPrx;
-
-        /// The shape listener proxy.
-        ShapeExtractorListenerPrx shapeListenerPrx;
-
-
+        
         // PROCESSING
 
         /// Locked if process is running.
@@ -200,23 +197,32 @@ namespace armarx
 
         // RESULT
 
-        /// The latest received point cloud.
-        pcl::PointCloud<pcl::PointXYZRGBL>::Ptr latestPointCloud;
-
-
         /**
          * @brief The result of the latest processed point cloud.
          *
          * Protected by latestObjectHypothesesMutex.
          * Use getObjectHypotheses() and setObjectHyspotheses() for access.
          */
-        semrel::ShapeList latestObjectHypotheses;
-        /// Protects latestObjectHypotheses.
-        std::mutex latestObjectHypothesesMutex;
+        semrel::ShapeList extractedShapes;
+        /// Serialized version of latest object hypotheses. Is kept up to date.
+        ShapeVariantListPtr extractedShapesVariant = { new ShapeVariantList() };
 
+        /// Protects extractedShapes and extractedShapesVariant.
+        std::mutex extractedShapesMutex;
+
+        
 
         // ICE
 
+        // INPUT / OUTPUT
+
+        /// The name of the point cloud provider.
+        std::string providerName;
+        
+        /// The debug drawer proxy.
+        DebugDrawerInterfacePrx debugDrawer;
+
+        /// The shape listener proxy.
         ShapeExtractorListenerPrx shapeListener;
 
 

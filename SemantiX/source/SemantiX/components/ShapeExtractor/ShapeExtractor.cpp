@@ -22,12 +22,19 @@
 
 #include "ShapeExtractor.h"
 
+#include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
+
+#include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXLog.h>
+
 
 using namespace armarx;
 
 
 void ShapeExtractor::onInitPointCloudProcessor()
 {
+    semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
+    
     auto getFloatParam = [this](const std::string & name) -> float
     {
         return getProperty<float>(name).getValue();
@@ -78,7 +85,7 @@ void ShapeExtractor::onInitPointCloudProcessor()
 void ShapeExtractor::onConnectPointCloudProcessor()
 {
     // Topic proxies
-    debugDrawerPrx = getTopic<DebugDrawerInterfacePrx>(
+    debugDrawer = getTopic<DebugDrawerInterfacePrx>(
                          getProperty<std::string>("DebugDrawerTopicName").getValue());
 
     shapeListener = getTopic<ShapeExtractorListenerPrx>(
@@ -96,24 +103,82 @@ void ShapeExtractor::onExitPointCloudProcessor()
 
 void ShapeExtractor::process()
 {
+    if (!waitForPointClouds(providerName, 10000))
+    {
+        ARMARX_WARNING << "Timeout or error in wait for pointclouds";
+        return;
+    }
 
+    // retrieve pointclouds
+
+    pcl::PointCloud<pcl::PointXYZRGBL>::Ptr receivedPointCloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
+    if (!getPointClouds<pcl::PointXYZRGBL>(providerName, receivedPointCloud))
+    {
+        ARMARX_WARNING << "Unable to get point cloud data.";
+        return;
+    }
+
+    // store new point cloud
+    {
+        std::lock_guard<std::mutex> lock(inputPointCloudMutex);
+        inputPointCloud = receivedPointCloud;
+        ARMARX_INFO << "Received point cloud (" << receivedPointCloud->size() << " points).";
+    }
 }
 
-
-ShapeBaseListPtr ShapeExtractor::getLatestObjectHypotheses(const Ice::Current&)
+ShapeBaseListPtr ShapeExtractor::extractShapes(const Ice::Current&)
 {
+    if (!inputPointCloud)
+    {
+        ARMARX_WARNING << "No point cloud received. Aborting shape extraction.";
+        return new ShapeVariantList();
+    }
 
+    
+    if (!extractionMutex.try_lock())
+    {
+        ARMARX_WARNING << "A shape extraction is already running. Aborting.";
+        return new ShapeVariantList();
+    }
+    
+    std::lock_guard<std::mutex> lockInputPointCloud(inputPointCloudMutex);
+    
+    ARMARX_IMPORTANT << "Running shape extraction (" << inputPointCloud->size() << " points) ...";
+    
+    semrel::ShapeExtractionResult extractionResult = shapeExtraction.extract(*inputPointCloud);
+
+    // increase table
+    //increaseTableSize(shapes);
+
+    // store the result
+    {
+        std::lock_guard<std::mutex> lock(extractedShapesMutex);
+        
+        extractedShapes = std::move(extractionResult.objects);
+        extractedShapesVariant = new ShapeVariantList(extractedShapes);
+    
+        ARMARX_IMPORTANT << "Extracted " << extractedShapes.size() << " shapes. \n"
+                         << extractedShapes;
+        
+        ARMARX_INFO << "Publishing shape collection ... ";
+        shapeListener->reportExtractedShapes(extractedShapesVariant);
+
+        // unlock extraction mutex
+        extractionMutex.unlock();
+
+        return extractedShapesVariant;
+    }
 }
 
-ShapeBaseListPtr ShapeExtractor::getCurrentObjectHypotheses(const Ice::Current&)
+ShapeBaseListPtr ShapeExtractor::getExtractedShapes(const Ice::Current&)
 {
-
+    std::lock_guard<std::mutex> lock(extractedShapesMutex);
+    return extractedShapesVariant;
 }
 
 
 armarx::PropertyDefinitionsPtr ShapeExtractor::createPropertyDefinitions()
 {
     return armarx::PropertyDefinitionsPtr(new ShapeExtractorPropertyDefinitions(
-            getConfigIdentifier()));
+                                              getConfigIdentifier()));
 }
-

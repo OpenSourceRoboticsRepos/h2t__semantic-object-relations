@@ -8,7 +8,7 @@ find_package("ArmarXCore" REQUIRED)
 include(${ArmarXCore_USE_FILE})
 
 set(ARMARX_ENABLE_DEPENDENCY_VERSION_CHECK_DEFAULT FALSE)
-set(ARMARX_ENABLE_AUTO_CODE_FORMATTING TRUE)
+set(ARMARX_ENABLE_AUTO_CODE_FORMATTING FALSE)
 
 # Name for the project
 armarx_project("SemantiX")

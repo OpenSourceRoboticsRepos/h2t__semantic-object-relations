@@ -6,16 +6,6 @@ Visualizer::Visualizer(const std::string& layer) : layer(layer)
 {
 }
 
-void Visualizer::shortSleep()
-{
-    impl().shortSleep();
-}
-
-void Visualizer::longSleep()
-{
-    impl().longSleep();
-}
-
 void Visualizer::clearAll()
 {
     impl().clearAll();
@@ -26,111 +16,109 @@ void Visualizer::clearLayer()
     impl().clearLayer(layer);
 }
 
-void Visualizer::drawLine(const ParametrizedLine3f& line, const Eigen::Vector3f& at, int i)
+void Visualizer::drawPlane(
+        VisuLevel level, const std::string& name,
+        const Hyperplane3f& plane, const Eigen::Vector3f& at, 
+        float planeSize, float normalLength, 
+        DrawColor colorNormalAndEdge, DrawColor colorFill)
 {
-    DrawColor color = redGreenBlue(i);
-    float length = 1000.;
-    float width = 0.5;
+    draw(level, [&]
+    {
+        float lineWidth = 1;
+        float normalWidth = 2.f;
     
-    Eigen::Vector3f atLine = line.projection(at);
+        Eigen::Vector3f atPlane = plane.projection(at);
+        Eigen::Vector3f otherAtPlane = plane.projection(at + Eigen::Vector3f(1., 1., 1.));
     
-    // LineDrawing ld;    
-    draw(level, 
-         [&]{
-    impl().drawLine(visuID(i, "line_"), 
-                    atLine - length/2 * line.direction(),
-                    atLine + length/2 * line.direction(),
-                    width, color);});
-}
-
-void Visualizer::drawLine(const ParametrizedLine3f& line, float minT, float maxT, int i)
-{
-    DrawColor color = redGreenBlue(i);
-    float width = 10.;
+        Eigen::Vector3f dir1 = (otherAtPlane - atPlane).normalized() * planeSize;
+        Eigen::Vector3f dir2 = plane.normal().cross(dir1).normalized() * planeSize;
     
-    impl().drawLine(visuID(i, "line_"), line.pointAt(minT), line.pointAt(maxT), width, color);
+        std::vector<Eigen::Vector3f> points = 
+        {
+            atPlane + dir1,
+            atPlane + dir2,
+            atPlane - dir1,
+            atPlane - dir2
+        };
+    
+        // plane
+        if (planeSize > 0)
+        {
+            impl().drawPolygon(visuID(name), points, lineWidth, colorFill, colorNormalAndEdge);
+        }
+    
+        // normal
+        if (normalLength > 0)
+        {
+            impl().drawArrow(visuID(name), atPlane, plane.normal(), normalLength, normalWidth, colorNormalAndEdge);
+        }
+    });
 }
 
-void Visualizer::drawPlane(const Hyperplane3f& plane, const Eigen::Vector3f& at, int i, float planeSize, float normalLength, DrawColor colorInner)
+void Visualizer::drawTag(VisuLevel level, const Shape& shape)
 {
-    float lineWidth = 1;
-    float normalWidth = 2.f;
-
-    Eigen::Vector3f atPlane = plane.projection(at);
-    Eigen::Vector3f otherAtPlane = plane.projection(at + Eigen::Vector3f(1., 1., 1.));
-
-    Eigen::Vector3f dir1 = (otherAtPlane - atPlane).normalized() * planeSize;
-    Eigen::Vector3f dir2 = plane.normal().cross(dir1).normalized() * planeSize;
-
-    std::vector<Eigen::Vector3f> points = 
+    draw(level, [&]
     {
-        atPlane + dir1,
-        atPlane + dir2,
-        atPlane - dir1,
-        atPlane - dir2
-    };
+        impl().drawText(visuID(shape, "", "_ID"), shape.tag(), shape.getPosition(), 20, DrawColor());
+    });
+}
 
-    DrawColor colorBorder = redGreenBlue(i);
-
-    // plane
-    if (planeSize > 0)
+void Visualizer::drawText(VisuLevel level, const std::string& name, const std::string& text, const Eigen::Vector3f& at, int size)
+{
+    draw(level, [&]
     {
-        impl().drawPolygon(visuID(i, "plane_"), points, lineWidth, colorInner, colorBorder);
-    }
+        impl().drawText(visuID( name), text, at, size, DrawColor());
+    });
+}
 
-    // normal
-    if (normalLength > 0)
+void Visualizer::drawBox(VisuLevel level, const Box& box, DrawColor color)
+{
+    draw(level, [&]
     {
-        impl().drawArrow(visuID(i, "normal"), atPlane, plane.normal(), normalLength, normalWidth, colorBorder);
-    }
+        impl().drawBox(visuID(box), box, color);
+    });
 }
 
-void Visualizer::drawPlanes(const std::vector<Hyperplane3f>& planes, const Eigen::Vector3f& at)
+void Visualizer::drawCylinder(VisuLevel level, const Cylinder& cylinder, DrawColor color)
 {
-    for (std::size_t i = 0; i < planes.size(); ++i)
+    draw(level, [&]
     {
-        drawPlane(planes[i], at, int(i));
-    }
+        impl().drawCylinder(visuID(cylinder), cylinder, color);
+    });
 }
 
-void Visualizer::drawTag(const Shape& shape) 
+void Visualizer::drawSphere(VisuLevel level, const Sphere& sphere, DrawColor color)
 {
-    impl().drawText(visuID(shape, "", "_ID"), shape.tag(), shape.getPosition(), 20, DrawColor());
+    draw(level, [&]
+    {
+        impl().drawSphere(visuID(sphere), sphere, color);
+    });
 }
 
-void Visualizer::drawText(const std::string& name, const std::string& text, const Eigen::Vector3f& at, int size)
+void Visualizer::drawMeshShape(VisuLevel level, const MeshShape& meshShape, DrawColor color)
 {
-    impl().drawText(visuID( name), text, at, size, DrawColor());
+    draw(level, [&]
+    {
+        impl().drawTriMesh(visuID(meshShape), meshShape.getTriMesh(), color);
+    });
 }
 
-void Visualizer::drawBox(const Box& box, DrawColor color) 
+void Visualizer::drawPointCloud(VisuLevel level, const std::string& name, const std::vector<Eigen::Vector3f>& cloud, DrawColor color)
 {
-    impl().drawBox(visuID(box), box, color);
-}
-
-void Visualizer::drawCylinder(const Cylinder& cylinder, DrawColor color) 
-{
-    impl().drawCylinder(visuID(cylinder), cylinder, color);
-}
-
-void Visualizer::drawSphere(const Sphere& sphere, DrawColor color)
-{
-    impl().drawSphere(visuID(sphere), sphere, color);
-}
-
-void Visualizer::drawMeshShape(const MeshShape& meshShape, DrawColor color)
-{
-    impl().drawTriMesh(visuID(meshShape), meshShape.getTriMesh(), color);
-}
-
-void Visualizer::drawPointCloud(const std::string& name, const std::vector<Eigen::Vector3f>& cloud, DrawColor color)
-{
-    impl().drawPointCloud(visuID(name), cloud, color);
+    draw(level, [&]
+    {
+        impl().drawPointCloud(visuID(name), cloud, color);
+    });
 }
 
 const std::string&Visualizer::getLayer() const
 {
     return layer;
+}
+
+void Visualizer::setLayer(const std::string& layer)
+{
+    this->layer = layer;
 }
 
 VisualizerInterface& Visualizer::impl()
@@ -167,23 +155,23 @@ DrawColor Visualizer::redGreenBlue(int rgb, float alpha)
     return color;
 }
 
-VisuMetaInfo Visualizer::visuID(const std::string& name)
+VisuMetaInfo Visualizer::visuID(const std::string& name) const
 {
     return VisuMetaInfo(layer, name);
 }
 
-VisuMetaInfo Visualizer::visuID(int id, const std::string& prefix, const std::string& suffix)
+VisuMetaInfo Visualizer::visuID(int id, const std::string& prefix, const std::string& suffix) const
 {
     std::stringstream ss;
     ss << prefix << id << suffix;
-    return VisuMetaInfo(layer, ss.str());
+    return visuID(ss.str());
 }
 
 VisuMetaInfo Visualizer::visuID(const Shape& shape, const std::string& idPrefix, const std::string& idSuffix) const
 {
     std::stringstream id;
     id << idPrefix << shape.tag() << idSuffix;
-    return VisuMetaInfo(layer, id.str());
+    return visuID(id.str());
 }
 
 void Visualizer::drawImportantPoint(const std::string& name, const Eigen::Vector3f& pos, float size, DrawColor color)

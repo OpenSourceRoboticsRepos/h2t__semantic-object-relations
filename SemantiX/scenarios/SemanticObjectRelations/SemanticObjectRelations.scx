@@ -3,5 +3,6 @@
 	<application name="SegmentFilterApp" instance="" package="SemantiX" enabled="true"/>
 	<application name="FakePointCloudProviderApp" instance="" package="VisionX" enabled="true"/>
 	<application name="RobotStateComponent" instance="" package="RobotAPI" enabled="true"/>
+	<application name="FakePointCloudProviderApp" instance="instance1" package="VisionX" enabled="true"/>
 </scenario>
 

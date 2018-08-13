@@ -423,7 +423,7 @@ MeshShapeVariant::MeshShapeVariant(const semrel::MeshShape& meshShape) :
     }
 
     // add normals
-    int normalIndexOffset = mesh.vertices.size();
+    int normalIndexOffset = int(mesh.vertices.size());
     for (const Eigen::Vector3f& n : triMesh.getNormals())
     {
         mesh.vertices.push_back(DebugDrawerVertex {n(0), n(1), n(2)});

@@ -29,7 +29,7 @@
 #include <VisionX/components/pointcloud_core/PointCloudProcessor.h>
 
 #include <SemantiX/interface/ShapeExtractor.h>
-#include <SemantiX/libraries/ShapeVariants/ShapeVariants.h>
+#include <SemantiX/libraries/SemantiXVariants/ShapeVariants.h>
 
 
 namespace armarx

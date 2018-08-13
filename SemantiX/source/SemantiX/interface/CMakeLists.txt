@@ -15,6 +15,8 @@ set(SLICE_FILES
     SegmentFilter.ice
     ShapeExtractor.ice
     Shapes.ice
+    SupportAnalyzer.ice
+    SupportGraph.ice
 )
 
 # generate the interface library

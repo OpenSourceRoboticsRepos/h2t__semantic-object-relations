@@ -13,14 +13,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  *
- * @package    SemantiX::ArmarXObjects::ShapeVariants
+ * @package    SemantiX::ArmarXObjects::SemantiXVariants
  * @author     Rainer Kartmann ( rainer dot kartmann at student dot kit dot edu )
  * @date       2018
  * @copyright  http://www.gnu.org/licenses/gpl-2.0.txt
  *             GNU General Public License
  */
 
-#define BOOST_TEST_MODULE SemantiX::ArmarXLibraries::ShapeVariants
+#define BOOST_TEST_MODULE SemantiX::ArmarXLibraries::SemantiXVariants
 
 #define ARMARX_BOOST_TEST
 

@@ -97,9 +97,9 @@ void VisualizerInterface::drawText(VisuMetaInfo id, const std::string& text, con
     (void) id, (void) text, (void) position, (void) size, (void) color;
 }
 
-void VisualizerInterface::drawPointCloud(VisuMetaInfo id, const std::vector<Eigen::Vector3f>& cloud, , float pointSize, DrawColor color)
+void VisualizerInterface::drawPointCloud(VisuMetaInfo id, const std::vector<Eigen::Vector3f>& cloud, float pointSize, DrawColor color)
 {
-    (void) id, (void) cloud, (void) pointSize; (void) color;
+    (void) id, (void) cloud, (void) pointSize, (void) color;
 }
 
 

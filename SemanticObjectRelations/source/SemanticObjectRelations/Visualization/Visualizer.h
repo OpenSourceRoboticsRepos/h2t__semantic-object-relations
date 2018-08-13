@@ -42,7 +42,7 @@ public:
     
     // POINT CLOUD
 
-    void drawPointCloud(VisuLevel level, const std::string& name, const std::vector<Eigen::Vector3f>& cloud, DrawColor color = {0.5, 0.5, 0.5});
+    void drawPointCloud(VisuLevel level, const std::string& name, const std::vector<Eigen::Vector3f>& cloud, float pointSize = 2.0, DrawColor color = {0.5, 0.5, 0.5});
 
     
     const std::string& getLayer() const;

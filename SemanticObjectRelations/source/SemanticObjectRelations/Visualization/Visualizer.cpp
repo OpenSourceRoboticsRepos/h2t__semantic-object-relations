@@ -103,11 +103,13 @@ void Visualizer::drawMeshShape(VisuLevel level, const MeshShape& meshShape, Draw
     });
 }
 
-void Visualizer::drawPointCloud(VisuLevel level, const std::string& name, const std::vector<Eigen::Vector3f>& cloud, DrawColor color)
+void Visualizer::drawPointCloud(
+        VisuLevel level, const std::string& name, 
+        const std::vector<Eigen::Vector3f>& cloud, float pointSize, DrawColor color)
 {
     draw(level, [&]
     {
-        impl().drawPointCloud(visuID(name), cloud, color);
+        impl().drawPointCloud(visuID(name), cloud, pointSize, color);
     });
 }
 

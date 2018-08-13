@@ -113,7 +113,7 @@ void BoxRansacVisualizer::drawInliers(const std::vector<Eigen::Vector3f>& inlier
     {
         std::stringstream ss;
         ss << "inliers_" << iRGB;
-        drawPointCloud(VisuLevel::LIVE_VISU, ss.str(), inliers, redGreenBlue(iRGB));
+        drawPointCloud(VisuLevel::LIVE_VISU, ss.str(), inliers, 2.0, redGreenBlue(iRGB));
     });
     
 }

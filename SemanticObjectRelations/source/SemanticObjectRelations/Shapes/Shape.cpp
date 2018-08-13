@@ -55,12 +55,12 @@ TriMesh Shape::getTriMesh() const
     return mesh;
 }
 
-bool ShapeList::containsShapeID(ShapeID id)
+bool ShapeList::containsShapeID(ShapeID id) const
 {
     return findShapeByID(id) != nullptr;
 }
 
-const Shape* ShapeList::findShapeByID(ShapeID id)
+Shape* ShapeList::findShapeByID(ShapeID id)
 {
     for (auto && shape : *this)
     {
@@ -70,6 +70,11 @@ const Shape* ShapeList::findShapeByID(ShapeID id)
         }
     }
     return nullptr;
+}
+
+const Shape* ShapeList::findShapeByID(ShapeID id) const
+{
+    return const_cast<ShapeList*>(this)->findShapeByID(id);
 }
 
 namespace semrel

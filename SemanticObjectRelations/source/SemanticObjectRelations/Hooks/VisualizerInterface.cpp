@@ -94,12 +94,12 @@ void VisualizerInterface::drawPolygon(VisuMetaInfo id, const std::vector<Eigen::
 
 void VisualizerInterface::drawText(VisuMetaInfo id, const std::string& text, const Eigen::Vector3f& position, float size, DrawColor color)
 {
-    (void) id, (void) text, (void) position, (void) color;
+    (void) id, (void) text, (void) position, (void) size, (void) color;
 }
 
-void VisualizerInterface::drawPointCloud(VisuMetaInfo id, const std::vector<Eigen::Vector3f>& cloud, DrawColor color)
+void VisualizerInterface::drawPointCloud(VisuMetaInfo id, const std::vector<Eigen::Vector3f>& cloud, , float pointSize, DrawColor color)
 {
-    (void) id, (void) cloud, (void) color;
+    (void) id, (void) cloud, (void) pointSize; (void) color;
 }
 
 

@@ -96,7 +96,7 @@ namespace armarx
         Vector3BasePtr getExtents() const;
 
         semrel::Box toBox() const;
-        virtual std::unique_ptr<semrel::Shape> toShapePtr() const;
+        virtual std::unique_ptr<semrel::Shape> toShapePtr() const override;
 
         virtual Ice::ObjectPtr ice_clone() const override;
         virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
@@ -131,7 +131,7 @@ namespace armarx
         float getHeight() const;
 
         semrel::Cylinder toCylinder() const;
-        virtual std::unique_ptr<semrel::Shape> toShapePtr() const;
+        virtual std::unique_ptr<semrel::Shape> toShapePtr() const override;
 
 
         virtual Ice::ObjectPtr ice_clone() const override;
@@ -162,7 +162,7 @@ namespace armarx
         float getRadius() const;
 
         semrel::Sphere toSphere() const;
-        virtual std::unique_ptr<semrel::Shape> toShapePtr() const;
+        virtual std::unique_ptr<semrel::Shape> toShapePtr() const override;
 
 
         virtual Ice::ObjectPtr ice_clone() const override;
@@ -195,7 +195,7 @@ namespace armarx
         DebugDrawerTriMesh getMesh() const;
 
         semrel::MeshShape toMeshShape() const;
-        virtual std::unique_ptr<semrel::Shape> toShapePtr() const;
+        virtual std::unique_ptr<semrel::Shape> toShapePtr() const override;
 
 
         virtual Ice::ObjectPtr ice_clone() const override;

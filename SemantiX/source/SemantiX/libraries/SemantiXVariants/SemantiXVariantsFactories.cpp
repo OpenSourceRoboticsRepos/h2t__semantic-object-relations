@@ -1,4 +1,4 @@
-#include "ShapeVariantsFactories.h"
+#include "SemantiXVariantsFactories.h"
 
 namespace armarx
 {

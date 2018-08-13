@@ -2,7 +2,7 @@
 
 #include <RobotAPI/libraries/core/Pose.h>
 
-#include <SemantiX/libraries/ShapeVariants/ShapeVariants.h>
+#include <SemantiX/libraries/SemantiXVariants/ShapeVariants.h>
 
 
 using namespace armarx;

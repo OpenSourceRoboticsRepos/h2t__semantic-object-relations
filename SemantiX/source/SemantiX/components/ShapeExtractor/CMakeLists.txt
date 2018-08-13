@@ -31,15 +31,15 @@ set(COMPONENT_LIBS
     ${SemanticObjectRelations_LIBRARIES}
     
     SemanticObjectRelationsHooks
-    ShapeVariants
+    SemantiXVariants
 )
 
 set(SOURCES
-./ShapeExtractor.cpp
+    ShapeExtractor.cpp
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.cpp
 )
 set(HEADERS
-./ShapeExtractor.h
+    ShapeExtractor.h
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.h
 )
 

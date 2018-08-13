@@ -16,8 +16,8 @@ module armarx
     
     class SupportEdgeBase extends armarx::VariantDataClass
     {
-        int source; // source vertex index
-        int target; // target vertex index
+        long sourceID; // source object ID
+        long targetID; // target object ID
         
         bool verticalSeparatingPlane;
         bool fromUncertaintyDetection;

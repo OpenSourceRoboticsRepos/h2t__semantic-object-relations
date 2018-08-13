@@ -11,9 +11,69 @@ namespace armarx
 
     namespace VariantType
     {
-        const VariantTypeId SupportGraphVariant = SupportGraphVariant = Variant::addTypeName("::armarx::SupportGraphBase");
+        const VariantTypeId SupportVertexVariant = Variant::addTypeName("::armarx::SupportVertexBase");
+        const VariantTypeId SupportEdgeVariant = Variant::addTypeName("::armarx::SupportEdgeBase");
+        const VariantTypeId SupportGraphVariant = Variant::addTypeName("::armarx::SupportGraphBase");
     }
 
+    
+    class SupportVertexVariant : virtual public SupportVertexBase
+    {
+        template <class BaseClass, class VariantClass> friend class GenericFactory;
+        
+    public:
+        
+        SupportVertexVariant();
+        SupportVertexVariant(long shapeID, bool udEnabled, float udSupportAreaRatio, bool udSafe);
+        explicit SupportVertexVariant(const semrel::SupportGraph::ConstVertex& vertex);
+
+        /**
+         * @brief Converts this to a `semrel::SupportVertex`.
+         * The object pointer is set to nullptr.
+         */
+        semrel::SupportVertex toVertexAttrib() const;
+        
+        // VariantDataClass interface
+        virtual Ice::ObjectPtr ice_clone() const override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
+        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
+        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
+        virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
+        
+        // Serializable interface
+        virtual void serialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) override;
+    };
+
+    using SupportVertexVariantPtr = IceInternal::Handle<SupportVertexVariant>;
+    
+    
+    class SupportEdgeVariant : virtual public SupportEdgeBase
+    {
+        template <class BaseClass, class VariantClass> friend class GenericFactory;
+        
+    public:
+        
+        SupportEdgeVariant();
+        SupportEdgeVariant(long sourceID, long targetID, bool verticalSeparatingPlane, bool fromUncertaintyDetection);
+        explicit SupportEdgeVariant(const semrel::SupportGraph::ConstEdge& edge);
+
+        semrel::SupportEdge toEdgeAttrib() const;
+        
+        // VariantDataClass interface
+        virtual Ice::ObjectPtr ice_clone() const override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
+        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
+        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
+        virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
+        
+        // Serializable interface
+        virtual void serialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) override;
+    };
+
+    using SupportEdgeVariantPtr = IceInternal::Handle<SupportEdgeVariant>;
+    
 
     class SupportGraphVariant : virtual public SupportGraphBase
     {
@@ -22,9 +82,30 @@ namespace armarx
     public:
         
         SupportGraphVariant();
+        SupportGraphVariant(const SupportVertexBaseList& vertices, const SupportEdgeBaseList& edges);
+        explicit SupportGraphVariant(const semrel::SupportGraph& supportGraph);
+
+        /**
+         * @brief toSupportGraph
+         * @param objects
+         * @return 
+         */
+        semrel::SupportGraph toSupportGraph(semrel::ShapeList& objects) const;
+        
+        // VariantDataClass interface
+        virtual Ice::ObjectPtr ice_clone() const override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
+        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
+        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
+        virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
         
         
+        // Serializable interface
+        virtual void serialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) override;
         
     };
+    
+    using SupportGraphVariantPtr = IceInternal::Handle<SupportGraphVariant>;
     
 }

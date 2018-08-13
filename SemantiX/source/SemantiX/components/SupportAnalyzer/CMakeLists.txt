@@ -9,6 +9,7 @@ armarx_component_set_name("SupportAnalyzer")
 #    include_directories(${MyLib_INCLUDE_DIRS})
 #endif()
 
+
 find_package(SemanticObjectRelations)
 armarx_build_if(SemanticObjectRelations_FOUND "SemanticObjectRelations not available")
 if (SemanticObjectRelations_FOUND)

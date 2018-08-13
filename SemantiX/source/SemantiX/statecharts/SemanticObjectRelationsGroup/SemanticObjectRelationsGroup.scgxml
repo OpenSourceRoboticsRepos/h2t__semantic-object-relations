@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<StatechartGroup name="SemanticObjectRelationsGroup" package="SemantiX" generateContext="true">
+	<Proxies/>
+	<Configurations/>
+	<State filename="ShapeExtraction.xml"/>
+</StatechartGroup>
+

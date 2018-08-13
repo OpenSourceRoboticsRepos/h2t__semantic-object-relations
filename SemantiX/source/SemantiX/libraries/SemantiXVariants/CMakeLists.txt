@@ -45,11 +45,13 @@ set(LIBS
 set(LIB_FILES
     SemantiXVariantsFactories.cpp
     ShapeVariants.cpp
+    SupportGraphVariant.cpp
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.cpp
 )
 set(LIB_HEADERS
     SemantiXVariantsFactories.h
     ShapeVariants.h
+    SupportGraphVariant.h
     VariantListSerialization.h
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.h
 )

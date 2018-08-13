@@ -9,14 +9,28 @@ armarx_component_set_name("SupportAnalyzer")
 #    include_directories(${MyLib_INCLUDE_DIRS})
 #endif()
 
-set(COMPONENT_LIBS ArmarXCoreInterfaces ArmarXCore)
+find_package(SemanticObjectRelations)
+armarx_build_if(SemanticObjectRelations_FOUND "SemanticObjectRelations not available")
+if (SemanticObjectRelations_FOUND)
+    include_directories(${SemanticObjectRelations_INCLUDE_DIRS})
+endif()
+
+
+set(COMPONENT_LIBS 
+    ArmarXCoreInterfaces ArmarXCore
+    
+    ${SemanticObjectRelations_LIBRARIES}
+    
+    SemanticObjectRelationsHooks
+    SemantiXVariants
+)
 
 set(SOURCES
-./SupportAnalyzer.cpp
+    SupportAnalyzer.cpp
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.cpp
 )
 set(HEADERS
-./SupportAnalyzer.h
+    SupportAnalyzer.h
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.h
 )
 

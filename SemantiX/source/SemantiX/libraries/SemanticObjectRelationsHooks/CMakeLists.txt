@@ -13,6 +13,13 @@ armarx_set_target("Library: ${LIB_NAME}")
 #    include_directories(${MyLib_INCLUDE_DIRS})
 #endif()
 
+find_package(Eigen3 QUIET)
+armarx_build_if(Eigen3_FOUND "Eigen3 not available")
+if(Eigen3_FOUND)
+    include_directories(${Eigen3_INCLUDE_DIR})
+endif()
+
+
 find_package(SemanticObjectRelations)
 armarx_build_if(SemanticObjectRelations_FOUND "SemanticObjectRelations not available")
 if (SemanticObjectRelations_FOUND)
@@ -22,15 +29,19 @@ endif()
 
 set(LIBS
 	ArmarXCoreInterfaces ArmarXCore
+    RobotAPICore
+    ShapeVariants
     ${SemanticObjectRelations_LIBRARIES}
 )
 
 set(LIB_FILES
     ArmarXLog.cpp
+    ArmarXVisualizer.cpp
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.cpp
 )
 set(LIB_HEADERS
     ArmarXLog.h
+    ArmarXVisualizer.h
 #@TEMPLATE_LINE@@COMPONENT_PATH@/@COMPONENT_NAME@.h
 )
 

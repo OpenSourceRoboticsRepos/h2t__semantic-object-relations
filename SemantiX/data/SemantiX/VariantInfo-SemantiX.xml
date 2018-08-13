@@ -1,27 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <VariantInfo>
-    <!--
-    <Lib name="SemantiXCore">
-        <VariantFactory include="SemantiX/libraries/core/SemantiXObjectFactories.h" />
-        <Variant baseType="::armarx::MyVariantBase" dataType="::armarx::MyVariant" humanName="My Variant" />
-
-        <Proxy include="SemantiX/interface/units/MyUnit.h"
-            humanName="MyUnit"
-            typeName="MyUnitInterfacePrx"
-            memberName="myUnit"
-            getterName="getMyUnit"
-            propertyName="MyUnitName"
+    
+    <Lib name="SemantiXInterfaces">
+        <Proxy include="SemantiX/interface/ShapeExtractor.h"
+            humanName="ShapeExtractor"
+            typeName="armarx::ShapeExtractorInterfacePrx"
+            memberName="shapeExtractor"
+            getterName="getShapeExtractor"
+            propertyName="ShapeExtractorName"
             propertyIsOptional="true"
-            propertyDefaultValue="MyUnit" />
-
-        <Topic include="SemantiX/interface/category/MyInterface.h"
-            humanName="My Interface Topic"
-            typeName="MyInterfacePrx"
-            memberName="myInterfaceTopic"
-            getterName="getMyInterfaceTopic"
-            propertyName="MyInterfaceTopicName"
-            propertyIsOptional="true"
-            propertyDefaultValue="MyInterfaceUpdates" />
+            propertyDefaultValue="ShapeExtractor" />
     </Lib>
-    -->
+    
+    <Lib name="SemantiXVariants">
+        <VariantFactory include="SemantiX/libraries/SemantiXVariants/SemantiXVariantsFactories.h" />
+        <Variant
+            baseType="::armarx::ShapeBase"
+            dataType="::armarx::ShapeVariant"
+            humanName="::armarx::Shape"
+            include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
+        <Variant
+            baseType="::armarx::BoxBase"
+            dataType="::armarx::BoxVariant"
+            humanName="::armarx::Box"
+            include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
+        <Variant
+            baseType="::armarx::CylinderBase"
+            dataType="::armarx::CylinderVariant"
+            humanName="::armarx::Cylinder"
+            include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
+        <Variant
+            baseType="::armarx::SphereBase"
+            dataType="::armarx::SphereVariant"
+            humanName="::armarx::Sphere"
+            include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
+        <Variant
+            baseType="::armarx::MeshShapeBase"
+            dataType="::armarx::MeshShapeVariant"
+            humanName="::armarx::MeshShape"
+            include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
+        <Variant
+            baseType="::armarx::ShapeBaseList"
+            dataType="::armarx::ShapeVariantList"
+            humanName="::armarx::ShapeList"
+            include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
+        
+        <Variant
+            baseType="::armarx::SupportVertexBase"
+            dataType="::armarx::SupportVertexVariant"
+            humanName="::armarx::SupportVertex"
+            include="SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h" />
+        <Variant
+            baseType="::armarx::SupportEdgeBase"
+            dataType="::armarx::SupportEdgeVariant"
+            humanName="::armarx::SupportEdge"
+            include="SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h" />
+        <Variant
+            baseType="::armarx::SupportGraphBase"
+            dataType="::armarx::SupportGraphVariant"
+            humanName="::armarx::SupportGraph"
+            include="SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h" />
+    </Lib>
+    
 </VariantInfo>

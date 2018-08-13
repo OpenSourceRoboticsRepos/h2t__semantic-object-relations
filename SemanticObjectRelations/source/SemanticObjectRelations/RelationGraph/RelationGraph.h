@@ -203,8 +203,8 @@ public:
     
     // VERTEX MODIFIERS
 
-    /// Adds a new vertex with the given attributes (attribute object will be the given object).
-    VertexDescriptor addVertex(const Shape& obj, const VertexAttrib& attr = VertexAttrib());
+    /// Adds a new vertex with the given attributes (object in attribute is set to point to the given object).
+    VertexDescriptor addVertex(Shape& obj, const VertexAttrib& attr = VertexAttrib());
 
     /**
      * @brief Remove the given vertex (and all edges from or to v).

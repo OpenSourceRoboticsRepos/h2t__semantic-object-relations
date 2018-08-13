@@ -83,7 +83,7 @@ typename RelationGraph<VA,EA>::EdgeDescriptor RelationGraph<VA,EA>::edgeDescript
 // VERTEX MODIFIERS
 
 template <class VA, class EA>
-auto RelationGraph<VA,EA>::addVertex(const Shape& object, const VA& attr) -> VertexDescriptor
+auto RelationGraph<VA,EA>::addVertex(Shape& object, const VA& attr) -> VertexDescriptor
 {
     VertexDescriptor v = boost::add_vertex(attr, *this);
     (*this)[v].object = &object;

@@ -26,6 +26,7 @@
 #include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
 
 #include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXLog.h>
+#include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXVisualizer.h>
 
 
 using namespace armarx;
@@ -34,6 +35,8 @@ using namespace armarx;
 void ShapeExtractor::onInitPointCloudProcessor()
 {
     semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
+    // set log level to debug, ArmarXLog will filter to component's log level
+    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::DEBUG);
     
     auto getFloatParam = [this](const std::string & name) -> float
     {
@@ -81,7 +84,6 @@ void ShapeExtractor::onInitPointCloudProcessor()
     
 }
 
-
 void ShapeExtractor::onConnectPointCloudProcessor()
 {
     // Topic proxies
@@ -91,8 +93,9 @@ void ShapeExtractor::onConnectPointCloudProcessor()
     shapeListener = getTopic<ShapeExtractorListenerPrx>(
                         getProperty<std::string>("ExtractedShapesTopicName").getValue());
 
-    // visualizer: todo
-    //semrel::ShapeExtraction::setVisualizer();
+    // set visualizer hook
+    semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
+    semrel::VisualizerInterface::setMinimumVisuLevel(semrel::VisuLevel::VERBOSE);
 }
 
 

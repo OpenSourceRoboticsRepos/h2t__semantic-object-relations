@@ -1,5 +1,8 @@
 #include "SupportGraphVariant.h"
 
+#include <ArmarXCore/observers/AbstractObjectSerializer.h>
+
+
 using namespace armarx;
 
 SupportVertexVariant::SupportVertexVariant()
@@ -65,14 +68,24 @@ bool SupportVertexVariant::validate(const Ice::Current&)
     return true;
 }
 
-void SupportVertexVariant::serialize(const ObjectSerializerBasePtr&, const Ice::Current&) const
+void SupportVertexVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&) const
 {
-    // todo
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+    
+    obj->setInt("shapeID", int(shapeID));
+    obj->setBool("ud_enabled", udEnabled);
+    obj->setFloat("ud_supportAreaRatio", udSupportAreaRatio);
+    obj->setBool("ud_safe", udSafe);
 }
 
-void SupportVertexVariant::deserialize(const ObjectSerializerBasePtr&, const Ice::Current&)
+void SupportVertexVariant::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&)
 {
-    // todo
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+    
+    shapeID = long(obj->getInt("shapeID"));
+    udEnabled = obj->getBool("ud_enabled");
+    udSupportAreaRatio = obj->getFloat("ud_supportAreaRatio");
+    udSafe = obj->getBool("ud_safe");
 }
 
 SupportEdgeVariant::SupportEdgeVariant()
@@ -132,14 +145,24 @@ bool SupportEdgeVariant::validate(const Ice::Current&)
     return true;
 }
 
-void SupportEdgeVariant::serialize(const ObjectSerializerBasePtr&, const Ice::Current&) const
+void SupportEdgeVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&) const
 {
-    // TODO
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+    
+    obj->setInt("sourceID", int(sourceID));
+    obj->setInt("targetID", int(targetID));
+    obj->setBool("verticalSeparatingPlane", verticalSeparatingPlane);
+    obj->setBool("fromUncertaintyDetection", fromUncertaintyDetection);
 }
 
-void SupportEdgeVariant::deserialize(const ObjectSerializerBasePtr&, const Ice::Current&)
+void SupportEdgeVariant::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&)
 {
-    // TODO
+    AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
+    
+    sourceID = long(obj->getInt("sourceID"));
+    targetID = long(obj->getInt("targetID"));
+    verticalSeparatingPlane = obj->getBool("verticalSeparatingPlane");
+    fromUncertaintyDetection = obj->getBool("fromUncertaintyDetection");
 }
 
 
@@ -229,15 +252,19 @@ bool SupportGraphVariant::validate(const Ice::Current&)
 {
     return true;
 }
-
-void SupportGraphVariant::serialize(const ObjectSerializerBasePtr&, const Ice::Current&) const
+#include "VariantListSerialization.h"
+void SupportGraphVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&) const
 {
-    // todo
+    serializeVariantList<SupportVertexBasePtr>(vertices, "vertices", serializer, VariantPtrSerializer<SupportVertexBasePtr>);
+    serializeVariantList<SupportEdgeBasePtr>(edges, "edges", serializer, VariantPtrSerializer<SupportEdgeBasePtr>);
 }
 
-void SupportGraphVariant::deserialize(const ObjectSerializerBasePtr&, const Ice::Current&)
+void SupportGraphVariant::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&)
 {
-    // todo
+    vertices.clear();
+    edges.clear();
+    deserializeVariantList<SupportVertexBasePtr>(vertices, "vertices", serializer, VariantPtrDeserializer<SupportVertexVariant>);
+    deserializeVariantList<SupportEdgeBasePtr>(edges, "edges", serializer, VariantPtrDeserializer<SupportEdgeVariant>);
 }
 
 

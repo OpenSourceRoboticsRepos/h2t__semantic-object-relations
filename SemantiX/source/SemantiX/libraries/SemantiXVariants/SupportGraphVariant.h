@@ -41,8 +41,8 @@ namespace armarx
         virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
         
         // Serializable interface
-        virtual void serialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) const override;
-        virtual void deserialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) override;
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
     };
 
     using SupportVertexVariantPtr = IceInternal::Handle<SupportVertexVariant>;
@@ -68,8 +68,8 @@ namespace armarx
         virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
         
         // Serializable interface
-        virtual void serialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) const override;
-        virtual void deserialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) override;
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
     };
 
     using SupportEdgeVariantPtr = IceInternal::Handle<SupportEdgeVariant>;
@@ -101,8 +101,8 @@ namespace armarx
         
         
         // Serializable interface
-        virtual void serialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) const override;
-        virtual void deserialize(const ObjectSerializerBasePtr&, const Ice::Current& = ::Ice::Current()) override;
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
         
     };
     

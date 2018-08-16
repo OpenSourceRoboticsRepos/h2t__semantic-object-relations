@@ -86,11 +86,11 @@ int main(int argc, const char* argv[])
 
 ## Citation
 
-If you use this code, please consider citing the following paper:
+If you use this code, please consider citing the following paper: http://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8419333&isnumber=8386768
 
     @ARTICLE{KartmannPaus2018,
       author                     = {R. Kartmann and F. Paus and M. Grotz and T. Asfour},
-      journal                    = ral,
+      journal                    = {IEEE Robotics and Automation Letters (RA-L)} },
       title                      = {Extraction of Physically Plausible Support Relations to Predict and Validate Manipulation Action Effects},
       year                       = {2018},
       volume                     = {3},

@@ -88,12 +88,18 @@ int main(int argc, const char* argv[])
 
 If you use this code, please consider citing the following paper:
 
-    @ARTICLE {KartmannPaus2018,
-      author = {Rainer Kartmann, Fabian Paus, Markus Grotz and Tamim Asfour},
-      title = {Extraction of Physically Plausible Support Relations to Predict and Validate Manipulation Action Effects},
-      journal = {IEEE Robotics and Automation Letters (RA-L)},
-      year = {2018},
-   }
+    @ARTICLE{KartmannPaus2018,
+      author                     = {R. Kartmann and F. Paus and M. Grotz and T. Asfour},
+      journal                    = ral,
+      title                      = {Extraction of Physically Plausible Support Relations to Predict and Validate Manipulation Action Effects},
+      year                       = {2018},
+      volume                     = {3},
+      number                     = {4},
+      pages                      = {3991--3998},
+      doi                        = {10.1109/LRA.2018.2859448},
+      ISSN                       = {2377-3766},
+      month                      = {October}
+    }
 
 If you encounter any problems with the code, please contact us via the issue tracker or mail:
 * Fabian Paus: paus@kit.edu

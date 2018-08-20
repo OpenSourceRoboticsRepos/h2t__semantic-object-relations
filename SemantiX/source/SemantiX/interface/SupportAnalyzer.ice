@@ -8,9 +8,12 @@
 module armarx
 {
 
+    sequence<long> ShapeIdList;
+    
     interface SupportAnalyzerInterface
     {
-        SupportGraphBase extractSupportGraph(ShapeBaseList objects);
+        SupportGraphBase extractSupportGraph(
+                    ShapeBaseList objects, ShapeIdList safeObjectIDs);
     };
 
     interface SupportGraphListener

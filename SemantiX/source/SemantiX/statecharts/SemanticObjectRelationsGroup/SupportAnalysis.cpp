@@ -43,7 +43,16 @@ void SupportAnalysis::run()
 {
     ShapeVariantListPtr objects = in.getObjects();
     
-    SupportGraphBasePtr supportGraph = getSupportAnalyzer()->extractSupportGraph(objects);
+    ShapeIdList safeObjectIDs;
+    
+    for (int id : in.getSafeObjectIDs())
+    {
+        safeObjectIDs.push_back(ShapeIdList::value_type(id));
+    }
+    
+    
+    SupportGraphBasePtr supportGraph = getSupportAnalyzer()->extractSupportGraph(
+                objects, safeObjectIDs);
     
     out.setSupportGraph(supportGraph);
     

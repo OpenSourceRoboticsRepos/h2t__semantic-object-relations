@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include <RobotAPI/libraries/core/remoterobot/RemoteRobot.h>
 
 #include <ArmarXCore/core/Component.h>
 #include <RobotAPI/interface/core/RobotState.h>
@@ -68,7 +69,7 @@ namespace armarx
             
             
             defineOptionalProperty<bool>(
-                "UD.enabled", false,
+                "UD.enabled", true,
                 "Enable or disble uncertainty detection (UD).")
             .map("true", true).map("false", false);
 
@@ -88,8 +89,7 @@ namespace armarx
 
             defineOptionalProperty<std::string>(
                 "PointCloudFrameName", "Global",
-                "Name of the frame of the point cloud coordinates.\n"
-                "Used to determine the gravity vector.");
+                "Name of the frame of the point cloud coordinates. \nUsed to determine the gravity vector.");
             
             
             // OFFERING
@@ -105,8 +105,8 @@ namespace armarx
             // VISUALIZATION
 
             defineOptionalProperty<bool>(
-                "EnableLifeVisualization", true,
-                "True to enable visualization of the extraction process, false to disable.")
+                "VerboseVisualization", false,
+                "True for verbose visualization, false for result-only visualization.")
             .map("true", true).map("false", false);
             
             
@@ -141,7 +141,9 @@ namespace armarx
         
         // SupportAnalyzerInterface
         virtual SupportGraphBasePtr extractSupportGraph(
-                const ShapeBaseListPtr& objects, const Ice::Current& = Ice::Current()) override;
+                const ShapeBaseListPtr& objects, 
+                const ShapeIdList& safeObjectIDs,
+                const Ice::Current& = Ice::Current()) override;
 
         
     protected:
@@ -164,6 +166,8 @@ namespace armarx
         
     private:
         
+        Eigen::Vector3f getGravity();
+        
         
         /// The support analysis.
         semrel::SupportAnalysis supportAnalysis;
@@ -183,8 +187,10 @@ namespace armarx
         
         // OPTIONS
         
+        std::string pointCloudFrameName;
+        
         /// If true, enable life visualization.
-        bool enableLiveVisualization = false;
+        bool verboseVisualization = false;
         
     };
 }

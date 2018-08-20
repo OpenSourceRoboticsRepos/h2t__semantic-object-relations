@@ -21,6 +21,10 @@
  */
 
 #include "SupportAnalyzer.h"
+
+#include <RobotAPI/libraries/core/FramedPose.h>
+
+#include <SemantiX/libraries/SemantiXVariants/ShapeVariants.h>
 #include <SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h>
 
 #include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXLog.h>
@@ -51,6 +55,7 @@ void SupportAnalyzer::onInitComponent()
     
     usingProxy(getStringParam("RobotStateComponentName"));
 
+    pointCloudFrameName = getStringParam("PointCloudFrameName");
 
     semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
     // set log level to debug, ArmarXLog will filter to component's log level
@@ -63,7 +68,7 @@ void SupportAnalyzer::onInitComponent()
     supportAnalysis.setUncertaintyDetectionEnabled(getBoolParam("UD.enabled"));
     supportAnalysis.setSupportAreaRatioMin(getFloatParam("UD.SupportAreaRatioMin"));
     
-    enableLiveVisualization = getProperty<bool>("EnableLiveVisualization").getValue();
+    verboseVisualization = getProperty<bool>("VerboseVisualization").getValue();
     
 }
 
@@ -84,8 +89,8 @@ void SupportAnalyzer::onConnectComponent()
     // set visualizer hook
     semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
     
-    semrel::VisuLevel visuLevel = enableLiveVisualization
-            ? semrel::VisuLevel::LIVE_VISU
+    semrel::VisuLevel visuLevel = verboseVisualization
+            ? semrel::VisuLevel::VERBOSE
             : semrel::VisuLevel::RESULT;
     
     semrel::VisualizerInterface::setMinimumVisuLevel(visuLevel);
@@ -106,16 +111,56 @@ void SupportAnalyzer::onExitComponent()
 
 
 SupportGraphBasePtr SupportAnalyzer::extractSupportGraph(
-        const ShapeBaseListPtr& objects, const Ice::Current&)
+        const ShapeBaseListPtr& objectsBaseList, 
+        const ShapeIdList& safeObjectIdList, 
+        const Ice::Current&)
 {
-    (void) objects;
+    semrel::ShapeList objects = ShapeVariantListPtr::dynamicCast(objectsBaseList)->toShapeList();
     
-    return new SupportGraphVariant();
+    std::set<semrel::ShapeID> safeObjectIDs;
+    for (long id : safeObjectIdList)
+    {
+        safeObjectIDs.insert(semrel::ShapeID { id });
+    }
+    
+    // update gravity vector
+    supportAnalysis.setGravityVector(getGravity());
+    
+    semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(objects, safeObjectIDs);
+    
+    SupportGraphVariantPtr supportGraphVariant = new SupportGraphVariant(supportGraph);
+    
+    return supportGraphVariant;
 }
+
+Eigen::Vector3f SupportAnalyzer::getGravity()
+{
+    Eigen::Vector3f gravityInGlobal = - Eigen::Vector3f::UnitZ();
+    
+    ARMARX_INFO << VAROUT(pointCloudFrameName);
+    
+    if (pointCloudFrameName == GlobalFrame)
+    {
+        return gravityInGlobal;
+    }
+    else
+    {
+        // define gravity in global
+        FramedDirection dir(gravityInGlobal, GlobalFrame, "");
+      
+        VirtualRobot::RobotPtr robot(new RemoteRobot(robotStateComponent->getSynchronizedRobot()));
+        
+        dir.changeFrame(robot, pointCloudFrameName);
+        
+        return dir.toEigen();
+    }
+}
+
+
 
 armarx::PropertyDefinitionsPtr SupportAnalyzer::createPropertyDefinitions()
 {
     return armarx::PropertyDefinitionsPtr(new SupportAnalyzerPropertyDefinitions(
-                                      getConfigIdentifier()));
+                                              getConfigIdentifier()));
 }
 

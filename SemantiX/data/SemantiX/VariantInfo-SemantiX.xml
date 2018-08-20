@@ -10,6 +10,14 @@
             propertyName="ShapeExtractorName"
             propertyIsOptional="true"
             propertyDefaultValue="ShapeExtractor" />
+        <Proxy include="SemantiX/interface/SupportAnalyzer.h"
+            humanName="SupportAnalyzer"
+            typeName="armarx::SupportAnalyzerInterfacePrx"
+            memberName="SupportAnalyzer"
+            getterName="getSupportAnalyzer"
+            propertyName="SupportAnalyzerName"
+            propertyIsOptional="true"
+            propertyDefaultValue="SupportAnalyzer" />            
     </Lib>
     
     <Lib name="SemantiXVariants">

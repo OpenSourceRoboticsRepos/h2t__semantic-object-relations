@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<State version="1.2" name="SupportAnalysis" uuid="01912143-F151-4298-849B-92E19CF021D0" width="800" height="600" type="Normal State">
+	<InputParameters>
+		<Parameter name="Objects" type="::armarx::ShapeBaseList" docType="SemantiX::ShapeList" optional="no"/>
+	</InputParameters>
+	<OutputParameters>
+		<Parameter name="SupportGraph" type="::armarx::SupportGraphBase" docType="SemantiX::SupportGraph" optional="no"/>
+	</OutputParameters>
+	<LocalParameters/>
+	<Substates/>
+	<Events>
+		<Event name="Failure">
+			<Description>Event for statechart-internal failures or optionally user-code failures</Description>
+		</Event>
+		<Event name="Success"/>
+	</Events>
+	<Transitions/>
+</State>
+

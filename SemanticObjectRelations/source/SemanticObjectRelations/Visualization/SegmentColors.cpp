@@ -42,13 +42,13 @@ DrawColor SegmentColors::getColor(ShapeID id, float alpha)
         
         long mult = idl / long(colorCodes.size());
         int dir = mult % 2 == 0 ? +1 : -1; // brighten or darken
-        float step = 0.1f;
+        float step = 0.3f;
         
-        float factor = 1.f + dir * step * mult; // e.g 0.9 or 1.1
+        float factor = 1.f + dir * step * (mult + 1)/2; // e.g 0.7 or 1.1
         
-        color.r = std::min(1.f, color.r * factor);
-        color.g = std::min(1.f, color.g * factor);
-        color.b = std::min(1.f, color.b * factor);
+        color.r = std::max(0.f, std::min(1.f, color.r * factor));
+        color.g = std::max(0.f, std::min(1.f, color.g * factor));
+        color.b = std::max(0.f, std::min(1.f, color.b * factor));
     }
     
     return color;

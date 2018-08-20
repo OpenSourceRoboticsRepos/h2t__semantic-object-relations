@@ -60,7 +60,7 @@ void Visualizer::drawTag(VisuLevel level, const Shape& shape)
 {
     draw(level, [&]
     {
-        impl().drawText(visuID(shape, "", "_ID"), shape.tag(), shape.getPosition(), 20, DrawColor());
+        impl().drawText(visuID(shape, "", "_ID"), shape.tag(), shape.getPosition(), 10, DrawColor());
     });
 }
 

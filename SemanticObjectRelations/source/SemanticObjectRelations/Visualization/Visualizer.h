@@ -62,7 +62,8 @@ protected:
     
     VisuMetaInfo visuID(const std::string& name) const;
     VisuMetaInfo visuID(int id, const std::string& prefix = "", const std::string& suffix = "") const;
-    VisuMetaInfo visuID(const Shape& shape, const std::string& idPrefix = "", const std::string& idSuffix = "") const;
+    VisuMetaInfo visuID(semrel::ShapeID id, const std::string& prefix = "", const std::string& suffix = "") const;
+    VisuMetaInfo visuID(const Shape& shape, const std::string& prefix = "", const std::string& suffix = "") const;
     
     void drawImportantPoint(const std::string& name, const Eigen::Vector3f& pos, float size, DrawColor color);
 

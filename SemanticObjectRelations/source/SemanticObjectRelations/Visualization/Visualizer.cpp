@@ -202,10 +202,17 @@ VisuMetaInfo Visualizer::visuID(int id, const std::string& prefix, const std::st
     return visuID(ss.str());
 }
 
-VisuMetaInfo Visualizer::visuID(const Shape& shape, const std::string& idPrefix, const std::string& idSuffix) const
+VisuMetaInfo Visualizer::visuID(ShapeID id, const std::string& prefix, const std::string& suffix) const
+{
+    std::stringstream ss;
+    ss << prefix << id << suffix;
+    return visuID(ss.str());
+}
+
+VisuMetaInfo Visualizer::visuID(const Shape& shape, const std::string& prefix, const std::string& suffix) const
 {
     std::stringstream id;
-    id << idPrefix << shape.tag() << idSuffix;
+    id << prefix << shape.tag() << suffix;
     return visuID(id.str());
 }
 

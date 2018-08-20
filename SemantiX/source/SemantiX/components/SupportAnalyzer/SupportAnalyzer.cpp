@@ -127,6 +127,7 @@ SupportGraphBasePtr SupportAnalyzer::extractSupportGraph(
     supportAnalysis.setGravityVector(getGravity());
     
     semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(objects, safeObjectIDs);
+    ARMARX_INFO << "Support Graph: " << supportGraph.str();
     
     SupportGraphVariantPtr supportGraphVariant = new SupportGraphVariant(supportGraph);
     
@@ -136,8 +137,6 @@ SupportGraphBasePtr SupportAnalyzer::extractSupportGraph(
 Eigen::Vector3f SupportAnalyzer::getGravity()
 {
     Eigen::Vector3f gravityInGlobal = - Eigen::Vector3f::UnitZ();
-    
-    ARMARX_INFO << VAROUT(pointCloudFrameName);
     
     if (pointCloudFrameName == GlobalFrame)
     {

@@ -129,7 +129,8 @@ void ShapeExtractor::process()
     {
         std::lock_guard<std::mutex> lock(inputPointCloudMutex);
         inputPointCloud = receivedPointCloud;
-        ARMARX_INFO << "Received point cloud (" << receivedPointCloud->size() << " points).";
+        ARMARX_INFO << deactivateSpam(10) 
+                    << "Received point cloud (" << receivedPointCloud->size() << " points).";
     }
 }
 

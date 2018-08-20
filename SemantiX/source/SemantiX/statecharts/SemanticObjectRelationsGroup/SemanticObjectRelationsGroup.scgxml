@@ -4,6 +4,7 @@
 		<Proxy value="SemantiXInterfaces.shapeExtractor"/>
 		<Proxy value="SemantiXInterfaces.SupportAnalyzer"/>
 	</Proxies>
+	<Configurations/>
 	<State filename="ShapeExtraction.xml" visibility="public"/>
 	<State filename="SupportAnalysis.xml" visibility="public"/>
 	<State filename="SupportExtraction.xml" visibility="public"/>

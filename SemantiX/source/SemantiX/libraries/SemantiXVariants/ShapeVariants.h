@@ -40,7 +40,7 @@ namespace armarx
         const VariantTypeId CylinderVariant = Variant::addTypeName("::armarx::CylinderBase");
         const VariantTypeId SphereVariant = Variant::addTypeName("::armarx::SphereBase");
         const VariantTypeId MeshShapeVariant = Variant::addTypeName("::armarx::MeshShapeBase");
-        const VariantTypeId ShapeVariantList = Variant::addTypeName("::armarx::ShapeVariantList");
+        const VariantTypeId ShapeVariantList = Variant::addTypeName("::armarx::ShapeBaseList");
     }
 
 
@@ -241,10 +241,11 @@ namespace armarx
 
 
         // VariantDataClass interface
-        virtual VariantDataClassPtr clone(const Ice::Current&) const override;
-        virtual std::string output(const Ice::Current&) const override;
-        virtual Ice::Int getType(const Ice::Current&) const override;
-        virtual bool validate(const Ice::Current&) override;
+        virtual Ice::ObjectPtr ice_clone() const override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
+        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
+        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
+        virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
 
         // Serializable interface
         virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;

@@ -775,6 +775,11 @@ void ShapeVariantList::clear()
     list.clear();
 }
 
+Ice::ObjectPtr ShapeVariantList::ice_clone() const
+{
+    return this->clone();
+}
+
 VariantDataClassPtr ShapeVariantList::clone(const Ice::Current&) const
 {
     return new ShapeVariantList(*this);

@@ -80,6 +80,7 @@ set(PUBLIC_HEADERS
     Visualization/Visualizer.h
     Visualization/ContactDetectionVisualizer.h
     Visualization/BoxRansacVisualizer.h
+    Visualization/SegmentColors.h
     Visualization/SupportAnalysisVisualizer.h
 )
 
@@ -153,7 +154,9 @@ set(SOURCES
     Visualization/Visualizer.cpp
     Visualization/ContactDetectionVisualizer.cpp
     Visualization/BoxRansacVisualizer.cpp
+    Visualization/SegmentColors.cpp
     Visualization/SupportAnalysisVisualizer.cpp
+    
 )
 
 add_library(${TARGET_NAME} SHARED ${SOURCES} ${HEADERS})

@@ -1,3 +1,5 @@
+#include <SemanticObjectRelations/Visualization/SegmentColors.h>
+
 namespace semrel
 {
 
@@ -157,33 +159,10 @@ template <class VA, class EA>
 void RelationGraph<VA,EA>::graphvizVertexWriter(
         std::ostream& os, ConstVertex vertex)
 {
-    std::vector<std::string> vertexColorList = {
-        "4DAF4A",
-        "E41A1C",
-        "377EB8",
-        "984EA3",
-        "FF7F00",
-        "FFFF33",
-        "A65628",
-        "F781BF",
-        "999999",
-        "0000FF",
-        "FF00FF",
-        "00FFF8",
-        "00FF00",
-        "0065FF",
-        "FFFFB4",
-        "344401",
-        "000044",
-        "600029",
-        "9E9300",
-        "7400B9"
-    };
-    
     const Shape& shape = vertex.object();
     os << "[ "
        << "label=\"" << shape.tag() << "\" "
-       << "color=\"#" << vertexColorList[shape.getID() % vertexColorList.size()] << "\" "
+       << "color=\"#" << SegmentColors::getColorCode(shape.getID()) << "\" "
        << "style=\"filled\" "
        << "]";
 }

@@ -82,8 +82,7 @@ void ArmarXVisualizer::drawPolygon(semrel::VisuMetaInfo id, const std::vector<Ei
 
 void ArmarXVisualizer::drawTriMesh(semrel::VisuMetaInfo id, const semrel::TriMesh& mesh, semrel::DrawColor color)
 {
-    (void ) color; // unused
-    
+    /*
     // use variant to create armarx tri mesh (DebugDrawerTriMesh)
     MeshShapeVariant variant(semrel::MeshShape(Eigen::Vector3f::Zero(), Eigen::Quaternionf::Identity(), mesh));
     DebugDrawerTriMesh ddMesh = variant.getMesh();
@@ -92,6 +91,29 @@ void ArmarXVisualizer::drawTriMesh(semrel::VisuMetaInfo id, const semrel::TriMes
     ddMesh.colors.front() = toArmarx(color);
     
     drawer->setTriMeshVisu(id.layer, id.name, ddMesh);
+    */
+    
+    int i = 0;
+    for (semrel::TriMesh::Triangle triangle : mesh.getTriangles())
+    {
+        semrel::VisuMetaInfo triID = id;
+        std::stringstream ss;
+        ss << triID.name << "_" << i;
+        triID.name = ss.str();
+        
+        std::vector<Eigen::Vector3f> points =
+        {
+            mesh.getVertex(triangle.v0),
+            mesh.getVertex(triangle.v1),
+            mesh.getVertex(triangle.v2),
+        };
+        
+        semrel::DrawColor inner = color;
+        color.a = 0.1f;
+        
+        drawPolygon(triID, points, 1, inner, color);
+        i++;
+    }
 }
 
 void ArmarXVisualizer::drawText(semrel::VisuMetaInfo id, const std::string& text, const Eigen::Vector3f& position, float size, semrel::DrawColor color)

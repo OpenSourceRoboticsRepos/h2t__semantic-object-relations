@@ -422,12 +422,14 @@ MeshShapeVariant::MeshShapeVariant(const semrel::MeshShape& meshShape) :
         mesh.vertices.push_back(DebugDrawerVertex {v(0), v(1), v(2)});
     }
 
+    /*
     // add normals
     int normalIndexOffset = int(mesh.vertices.size());
     for (const Eigen::Vector3f& n : triMesh.getNormals())
     {
         mesh.vertices.push_back(DebugDrawerVertex {n(0), n(1), n(2)});
     }
+    */
 
     // add normals
     for (auto tri : triMesh.getTriangles())
@@ -441,9 +443,9 @@ MeshShapeVariant::MeshShapeVariant(const semrel::MeshShape& meshShape) :
 
         mesh.faces.push_back(DebugDrawerFace
         {
-            DebugDrawerVertexID { tri.v0, tri.n0 + normalIndexOffset, 0 },
-            DebugDrawerVertexID { tri.v1, tri.n1 + normalIndexOffset, 0 },
-            DebugDrawerVertexID { tri.v2, tri.n2 + normalIndexOffset, 0 },
+            DebugDrawerVertexID { tri.v0, 0, 0}, //tri.n0 + normalIndexOffset, 0 },
+            DebugDrawerVertexID { tri.v1, 0, 0}, //tri.n1 + normalIndexOffset, 0 },
+            DebugDrawerVertexID { tri.v2, 0, 0}, //tri.n2 + normalIndexOffset, 0 },
             DebugDrawerNormal { n(0), n(1), n(2) }
         });
     }

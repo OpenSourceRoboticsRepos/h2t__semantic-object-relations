@@ -46,7 +46,7 @@ void ShapeExtractor::onInitPointCloudProcessor()
     providerName = getProperty<std::string>("LabeledPointCloudName").getValue();
 
     extractOnDemand = getProperty<bool>("ExtractOnDemand").getValue();
-    enableLifeVisualization = getProperty<bool>("EnableLifeVisualization").getValue();
+    enableLiveVisualization = getProperty<bool>("EnableLiveVisualization").getValue();
 
     // published topics
     offeringTopic(getProperty<std::string>("DebugDrawerTopicName").getValue());
@@ -95,7 +95,12 @@ void ShapeExtractor::onConnectPointCloudProcessor()
 
     // set visualizer hook
     semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
-    semrel::VisualizerInterface::setMinimumVisuLevel(semrel::VisuLevel::VERBOSE);
+    
+    semrel::VisuLevel visuLevel = enableLiveVisualization
+            ? semrel::VisuLevel::LIVE_VISU
+            : semrel::VisuLevel::RESULT;
+    
+    semrel::VisualizerInterface::setMinimumVisuLevel(visuLevel);
 }
 
 

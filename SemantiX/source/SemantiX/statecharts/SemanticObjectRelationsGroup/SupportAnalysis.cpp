@@ -41,8 +41,13 @@ void SupportAnalysis::onEnter()
 
 void SupportAnalysis::run()
 {
+    ShapeVariantListPtr objects = in.getObjects();
     
+    SupportGraphBasePtr supportGraph = getSupportAnalyzer()->extractSupportGraph(objects);
     
+    out.setSupportGraph(supportGraph);
+    
+    emitSuccess();
 }
 
 //void SupportAnalysis::onBreak()

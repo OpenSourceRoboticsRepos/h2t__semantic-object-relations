@@ -10,6 +10,12 @@ armarx_component_set_name("SupportAnalyzerApp")
 #endif()
 
 
+find_package(Eigen3 QUIET)
+armarx_build_if(Eigen3_FOUND "Eigen3 not available")
+if(Eigen3_FOUND)
+    include_directories(${Eigen3_INCLUDE_DIR})
+endif()
+
 find_package(SemanticObjectRelations)
 armarx_build_if(SemanticObjectRelations_FOUND "SemanticObjectRelations not available")
 if (SemanticObjectRelations_FOUND)

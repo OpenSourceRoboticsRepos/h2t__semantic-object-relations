@@ -21,6 +21,10 @@
  */
 
 #include "SupportAnalyzer.h"
+#include <SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h>
+
+#include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXLog.h>
+#include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXVisualizer.h>
 
 
 using namespace armarx;
@@ -28,25 +32,85 @@ using namespace armarx;
 
 void SupportAnalyzer::onInitComponent()
 {
+    auto getFloatParam = [this](const std::string & name) -> float
+    {
+        return getProperty<float>(name).getValue();
+    };
+    auto getBoolParam = [this](const std::string & name) -> bool
+    {
+        return getProperty<bool>(name).getValue();
+    };
+    auto getStringParam = [this](const std::string & name) -> std::string
+    {
+        return getProperty<std::string>(name).getValue();
+    };
+    
+    
+    offeringTopic(getStringParam("SupportGraphTopicName"));
+    offeringTopic(getStringParam("DebugDrawerTopicName"));
+    
+    usingProxy(getStringParam("RobotStateComponentName"));
 
+
+    semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
+    // set log level to debug, ArmarXLog will filter to component's log level
+    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::DEBUG);    
+    
+    supportAnalysis.setContactMargin(getFloatParam("GR.ContactMargin"));
+    supportAnalysis.setVertSepPlaneAngleMax(getFloatParam("GR.VerticalSepPlaneAngleMax"));
+    supportAnalysis.setVertSepPlaneAssumeSupport(getBoolParam("GR.VerticalSepPlaneAssumeSupport"));
+    
+    supportAnalysis.setUncertaintyDetectionEnabled(getBoolParam("UD.enabled"));
+    supportAnalysis.setSupportAreaRatioMin(getFloatParam("UD.SupportAreaRatioMin"));
+    
+    enableLiveVisualization = getProperty<bool>("EnableLiveVisualization").getValue();
+    
 }
 
 
 void SupportAnalyzer::onConnectComponent()
 {
-
+    auto getStringParam = [this](const std::string & name) -> std::string
+    {
+        return getProperty<std::string>(name).getValue();
+    };
+    
+    robotStateComponent = getProxy<RobotStateComponentInterfacePrx>(getStringParam("RobotStateComponentName"));
+    
+    supportGraphListener = getTopic<SupportGraphListenerPrx>(getStringParam("SupportGraphTopicName"));
+    debugDrawer = getTopic<DebugDrawerInterfacePrx>(getStringParam("DebugDrawerTopicName"));
+    
+    
+    // set visualizer hook
+    semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
+    
+    semrel::VisuLevel visuLevel = enableLiveVisualization
+            ? semrel::VisuLevel::LIVE_VISU
+            : semrel::VisuLevel::RESULT;
+    
+    semrel::VisualizerInterface::setMinimumVisuLevel(visuLevel);
+    
 }
 
 
 void SupportAnalyzer::onDisconnectComponent()
 {
-
+    
 }
 
 
 void SupportAnalyzer::onExitComponent()
 {
+    
+}
 
+
+SupportGraphBasePtr SupportAnalyzer::extractSupportGraph(
+        const ShapeBaseListPtr& objects, const Ice::Current&)
+{
+    (void) objects;
+    
+    return new SupportGraphVariant();
 }
 
 armarx::PropertyDefinitionsPtr SupportAnalyzer::createPropertyDefinitions()

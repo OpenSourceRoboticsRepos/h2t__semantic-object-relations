@@ -10,7 +10,7 @@ module armarx
 
     interface SupportAnalyzerInterface
     {
-        SupportGraphBase computeSupportGraph(ShapeBaseList objects);
+        SupportGraphBase extractSupportGraph(ShapeBaseList objects);
     };
 
     interface SupportGraphListener

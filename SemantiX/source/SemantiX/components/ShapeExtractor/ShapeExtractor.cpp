@@ -34,10 +34,6 @@ using namespace armarx;
 
 void ShapeExtractor::onInitPointCloudProcessor()
 {
-    semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
-    // set log level to debug, ArmarXLog will filter to component's log level
-    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::DEBUG);
-    
     auto getFloatParam = [this](const std::string & name) -> float
     {
         return getProperty<float>(name).getValue();
@@ -45,7 +41,6 @@ void ShapeExtractor::onInitPointCloudProcessor()
 
     providerName = getProperty<std::string>("LabeledPointCloudName").getValue();
 
-    extractOnDemand = getProperty<bool>("ExtractOnDemand").getValue();
     enableLiveVisualization = getProperty<bool>("EnableLiveVisualization").getValue();
 
     // published topics
@@ -55,6 +50,10 @@ void ShapeExtractor::onInitPointCloudProcessor()
     // register to the provider
     usingPointCloudProvider(providerName);
 
+    
+    semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
+    // set log level to debug, ArmarXLog will filter to component's log level
+    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::DEBUG);
 
     // initialize shapeExtraction with parameters
     shapeExtraction.setMaxModelError(getFloatParam("ransac.maxModelError"));

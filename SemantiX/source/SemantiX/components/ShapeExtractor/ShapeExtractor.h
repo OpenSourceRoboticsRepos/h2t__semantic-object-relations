@@ -38,22 +38,13 @@ namespace armarx
      * @class ShapeExtractorPropertyDefinitions
      * @brief
      */
-    class ShapeExtractorPropertyDefinitions:
+    class ShapeExtractorPropertyDefinitions :
         public armarx::ComponentPropertyDefinitions
     {
     public:
         ShapeExtractorPropertyDefinitions(std::string prefix):
             armarx::ComponentPropertyDefinitions(prefix)
         {
-
-            // MODE
-
-            defineOptionalProperty<bool>(
-                "ExtractOnDemand", true,
-                "Only start extraction when a result is requested. \n"
-                "If false, extraction is done for each new incoming point cloud.")
-            .map("true", true).map("false", false);
-
 
             // POINT CLOUDS
 
@@ -149,9 +140,7 @@ namespace armarx
 
     public:
 
-        /**
-         * @see armarx::ManagedIceObject::getDefaultName()
-         */
+        /// @see armarx::ManagedIceObject::getDefaultName()
         std::string getDefaultName() const override
         {
             return "ShapeExtractor";
@@ -227,9 +216,6 @@ namespace armarx
 
 
         // OPTIONS
-
-        /// If true and in RPC mode, only store point cloud and start extraction on RPC call.
-        bool extractOnDemand = false;
 
         /// If true, enable life visualization.
         bool enableLiveVisualization = false;

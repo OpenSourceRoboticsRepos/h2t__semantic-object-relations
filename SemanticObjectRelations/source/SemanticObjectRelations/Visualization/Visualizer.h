@@ -34,11 +34,14 @@ public:
     void drawTag(VisuLevel level, const Shape& shape);
     void drawText(VisuLevel level, const std::string& name, const std::string& text, const Eigen::Vector3f& at, int size = 20);
 
+    void drawShape(VisuLevel level, const Shape& shape, DrawColor color = {0., 0., 0.8f, 0.5});
     void drawBox(VisuLevel level, const Box& box, DrawColor color = {0., 0., 0.8f, 0.5});
     void drawCylinder(VisuLevel level, const Cylinder& cylinder, DrawColor color = {0., 0.8f, 0., 0.5});
     void drawSphere(VisuLevel level, const Sphere& sphere, DrawColor color = {0.8f, 0., 0., 0.5});
     void drawMeshShape(VisuLevel level, const MeshShape& meshShape, DrawColor color = {0.75, 0.75, 0.75, 0.5});
 
+    void drawShapeList(VisuLevel level, const ShapeList& shapeList, float alpha = 1.0, bool tags = false);
+    
     
     // POINT CLOUD
 

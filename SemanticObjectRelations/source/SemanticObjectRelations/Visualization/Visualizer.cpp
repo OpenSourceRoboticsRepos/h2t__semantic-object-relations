@@ -1,4 +1,5 @@
 #include "Visualizer.h"
+#include "SegmentColors.h"
 
 using namespace semrel;
 
@@ -71,6 +72,26 @@ void Visualizer::drawText(VisuLevel level, const std::string& name, const std::s
     });
 }
 
+void Visualizer::drawShape(VisuLevel level, const Shape& shape, DrawColor color)
+{
+    if (static_cast<const Box*>(&shape) != nullptr)
+    {
+        drawBox(level, *static_cast<const Box*>(&shape), color);
+    }
+    else if (static_cast<const Cylinder*>(&shape) != nullptr)
+    {
+        drawCylinder(level, *static_cast<const Cylinder*>(&shape), color);
+    }
+    else if (static_cast<const Sphere*>(&shape) != nullptr)
+    {
+        drawSphere(level, *static_cast<const Sphere*>(&shape), color);
+    }
+    else if (static_cast<const MeshShape*>(&shape) != nullptr)
+    {
+        drawMeshShape(level, *static_cast<const MeshShape*>(&shape), color);
+    }
+}
+
 void Visualizer::drawBox(VisuLevel level, const Box& box, DrawColor color)
 {
     draw(level, [&]
@@ -101,6 +122,18 @@ void Visualizer::drawMeshShape(VisuLevel level, const MeshShape& meshShape, Draw
     {
         impl().drawTriMesh(visuID(meshShape), meshShape.getTriMesh(), color);
     });
+}
+
+void Visualizer::drawShapeList(VisuLevel level, const ShapeList& shapeList, float alpha, bool tags)
+{
+    for (auto&& shape : shapeList)
+    {
+        drawShape(level, *shape, SegmentColors::getColor(shape->getID(), alpha));
+        if (tags)
+        {
+            drawTag(level, *shape);
+        }
+    }
 }
 
 void Visualizer::drawPointCloud(

@@ -3,6 +3,7 @@
 #include <future>
 
 #include <SemanticObjectRelations/Hooks/Log.h>
+#include <SemanticObjectRelations/Visualization/Visualizer.h>
 
 namespace semrel
 {
@@ -126,6 +127,10 @@ ShapeExtractionResult ShapeExtraction::extract(
                        << "| error: " << info.error << "\n"
                        << "| cover: " << info.coverage << "\n";
     }
+    
+    
+    static Visualizer visu("ShapeExtraction");
+    visu.drawShapeList(VisuLevel::RESULT, result.objects, true);
     
     return result;
 }

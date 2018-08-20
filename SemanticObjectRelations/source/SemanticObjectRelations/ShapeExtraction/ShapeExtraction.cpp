@@ -130,7 +130,7 @@ ShapeExtractionResult ShapeExtraction::extract(
     
     
     static Visualizer visu("ShapeExtraction");
-    visu.drawShapeList(VisuLevel::RESULT, result.objects, 0.9f, true);
+    visu.drawShapeList(VisuLevel::RESULT, result.objects, 0.5f, true);
     
     return result;
 }

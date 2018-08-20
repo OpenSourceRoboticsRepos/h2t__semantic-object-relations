@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <State version="1.2" name="SupportExtraction" uuid="B02B509B-AD74-418C-A807-A1B5289C21D0" width="613.333" height="344.167" type="Normal State">
 	<InputParameters/>
-	<OutputParameters/>
+	<OutputParameters>
+		<Parameter name="Objects" type="::armarx::ShapeBaseList" docType="SemantiX::ShapeList" optional="no"/>
+		<Parameter name="SupportGraph" type="::armarx::SupportGraphBase" docType="SemantiX::SupportGraph" optional="no"/>
+	</OutputParameters>
 	<LocalParameters/>
 	<Substates>
 		<EndState name="Failure" event="Failure" left="483.331" top="140" boundingSquareSize="100.002"/>
@@ -43,7 +46,9 @@
 				<ParameterMapping sourceType="Output" from="Objects" to="Objects"/>
 			</ParameterMappings>
 			<ParameterMappingsToParentsLocal/>
-			<ParameterMappingsToParentsOutput/>
+			<ParameterMappingsToParentsOutput>
+				<ParameterMapping sourceType="Output" from="Objects" to="Objects"/>
+			</ParameterMappingsToParentsOutput>
 			<SupportPoints>
 				<SupportPoint posX="186.875" posY="215.275"/>
 				<SupportPoint posX="214.108" posY="224.158"/>
@@ -66,7 +71,9 @@
 			</SupportPoints>
 		</Transition>
 		<Transition from="SupportAnalysis" to="Success" eventName="Success">
-			<ParameterMappings/>
+			<ParameterMappings>
+				<ParameterMapping sourceType="Output" from="SupportGraph" to="SupportGraph"/>
+			</ParameterMappings>
 			<ParameterMappingsToParentsLocal/>
 			<ParameterMappingsToParentsOutput/>
 			<SupportPoints>

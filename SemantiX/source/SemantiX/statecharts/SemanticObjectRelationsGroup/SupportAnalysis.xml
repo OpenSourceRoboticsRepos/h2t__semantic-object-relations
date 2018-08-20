@@ -2,6 +2,9 @@
 <State version="1.2" name="SupportAnalysis" uuid="01912143-F151-4298-849B-92E19CF021D0" width="800" height="600" type="Normal State">
 	<InputParameters>
 		<Parameter name="Objects" type="::armarx::ShapeBaseList" docType="SemantiX::ShapeList" optional="no"/>
+		<Parameter name="SafeObjectIDs" type="::armarx::SingleTypeVariantListBase(::armarx::IntVariantData)" docType="List(int)" optional="no">
+			<DefaultValue value='{"array":[{"type":"::armarx::SingleVariantBase","variant":{"typeName":"::armarx::IntVariantData","value":0}}],"type":"::armarx::SingleTypeVariantListBase"}' docValue="0"/>
+		</Parameter>
 	</InputParameters>
 	<OutputParameters>
 		<Parameter name="SupportGraph" type="::armarx::SupportGraphBase" docType="SemantiX::SupportGraph" optional="no"/>

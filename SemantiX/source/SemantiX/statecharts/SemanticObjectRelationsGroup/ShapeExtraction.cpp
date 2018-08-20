@@ -39,18 +39,11 @@ void ShapeExtraction::onEnter()
     // execution time should be short (<100ms)
 }
 
-//void ShapeExtraction::run()
-//{
-//    // put your user code for the execution-phase here
-//    // runs in seperate thread, thus can do complex operations
-//    // should check constantly whether isRunningTaskStopped() returns true
-//
-//// uncomment this if you need a continous run function. Make sure to use sleep or use blocking wait to reduce cpu load.
-//    while (!isRunningTaskStopped()) // stop run function if returning true
-//    {
-//        // do your calculations
-//    }
-//}
+void ShapeExtraction::run()
+{
+    ShapeBaseListPtr extractedObjects = getShapeExtractor()->extractShapes();
+    out.setObjects(extractedObjects);
+}
 
 //void ShapeExtraction::onBreak()
 //{

@@ -38,7 +38,7 @@ namespace armarx
 
             // inherited from StateBase
             void onEnter() override;
-            // void run() override;
+            void run() override;
             // void onBreak() override;
             void onExit() override;
 

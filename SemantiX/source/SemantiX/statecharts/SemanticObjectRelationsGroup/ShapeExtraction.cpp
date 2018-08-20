@@ -43,6 +43,8 @@ void ShapeExtraction::run()
 {
     ShapeBaseListPtr extractedObjects = getShapeExtractor()->extractShapes();
     out.setObjects(extractedObjects);
+    
+    emitSuccess();
 }
 
 //void ShapeExtraction::onBreak()

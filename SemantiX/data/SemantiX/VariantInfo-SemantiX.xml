@@ -17,48 +17,48 @@
         <Variant
             baseType="::armarx::ShapeBase"
             dataType="::armarx::ShapeVariant"
-            humanName="::armarx::Shape"
+            humanName="SemantiX::Shape"
             include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
         <Variant
             baseType="::armarx::BoxBase"
             dataType="::armarx::BoxVariant"
-            humanName="::armarx::Box"
+            humanName="SemantiX::Box"
             include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
         <Variant
             baseType="::armarx::CylinderBase"
             dataType="::armarx::CylinderVariant"
-            humanName="::armarx::Cylinder"
+            humanName="SemantiX::Cylinder"
             include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
         <Variant
             baseType="::armarx::SphereBase"
             dataType="::armarx::SphereVariant"
-            humanName="::armarx::Sphere"
+            humanName="Semantix::Sphere"
             include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
         <Variant
             baseType="::armarx::MeshShapeBase"
             dataType="::armarx::MeshShapeVariant"
-            humanName="::armarx::MeshShape"
+            humanName="SemantiX::MeshShape"
             include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
         <Variant
             baseType="::armarx::ShapeBaseList"
             dataType="::armarx::ShapeVariantList"
-            humanName="::armarx::ShapeList"
+            humanName="SemantiX::ShapeList"
             include="SemantiX/libraries/SemantiXVariants/ShapeVariants.h" />
         
         <Variant
             baseType="::armarx::SupportVertexBase"
             dataType="::armarx::SupportVertexVariant"
-            humanName="::armarx::SupportVertex"
+            humanName="SemantiX::SupportVertex"
             include="SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h" />
         <Variant
             baseType="::armarx::SupportEdgeBase"
             dataType="::armarx::SupportEdgeVariant"
-            humanName="::armarx::SupportEdge"
+            humanName="SemantiX::SupportEdge"
             include="SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h" />
         <Variant
             baseType="::armarx::SupportGraphBase"
             dataType="::armarx::SupportGraphVariant"
-            humanName="::armarx::SupportGraph"
+            humanName="SemantiX::SupportGraph"
             include="SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h" />
     </Lib>
     

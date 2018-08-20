@@ -3,7 +3,6 @@
 	<Proxies>
 		<Proxy value="SemantiXInterfaces.shapeExtractor"/>
 	</Proxies>
-	<Configurations/>
 	<State filename="ShapeExtraction.xml" visibility="public"/>
 </StatechartGroup>
 

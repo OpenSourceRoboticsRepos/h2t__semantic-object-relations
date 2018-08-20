@@ -4,5 +4,6 @@
 	<application name="FakePointCloudProviderApp" instance="" package="VisionX" enabled="true"/>
 	<application name="RobotStateComponent" instance="" package="RobotAPI" enabled="true"/>
 	<application name="ShapeExtractorApp" instance="" package="SemantiX" enabled="true"/>
+	<application name="SupportAnalyzerApp" instance="" package="SemantiX" enabled="true"/>
 </scenario>
 

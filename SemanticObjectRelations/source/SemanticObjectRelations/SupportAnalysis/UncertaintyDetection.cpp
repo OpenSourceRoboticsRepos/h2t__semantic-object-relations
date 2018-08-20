@@ -60,17 +60,14 @@ void UncertaintyDetection::computeSupportAreaRatio(
     Polygon2D objectProjection = supportPolygon.getSupportedObjectProjection();
     Polygon2D objectSupportPolygon = supportPolygon.getSupportPolygon();
     MultiPolygon2D supportingPolygons = supportPolygon.getSupportingPolygons();
-    
-    SupportAnalysisVisualizer::get().drawProjectionPolygons(
-                objectProjection, supportingPolygons, objectSupportPolygon,
-                supportPolygon.getBasis().first, supportPolygon.getBasis().second,
-                vertex.object().getID());
-    
+
+    SupportAnalysisVisualizer::get().drawSupportPolygon(supportPolygon, vertex.object());
+    //SupportAnalysisVisualizer::get().drawProjection(vertex.object(), gravityDirection);
     
     // compute supported area ratio
     
-    float supportedArea = bg::area(objectSupportPolygon);
-    float objectArea = bg::area(objectProjection);
+    float supportedArea = float(bg::area(objectSupportPolygon));
+    float objectArea = float(bg::area(objectProjection));
     
     float ratio = supportedArea / objectArea;
     bool safe = (ratio >= supportAreaRatioMin);

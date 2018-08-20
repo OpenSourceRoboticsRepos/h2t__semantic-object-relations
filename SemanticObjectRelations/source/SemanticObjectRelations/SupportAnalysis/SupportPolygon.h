@@ -98,7 +98,7 @@ public:
     /// Returns the plane to which objects are projected.
     Hyperplane3f getProjectionPlane();
     /// Returns the two basis vectors of the polygon coordinate system.
-    std::pair<Eigen::Vector3f, Eigen::Vector3f> getBasis();
+    std::pair<Eigen::Vector3f, Eigen::Vector3f> getBasis() const;
 
     /// Projects a 3D point to the ground plane.
     Point2D to2D(const Eigen::Vector3f& point3D) const;

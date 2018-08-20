@@ -5,6 +5,7 @@
 
 #include <SemanticObjectRelations/ContactDetection/ContactPoint.h>
 #include <SemanticObjectRelations/SupportAnalysis/SupportGraph.h>
+#include <SemanticObjectRelations/SupportAnalysis/SupportPolygon.h>
 
 #include "Visualizer.h"
 
@@ -36,14 +37,14 @@ public:
     using Polygon2D = boost::geometry::model::polygon<Point2D>;
     using MultiPolygon2D = boost::geometry::model::multi_polygon<Polygon2D>;
 
-    void drawProjectionPolygons(
-            const Polygon2D& object, const MultiPolygon2D& others, const Polygon2D& supportPolygon,
-            const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB, ShapeID objectID);
+    void drawSupportPolygon(const SupportPolygon& supportPolygon, const Shape& object);
 
     
 private:
     
-    void drawGraph(const std::string& namePrefix, const SupportGraph& graph, DrawColor edgeColorBase, DrawColor edgeColorVert, DrawColor edgeColorUD);
+    void drawGraph(const std::string& namePrefix, const SupportGraph& graph, DrawColor edgeColorBase, 
+                   DrawColor edgeColorVert, DrawColor edgeColorUD, 
+                   const Eigen::Vector3f& vertexOffset = Eigen::Vector3f(0, 0, 5));
     
     void drawProjectionPolygon(VisuMetaInfo id, const Polygon2D& polygon,
                                const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB,

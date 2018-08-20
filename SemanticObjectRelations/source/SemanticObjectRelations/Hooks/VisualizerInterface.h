@@ -112,7 +112,7 @@ public:
     // POINT CLOUD
     
     /// Draw a point cloud.
-    virtual void drawPointCloud(VisuMetaInfo id, const std::vector<Eigen::Vector3f>& cloud, DrawColor color);
+    virtual void drawPointCloud(semrel::VisuMetaInfo id, const std::vector<Eigen::Vector3f>& cloud, float pointSize, semrel::DrawColor color);
     
     
 private:

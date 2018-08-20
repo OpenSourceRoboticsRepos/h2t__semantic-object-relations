@@ -2,6 +2,9 @@
 
 #include <boost/geometry/multi/geometries/multi_point.hpp>
 
+#include <SemanticObjectRelations/Hooks/Log.h>
+
+
 namespace semrel
 {
 
@@ -17,7 +20,9 @@ void SupportPolygon::initGeometry(const Eigen::Vector3f& gravity)
     projectionPlane = Hyperplane3f(gravity, 0);
 
     // get a point != 0 on plane (take [1, 0, 0] or [0, 1, 0] as seed)
-    Eigen::Vector3f seed = gravity.isApprox(Eigen::Vector3f(1, 0, 0)) ? Eigen::Vector3f(0, 1, 0) : Eigen::Vector3f(1, 0, 0);
+    Eigen::Vector3f seed = !gravity.isApprox(Eigen::Vector3f(1, 0, 0))
+            ? Eigen::Vector3f(1, 0, 0) 
+            : Eigen::Vector3f(0, 1, 0);
 
     // normalize => first Basis vector
     basisA = projectionPlane.projection(seed).normalized();
@@ -67,6 +72,7 @@ void SupportPolygon::compute()
     // compute projections of supporting objects
     supportingProjections.clear();
     supportingProjections.reserve(supportingObjects.size());
+    
     for (const Shape* supportingObj : supportingObjects)
     {
         Polygon2D supportingProj = projectionPolygon(*supportingObj);
@@ -100,7 +106,7 @@ Hyperplane3f SupportPolygon::getProjectionPlane()
     return projectionPlane;
 }
 
-std::pair<Eigen::Vector3f, Eigen::Vector3f> SupportPolygon::getBasis()
+std::pair<Eigen::Vector3f, Eigen::Vector3f> SupportPolygon::getBasis() const
 {
     return std::make_pair(basisA, basisB);
 }

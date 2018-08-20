@@ -1,4 +1,5 @@
 #include "Visualizer.h"
+#include "SegmentColors.h"
 
 using namespace semrel;
 
@@ -59,7 +60,7 @@ void Visualizer::drawTag(VisuLevel level, const Shape& shape)
 {
     draw(level, [&]
     {
-        impl().drawText(visuID(shape, "", "_ID"), shape.tag(), shape.getPosition(), 20, DrawColor());
+        impl().drawText(visuID(shape, "", "_ID"), shape.tag(), shape.getPosition(), 10, DrawColor());
     });
 }
 
@@ -69,6 +70,26 @@ void Visualizer::drawText(VisuLevel level, const std::string& name, const std::s
     {
         impl().drawText(visuID( name), text, at, size, DrawColor());
     });
+}
+
+void Visualizer::drawShape(VisuLevel level, const Shape& shape, DrawColor color)
+{
+    if (static_cast<const Box*>(&shape) != nullptr)
+    {
+        drawBox(level, *static_cast<const Box*>(&shape), color);
+    }
+    else if (static_cast<const Cylinder*>(&shape) != nullptr)
+    {
+        drawCylinder(level, *static_cast<const Cylinder*>(&shape), color);
+    }
+    else if (static_cast<const Sphere*>(&shape) != nullptr)
+    {
+        drawSphere(level, *static_cast<const Sphere*>(&shape), color);
+    }
+    else if (static_cast<const MeshShape*>(&shape) != nullptr)
+    {
+        drawMeshShape(level, *static_cast<const MeshShape*>(&shape), color);
+    }
 }
 
 void Visualizer::drawBox(VisuLevel level, const Box& box, DrawColor color)
@@ -103,11 +124,25 @@ void Visualizer::drawMeshShape(VisuLevel level, const MeshShape& meshShape, Draw
     });
 }
 
-void Visualizer::drawPointCloud(VisuLevel level, const std::string& name, const std::vector<Eigen::Vector3f>& cloud, DrawColor color)
+void Visualizer::drawShapeList(VisuLevel level, const ShapeList& shapeList, float alpha, bool tags)
+{
+    for (auto&& shape : shapeList)
+    {
+        drawShape(level, *shape, SegmentColors::getColor(shape->getID(), alpha));
+        if (tags)
+        {
+            drawTag(level, *shape);
+        }
+    }
+}
+
+void Visualizer::drawPointCloud(
+        VisuLevel level, const std::string& name, 
+        const std::vector<Eigen::Vector3f>& cloud, float pointSize, DrawColor color)
 {
     draw(level, [&]
     {
-        impl().drawPointCloud(visuID(name), cloud, color);
+        impl().drawPointCloud(visuID(name), cloud, pointSize, color);
     });
 }
 
@@ -167,10 +202,17 @@ VisuMetaInfo Visualizer::visuID(int id, const std::string& prefix, const std::st
     return visuID(ss.str());
 }
 
-VisuMetaInfo Visualizer::visuID(const Shape& shape, const std::string& idPrefix, const std::string& idSuffix) const
+VisuMetaInfo Visualizer::visuID(ShapeID id, const std::string& prefix, const std::string& suffix) const
+{
+    std::stringstream ss;
+    ss << prefix << id << suffix;
+    return visuID(ss.str());
+}
+
+VisuMetaInfo Visualizer::visuID(const Shape& shape, const std::string& prefix, const std::string& suffix) const
 {
     std::stringstream id;
-    id << idPrefix << shape.tag() << idSuffix;
+    id << prefix << shape.tag() << suffix;
     return visuID(id.str());
 }
 

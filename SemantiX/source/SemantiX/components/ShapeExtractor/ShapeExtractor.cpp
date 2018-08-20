@@ -26,6 +26,7 @@
 #include <SemanticObjectRelations/Hooks/VisualizerInterface.h>
 
 #include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXLog.h>
+#include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXVisualizer.h>
 
 
 using namespace armarx;
@@ -33,8 +34,6 @@ using namespace armarx;
 
 void ShapeExtractor::onInitPointCloudProcessor()
 {
-    semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
-    
     auto getFloatParam = [this](const std::string & name) -> float
     {
         return getProperty<float>(name).getValue();
@@ -42,8 +41,7 @@ void ShapeExtractor::onInitPointCloudProcessor()
 
     providerName = getProperty<std::string>("LabeledPointCloudName").getValue();
 
-    extractOnDemand = getProperty<bool>("ExtractOnDemand").getValue();
-    enableLifeVisualization = getProperty<bool>("EnableLifeVisualization").getValue();
+    enableLiveVisualization = getProperty<bool>("EnableLiveVisualization").getValue();
 
     // published topics
     offeringTopic(getProperty<std::string>("DebugDrawerTopicName").getValue());
@@ -52,6 +50,10 @@ void ShapeExtractor::onInitPointCloudProcessor()
     // register to the provider
     usingPointCloudProvider(providerName);
 
+    
+    semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
+    // set log level to debug, ArmarXLog will filter to component's log level
+    semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::DEBUG);
 
     // initialize shapeExtraction with parameters
     shapeExtraction.setMaxModelError(getFloatParam("ransac.maxModelError"));
@@ -81,7 +83,6 @@ void ShapeExtractor::onInitPointCloudProcessor()
     
 }
 
-
 void ShapeExtractor::onConnectPointCloudProcessor()
 {
     // Topic proxies
@@ -91,8 +92,14 @@ void ShapeExtractor::onConnectPointCloudProcessor()
     shapeListener = getTopic<ShapeExtractorListenerPrx>(
                         getProperty<std::string>("ExtractedShapesTopicName").getValue());
 
-    // visualizer: todo
-    //semrel::ShapeExtraction::setVisualizer();
+    // set visualizer hook
+    semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
+    
+    semrel::VisuLevel visuLevel = enableLiveVisualization
+            ? semrel::VisuLevel::LIVE_VISU
+            : semrel::VisuLevel::RESULT;
+    
+    semrel::VisualizerInterface::setMinimumVisuLevel(visuLevel);
 }
 
 
@@ -122,7 +129,8 @@ void ShapeExtractor::process()
     {
         std::lock_guard<std::mutex> lock(inputPointCloudMutex);
         inputPointCloud = receivedPointCloud;
-        ARMARX_INFO << "Received point cloud (" << receivedPointCloud->size() << " points).";
+        ARMARX_INFO << deactivateSpam(10) 
+                    << "Received point cloud (" << receivedPointCloud->size() << " points).";
     }
 }
 

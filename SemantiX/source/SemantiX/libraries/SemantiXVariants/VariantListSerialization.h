@@ -21,7 +21,7 @@ namespace armarx
     }
 
     template <class VariantT>
-    auto VariantPtrDeserializer(AbstractObjectSerializerPtr obj) -> VariantT
+    auto VariantPtrDeserializer(AbstractObjectSerializerPtr obj) -> IceInternal::Handle<VariantT>
     {
         IceInternal::Handle<VariantT> var(new VariantT());
         var->deserialize(obj);

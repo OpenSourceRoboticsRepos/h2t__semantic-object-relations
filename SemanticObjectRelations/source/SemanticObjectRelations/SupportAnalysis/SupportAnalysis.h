@@ -19,6 +19,8 @@ namespace semrel
  *   Whether or not to run uncertainty detection on support graph.
  * 
  * ### Other parameters: 
+ * @see ActReasoning
+ * @see ContactDetection
  * @see GeometricReasoning
  * @see UncertaintyDetection
  */
@@ -54,9 +56,9 @@ public:
     /// @see GeometricReasoning, @see UncertaintyDetection
     void setGravityVector(const Eigen::Vector3f& gravity);
 
-    /// @see GeometricReasoning
+    /// @see ContactDetection
     void setContactMargin(float margin);
-    /// @see GeometricReasoning
+    /// @see ActReasoning
     void setVertSepPlaneAngleMax(float angleMax);
     /// @see GeometricReasoning
     void setVertSepPlaneAssumeSupport(bool assumeSupport);

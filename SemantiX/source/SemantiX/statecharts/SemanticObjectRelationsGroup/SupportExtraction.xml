@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<State version="1.2" name="SupportExtraction" uuid="B02B509B-AD74-418C-A807-A1B5289C21D0" width="613.333" height="344.167" type="Normal State">
+	<InputParameters/>
+	<OutputParameters>
+		<Parameter name="Objects" type="::armarx::ShapeBaseList" docType="SemantiX::ShapeList" optional="no"/>
+		<Parameter name="SupportGraph" type="::armarx::SupportGraphBase" docType="SemantiX::SupportGraph" optional="no"/>
+	</OutputParameters>
+	<LocalParameters/>
+	<Substates>
+		<EndState name="Failure" event="Failure" left="483.331" top="140" boundingSquareSize="100.002"/>
+		<LocalState name="ShapeExtraction" refuuid="DE8DEA9E-75AE-4B5A-8F11-AD587875FC87" left="86.6667" top="161.167" boundingSquareSize="100.002"/>
+		<EndState name="Success" event="Success" left="483.331" top="238.667" boundingSquareSize="100.002"/>
+		<LocalState name="SupportAnalysis" refuuid="01912143-F151-4298-849B-92E19CF021D0" left="285" top="225.333" boundingSquareSize="100.002"/>
+	</Substates>
+	<Events>
+		<Event name="Failure">
+			<Description>Event for statechart-internal failures or optionally user-code failures</Description>
+		</Event>
+	</Events>
+	<StartState substateName="ShapeExtraction">
+		<ParameterMappings/>
+		<SupportPoints>
+			<SupportPoint posX="54.6758" posY="199.167"/>
+			<SupportPoint posX="60.8908" posY="199.167"/>
+			<SupportPoint posX="69.1158" posY="199.167"/>
+			<SupportPoint posX="77.9475" posY="199.167"/>
+		</SupportPoints>
+	</StartState>
+	<Transitions>
+		<Transition from="ShapeExtraction" to="Failure" eventName="Failure">
+			<ParameterMappings/>
+			<ParameterMappingsToParentsLocal/>
+			<ParameterMappingsToParentsOutput/>
+			<SupportPoints>
+				<SupportPoint posX="186.875" posY="194.467"/>
+				<SupportPoint posX="191.875" posY="194.05"/>
+				<SupportPoint posX="196.867" posY="193.667"/>
+				<SupportPoint posX="201.667" posY="193.333"/>
+				<SupportPoint posX="297.192" posY="186.708"/>
+				<SupportPoint posX="408.425" posY="182"/>
+				<SupportPoint posX="474.517" posY="179.525"/>
+			</SupportPoints>
+		</Transition>
+		<Transition from="ShapeExtraction" to="SupportAnalysis" eventName="Success">
+			<ParameterMappings>
+				<ParameterMapping sourceType="Output" from="Objects" to="Objects"/>
+			</ParameterMappings>
+			<ParameterMappingsToParentsLocal/>
+			<ParameterMappingsToParentsOutput>
+				<ParameterMapping sourceType="Output" from="Objects" to="Objects"/>
+			</ParameterMappingsToParentsOutput>
+			<SupportPoints>
+				<SupportPoint posX="186.875" posY="215.275"/>
+				<SupportPoint posX="214.108" posY="224.158"/>
+				<SupportPoint posX="248.075" posY="235.243"/>
+				<SupportPoint posX="276.525" posY="244.525"/>
+			</SupportPoints>
+		</Transition>
+		<Transition from="SupportAnalysis" to="Failure" eventName="Failure">
+			<ParameterMappings/>
+			<ParameterMappingsToParentsLocal/>
+			<ParameterMappingsToParentsOutput/>
+			<SupportPoints>
+				<SupportPoint posX="385.142" posY="250.156"/>
+				<SupportPoint posX="410.6" posY="242.548"/>
+				<SupportPoint posX="441.792" posY="231.95"/>
+				<SupportPoint posX="468.333" posY="219.167"/>
+				<SupportPoint posX="470.783" posY="217.983"/>
+				<SupportPoint posX="473.258" posY="216.725"/>
+				<SupportPoint posX="475.733" posY="215.408"/>
+			</SupportPoints>
+		</Transition>
+		<Transition from="SupportAnalysis" to="Success" eventName="Success">
+			<ParameterMappings>
+				<ParameterMapping sourceType="Output" from="SupportGraph" to="SupportGraph"/>
+			</ParameterMappings>
+			<ParameterMappingsToParentsLocal/>
+			<ParameterMappingsToParentsOutput/>
+			<SupportPoints>
+				<SupportPoint posX="385.133" posY="272.415"/>
+				<SupportPoint posX="390.142" posY="273.11"/>
+				<SupportPoint posX="395.167" posY="273.715"/>
+				<SupportPoint posX="400" posY="274.167"/>
+				<SupportPoint posX="424.483" posY="276.452"/>
+				<SupportPoint posX="451.617" posY="277.264"/>
+				<SupportPoint posX="474.925" posY="277.436"/>
+			</SupportPoints>
+		</Transition>
+	</Transitions>
+</State>
+

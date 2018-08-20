@@ -24,6 +24,7 @@ struct SupportVertex : public ShapeVertex
     
     UD ud;
 };
+
 struct SupportEdge
 {
     /// Whether the separating plane is considered vertical.

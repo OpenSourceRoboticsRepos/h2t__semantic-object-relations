@@ -128,10 +128,11 @@ public:
     using std::vector<std::unique_ptr<Shape>>::vector;
     
     /// Indicates whether the shape list containts a shape with the fiven ID.
-    bool containsShapeID(ShapeID id);
+    bool containsShapeID(ShapeID id) const;
     /// Searches the list for a shape with the givden ID and returns a pointer to it.
     /// Returns nullptr if there is no shape with the given ID.
-    const Shape* findShapeByID(ShapeID id);
+    Shape* findShapeByID(ShapeID id);
+    const Shape* findShapeByID(ShapeID id) const;
     
     /// Writes a human readable string representation of this Shape to os.
     friend std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList);

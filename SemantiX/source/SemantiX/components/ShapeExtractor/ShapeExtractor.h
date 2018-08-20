@@ -29,7 +29,7 @@
 #include <VisionX/components/pointcloud_core/PointCloudProcessor.h>
 
 #include <SemantiX/interface/ShapeExtractor.h>
-#include <SemantiX/libraries/ShapeVariants/ShapeVariants.h>
+#include <SemantiX/libraries/SemantiXVariants/ShapeVariants.h>
 
 
 namespace armarx
@@ -38,22 +38,13 @@ namespace armarx
      * @class ShapeExtractorPropertyDefinitions
      * @brief
      */
-    class ShapeExtractorPropertyDefinitions:
+    class ShapeExtractorPropertyDefinitions :
         public armarx::ComponentPropertyDefinitions
     {
     public:
         ShapeExtractorPropertyDefinitions(std::string prefix):
             armarx::ComponentPropertyDefinitions(prefix)
         {
-
-            // MODE
-
-            defineOptionalProperty<bool>(
-                "ExtractOnDemand", true,
-                "Only start extraction when a result is requested. \n"
-                "If false, extraction is done for each new incoming point cloud.")
-            .map("true", true).map("false", false);
-
 
             // POINT CLOUDS
 
@@ -98,7 +89,7 @@ namespace armarx
                 "(PCL, i.e. cylinder and sphere)")
             .setMin(0.);
             defineOptionalProperty<float>(
-                "outlierRate", 0.0125f,
+                "ransac.outlierRate", 0.0125f,
                 "The percentage of points that may be considered as outliers and may be ignored for fitting. "
                 "This affects box extents, cylinder height, and error computation.")
             .setMin(0).setMax(1.);
@@ -108,13 +99,13 @@ namespace armarx
                 "inliers for that model. (0.0 ... 1.0)")
             .setMin(0.).setMax(1.0);
             defineOptionalProperty<float>(
-                "sizePenaltyFactor", 0.000125f,
+                "ransac.sizePenaltyFactor", 0.000125f,
                 "Weight of the size penalty (relative to distance error). "
                 "Size penalty inhibits shapes with huge radius (cyl, sph) or extents (box)."
                 "Set to 0 to disable size penalty.")
             .setMin(0);
             defineOptionalProperty<float>(
-                "sizePenaltyExponent", 2.0,
+                "ransac.sizePenaltyExponent", 2.0,
                 "Exponent of the of the size penalty (as in s^x, with size measure s and exponent x). "
                 "Size penalty inhibits shapes with huge radius (cyl, sph) or extents (box).")
             .setMin(0);
@@ -123,7 +114,7 @@ namespace armarx
             // VISUALIZATION
 
             defineOptionalProperty<bool>(
-                "EnableLifeVisualization", true,
+                "EnableLiveVisualization", false,
                 "True to enable visualization of the extraction process, false to disable.")
             .map("true", true).map("false", false);
 
@@ -149,9 +140,7 @@ namespace armarx
 
     public:
 
-        /**
-         * @see armarx::ManagedIceObject::getDefaultName()
-         */
+        /// @see armarx::ManagedIceObject::getDefaultName()
         std::string getDefaultName() const override
         {
             return "ShapeExtractor";
@@ -228,11 +217,8 @@ namespace armarx
 
         // OPTIONS
 
-        /// If true and in RPC mode, only store point cloud and start extraction on RPC call.
-        bool extractOnDemand = false;
-
         /// If true, enable life visualization.
-        bool enableLifeVisualization = false;
+        bool enableLiveVisualization = false;
 
     };
 }

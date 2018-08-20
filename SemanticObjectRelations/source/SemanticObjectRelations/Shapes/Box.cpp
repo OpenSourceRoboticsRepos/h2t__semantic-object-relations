@@ -107,7 +107,8 @@ TriMesh Box::getTriMeshLocal() const
 {
     TriMesh mesh;
     
-    Eigen::Matrix3f axes = getAxes();
+    // local => unrotated => axes = identity
+    Eigen::Matrix3f axes = Eigen::Matrix3f::Identity();
     const Eigen::Vector3f& nx = axes.col(0);
     const Eigen::Vector3f& ny = axes.col(1);
     const Eigen::Vector3f& nz = axes.col(2);

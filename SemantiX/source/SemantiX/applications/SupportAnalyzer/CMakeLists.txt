@@ -16,6 +16,12 @@ if(Eigen3_FOUND)
     include_directories(${Eigen3_INCLUDE_DIR})
 endif()
 
+find_package(Simox QUIET)
+armarx_build_if(Simox_FOUND "Simox not available")
+if (Simox_FOUND)
+    include_directories(${Simox_INCLUDE_DIRS})
+endif()
+
 find_package(SemanticObjectRelations)
 armarx_build_if(SemanticObjectRelations_FOUND "SemanticObjectRelations not available")
 if (SemanticObjectRelations_FOUND)

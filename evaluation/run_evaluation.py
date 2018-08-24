@@ -3,7 +3,7 @@
 """
 Run experiments and evaluation.
 
-@author: kartmann
+@author: Rainer Kartmann
 """
 
 #%%
@@ -49,7 +49,7 @@ def run_evaluation():
         
         try:
             with open(logfile, "w") as logfile:
-                ret = subprocess.call(args, stdout=logfile)                
+                ret = subprocess.call(args, stdout=logfile, stderr=logfile)
                 
         except FileNotFoundError as e:
             print("[error] Experiment executable not found.")
@@ -97,16 +97,16 @@ def run_evaluation():
             row.rec = cm.recall()
             
     
-    means = eval_data.groupby("strategy").mean()
+    paper_data = utils.toPaperFormat(eval_data)
     
     #%% Store results
     
     print("Storing results in {} and {}".format(
             cfg.evaluation_data_file,
-            cfg.evaluation_data_file.replace(".", "_means.")))
+            cfg.evaluation_data_file.replace(".", "_paper.")))
     
     eval_data.to_csv(cfg.evaluation_data_file)
-    means.to_csv(cfg.evaluation_data_file.replace(".", "_means."))
+    paper_data.to_csv(cfg.evaluation_data_file.replace(".", "_paper."))
 
 #%%
     

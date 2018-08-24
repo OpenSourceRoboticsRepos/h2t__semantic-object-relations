@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Created on Mon Jul 23 11:31:35 2018
+Helper functions for evaluation.
 
 @author: kartmann
 """
@@ -203,26 +203,38 @@ def createEvalDataFrame():
     return data
 
 
+#%%
 
+def toPaperFormat(eval_data):
     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    scenes = eval_data.index.get_level_values("scene").unique() 
+    strategies = eval_data.index.get_level_values("strategy").unique()
+    
+    # create data frame
+    columns = ["strategy", "metric"] + list(scenes) + ["Mean"]
+    
+    paper_data = pd.DataFrame(columns=columns)
+    paper_data.strategy = repeat(strategies, 2)
+    paper_data.metric = ["Prec", "Rec"] * len(strategies)
+    
+    paper_data = paper_data.set_index(["strategy", "metric"])
+    
+    # fill in eval data
+    for index, row in eval_data.iterrows():
+        (scene, strategy) = index
+        paper_data.loc[(strategy, "Prec")][scene] = row.prec
+        paper_data.loc[(strategy, "Rec")][scene] = row.rec
+    
+    # add means
+    means = eval_data.groupby("strategy").mean()
+    for s in strategies:
+        paper_data.loc[(s, "Prec")]["Mean"] = means.loc[s].prec
+        paper_data.loc[(s, "Rec")]["Mean"] = means.loc[s].rec
+    
+    return paper_data
+    
+    
+#%%
 
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Created on Mon Jul 23 13:57:53 2018
+Confusion matrix (wrapper for pd.crosstab)
 
 @author: kartmann
 """

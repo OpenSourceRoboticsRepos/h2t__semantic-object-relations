@@ -38,9 +38,12 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
     std::vector<float> errors;
     SoftMinMax errorSoftMax(outlierRate, points.size());
     
-    for (const Eigen::Vector3f& point : points)
+    
+    std::vector<float> pointErrors = errorFunction(points, model);
+    
+    for (std::size_t i = 0; i < pointErrors.size(); ++i)
     {
-        float pointError = std::abs(errorFunction(point, model));
+        float pointError = pointErrors[i];
         if (pointError <= inlierErrorThreshold)
         {
             numInliers++;

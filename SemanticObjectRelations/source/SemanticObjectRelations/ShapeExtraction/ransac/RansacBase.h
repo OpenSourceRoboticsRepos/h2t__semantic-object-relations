@@ -147,7 +147,7 @@ protected:
     /// The outlier rate.
     float outlierRate;
     
-    ShapeErrorFunction* errorFunction;
+    ShapeErrorFunction errorFunction;
     
     
 private:

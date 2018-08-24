@@ -20,7 +20,7 @@ BoxRansac::BoxRansac(int maxIterations, float distanceThreshold,
     RansacBase(maxIterations, distanceThreshold, outlierRate), 
     boxFitter(outlierRate), minInlierRate(minInlierRate)
 {
-    errorFunction = &BoxErrorFunction;
+    errorFunction = BoxErrorFunction;
 }
 
 RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)

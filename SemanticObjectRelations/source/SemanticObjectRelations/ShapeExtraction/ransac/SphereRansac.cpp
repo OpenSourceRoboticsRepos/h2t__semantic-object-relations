@@ -9,7 +9,7 @@ namespace semrel
 
 SphereRansac::SphereRansac()
 {
-    errorFunction = &SphereErrorFunction;
+    errorFunction = SphereErrorFunction;
 }
 
 pcl::SampleConsensusModel<SphereRansac::PointR>::Ptr SphereRansac::getSampleConsensusModel()

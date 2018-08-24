@@ -70,10 +70,10 @@ void colorCodeError(float error, Point& point, float maxError)
 
 
 pcl::PointCloud<Point> createErrorRasterPointCloud(
-        const Shape& shape, ShapeErrorFunction* shapeError, float maxError,
+        const Shape& shape, ShapeErrorFunction shapeError, float maxError,
         Vector3f bbMin, Vector3f bbMax, float resolution)
 {
-    pcl::PointCloud<Point> pointCloud;
+    std::vector<Vector3f> points;
     
     for (float x = bbMin(0); x < bbMax(0); x += resolution)
     {
@@ -81,18 +81,30 @@ pcl::PointCloud<Point> createErrorRasterPointCloud(
         {
             for (float z = bbMin(2); z < bbMax(2); z += resolution)
             {
-                Vector3f point(x, y, z);
-                float error = shapeError(point, shape);
-                if (error > maxError)
-                    continue;
-                Point p;
-                p.x = x;
-                p.y = y;
-                p.z = z;
-                colorCodeError(error, p, maxError);
-                pointCloud.push_back(p);
+                points.push_back(Vector3f(x, y, z));
             }
         }
+    }
+    
+    std::vector<float> errors = shapeError(points, shape);
+    
+    BOOST_CHECK_EQUAL(points.size(), errors.size());
+    
+    pcl::PointCloud<Point> pointCloud;
+    for (std::size_t i = 0; i < points.size(); ++i)
+    {
+        Eigen::Vector3f& point = points[i];
+        float error = errors[i];
+        
+        if (error > maxError)
+            continue;
+        
+        Point p;
+        p.x = point(0);
+        p.y = point(1);
+        p.z = point(2);
+        colorCodeError(error, p, maxError);
+        pointCloud.push_back(p);
     }
     
     return pointCloud;

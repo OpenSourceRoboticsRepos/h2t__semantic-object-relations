@@ -10,7 +10,7 @@ namespace semrel
 
 CylinderRansac::CylinderRansac()
 {
-    errorFunction = &CylinderErrorFunction;
+    errorFunction = CylinderErrorFunction;
 }
 
 pcl::SampleConsensusModel<CylinderRansac::PointR>::Ptr CylinderRansac::getSampleConsensusModel()

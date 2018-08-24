@@ -8,12 +8,17 @@ namespace semrel
 {
 
 /// Returns the squared distance of the given point to the shape.
-typedef float ShapeErrorFunction(const Eigen::Vector3f& point, const Shape& model);
+using ShapeErrorFunction = std::vector<float> (*)(const std::vector<Eigen::Vector3f>& points, 
+                                                  const Shape& model);
 
-float BoxErrorFunction(const Eigen::Vector3f& point, const Shape& model);
+std::vector<float> BoxErrorFunction(const std::vector<Eigen::Vector3f>& points, 
+                                    const Shape& model);
 
-float SphereErrorFunction(const Eigen::Vector3f& point, const Shape& model);
+std::vector<float> CylinderErrorFunction(const  std::vector<Eigen::Vector3f>& points, 
+                                         const Shape& model);
 
-float CylinderErrorFunction(const Eigen::Vector3f& point, const Shape& model);
+std::vector<float> SphereErrorFunction(const std::vector<Eigen::Vector3f>& points, 
+                                       const Shape& model);
+
 
 }

@@ -4,7 +4,7 @@ set(TARGET_NAME ${PROJECT_NAME})
 find_package(Eigen3 REQUIRED)
 include_directories(System ${Eigen3_INCLUDE_DIR})
 
-find_package(Boost)
+find_package(Boost REQUIRED)
 if (Boost_FOUND)
     include_directories(${Boost_INCLUDE_DIR})
 endif()
@@ -20,11 +20,63 @@ if(BULLET_FOUND)
     BulletCheckPrecision()
 endif()
 
-
 set(LIBRARIES
     ${BULLET_LIBRARIES}
     ${PCL_LIBRARIES}
 )
+
+find_package(EigenLgsm)
+if(EigenLgsm_FOUND)
+    include_directories(SYSTEM ${EigenLgsm_INCLUDE_DIR})
+endif()
+
+find_package(OpenCV)
+if(OpenCV_FOUND)
+    include_directories(SYSTEM ${OpenCV_INCLUDE_DIRS})
+endif()
+
+set(SEMREL_ENABLE_KINEMATIC_RELATIONS OFF)
+if (EigenLgsm_FOUND AND OpenCV_FOUND)
+    set(SEMREL_ENABLE_KINEMATIC_RELATIONS ON)
+endif()
+
+if (SEMREL_ENABLE_KINEMATIC_RELATIONS)
+    set(LIBRARIES
+        ${LIBRARIES}
+        ${OpenCV_LIBRARIES}
+        )
+
+    set(KINEMATIC_PUBLIC_HEADERS
+        KinematicAnalysis/Utils.h
+
+        KinematicAnalysis/FeatureTracking/FeatureTypes.h
+        KinematicAnalysis/FeatureTracking/Feature.h
+        KinematicAnalysis/FeatureTracking/FeatureDatabase.h
+        KinematicAnalysis/FeatureTracking/FeatureTracker.h
+
+        KinematicAnalysis/RigidBodyTracking/RigidBodyState.h
+        KinematicAnalysis/RigidBodyTracking/RigidBodyEKF.h
+        KinematicAnalysis/RigidBodyTracking/RigidBodyEnvironmentEKF.h
+        KinematicAnalysis/RigidBodyTracking/RigidBodyTracker.h
+        )
+
+    set(KINEMATIC_PRIVATE_HEADERS
+        )
+
+    set(KINEMATIC_SOURCES
+        KinematicAnalysis/Utils.cpp
+
+        KinematicAnalysis/FeatureTracking/FeatureTypes.cpp
+        KinematicAnalysis/FeatureTracking/Feature.cpp
+        KinematicAnalysis/FeatureTracking/FeatureDatabase.cpp
+        KinematicAnalysis/FeatureTracking/FeatureTracker.cpp
+
+        KinematicAnalysis/RigidBodyTracking/RigidBodyState.cpp
+        KinematicAnalysis/RigidBodyTracking/RigidBodyEKF.cpp
+        KinematicAnalysis/RigidBodyTracking/RigidBodyEnvironmentEKF.cpp
+        KinematicAnalysis/RigidBodyTracking/RigidBodyTracker.cpp
+        )
+endif()
 
 # These headers make up the public interface of the library
 # They are installed via "make install" and should not include
@@ -82,6 +134,8 @@ set(PUBLIC_HEADERS
     Visualization/BoxRansacVisualizer.h
     Visualization/SegmentColors.h
     Visualization/SupportAnalysisVisualizer.h
+
+    ${KINEMATIC_PUBLIC_HEADERS}
 )
 
 set(HEADERS
@@ -98,6 +152,8 @@ set(HEADERS
    
     # SupportAnalysis
     SupportAnalysis/SupportPolygon.h
+
+    ${KINEMATIC_PRIVATE_HEADERS}
 
     ${PUBLIC_HEADERS}
 )
@@ -156,7 +212,8 @@ set(SOURCES
     Visualization/BoxRansacVisualizer.cpp
     Visualization/SegmentColors.cpp
     Visualization/SupportAnalysisVisualizer.cpp
-    
+
+    ${KINEMATIC_SOURCES}
 )
 
 add_library(${TARGET_NAME} SHARED ${SOURCES} ${HEADERS})

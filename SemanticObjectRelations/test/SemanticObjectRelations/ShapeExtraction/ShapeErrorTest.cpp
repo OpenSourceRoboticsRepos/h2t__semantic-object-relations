@@ -21,7 +21,7 @@ using Point = pcl::PointXYZRGB;
 
 // change to true to generate high resolution point clouds 
 // (may be inappropriate if tests are run regularly)
-bool highRes = false;
+static bool highRes = false;
 
 struct Color { 
     Color(float r = 0, float g = 0, float b = 0) : r(r), g(g), b(b) {}
@@ -29,8 +29,8 @@ struct Color {
 };
 
 
-std::vector<float> errorKeys = { 0.0, 0.01, 0.2, 1.0 };
-std::vector<Color> errorColors = {
+static std::vector<float> errorKeys = { 0.0, 0.01f, 0.2f, 1.0 };
+static std::vector<Color> errorColors = {
     Color(0, 0, 1), Color(0, 1, 0), Color(1, 1, 0), Color(1, 0, 0)
 };
 
@@ -40,7 +40,7 @@ void colorCodeError(float error, Point& point, float maxError)
     // minError = 0
     float errorRel = std::min(0.99f, error / maxError);
     
-    int colorIndex = 0;
+    std::size_t colorIndex = 0;
     while (errorRel > errorKeys[colorIndex + 1])
     {
         colorIndex++;

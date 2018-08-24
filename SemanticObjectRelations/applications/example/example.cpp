@@ -38,8 +38,8 @@ int main(int argc, const char* argv[])
     semrel::ShapeExtraction shapeExtraction;
     shapeExtraction.setMaxIterations(100);
     shapeExtraction.setDistanceThreshold(5.0);
-    shapeExtraction.setMinInlierRate(0.7);
-    shapeExtraction.setOutlierRate(0.00125);
+    shapeExtraction.setMinInlierRate(0.7f);
+    shapeExtraction.setOutlierRate(0.00125f);
     shapeExtraction.setConcurrencyEnabled(true);
     
     std::cout << "Running shape extraction ..." << std::endl;;
@@ -50,8 +50,12 @@ int main(int argc, const char* argv[])
     semrel::SupportAnalysis supportAnalysis;
     supportAnalysis.setGravityVector(- Eigen::Vector3f::UnitZ());
     supportAnalysis.setContactMargin(10);
+    
     supportAnalysis.setVertSepPlaneAngleMax(10);
-    supportAnalysis.setSupportAreaRatioMin(0.7);
+    supportAnalysis.setVertSepPlaneAssumeSupport(true);
+    
+    supportAnalysis.setUncertaintyDetectionEnabled(true);
+    supportAnalysis.setSupportAreaRatioMin(0.7f);
     
     std::cout << "Performing support analysis ..." << std::endl;
     semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(shapexResult.objects);

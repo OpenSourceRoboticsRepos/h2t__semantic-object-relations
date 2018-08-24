@@ -1,5 +1,7 @@
 #include "SupportPolygon.h"
 
+#include <algorithm>
+
 #include <boost/geometry/multi/geometries/multi_point.hpp>
 
 #include <SemanticObjectRelations/Hooks/Log.h>
@@ -89,16 +91,30 @@ void SupportPolygon::compute()
     supportedProjection = projectionPolygon(*supportedObject);
 
     // compute and accumulate intersections of supported with supporting projections
+    MultiPoint2D supportPolygonPoints; // all points inside the final support polygon
     supportingPolygons.clear();
+    
     for (Polygon2D supportingProjection : supportingProjections)
     {
-        MultiPolygon2D intersection;
-        bg::intersection(supportedProjection, supportingProjection, intersection);
-        bg::union_(supportingPolygons, intersection, supportingPolygons);
+        // compute intersection
+        MultiPolygon2D intersections;
+        bg::intersection(supportedProjection, supportingProjection, intersections);
+        
+        for (Polygon2D& intersection : intersections)
+        {
+            // append intersection to supporting polygons
+            supportingPolygons.push_back(intersection);
+            
+            // add intersection to support polygon points
+            for (Point2D& ip : intersection.outer())
+            {
+                supportPolygonPoints.push_back(ip);
+            }
+        }
     }
 
     // compute support polygon
-    bg::convex_hull(supportingPolygons, supportPolygon);
+    bg::convex_hull(supportPolygonPoints, supportPolygon);
 }
 
 Hyperplane3f SupportPolygon::getProjectionPlane()

@@ -2,6 +2,7 @@
 
 
 #include <boost/geometry.hpp>
+#include <boost/geometry/multi/geometries/multi_point.hpp>
 #include <boost/geometry/multi/geometries/multi_polygon.hpp>
 
 #include <SemanticObjectRelations/Shapes/Shapes.h>
@@ -14,6 +15,7 @@ namespace semrel
 
 using Point2D = boost::geometry::model::point<float, 2, boost::geometry::cs::cartesian>;
 using Polygon2D = boost::geometry::model::polygon<Point2D>;
+using MultiPoint2D = boost::geometry::model::multi_point<Point2D>;
 using MultiPolygon2D = boost::geometry::model::multi_polygon<Polygon2D>;
 
 

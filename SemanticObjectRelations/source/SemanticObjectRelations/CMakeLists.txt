@@ -35,8 +35,14 @@ if(OpenCV_FOUND)
     include_directories(SYSTEM ${OpenCV_INCLUDE_DIRS})
 endif()
 
+find_package(BFL)
+if (BFL_FOUND)
+    include_directories(SYSTEM "${BFL_INCLUDE_DIR}")
+    message(STATUS "BFL_INCLUDE_DIR: ${BFL_INCLUDE_DIR}")
+endif()
+
 set(SEMREL_ENABLE_KINEMATIC_RELATIONS OFF)
-if (EigenLgsm_FOUND AND OpenCV_FOUND)
+if (EigenLgsm_FOUND AND OpenCV_FOUND AND BFL_FOUND)
     set(SEMREL_ENABLE_KINEMATIC_RELATIONS ON)
 endif()
 
@@ -44,6 +50,7 @@ if (SEMREL_ENABLE_KINEMATIC_RELATIONS)
     set(LIBRARIES
         ${LIBRARIES}
         ${OpenCV_LIBRARIES}
+        ${BFL_LIBRARIES}
         )
 
     set(KINEMATIC_PUBLIC_HEADERS
@@ -58,9 +65,20 @@ if (SEMREL_ENABLE_KINEMATIC_RELATIONS)
         KinematicAnalysis/RigidBodyTracking/RigidBodyEKF.h
         KinematicAnalysis/RigidBodyTracking/RigidBodyEnvironmentEKF.h
         KinematicAnalysis/RigidBodyTracking/RigidBodyTracker.h
+
+        KinematicAnalysis/JointTracking/BFL.h
+        KinematicAnalysis/JointTracking/JointFilter.h
+        KinematicAnalysis/JointTracking/DisconnectedJointFilter.h
+        KinematicAnalysis/JointTracking/PrismaticJointFilter.h
+        KinematicAnalysis/JointTracking/RevoluteJointFilter.h
+        KinematicAnalysis/JointTracking/RigidJointFilter.h
+        KinematicAnalysis/JointTracking/CombinedJointFilter.h
+        KinematicAnalysis/JointTracking/MultiJointTracker.h
         )
 
     set(KINEMATIC_PRIVATE_HEADERS
+        KinematicAnalysis/JointTracking/pdf/NonLinearPrismaticMeasurementPdf.h
+        KinematicAnalysis/JointTracking/pdf/NonLinearRevoluteMeasurementPdf.h
         )
 
     set(KINEMATIC_SOURCES
@@ -75,6 +93,17 @@ if (SEMREL_ENABLE_KINEMATIC_RELATIONS)
         KinematicAnalysis/RigidBodyTracking/RigidBodyEKF.cpp
         KinematicAnalysis/RigidBodyTracking/RigidBodyEnvironmentEKF.cpp
         KinematicAnalysis/RigidBodyTracking/RigidBodyTracker.cpp
+
+        KinematicAnalysis/JointTracking/CombinedJointFilter.cpp
+
+        KinematicAnalysis/JointTracking/JointFilter.cpp
+        KinematicAnalysis/JointTracking/DisconnectedJointFilter.cpp
+        KinematicAnalysis/JointTracking/PrismaticJointFilter.cpp
+        KinematicAnalysis/JointTracking/RevoluteJointFilter.cpp
+        KinematicAnalysis/JointTracking/RigidJointFilter.cpp
+        KinematicAnalysis/JointTracking/MultiJointTracker.cpp
+        KinematicAnalysis/JointTracking/pdf/NonLinearPrismaticMeasurementPdf.cpp
+        KinematicAnalysis/JointTracking/pdf/NonLinearRevoluteMeasurementPdf.cpp
         )
 endif()
 

@@ -1,0 +1,58 @@
+#pragma once
+
+#include "JointFilter.h"
+#include "DisconnectedJointFilter.h"
+#include "RigidJointFilter.h"
+#include "PrismaticJointFilter.h"
+#include "RevoluteJointFilter.h"
+
+namespace kinrel
+{
+
+/**
+ * @brief The CombinedJointFilter class tracks all possible joint types.
+ * The most probable joint type can be predicted.
+ */
+class CombinedJointFilter
+{
+public:
+    CombinedJointFilter();
+
+    void setParams(JointTrackerParameters const& params);
+
+    void setInitialMeasurement(JointMeasurement const& measurement,
+                               Eigen::Twistd rrb_pose_at_srb_birthday_in_sf,
+                               Eigen::Twistd srb_pose_at_srb_birthday_in_sf);
+
+    void initialize();
+
+    void setMeasurement(JointMeasurement const& measurement, double timestamp);
+
+    void predictMeasurement();
+
+    void predictState(double time_interval);
+
+    void correctState();
+
+    void estimateJointFilterProbabilities();
+
+    JointFilter& getMostProbableJointFilter();
+
+
+private:
+    int id = 0;
+    double normalizing_term = 0.0;
+    JointTrackerParameters const* params = nullptr;
+
+
+    std::array<JointFilter*, JointType::COUNT> filters();
+    // Contains the probabilities of each joint type
+    std::array<double, JointType::COUNT> joint_normalized_prediction_errors;
+
+    DisconnectedJointFilter disconnectedFilter;
+    RigidJointFilter rigidFilter;
+    PrismaticJointFilter prismaticFilter;
+    RevoluteJointFilter revoluteFilter;
+};
+
+}

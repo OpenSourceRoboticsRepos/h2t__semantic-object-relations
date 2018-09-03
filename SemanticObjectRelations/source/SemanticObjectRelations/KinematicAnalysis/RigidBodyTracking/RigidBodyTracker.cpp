@@ -236,12 +236,12 @@ std::set<int> RigidBodyTracker::estimateBestPredictionsAndSupportingFeatures()
         filter->estimateBestPredictionAndSupportingFeatures();
         std::set<int> const& this_filter_supporting_features = filter->supporting_features_ids;
 
-        // If there are no features supporting to the EKF we delete it (no re-finding of RBs/EKFs possible)
+        // If there are no features supporting the EKF we delete it (no re-finding of RBs/EKFs possible)
         if (this_filter_supporting_features.size()  < (size_t)params.supporting_features_threshold)
         {
             Eigen::Twistd last_pose_ec = toTwist(filter->pose);
-            std::cerr << "MultiRBTracker.estimateBestPredictionsAndSupportingFeatures: "
-                           << "RBFilter " << filter->id
+            std::cerr << "RigidBodyTracker: Lost tracked body "
+                           << "ID " << filter->id
                            << ": Supporting feats: " << this_filter_supporting_features.size()
                            << " (" << params.supporting_features_threshold
                            << "), Pose (vx,vy,vz,rx,ry,rz): "

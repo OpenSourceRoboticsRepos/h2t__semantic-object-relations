@@ -228,7 +228,7 @@ void RevoluteJointFilter::predictMeasurement()
                 predicted_delta_pose_in_rrbf(3));
 
     Eigen::Displacementd predicted_delta = this->predicted_delta_pose_in_rrbf.exp(1e-20);
-    Eigen::Displacementd T_rrbf_srbf_t0 = this->srb_initial_pose_in_rrbf.exp(1.0e-20);
+    Eigen::Displacementd T_rrbf_srbf_t0 = this->srb_initial_pose_in_rrbf;
     Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
     srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next.log(1.0e-20);
@@ -340,17 +340,13 @@ RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const
 
     {
         Eigen::Twistd delta_rrb_in_sf = rrb_current_vel_in_sf * deltaTime;
-        Eigen::Twistd rrb_next_pose_in_sf = (delta_rrb_in_sf.exp(1e-12)*rrb_current_pose_in_sf.exp(1e-12)).log(1e-12);
+        Eigen::Displacementd T_sf_rrbf_next = (delta_rrb_in_sf.exp(1e-12) * rrb_current_pose_in_sf);
 
-        Eigen::Displacementd T_sf_rrbf_next = rrb_next_pose_in_sf.exp(1e-12);
         Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf.exp(1e-12);
 
-        Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next*T_sf_rrbf_next;
+        Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
-        Eigen::Twistd srb_next_pose_in_sf = T_sf_srbf_next.log(1e-12);
-
-        //geometry_msgs::TwistWithCovariance hypothesis;
-        result.pose = srb_next_pose_in_sf;
+        result.pose = T_sf_srbf_next;
 
 
         // This call gives me the covariance of the predicted measurement: the relative pose between RBs
@@ -518,11 +514,11 @@ void kinrel::RevoluteJointFilter::estimateUnnormalizedModelProbability()
     }
 
     Eigen::Vector4d point1_in_rrbf_homo(point1_in_rrbf.x(), point1_in_rrbf.y(), point1_in_rrbf.z(), 1.0);
-    Eigen::Vector4d point1_in_sf_homo = rrb_current_pose_in_sf.exp(1e-12).toHomogeneousMatrix()*point1_in_rrbf_homo;
+    Eigen::Vector4d point1_in_sf_homo = rrb_current_pose_in_sf.toHomogeneousMatrix()*point1_in_rrbf_homo;
     Eigen::Vector3d point1_in_sf(point1_in_sf_homo[0],point1_in_sf_homo[1],point1_in_sf_homo[2]);
 
     Eigen::Vector4d point2_in_rrbf_homo(point2_in_rrbf.x(), point2_in_rrbf.y(), point2_in_rrbf.z(), 1.0);
-    Eigen::Vector4d point2_in_sf_homo = rrb_current_pose_in_sf.exp(1e-12).toHomogeneousMatrix()*point2_in_rrbf_homo;
+    Eigen::Vector4d point2_in_sf_homo = rrb_current_pose_in_sf.toHomogeneousMatrix()*point2_in_rrbf_homo;
     Eigen::Vector3d point2_in_sf(point2_in_sf_homo[0],point2_in_sf_homo[1],point2_in_sf_homo[2]);
 
     double distance_to_srb = ((point2_in_sf - point1_in_sf).cross(point1_in_sf - srb_centroid_in_sf)).norm()/((point2_in_sf - point1_in_sf).norm());

@@ -118,7 +118,7 @@ void RigidBodyEKF::predictMeasurement()
     predicted_measurement_map_kh.clear();
 
     // We need to do this outside because if we do not have any features we still want to use the predictions from kh
-    if(use_predicted_state_from_kh)
+    if (use_predicted_state_from_kh)
     {
         use_predicted_measurement_from_kh = true;
     }
@@ -448,7 +448,7 @@ RigidBodyState RigidBodyEKF::getState() const
     RigidBodyState result;
 
     result.id = id;
-    result.pose = toTwist(pose);
+    result.pose = pose;
     result.poseCovariance = pose_covariance;
     result.velocity = velocity;
     result.velocityCovariance = velocity_covariance;

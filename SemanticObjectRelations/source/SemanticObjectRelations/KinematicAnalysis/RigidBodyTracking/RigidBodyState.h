@@ -15,7 +15,8 @@ struct RigidBodyState
     int id;
     // Why do represent the pose as a twist?
     // FIXME: Try to use a Matrix4f instead
-    Eigen::Twistd pose;
+    //Eigen::Twistd pose;
+    Eigen::Displacementd pose;
     Covariance6D poseCovariance;
     Eigen::Twistd velocity;
     Covariance6D velocityCovariance;

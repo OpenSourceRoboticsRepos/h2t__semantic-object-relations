@@ -27,7 +27,7 @@ void CombinedJointFilter::setParams(const JointTrackerParameters& params)
     }
 }
 
-void CombinedJointFilter::setInitialMeasurement(const JointMeasurement &measurement, Eigen::Twistd rrb_pose_at_srb_birthday_in_sf, Eigen::Twistd srb_pose_at_srb_birthday_in_sf)
+void CombinedJointFilter::setInitialMeasurement(const JointMeasurement &measurement, Eigen::Displacementd rrb_pose_at_srb_birthday_in_sf, Eigen::Displacementd srb_pose_at_srb_birthday_in_sf)
 {
     for (JointFilter* filter : filters())
     {

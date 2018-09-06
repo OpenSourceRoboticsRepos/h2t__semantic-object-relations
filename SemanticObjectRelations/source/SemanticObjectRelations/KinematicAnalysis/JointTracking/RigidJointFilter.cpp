@@ -35,7 +35,7 @@ void RigidJointFilter::predictMeasurement()
 
     static const double ACCURACY = 1.0e-20;
     Eigen::Displacementd predicted_delta = predicted_delta_pose_in_rrbf.exp(ACCURACY);
-    Eigen::Displacementd T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf.exp(ACCURACY);
+    Eigen::Displacementd T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
     Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
     srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next.log(ACCURACY);
@@ -56,7 +56,7 @@ RigidBodyState RigidJointFilter::getPredictedStateInSensorFrame() const
 
     {
         Eigen::Twistd delta_rrb_in_sf = rrb_current_vel_in_sf * params->loop_period;
-        Eigen::Twistd rrb_next_pose_in_sf = (delta_rrb_in_sf.exp(1e-12)*rrb_current_pose_in_sf.exp(1e-12)).log(1e-12);
+        Eigen::Twistd rrb_next_pose_in_sf = (delta_rrb_in_sf.exp(1e-12)*rrb_current_pose_in_sf).log(1e-12);
 
         //Eigen::Twistd rrb_next_pose_in_sf = this->_rrb_current_pose_in_sf + this->_rrb_current_vel_in_sf;
         // FIXME: This has already been calculated above!
@@ -65,9 +65,9 @@ RigidBodyState RigidJointFilter::getPredictedStateInSensorFrame() const
 
         Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
-        Eigen::Twistd srb_next_pose_in_sf = T_sf_srbf_next.log(1e-12);
+        //Eigen::Twistd srb_next_pose_in_sf = T_sf_srbf_next.log(1e-12);
 
-        result.pose = srb_next_pose_in_sf;
+        result.pose = T_sf_srbf_next;
         result.poseCovariance = rrb_pose_cov_in_sf;
     }
 

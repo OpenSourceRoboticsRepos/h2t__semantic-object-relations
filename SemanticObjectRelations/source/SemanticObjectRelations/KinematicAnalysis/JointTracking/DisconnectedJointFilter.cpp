@@ -22,7 +22,7 @@ RigidBodyState DisconnectedJointFilter::getPredictedStateInSensorFrame() const
     Eigen::Twistd srb_delta_pose_in_sf_next = Eigen::Twistd(distr(generator),distr(generator),distr(generator),
                                                       distr(generator),distr(generator),distr(generator) );
 
-    hypothesis.pose = srb_delta_pose_in_sf_next;
+    hypothesis.pose = srb_delta_pose_in_sf_next.exp();
 
     // If the bodies are disconnected, we cannot use the kinematic structure to give an accurate predition
     for (unsigned int i = 0; i < 6; i++)

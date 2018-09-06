@@ -46,16 +46,6 @@ PrismaticJointFilter::PrismaticJointFilter()
 {
 }
 
-//PrismaticJointFilter::PrismaticJointFilter(const PrismaticJointFilter &other)
-//    : sys_PDF(new BFL::LinearAnalyticConditionalGaussian(*other.sys_PDF))
-//    , sys_MODEL(new BFL::LinearAnalyticSystemModelGaussianUncertainty(*other.sys_MODEL))
-//    , meas_PDF(new BFL::NonLinearPrismaticMeasurementPdf(*other.meas_PDF))
-//    , meas_MODEL(new BFL::AnalyticMeasurementModelGaussianUncertainty(*other.meas_MODEL))
-//    , ekf(new BFL::ExtendedKalmanFilter(*other.ekf))
-//{
-
-//}
-
 PrismaticJointFilter::~PrismaticJointFilter()
 {
 }
@@ -93,7 +83,7 @@ void PrismaticJointFilter::initialize()
     joint_orientation.normalize();
 
     // The position of the prismatic joint is the centroid of the features that belong to the second rigid body (in RBF)
-    Eigen::Displacementd current_ref_pose_displ = rrb_current_pose_in_sf.exp(1e-12);
+    Eigen::Displacementd current_ref_pose_displ = rrb_current_pose_in_sf;
     Eigen::Affine3d current_ref_pose;
     current_ref_pose.matrix() = current_ref_pose_displ.toHomogeneousMatrix();
     joint_position = current_ref_pose.inverse() * srb_centroid_in_sf;
@@ -143,6 +133,7 @@ void PrismaticJointFilter::initialize()
         meas_MODEL.reset(new BFL::AnalyticMeasurementModelGaussianUncertainty(meas_PDF.get()));
 
 
+#if 0
         // create MEASUREMENT MODEL Force Torque sensor
         // FIXME: Nothing is done with the force torque sensor (???)
         BFL::ColumnVector meas_noise_ft_MU(6);
@@ -152,6 +143,7 @@ void PrismaticJointFilter::initialize()
         for (unsigned int i=1; i<=6; i++)
             meas_noise_ft_COV(i,i) = 1;
         BFL::Gaussian meas_uncertainty_ft_PDF(meas_noise_ft_MU, meas_noise_ft_COV);
+#endif
     }
     // this->_initializeEKF();
     {
@@ -239,7 +231,7 @@ void PrismaticJointFilter::predictMeasurement()
                 predicted_delta_pose_in_rrbf(3));
 
     Eigen::Displacementd predicted_delta = this->predicted_delta_pose_in_rrbf.exp(1e-20);
-    Eigen::Displacementd T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf.exp(1.0e-20);
+    Eigen::Displacementd T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
     Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
     srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next.log(1.0e-20);
@@ -258,7 +250,7 @@ void PrismaticJointFilter::correctState()
     Eigen::Twistd  srb_current_pose_in_rrbf_no_rot = toTwist(srb_current_pose_in_rrbf_matrix);
 
     Eigen::Twistd current_delta_pose_in_rrbf_no_rot =
-            (srb_current_pose_in_rrbf_no_rot.exp(1e-12) * srb_initial_pose_in_rrbf.exp(1e-12).inverse()).log(1e-12);
+            (srb_current_pose_in_rrbf_no_rot.exp(1e-12) * srb_initial_pose_in_rrbf.inverse()).log(1e-12);
 
     BFL::ColumnVector rb2_measured_delta_relative_pose_cv(MEAS_DIM);
     rb2_measured_delta_relative_pose_cv = 0.;
@@ -315,29 +307,27 @@ RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const
 {
     RigidBodyState result;
 
-    // TODO: Implement
     // Pose
     {
         Eigen::Twistd delta_rrb_in_sf = rrb_current_vel_in_sf * params->loop_period;
-        Eigen::Twistd rrb_next_pose_in_sf = (delta_rrb_in_sf.exp(1e-12) * rrb_current_pose_in_sf.exp(1e-12)).log(1e-12);
+        Eigen::Displacementd T_sf_rrbf_next = (delta_rrb_in_sf.exp(1e-12) * rrb_current_pose_in_sf);
 
         //Eigen::Twistd rrb_next_pose_in_sf = this->_rrb_current_pose_in_sf + this->_rrb_current_vel_in_sf;
-        Eigen::Displacementd T_sf_rrbf_next = rrb_next_pose_in_sf.exp(1e-12);
         Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf.exp(1e-12);
 
         Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
-        Eigen::Twistd srb_next_pose_in_sf = T_sf_srbf_next.log(1e-12);
+        //Eigen::Twistd srb_next_pose_in_sf = T_sf_srbf_next.log(1e-12);
 
-        result.pose = srb_next_pose_in_sf;
+        result.pose = T_sf_srbf_next;
         // This call gives me the covariance of the predicted measurement: the relative pose between RBs
         BFL::ColumnVector empty;
         BFL::ColumnVector state_updated_state = ekf->PostGet()->ExpectedValueGet();
         BFL::SymmetricMatrix measurement_cov = meas_MODEL->CovarianceGet(empty, state_updated_state);
         Covariance6D measurement_cov_eigen;
-        for(int i=0; i<6; i++)
+        for (int i = 0; i < 6; i++)
         {
-            for(int j=0; j<6; j++)
+            for (int j = 0; j < 6; j++)
             {
                 measurement_cov_eigen(i,j) = measurement_cov(i+1,j+1);
             }

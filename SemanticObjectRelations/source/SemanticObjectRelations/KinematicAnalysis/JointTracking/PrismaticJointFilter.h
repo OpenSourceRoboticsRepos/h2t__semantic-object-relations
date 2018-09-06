@@ -16,6 +16,7 @@ public:
     PrismaticJointFilter(PrismaticJointFilter const& other) = delete;
     PrismaticJointFilter& operator = (PrismaticJointFilter const& other) = delete;
 
+    PrismaticJointFilter(PrismaticJointFilter&& other);
     PrismaticJointFilter& operator = (PrismaticJointFilter&& other);
 
     ~PrismaticJointFilter();

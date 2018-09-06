@@ -256,7 +256,7 @@ void MultiJointTracker::correctState()
             else
             {
                 prev_joint_combined_filter_it->second.correctState();
-                corrected_joint_combined_filters[rrb_srb_ids] = std::move(prev_joint_combined_filter_it->second);
+                corrected_joint_combined_filters.insert(std::move(*prev_joint_combined_filter_it));
             }
         }
     }

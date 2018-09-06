@@ -397,18 +397,27 @@ static int retrieve3DCoords(std::vector<cv::Point2f> const& points_in_2d,
         if ((*points_status)[features_idx])
         {
             // Get the pixel index
-            int idx = cvRound(points_in_2d[features_idx].y)
-                    * pointCloud.width
-                    + cvRound(points_in_2d[features_idx].x);
-
-            float x_coord = pointCloud.points[idx].x;
-            float y_coord = pointCloud.points[idx].y;
-            float z_coord = pointCloud.points[idx].z;
-
-            // If the data from Kinect for this feature is RIGHT
-            if (!std::isnan(x_coord) && !std::isnan(y_coord) && !std::isnan(z_coord))
+            std::size_t xIdx = cvRound(points_in_2d[features_idx].x);
+            std::size_t yIdx = cvRound(points_in_2d[features_idx].y);
+            if (xIdx < pointCloud.width && yIdx < pointCloud.height)
             {
-                (*points_in_3d)[features_idx] = FeaturePosition(x_coord, y_coord, z_coord);
+                int idx = yIdx * pointCloud.width + xIdx;
+
+                float x_coord = pointCloud.points[idx].x;
+                float y_coord = pointCloud.points[idx].y;
+                float z_coord = pointCloud.points[idx].z;
+
+                // If the data from Kinect for this feature is RIGHT
+                if (!std::isnan(x_coord) && !std::isnan(y_coord) && !std::isnan(z_coord))
+                {
+                    (*points_in_3d)[features_idx] = FeaturePosition(x_coord, y_coord, z_coord);
+                }
+                else
+                {
+                    (*points_in_3d)[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
+                    (*points_status)[features_idx] = false;
+                    features_without_3d_ctr++;
+                }
             }
             else
             {

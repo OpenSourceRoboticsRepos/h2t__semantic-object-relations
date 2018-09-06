@@ -16,6 +16,7 @@ public:
     RevoluteJointFilter(RevoluteJointFilter const& other) = delete;
     RevoluteJointFilter& operator = (RevoluteJointFilter const& other) = delete;
 
+    RevoluteJointFilter(RevoluteJointFilter&& other);
     RevoluteJointFilter& operator = (RevoluteJointFilter&& other);
 
     ~RevoluteJointFilter();

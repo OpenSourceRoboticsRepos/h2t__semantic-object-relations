@@ -65,6 +65,11 @@ RevoluteJointFilter& RevoluteJointFilter::operator = (RevoluteJointFilter&& othe
     return *this;
 }
 
+RevoluteJointFilter::RevoluteJointFilter(RevoluteJointFilter&& other)
+{
+    *this = std::move(other);
+}
+
 void RevoluteJointFilter::initialize()
 {
     JointFilter::initialize();
@@ -81,18 +86,16 @@ void RevoluteJointFilter::initialize()
 
     joint_states_all.push_back(joint_state);
 
+#if 1
+    Eigen::Matrix4d ht = current_delta_pose_in_rrbf.exp().toHomogeneousMatrix();
+    joint_position = ht.block<3,1>(0,3) - ht.block<3,3>(0,0)*ht.block<3,1>(0,3);
+#else
     Eigen::Vector3d linear_part = Eigen::Vector3d(current_delta_pose_in_rrbf.vx(),
                                                   current_delta_pose_in_rrbf.vy(),
                                                   current_delta_pose_in_rrbf.vz());
-// Alternative
-//    Eigen::Matrix4d ht;
-//    Twist2TransformMatrix(_current_delta_pose_in_rrbf, ht);
-
-//    this->_joint_position = ht.block<3,1>(0,3)
-//            - ht.block<3,3>(0,0)*ht.block<3,1>(0,3);
-
     double joint_state2 = joint_state * joint_state;
     joint_position = (1.0 / joint_state2) * joint_orientation.cross(linear_part);
+#endif
     joint_orientation.normalize();
 
     //this->_initializeSystemModel();
@@ -354,9 +357,9 @@ RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const
         BFL::ColumnVector state_updated_state = ekf->PostGet()->ExpectedValueGet();
         BFL::SymmetricMatrix measurement_cov = meas_MODEL->CovarianceGet(empty, state_updated_state);
         Covariance6D measurement_cov_eigen;
-        for (int i=0; i < 6; i++)
+        for (int i = 0; i < 6; i++)
         {
-            for (int j=0; j < 6; j++)
+            for (int j = 0; j < 6; j++)
             {
                 measurement_cov_eigen(i, j) = measurement_cov(i+1, j+1);
             }

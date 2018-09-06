@@ -63,6 +63,11 @@ PrismaticJointFilter& PrismaticJointFilter::operator =(PrismaticJointFilter&& ot
     return *this;
 }
 
+PrismaticJointFilter::PrismaticJointFilter(PrismaticJointFilter&& other)
+{
+    *this = std::move(other);
+}
+
 void PrismaticJointFilter::initialize()
 {
     JointFilter::initialize();

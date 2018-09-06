@@ -115,8 +115,13 @@ public:
     void setID(int id) { joint_id = id; }
 
     void setInitialMeasurement(JointMeasurement const& measurement,
-                               Eigen::Twistd rrb_pose_at_srb_birthday_in_sf,
-                               Eigen::Twistd srb_pose_at_srb_birthday_in_sf);
+                               Eigen::Displacementd rrb_pose_at_srb_birthday_in_sf,
+                               Eigen::Displacementd srb_pose_at_srb_birthday_in_sf);
+
+public:
+    Eigen::Vector3d joint_position = Eigen::Vector3d::Zero();
+    Eigen::Vector3d joint_orientation = Eigen::Vector3d::UnitX();
+    double joint_state = 0.0;
 
 protected:
     JointTrackerParameters const* params;
@@ -125,27 +130,28 @@ protected:
 
     int joint_id = -1;
 
-    double joint_state = 0.0;
+
     double uncertainty_joint_state = 0.0;
     double joint_velocity = 0.0;
     double uncertainty_joint_velocity = 0.0;
 
     double measurements_likelihood = 0.0;
     double model_prior_probability = 1.0/4.0;
-    Eigen::Vector3d joint_position = Eigen::Vector3d::Zero();
+
     Eigen::Matrix3d uncertainty_joint_position = Eigen::Matrix3d::Identity();
     double joint_orientation_phi = 0.0;
     double joint_orientation_theta = 0.0;
-    Eigen::Vector3d joint_orientation = Eigen::Vector3d::UnitX();
+
     Eigen::Matrix2d uncertainty_joint_orientation_phitheta = Eigen::Matrix2d::Identity();
 
-    Eigen::Twistd rrb_current_pose_in_sf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
-    Eigen::Twistd rrb_previous_pose_in_sf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
+    Eigen::Displacementd rrb_current_pose_in_sf = Eigen::Displacementd::Identity();
+    Eigen::Displacementd rrb_previous_pose_in_sf = Eigen::Displacementd::Identity();
     Eigen::Twistd rrb_current_vel_in_sf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
-    Eigen::Twistd srb_current_pose_in_sf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
+    Eigen::Displacementd srb_current_pose_in_sf = Eigen::Displacementd::Identity();
     Eigen::Twistd srb_current_vel_in_sf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
 
-    Eigen::Twistd srb_initial_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
+    //Eigen::Twistd srb_initial_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
+    Eigen::Displacementd srb_initial_pose_in_rrbf;
     Covariance6D srb_initial_pose_cov_in_rrbf;
     Eigen::Twistd srb_current_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
     Covariance6D srb_current_pose_cov_in_rrbf;

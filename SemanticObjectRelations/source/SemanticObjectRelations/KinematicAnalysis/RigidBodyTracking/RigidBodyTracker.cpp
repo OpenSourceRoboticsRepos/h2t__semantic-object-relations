@@ -240,7 +240,7 @@ std::set<int> RigidBodyTracker::estimateBestPredictionsAndSupportingFeatures()
         if (this_filter_supporting_features.size()  < (size_t)params.supporting_features_threshold)
         {
             Eigen::Twistd last_pose_ec = toTwist(filter->pose);
-            std::cerr << "RigidBodyTracker: Lost tracked body "
+            std::cout << "RigidBodyTracker: Lost tracked body "
                            << "ID " << filter->id
                            << ": Supporting feats: " << this_filter_supporting_features.size()
                            << " (" << params.supporting_features_threshold
@@ -267,7 +267,7 @@ std::set<int> RigidBodyTracker::estimateBestPredictionsAndSupportingFeatures()
 void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_feat_ids)
 {
     // First check that the number of free features is over the minimum number to estimate motion
-    if((int)really_free_feat_ids.size() < params.min_num_feats_for_new_rb)
+    if ((int)really_free_feat_ids.size() < params.min_num_feats_for_new_rb)
     {
         return;
     }
@@ -344,7 +344,14 @@ void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_fea
         int feature_id = index_to_feat_id.at(filter_correspondence.index_match);
         ransac_best_trial_inliers.insert(feature_id);
         FeaturePosition feat_loc = featureDb.get(feature_id)->nToLastLocation(params.ekf.min_num_frames_for_new_rb-1);
-        centroid_in_cf = centroid_in_cf + feat_loc;
+        if (std::abs(feat_loc.x()) > 100.0f
+                || std::abs(feat_loc.y()) > 100.0f
+                || std::abs(feat_loc.z()) > 100.0f)
+        {
+            feat_loc = featureDb.get(feature_id)->nToLastLocation(params.ekf.min_num_frames_for_new_rb-1);
+            std::cerr << "feat_loc: " << feat_loc;
+        }
+        centroid_in_cf += feat_loc;
     }
 
     double invSize = 1.0 / filtered_correspondences.size();

@@ -45,9 +45,9 @@ private:
     // Reject the first transformations so that the RBM is more stable
     std::map<std::pair<int, int>, int> precomputing_counter;
     // Save the pose of the RRB in the SF when the SRB was born
-    std::map<std::pair<int, int>, Eigen::Twistd> rrb_pose_at_srb_birthday_in_sf;
+    std::map<std::pair<int, int>, Eigen::Displacementd> rrb_pose_at_srb_birthday_in_sf;
     // Save the pose of the SRB in the SF when the SRB was born
-    std::map<std::pair<int, int>, Eigen::Twistd> srb_pose_at_srb_birthday_in_sf;
+    std::map<std::pair<int, int>, Eigen::Displacementd> srb_pose_at_srb_birthday_in_sf;
 
     MultiRigidBodyState predicted_measurement;
 };

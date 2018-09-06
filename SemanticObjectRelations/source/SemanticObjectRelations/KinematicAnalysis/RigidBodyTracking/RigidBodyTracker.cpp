@@ -332,7 +332,7 @@ void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_fea
         return;
     }
     std::vector<Eigen::Matrix4d> trajectory;
-    FeaturePosition centroid_in_cf;
+    FeaturePosition centroid_in_cf = FeaturePosition::Zero();
 
     //Collect the ids of the matched features
     //and compute the centroid of the supporting features N frames ago

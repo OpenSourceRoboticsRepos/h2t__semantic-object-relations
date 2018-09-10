@@ -207,4 +207,9 @@ void JointFilter::setInitialMeasurement(const JointMeasurement &measurement,
     srb_centroid_in_sf = measurement.s.centroid;
 }
 
+void JointFilter::setNormalizingTerm(double normalizing_term)
+{
+    this->normalizing_term = normalizing_term;
+}
+
 }

@@ -70,6 +70,8 @@ PrismaticJointFilter::PrismaticJointFilter(PrismaticJointFilter&& other)
 
 void PrismaticJointFilter::initialize()
 {
+    try
+    {
     JointFilter::initialize();
 
 
@@ -170,9 +172,9 @@ void PrismaticJointFilter::initialize()
         prior_MU(3) = joint_state;
         prior_MU(4) = joint_velocity;
 
-        std::cout << "PrismaticJointFilter::_initializeEKF: "
-                  << "Prismatic initial state (phi, theta, jv, jv_dot): " << prior_MU(1) << " " << prior_MU(2) << " " << prior_MU(3) << " " << prior_MU(4)
-                  << std::endl;
+//        std::cout << "PrismaticJointFilter::_initializeEKF: "
+//                  << "Prismatic initial state (phi, theta, jv, jv_dot): " << prior_MU(1) << " " << prior_MU(2) << " " << prior_MU(3) << " " << prior_MU(4)
+//                  << std::endl;
 
         for (int i = 1; i <= PRISM_STATE_DIM; i++)
         {
@@ -183,10 +185,19 @@ void PrismaticJointFilter::initialize()
 
         ekf.reset(new BFL::ExtendedKalmanFilter(prior_PDF.Clone()));
     }
+
+    }
+    catch (std::exception const& ex)
+    {
+        std::cerr << "Error in PrismaticJointFilter::initialize()";
+        throw ex;
+    }
 }
 
 void PrismaticJointFilter::predictState(double time_interval)
 {
+    try
+    {
     // Estimate the new cov matrix depending on the time elapsed between the previous and the current measurement
     BFL::SymmetricMatrix sys_noise_COV(PRISM_STATE_DIM);
     sys_noise_COV = 0.0;
@@ -212,17 +223,22 @@ void PrismaticJointFilter::predictState(double time_interval)
     sys_PDF->MatrixSet(0, A);
     sys_PDF->AdditiveNoiseSigmaSet(sys_noise_COV);
     ekf->Update(sys_MODEL.get());
+
+    }
+    catch (std::exception const& ex)
+    {
+        std::cerr << "Error in PrismaticJointFilter::predictState()";
+        throw ex;
+    }
 }
 
 void PrismaticJointFilter::predictMeasurement()
 {
+    try
+    {
+
     BFL::ColumnVector empty;
     BFL::ColumnVector state_updated_state = ekf->PostGet()->ExpectedValueGet();
-
-    std::cout << "PrismaticJointFilter::UpdateJointParameters: "
-              << "Prismatic state after state update: "
-              << state_updated_state(1) << " " << state_updated_state(2) << " " << state_updated_state(3) << " " << state_updated_state(4)
-              << std::endl;
 
     BFL::ColumnVector predicted_delta_pose_in_rrbf = meas_MODEL->PredictionGet(empty, state_updated_state);
 
@@ -240,10 +256,19 @@ void PrismaticJointFilter::predictMeasurement()
     Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
     srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next.log(1.0e-20);
+
+    }
+    catch (std::exception const& ex)
+    {
+        std::cerr << "Error in PrismaticJointFilter::predictMeasurement()";
+        throw ex;
+    }
 }
 
 void PrismaticJointFilter::correctState()
 {
+    try
+    {
     // New 26.8.2016 -> There is small rotations in the reference frame that cause the prismatic joint to rotate
     // We eliminate this: we search for the closest motion without rotation that resembles the relative motion
     Eigen::Displacementd srb_current_pose_in_rrbf = this->srb_current_pose_in_rrbf.exp(1.0e-20);
@@ -306,6 +331,13 @@ void PrismaticJointFilter::correctState()
     uncertainty_joint_orientation_phitheta(0,1) = updated_uncertainty(1, 2);
     uncertainty_joint_orientation_phitheta(1,0) = updated_uncertainty(1, 2);
     uncertainty_joint_orientation_phitheta(1,1) = updated_uncertainty(2, 2);
+
+    }
+    catch (std::exception const& ex)
+    {
+        std::cerr << "Error in PrismaticJointFilter::predictMeasurement()";
+        throw ex;
+    }
 }
 
 RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const

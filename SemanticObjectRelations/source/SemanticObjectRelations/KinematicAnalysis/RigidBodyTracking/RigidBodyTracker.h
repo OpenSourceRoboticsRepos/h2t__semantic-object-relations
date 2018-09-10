@@ -35,7 +35,7 @@ struct RigidBodyTrackerParameters
     double max_error_to_reassign_feats = 0.02;
     int supporting_features_threshold = 5;
 
-    int min_num_feats_for_new_rb = 20;
+    int min_num_feats_for_new_rb = 30;
     double min_amount_translation_for_new_rb = 0.03;
     double min_amount_rotation_for_new_rb = 6.0;
 };

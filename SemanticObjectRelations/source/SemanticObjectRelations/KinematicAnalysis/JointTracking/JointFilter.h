@@ -118,17 +118,25 @@ public:
                                Eigen::Displacementd rrb_pose_at_srb_birthday_in_sf,
                                Eigen::Displacementd srb_pose_at_srb_birthday_in_sf);
 
+    void setNormalizingTerm(double normalizing_term);
+
+    double getUnnormalizedProbabilityOfJointFilter() const
+    {
+        return unnormalized_model_probability;
+    }
+
 public:
     Eigen::Vector3d joint_position = Eigen::Vector3d::Zero();
     Eigen::Vector3d joint_orientation = Eigen::Vector3d::UnitX();
     double joint_state = 0.0;
+    int joint_id = -1;
 
 protected:
     JointTrackerParameters const* params;
 
     double unnormalized_model_probability = 0.0;
 
-    int joint_id = -1;
+
 
 
     double uncertainty_joint_state = 0.0;

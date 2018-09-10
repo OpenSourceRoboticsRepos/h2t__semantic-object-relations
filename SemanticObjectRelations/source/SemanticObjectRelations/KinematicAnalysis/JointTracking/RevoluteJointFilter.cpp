@@ -62,6 +62,12 @@ RevoluteJointFilter& RevoluteJointFilter::operator = (RevoluteJointFilter&& othe
     meas_MODEL = std::move(other.meas_MODEL);
     ekf = std::move(other.ekf);
 
+    accumulated_rotation = other.accumulated_rotation;
+    initial_joint_orientation = other.initial_joint_orientation;
+    linear_part = other.linear_part;
+    ori_cross_linear = other.ori_cross_linear;
+    initial_joint_state = other.initial_joint_state;
+
     return *this;
 }
 
@@ -72,6 +78,9 @@ RevoluteJointFilter::RevoluteJointFilter(RevoluteJointFilter&& other)
 
 void RevoluteJointFilter::initialize()
 {
+    try
+    {
+
     JointFilter::initialize();
 
     joint_orientation = Eigen::Vector3d(current_delta_pose_in_rrbf.rx(),
@@ -89,13 +98,16 @@ void RevoluteJointFilter::initialize()
 #if 1
     Eigen::Matrix4d ht = current_delta_pose_in_rrbf.exp().toHomogeneousMatrix();
     joint_position = ht.block<3,1>(0,3) - ht.block<3,3>(0,0)*ht.block<3,1>(0,3);
-#else
-    Eigen::Vector3d linear_part = Eigen::Vector3d(current_delta_pose_in_rrbf.vx(),
-                                                  current_delta_pose_in_rrbf.vy(),
-                                                  current_delta_pose_in_rrbf.vz());
+//#else
+    linear_part = Eigen::Vector3d(current_delta_pose_in_rrbf.vx(),
+                                  current_delta_pose_in_rrbf.vy(),
+                                  current_delta_pose_in_rrbf.vz());
+    initial_joint_state = joint_state;
     double joint_state2 = joint_state * joint_state;
+    ori_cross_linear = joint_orientation.cross(linear_part);
     joint_position = (1.0 / joint_state2) * joint_orientation.cross(linear_part);
 #endif
+    initial_joint_orientation = joint_orientation;
     joint_orientation.normalize();
 
     //this->_initializeSystemModel();
@@ -178,10 +190,19 @@ void RevoluteJointFilter::initialize()
 
         ekf.reset(new BFL::ExtendedKalmanFilter(prior_PDF.Clone()));
     }
+
+    }
+    catch (std::exception const& ex)
+    {
+        std::cerr << "Error in RevoluteJointFilter::initialize()";
+        throw ex;
+    }
 }
 
 void RevoluteJointFilter::predictState(double time_interval)
 {
+    try
+    {
     // Estimate the new cov matrix depending on the time elapsed between the previous and the current measurement
     BFL::SymmetricMatrix sys_noise_COV(REV_STATE_DIM);
     sys_noise_COV = 0.0;
@@ -213,10 +234,20 @@ void RevoluteJointFilter::predictState(double time_interval)
     sys_PDF->AdditiveNoiseSigmaSet(sys_noise_COV);
     //The system update
     ekf->Update(sys_MODEL.get());
+
+    }
+    catch (std::exception const& ex)
+    {
+        std::cerr << "Error in RevoluteJointFilter::predictState()";
+        throw ex;
+    }
 }
 
 void RevoluteJointFilter::predictMeasurement()
 {
+    try
+    {
+
     BFL::ColumnVector empty;
     BFL::ColumnVector state_updated_state = ekf->PostGet()->ExpectedValueGet();
 
@@ -240,10 +271,20 @@ void RevoluteJointFilter::predictMeasurement()
     srb_predicted_pose_in_rrbf = unwrapTwist(srb_predicted_pose_in_rrbf, T_rrbf_srbf_t_next, srb_previous_predicted_pose_in_rrbf, change);
 
     srb_previous_predicted_pose_in_rrbf = srb_predicted_pose_in_rrbf;
+
+    }
+    catch (std::exception const& ex)
+    {
+        std::cerr << "Error in RevoluteJointFilter::predictMeasurement()";
+        throw ex;
+    }
 }
 
 void RevoluteJointFilter::correctState()
 {
+    try
+    {
+
     BFL::ColumnVector updated_state = ekf->PostGet()->ExpectedValueGet();
     BFL::ColumnVector rb2_measured_delta_relative_pose_cv(MEAS_DIM);
     rb2_measured_delta_relative_pose_cv = 0.;
@@ -277,7 +318,14 @@ void RevoluteJointFilter::correctState()
 
     meas_PDF->AdditiveNoiseSigmaSet(current_delta_pose_cov_in_rrbf * meas_uncertainty_factor);
 
-    ekf->Update(meas_MODEL.get(), rb2_measured_delta_relative_pose_cv);
+    try {
+        ekf->Update(meas_MODEL.get(), rb2_measured_delta_relative_pose_cv);
+    } catch (std::exception const& ex)
+    {
+        ekf->Update(meas_MODEL.get(), rb2_measured_delta_relative_pose_cv);
+        std::cerr << "Exception during EKF update\n";
+        throw ex;
+    }
 
     updated_state = ekf->PostGet()->ExpectedValueGet();
 
@@ -333,6 +381,13 @@ void RevoluteJointFilter::correctState()
     uncertainty_joint_orientation_phitheta(0,1) = updated_uncertainty(1, 2);
     uncertainty_joint_orientation_phitheta(1,0) = updated_uncertainty(1, 2);
     uncertainty_joint_orientation_phitheta(1,1) = updated_uncertainty(2, 2);
+
+    }
+    catch (std::exception const& ex)
+    {
+        std::cerr << "Error in RevoluteJointFilter::correctState()";
+        throw ex;
+    }
 }
 
 RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const

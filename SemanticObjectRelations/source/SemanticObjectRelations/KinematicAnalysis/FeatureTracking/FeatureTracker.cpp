@@ -591,9 +591,9 @@ void FeatureTracker::trackFeatures()
                 num_lost_features_tracking++;
             }
         }
-        std::cout << "PointFeatureTracker.TrackFeatures: Using "
-                  << using_pred << " predicted and "
-                  << using_prev << " previous Locations." << std::endl;
+//        std::cout << "PointFeatureTracker.TrackFeatures: Using "
+//                  << using_pred << " predicted and "
+//                  << using_prev << " previous Locations." << std::endl;
     }
     else
     {

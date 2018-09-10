@@ -36,16 +36,18 @@ public:
 
     void estimateJointFilterProbabilities();
 
+    void normalizeJointFilterProbabilities();
+
     JointFilter& getMostProbableJointFilter();
 
+    std::array<JointFilter*, JointType::COUNT> filters();
 
-private:
     int id = 0;
+private:
     double normalizing_term = 0.0;
     JointTrackerParameters const* params = nullptr;
 
 
-    std::array<JointFilter*, JointType::COUNT> filters();
     // Contains the probabilities of each joint type
     std::array<double, JointType::COUNT> joint_normalized_prediction_errors;
 

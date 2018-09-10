@@ -69,8 +69,8 @@ void MultiJointTracker::predictMeasurement()
         // If we don't have any prediction for this (second) rigid body, we use this prediction
         else
         {
-            std::cout << "MultiJointTracker.predictMeasurement: " << "Using prediction from "
-                        << toString(most_probable_joint_hypothesis.getType()) << std::endl;
+//            std::cout << "MultiJointTracker.predictMeasurement: " << "Using prediction from "
+//                        << toString(most_probable_joint_hypothesis.getType()) << std::endl;
 
             pose_and_vel_one_rb = most_probable_joint_hypothesis.getPredictedStateInSensorFrame();
             pose_and_vel_one_rb.id = rbid_predicted;

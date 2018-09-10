@@ -8,14 +8,9 @@ static int g_CombinedJointFilterID = 0;
 
 CombinedJointFilter::CombinedJointFilter()
 {
-    id = g_CombinedJointFilterID++;
-    normalizing_term = 0.25;
+    // Move this to initialize()! This is called more than once due to value semantic!
+    // The map constructs combinedJointFilters multiple times
 
-    for (JointFilter* filter : filters())
-    {
-        filter->setID(id);
-    }
-    joint_normalized_prediction_errors.fill(-1.0);
 }
 
 void CombinedJointFilter::setParams(const JointTrackerParameters& params)
@@ -37,6 +32,15 @@ void CombinedJointFilter::setInitialMeasurement(const JointMeasurement &measurem
 
 void CombinedJointFilter::initialize()
 {
+    id = g_CombinedJointFilterID++;
+    normalizing_term = 0.25;
+
+    for (JointFilter* filter : filters())
+    {
+        filter->setID(id);
+    }
+    joint_normalized_prediction_errors.fill(-1.0);
+
     for (JointFilter* filter: filters())
     {
         filter->initialize();
@@ -82,7 +86,35 @@ void CombinedJointFilter::estimateJointFilterProbabilities()
         filter->estimateMeasurementHistoryLikelihood();
         filter->estimateUnnormalizedModelProbability();
     }
-    // normalizeJointFilterProbabilities();
+    normalizeJointFilterProbabilities();
+}
+
+void CombinedJointFilter::normalizeJointFilterProbabilities()
+{
+    normalizing_term = 0.0;
+    double sum_of_unnormalized_model_probabilities = 0.0;
+
+    // First we iterate over all the joints and collect their unnormalized likelihoods
+    // Except the disconnected joint that is already normalized!
+    for (JointFilter* filter : filters())
+    {
+        sum_of_unnormalized_model_probabilities +=
+                filter->getUnnormalizedProbabilityOfJointFilter();
+    }
+
+    //double normalized_disconnected_probability = this->_joint_filters[DISCONNECTED_JOINT]->getProbabilityOfJointFilter();
+    normalizing_term = sum_of_unnormalized_model_probabilities;
+
+    // If the normalizing term is 0 the probabilities would become infinite!
+    if(normalizing_term < 1.0e-5)
+    {
+        normalizing_term = 1.0e-5;
+    }
+
+    for (JointFilter* filter : filters())
+    {
+        filter->setNormalizingTerm(normalizing_term);
+    }
 }
 
 JointFilter& CombinedJointFilter::getMostProbableJointFilter()

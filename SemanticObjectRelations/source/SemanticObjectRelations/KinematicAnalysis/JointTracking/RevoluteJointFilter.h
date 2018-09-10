@@ -38,6 +38,11 @@ public:
     void estimateMeasurementHistoryLikelihood() override;
     void estimateUnnormalizedModelProbability() override;
 
+    Eigen::Vector3d initial_joint_orientation;
+    Eigen::Vector3d linear_part;
+    Eigen::Vector3d ori_cross_linear;
+    double initial_joint_state;
+
 private:
     std::unique_ptr<BFL::LinearAnalyticConditionalGaussian> sys_PDF;
     std::unique_ptr<BFL::LinearAnalyticSystemModelGaussianUncertainty> sys_MODEL;

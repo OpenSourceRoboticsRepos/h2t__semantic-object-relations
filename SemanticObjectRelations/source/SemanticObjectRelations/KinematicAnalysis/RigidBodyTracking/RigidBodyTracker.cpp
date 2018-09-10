@@ -125,9 +125,9 @@ void RigidBodyTracker::correctState()
     // 3: Try to assign free features to existing RBs
     std::set<int> really_free_feat_ids = reassignFreeFeatures(free_feat_ids);
 
-    std::cout << "MultiRBTracker::correctState: "
-              << "Moving bodies: " << kalman_filters.size()
-              << ", free features: " << really_free_feat_ids.size() << std::endl;
+//    std::cout << "MultiRBTracker::correctState: "
+//              << "Moving bodies: " << kalman_filters.size()
+//              << ", free features: " << really_free_feat_ids.size() << std::endl;
 
     // 4: Correct the predicted state of each RBFilter using the last acquired Measurement
     for (auto& filter : kalman_filters)

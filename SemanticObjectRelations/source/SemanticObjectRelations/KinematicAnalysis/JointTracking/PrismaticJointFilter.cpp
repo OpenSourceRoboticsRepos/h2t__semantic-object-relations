@@ -220,6 +220,57 @@ void PrismaticJointFilter::predictState(double time_interval)
     }
     A(3, 4) = deltaTime; //Adding the velocity (times the time) to the position of the joint variable
 
+    // WARNING: This breaks the linear model, but should keep phi between [0, 2 * pi]
+    if (joint_orientation_phi < 0.0)
+    {
+        // Add something to bring phi int [0, 2 * pi]
+        // How many 2 * pi to add?
+        double twoPIs = (-joint_orientation_phi) / (2.0 * M_PI);
+        double wholeTwoPIs = 0.0;
+        std::modf(twoPIs, &wholeTwoPIs);
+        double new_value = joint_orientation_phi + wholeTwoPIs * 2.0 * M_PI + 2.0 * M_PI;
+        // new_value is now between [0, 2 * pi]
+        double factor = new_value / joint_orientation_phi;
+        A(1, 1) = factor;
+    }
+    else if (joint_orientation_phi > 2 * M_PI)
+    {
+        // Subtract something to bring phi int [0, 2 * pi]
+        // How many 2 * pi to add?
+        double twoPIs = (joint_orientation_phi) / (2.0 * M_PI);
+        double wholeTwoPIs = 0.0;
+        std::modf(twoPIs, &wholeTwoPIs);
+        double new_value = joint_orientation_phi - wholeTwoPIs * 2.0 * M_PI;
+        // new_value is now between [0, 2 * pi]
+        double factor = new_value / joint_orientation_phi;
+        A(1, 1) = factor;
+    }
+    if (joint_orientation_theta < 0.0)
+    {
+        // Add something to bring phi int [0, pi]
+        // How many 2 * pi to add?
+        double twoPIs = (-joint_orientation_theta) / (M_PI);
+        double wholeTwoPIs = 0.0;
+        std::modf(twoPIs, &wholeTwoPIs);
+        double new_value = joint_orientation_theta + wholeTwoPIs * M_PI + M_PI;
+        // new_value is now between [0, pi]
+        double factor = new_value / joint_orientation_theta;
+        A(2, 2) = factor;
+    }
+    else if (joint_orientation_theta > M_PI)
+    {
+        // Subtract something to bring phi int [0, pi]
+        // How many 2 * pi to add?
+        double twoPIs = (joint_orientation_theta) / (M_PI);
+        double wholeTwoPIs = 0.0;
+        std::modf(twoPIs, &wholeTwoPIs);
+        double new_value = joint_orientation_theta - wholeTwoPIs * M_PI;
+        // new_value is now between [0, pi]
+        double factor = new_value / joint_orientation_theta;
+        A(2, 2) = factor;
+    }
+
+
     sys_PDF->MatrixSet(0, A);
     sys_PDF->AdditiveNoiseSigmaSet(sys_noise_COV);
     ekf->Update(sys_MODEL.get());
@@ -255,7 +306,7 @@ void PrismaticJointFilter::predictMeasurement()
     Eigen::Displacementd T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
     Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
-    srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next.log(1.0e-20);
+    srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
 
     }
     catch (std::exception const& ex)
@@ -272,15 +323,17 @@ void PrismaticJointFilter::correctState()
     // New 26.8.2016 -> There is small rotations in the reference frame that cause the prismatic joint to rotate
     // We eliminate this: we search for the closest motion without rotation that resembles the relative motion
     Eigen::Displacementd srb_current_pose_in_rrbf = this->srb_current_pose_in_rrbf.exp(1.0e-20);
-    Eigen::Matrix4d srb_current_pose_in_rrbf_matrix = srb_current_pose_in_rrbf.toHomogeneousMatrix();
+    //Eigen::Matrix4d srb_current_pose_in_rrbf_matrix = srb_current_pose_in_rrbf.toHomogeneousMatrix();
+    Eigen::Displacementd srb_current_pose_in_rrbf_no_rot = srb_current_pose_in_rrbf;
 
     // Then set the rotation to the identity
-    srb_current_pose_in_rrbf_matrix.block<3,3>(0,0) = Eigen::Matrix3d::Identity();
+    // srb_current_pose_in_rrbf_matrix.block<3,3>(0,0) = Eigen::Matrix3d::Identity();
+    srb_current_pose_in_rrbf_no_rot.getSO3Element().get() = Eigen::Quaterniond::Identity();
 
-    Eigen::Twistd  srb_current_pose_in_rrbf_no_rot = toTwist(srb_current_pose_in_rrbf_matrix);
+    //Eigen::Twistd  srb_current_pose_in_rrbf_no_rot = toTwist(srb_current_pose_in_rrbf_matrix);
 
     Eigen::Twistd current_delta_pose_in_rrbf_no_rot =
-            (srb_current_pose_in_rrbf_no_rot.exp(1e-12) * srb_initial_pose_in_rrbf.inverse()).log(1e-12);
+            (srb_current_pose_in_rrbf_no_rot * srb_initial_pose_in_rrbf.inverse()).log(1e-12);
 
     BFL::ColumnVector rb2_measured_delta_relative_pose_cv(MEAS_DIM);
     rb2_measured_delta_relative_pose_cv = 0.;
@@ -350,7 +403,7 @@ RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const
         Eigen::Displacementd T_sf_rrbf_next = (delta_rrb_in_sf.exp(1e-12) * rrb_current_pose_in_sf);
 
         //Eigen::Twistd rrb_next_pose_in_sf = this->_rrb_current_pose_in_sf + this->_rrb_current_vel_in_sf;
-        Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf.exp(1e-12);
+        Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
 
         Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
@@ -433,9 +486,6 @@ void kinrel::PrismaticJointFilter::estimateMeasurementHistoryLikelihood()
     double delta_idx_samples = (double)std::max(1., (double)trajectory_length/(double)params->likelihood_sample_num);
     size_t current_idx = 0;
 
-    double max_norm_of_deltas = 0;
-
-
     // Estimation of the quality of the parameters of the prismatic joint
     // If the joint is prismatic and the parameters are accurate, the joint axis orientation should not change over time
     // That means that the current orientation, multiplied by the amount of prismatic displacement at each time step, should provide the delta in the relative
@@ -444,9 +494,7 @@ void kinrel::PrismaticJointFilter::estimateMeasurementHistoryLikelihood()
     for (size_t sample_idx = 0; sample_idx < amount_samples; sample_idx++)
     {
         current_idx = boost::math::round(sample_idx*delta_idx_samples);
-        Eigen::Displacementd rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx).exp(1e-12);
-
-        max_norm_of_deltas = std::max(delta_poses_in_rrbf.at(current_idx).norm(), max_norm_of_deltas);
+        Eigen::Displacementd rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
 
         Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.getTranslation();
         Eigen::Quaterniond rb2_last_delta_relative_rotation = Eigen::Quaterniond(rb2_last_delta_relative_displ.qw(),

@@ -121,7 +121,8 @@ void RevoluteJointFilter::initialize()
         }
         double deltaTime = params->loop_period;
         // Adding the velocity to the position of the joint variable
-        A(6, 7) = deltaTime;
+        //A(6, 7) = deltaTime;
+        A(REV_STATE_DIM - 1, REV_STATE_DIM) = deltaTime;
 
         BFL::ColumnVector sys_noise_MU(REV_STATE_DIM);
         sys_noise_MU = 0;
@@ -265,17 +266,17 @@ void RevoluteJointFilter::predictMeasurement()
     Eigen::Displacementd T_rrbf_srbf_t0 = this->srb_initial_pose_in_rrbf;
     Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
-    srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next.log(1.0e-20);
+    srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
 
-    bool change = false;
-    srb_predicted_pose_in_rrbf = unwrapTwist(srb_predicted_pose_in_rrbf, T_rrbf_srbf_t_next, srb_previous_predicted_pose_in_rrbf, change);
+    //bool change = false;
+    //srb_predicted_pose_in_rrbf = unwrapTwist(srb_predicted_pose_in_rrbf, T_rrbf_srbf_t_next, srb_previous_predicted_pose_in_rrbf, change);
 
-    srb_previous_predicted_pose_in_rrbf = srb_predicted_pose_in_rrbf;
+    //srb_previous_predicted_pose_in_rrbf = srb_predicted_pose_in_rrbf;
 
     }
     catch (std::exception const& ex)
     {
-        std::cerr << "Error in RevoluteJointFilter::predictMeasurement()";
+        std::cerr << "Error in RevoluteJointFilter::predictMeasurement()" << std::endl;
         throw ex;
     }
 }
@@ -323,7 +324,7 @@ void RevoluteJointFilter::correctState()
     } catch (std::exception const& ex)
     {
         ekf->Update(meas_MODEL.get(), rb2_measured_delta_relative_pose_cv);
-        std::cerr << "Exception during EKF update\n";
+        std::cerr << "Exception during EKF update" << std::endl;
         throw ex;
     }
 
@@ -385,7 +386,7 @@ void RevoluteJointFilter::correctState()
     }
     catch (std::exception const& ex)
     {
-        std::cerr << "Error in RevoluteJointFilter::correctState()";
+        std::cerr << "Error in RevoluteJointFilter::correctState()" << std::endl;
         throw ex;
     }
 }
@@ -400,7 +401,7 @@ RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const
         Eigen::Twistd delta_rrb_in_sf = rrb_current_vel_in_sf * deltaTime;
         Eigen::Displacementd T_sf_rrbf_next = (delta_rrb_in_sf.exp(1e-12) * rrb_current_pose_in_sf);
 
-        Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf.exp(1e-12);
+        Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
 
         Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
@@ -489,8 +490,6 @@ void kinrel::RevoluteJointFilter::estimateMeasurementHistoryLikelihood()
     double delta_idx_samples = std::max(1.0, (double)trajectory_length / params->likelihood_sample_num);
     size_t current_idx = 0;
 
-    double max_norm_of_deltas = 0;
-
     // Estimation of the quality of the parameters of the revolute joint
     // If the joint is revolute and the parameters are accurate, the joint axis orientation and position should not change over time
     // That means that the current orientation/position, multiplied by the amount of revolute displacement at each time step, should provide the delta in the relative
@@ -503,9 +502,7 @@ void kinrel::RevoluteJointFilter::estimateMeasurementHistoryLikelihood()
     for (size_t sample_idx = 0; sample_idx < amount_samples; sample_idx++)
     {
         current_idx = boost::math::round(sample_idx * delta_idx_samples);
-        Eigen::Displacementd rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx).exp(1e-12);
-
-        max_norm_of_deltas = std::max(delta_poses_in_rrbf.at(current_idx).norm(), max_norm_of_deltas);
+        Eigen::Displacementd rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
 
         Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.getTranslation();
         Eigen::Quaterniond rb2_last_delta_relative_rotation = Eigen::Quaterniond(rb2_last_delta_relative_displ.qw(),

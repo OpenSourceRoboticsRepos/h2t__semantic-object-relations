@@ -131,13 +131,14 @@ public:
     double joint_state = 0.0;
     int joint_id = -1;
 
+    double joint_orientation_phi = 0.0;
+    double joint_orientation_theta = 0.0;
+    Eigen::Matrix2d uncertainty_joint_orientation_phitheta = Eigen::Matrix2d::Identity();
+
 protected:
     JointTrackerParameters const* params;
 
     double unnormalized_model_probability = 0.0;
-
-
-
 
     double uncertainty_joint_state = 0.0;
     double joint_velocity = 0.0;
@@ -147,10 +148,7 @@ protected:
     double model_prior_probability = 1.0/4.0;
 
     Eigen::Matrix3d uncertainty_joint_position = Eigen::Matrix3d::Identity();
-    double joint_orientation_phi = 0.0;
-    double joint_orientation_theta = 0.0;
 
-    Eigen::Matrix2d uncertainty_joint_orientation_phitheta = Eigen::Matrix2d::Identity();
 
     Eigen::Displacementd rrb_current_pose_in_sf = Eigen::Displacementd::Identity();
     Eigen::Displacementd rrb_previous_pose_in_sf = Eigen::Displacementd::Identity();
@@ -164,8 +162,8 @@ protected:
     Eigen::Twistd srb_current_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
     Covariance6D srb_current_pose_cov_in_rrbf;
     Eigen::Twistd srb_previous_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
-    Eigen::Twistd srb_predicted_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
-    Eigen::Twistd srb_previous_predicted_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
+    Eigen::Displacementd srb_predicted_pose_in_rrbf = Eigen::Displacementd::Identity();
+    //Eigen::Twistd srb_previous_predicted_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
     Eigen::Twistd current_delta_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
     Covariance6D current_delta_pose_cov_in_rrbf;
     Eigen::Twistd previous_delta_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
@@ -176,7 +174,7 @@ protected:
     Covariance6D srb_pose_cov_in_sf =  Eigen::Matrix<double, 6, 6>::Zero();
     Covariance6D srb_vel_cov_in_sf = Eigen::Matrix<double, 6, 6>::Zero();
 
-    std::vector<Eigen::Twistd> delta_poses_in_rrbf;
+    std::vector<Eigen::Displacementd> delta_poses_in_rrbf;
 
     double normalizing_term = 1.0;
 

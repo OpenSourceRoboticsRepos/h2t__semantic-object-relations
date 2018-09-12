@@ -38,7 +38,7 @@ void RigidJointFilter::predictMeasurement()
     Eigen::Displacementd T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
     Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
-    srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next.log(ACCURACY);
+    srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
 }
 
 void RigidJointFilter::correctState()
@@ -61,7 +61,7 @@ RigidBodyState RigidJointFilter::getPredictedStateInSensorFrame() const
         //Eigen::Twistd rrb_next_pose_in_sf = this->_rrb_current_pose_in_sf + this->_rrb_current_vel_in_sf;
         // FIXME: This has already been calculated above!
         Eigen::Displacementd T_sf_rrbf_next = rrb_next_pose_in_sf.exp(1e-12);
-        Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf.exp(1e-12);
+        Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
 
         Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
@@ -103,7 +103,7 @@ void kinrel::RigidJointFilter::estimateMeasurementHistoryLikelihood()
     for (size_t sample_idx = 0; sample_idx < amount_samples; sample_idx++)
     {
         current_idx = boost::math::round(sample_idx*delta_idx_samples);
-        Eigen::Displacementd rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx).exp(1e-12);
+        Eigen::Displacementd rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
         Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.getTranslation();
         Eigen::Quaterniond rb2_last_delta_relative_rotation = Eigen::Quaterniond(rb2_last_delta_relative_displ.qw(),
                                                                                  rb2_last_delta_relative_displ.qx(),

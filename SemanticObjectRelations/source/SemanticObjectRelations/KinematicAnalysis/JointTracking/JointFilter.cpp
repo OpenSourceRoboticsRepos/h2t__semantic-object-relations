@@ -100,7 +100,7 @@ void JointFilter::setMeasurement(const JointMeasurement &measurement, double tim
         }
     }
 
-    delta_poses_in_rrbf.push_back(current_delta_pose_in_rrbf);
+    delta_poses_in_rrbf.push_back(delta_displ);
 
     // See: http://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=6727494 (48,55)
     // See http://ethaneade.com/lie.pdf 8.3
@@ -177,8 +177,6 @@ void JointFilter::setInitialMeasurement(const JointMeasurement &measurement,
 
     // Estimate the current pose of the second RB frame relative to the current reference RB frame in current reference RB frame coordinates
     // TwistCoord({srbf}|SRB,{rrbf}|RRB,[rrbf])(t)
-    // FIXME: We store poses as Twists and then convert them to poses immediately
-    //        Should we store poses as 4x4 matrices instead?
     Eigen::Displacementd T_sf_rrbf_t = rrb_current_pose_in_sf;
     Eigen::Displacementd T_sf_srbf_t = srb_current_pose_in_sf;
     Eigen::Displacementd T_rrbf_sf_t = T_sf_rrbf_t.inverse();
@@ -187,10 +185,11 @@ void JointFilter::setInitialMeasurement(const JointMeasurement &measurement,
     srb_previous_pose_in_rrbf = srb_current_pose_in_rrbf;
 
     // Estimate the transformation between the initial and the current pose of the second RB expressed in the coordinates of the reference RB frame
-    current_delta_pose_in_rrbf = (T_rrbf_srbf_t * (srb_initial_pose_in_rrbf.inverse())).log(1e-12);
+    Eigen::Displacementd current_delta_pose_in_rrbf_T = T_rrbf_srbf_t * (srb_initial_pose_in_rrbf.inverse());
+    current_delta_pose_in_rrbf = current_delta_pose_in_rrbf_T.log(1e-12);
 
     previous_delta_pose_in_rrbf = current_delta_pose_in_rrbf;
-    delta_poses_in_rrbf.push_back(current_delta_pose_in_rrbf);
+    delta_poses_in_rrbf.push_back(current_delta_pose_in_rrbf_T);
 
     rrb_id = measurement.r.id;
     // Extract centroid of the reference RB in sensor frame

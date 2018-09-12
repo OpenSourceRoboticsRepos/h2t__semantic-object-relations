@@ -105,7 +105,7 @@ If you encounter any problems with the code, please contact us via the issue tra
 * Fabian Paus: paus@kit.edu
 * Rainer Kartmann: rainer.kartmann@student.kit.edu
 
-## Futher Documentation
+## Further Documentation
 
 You can find further documentation on how to build and use the library in the  [Wiki](https://gitlab.com/h2t/semantic-object-relations/wikis/home).
 Additionally, we include a guide on how to reproduce the [evaluation results](https://gitlab.com/h2t/semantic-object-relations/wikis/evaluation) presented in the paper.

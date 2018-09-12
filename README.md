@@ -104,3 +104,8 @@ If you use this code, please consider citing the following paper: [IEEE Xplore](
 If you encounter any problems with the code, please contact us via the issue tracker or mail:
 * Fabian Paus: paus@kit.edu
 * Rainer Kartmann: rainer.kartmann@student.kit.edu
+
+## Futher Documentation
+
+You can find further documentation on how to build and use the library in the  [Wiki](https://gitlab.com/h2t/semantic-object-relations/wikis/home).
+Additionally, we include a guide on how to reproduce the [evaluation results](https://gitlab.com/h2t/semantic-object-relations/wikis/evaluation) presented in the paper.

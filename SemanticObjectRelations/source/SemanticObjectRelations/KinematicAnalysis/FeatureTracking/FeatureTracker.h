@@ -33,13 +33,12 @@ struct FeatureTrackingParameters
     int erosionSizeTracking = 1;
     int erosionSizeDetecting = 2;
 
-    float minFeatureQuality = 0.005f;
-    //float minFeatureQuality = 0.01f;
+    float minFeatureQuality = 0.01f;
 
-    float maxInterframeJump = 0.08f;
-    int trackingWindowSize = 31;
+    float maxInterframeJump = 0.04f;
+    int trackingWindowSize = 21;
 
-    float processingFps = 5.0f;
+    //float processingFps = 5.0f;
 };
 
 typedef pcl::PointCloud<pcl::PointXYZRGBA> ColoredPointCloud;

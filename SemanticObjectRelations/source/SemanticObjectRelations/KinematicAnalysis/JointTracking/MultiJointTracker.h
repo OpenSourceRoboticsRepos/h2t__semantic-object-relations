@@ -27,11 +27,13 @@ public:
 
     MultiJointState& getState() { return joint_combined_filters; }
 
+    double measurement_timestamp = 0.0;
+    MultiRigidBodyState predicted_measurement;
+
 private:
     JointTrackerParameters params;
 
     double previous_measurement_timestamp = 0.0;
-    double measurement_timestamp = 0.0;
     MultiRigidBodyState previous_rcvd_poses_and_vels;
     MultiRigidBodyState last_rcvd_poses_and_vels;
     std::deque<MultiRigidBodyState> n_previous_rcvd_poses_and_vels;
@@ -48,8 +50,6 @@ private:
     std::map<std::pair<int, int>, Eigen::Displacementd> rrb_pose_at_srb_birthday_in_sf;
     // Save the pose of the SRB in the SF when the SRB was born
     std::map<std::pair<int, int>, Eigen::Displacementd> srb_pose_at_srb_birthday_in_sf;
-
-    MultiRigidBodyState predicted_measurement;
 };
 
 }

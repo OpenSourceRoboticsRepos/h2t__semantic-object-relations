@@ -56,6 +56,8 @@ public:
 
     MultiRigidBodyState getState();
 
+    void setHigherLevelPrediction(MultiRigidBodyState const& state, double timestamp);
+
 public:
     double measurement_timestamp = 0.0;
     double previous_measurement_timestamp = 0.0;

@@ -3,9 +3,6 @@
 #include <Eigen/Geometry>
 #include <Eigen/Lgsm>
 
-// #include "omip_common/OMIPUtils.h"
-
-
 using namespace BFL;
 
 #define REV_PDF_DIM 6
@@ -34,6 +31,31 @@ MatrixWrapper::ColumnVector NonLinearRevoluteMeasurementPdf::ExpectedValueGet() 
     double cp = cos(phi);
     double st = sin(theta);
     double ct = cos(theta);
+
+    // FIXME: Actually, there is one degree of freedom less!
+    //  Let w = rv * (cos(phi)*sin(theta), sin(phi)*sin(theta), cos(theta))^T
+    //      p = (px, py, pz)
+
+    //  Then:
+    //      Twist of the revolute joint t
+    //      t = (w, (- w) x p) = (w, p x w)
+    //  Now consider a different point q = p + a * w, then
+    //      q x w = (p + a * w) x w = p x w + a * w x w = p x w (since w x w = 0)
+    //  Therefore, it should be enough to store px, py and assume pz = 0
+    //  This may allow the Kalman filter to get better results
+    //  ERROR: z = 0  is not a sensible way to restrict the DoF!
+    //         The position can be freely chosen on the plane defined by dot(w, p) = 0
+    //  This is more difficult than we thought: A line has 4-dof but not straightforward
+    //  parametrization consisting of 4 parameters.
+    //  We can use the following schema:
+    //  - Let alpha and beta define a point on sphere centered at the origin with radius r
+    //  - We can define this point p = r * (cos(alpha)*sin(beta), sin(alpha)*sin(beta), cos(beta))^T = (x, y, z)^T
+    //  - Then, we can choose a direction tangentially to this point on the sphere (gamma).
+    //  - This defines the line (x, y, z, gamma)
+    //  How to compute the standard definition: y = p + a * d
+    //  - Obviously, p = p is a point on the line. But how to get d from (x, y, z, gamma)?
+    // Not fixable, because it is too complicated, I guess ...
+    // The advantage of this representation is that the derivative is easy to compute
 
     double px = state(3);
     double py = state(4);
@@ -82,12 +104,15 @@ MatrixWrapper::Matrix NonLinearRevoluteMeasurementPdf::dfGet(unsigned int i) con
 
         dfx = 0;
 
-        dfx(1, 1) = -rv * cp * st * pz;
-        dfx(2, 1) = -rv * sp * st * pz;
-        dfx(3, 1) = rv * st * (cp * px + sp * py);
-        dfx(4, 1) = -rv * sp * st;
-        dfx(5, 1) = rv * cp * st;
+        // df/d(phi)
+        dfx(1, 1) = -rv * cp * st * pz; // CHECKED
+        dfx(2, 1) = -rv * sp * st * pz; // CHECKED
+        dfx(3, 1) = rv * st * (cp * px + sp * py); // CHECKED
+        dfx(4, 1) = -rv * sp * st; // CHECKED
+        dfx(5, 1) = rv * cp * st; // CHECKED
+        dfx(6, 1) = 0; // CHECKED
 
+        // df/d(theta)
         dfx(1, 2) = -rv * (st * py + sp * ct * pz);
         dfx(2, 2) = rv * (cp * ct * pz + st * px);
         dfx(3, 2) = rv * ct * (sp * px - cp * py);
@@ -95,15 +120,19 @@ MatrixWrapper::Matrix NonLinearRevoluteMeasurementPdf::dfGet(unsigned int i) con
         dfx(5, 2) = rv * sp * ct;
         dfx(6, 2) = -rv * st;
 
+        // df/d(px)
         dfx(2, 3) = -rv * ct;
         dfx(3, 3) = rv * sp * st;
 
+        // df/d(py)
         dfx(1, 4) = rv * ct;
         dfx(3, 4) = -rv * cp * st;
 
+        // df/d(pz)
         dfx(1, 5) = -rv * sp * st;
         dfx(2, 5) = rv * cp * st;
 
+        // df/d(q)
         dfx(1, 6) = ct * py - sp * st * pz;
         dfx(2, 6) = cp * st * pz - ct * px;
         dfx(3, 6) = st * (sp * px - cp * py);
@@ -111,6 +140,7 @@ MatrixWrapper::Matrix NonLinearRevoluteMeasurementPdf::dfGet(unsigned int i) con
         dfx(5, 6) = sp * st;
         dfx(6, 6) = ct;
 
+        // df/d(q_vel)
         dfx(1, 7) = 0;
         dfx(2, 7) = 0;
         dfx(3, 7) = 0;

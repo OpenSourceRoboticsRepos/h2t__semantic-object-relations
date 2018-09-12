@@ -143,6 +143,20 @@ void RigidBodyTracker::correctState()
     }
 }
 
+void RigidBodyTracker::setHigherLevelPrediction(const MultiRigidBodyState &state, double timestamp)
+{
+    for (RigidBodyState const& predicted_pose_and_vel : state)
+    {
+        for (auto& filter : kalman_filters)
+        {
+            if (filter->id == predicted_pose_and_vel.id)
+            {
+                filter->setPredictedState(predicted_pose_and_vel);
+            }
+        }
+    }
+}
+
 std::vector<RigidBodyState> RigidBodyTracker::getState()
 {
     std::vector<RigidBodyState> result;
@@ -324,11 +338,11 @@ void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_fea
                 amount_rotation > params.min_amount_rotation_for_new_rb * (M_PI/180.0) );
     if (!newFilterShouldBeCreated)
     {
-        std::cout << "RBMTracker._createNewFilters: " << "Not enough Consensus to create a new Filter with the free Features ("
-                    << filtered_correspondences.size() << " inliers are too few, or the the amount of translation "
-                    << amount_translation << " < " << params.min_amount_translation_for_new_rb << " and the amount of rotation "
-                    << amount_rotation << " < " << params.min_amount_rotation_for_new_rb*(M_PI/180.0)
-                    << std::endl;
+//        std::cout << "RBMTracker._createNewFilters: " << "Not enough Consensus to create a new Filter with the free Features ("
+//                    << filtered_correspondences.size() << " inliers are too few, or the the amount of translation "
+//                    << amount_translation << " < " << params.min_amount_translation_for_new_rb << " and the amount of rotation "
+//                    << amount_rotation << " < " << params.min_amount_rotation_for_new_rb*(M_PI/180.0)
+//                    << std::endl;
         return;
     }
     std::vector<Eigen::Matrix4d> trajectory;

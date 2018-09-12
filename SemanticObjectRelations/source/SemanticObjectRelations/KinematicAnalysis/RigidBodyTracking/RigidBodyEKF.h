@@ -73,6 +73,8 @@ public:
 
     RigidBodyState getState() const;
 
+    void setPredictedState(RigidBodyState const& state);
+
 public:
     FeaturePointCloud::Ptr predicted_measurement;
     std::set<int> supporting_features_ids;

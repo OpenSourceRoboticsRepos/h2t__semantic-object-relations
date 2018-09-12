@@ -486,6 +486,16 @@ RigidBodyState RigidBodyEKF::getState() const
     return result;
 }
 
+void RigidBodyEKF::setPredictedState(const RigidBodyState &state)
+{
+    use_predicted_state_from_kh = true;
+
+    predicted_pose_kh = state.pose.toHomogeneousMatrix();
+    predicted_pose_cov_kh = state.poseCovariance;
+    predicted_velocity_kh = state.velocity;
+    predicted_velocity_cov_kh = state.velocityCovariance;
+}
+
 FeaturePosition RigidBodyEKF::predictFeatureLocation(const Feature &feature, const Eigen::Matrix4d &predicted_pose, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
 {
     FeaturePosition location_at_birth_of_rb = getLocationOfFeatureAtBirthOfRB(feature, contemporary_last_feat_loc_and_last_pose_in_trajectory);

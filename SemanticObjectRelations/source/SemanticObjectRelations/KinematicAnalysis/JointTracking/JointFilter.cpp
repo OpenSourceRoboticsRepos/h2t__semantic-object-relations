@@ -106,6 +106,17 @@ void JointFilter::setMeasurement(const JointMeasurement &measurement, double tim
     // See http://ethaneade.com/lie.pdf 8.3
     Covariance6D transformed_cov = adjointXinvAdjointXcovXinvAdjointTXadjointT(T_rrbf_srbf, T_rrbf_srbf_t0, srb_initial_pose_cov_in_rrbf);
     current_delta_pose_cov_in_rrbf = srb_current_pose_cov_in_rrbf + transformed_cov;
+    if (current_delta_pose_cov_in_rrbf(0,0) < 0.0
+            || current_delta_pose_cov_in_rrbf(1,1) < 0.0
+            || current_delta_pose_cov_in_rrbf(2,2) < 0.0
+            || current_delta_pose_cov_in_rrbf(3,3) < 0.0
+            || current_delta_pose_cov_in_rrbf(4,4) < 0.0
+            || current_delta_pose_cov_in_rrbf(5,5) < 0.0
+            )
+    {
+        std::cerr << "Negative covariance diagonals!" << std::endl;
+        transformed_cov = adjointXinvAdjointXcovXinvAdjointTXadjointT(T_rrbf_srbf, T_rrbf_srbf_t0, srb_initial_pose_cov_in_rrbf);
+    }
 
     // Extract centroid of the reference RB in sensor frame
     if (rrb_id == 0)

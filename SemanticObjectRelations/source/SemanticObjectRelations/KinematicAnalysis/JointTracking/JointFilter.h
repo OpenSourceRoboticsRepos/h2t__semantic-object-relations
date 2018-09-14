@@ -129,6 +129,7 @@ public:
     Eigen::Vector3d joint_position = Eigen::Vector3d::Zero();
     Eigen::Vector3d joint_orientation = Eigen::Vector3d::UnitX();
     double joint_state = 0.0;
+    double joint_velocity = 0.0;
     int joint_id = -1;
 
     double joint_orientation_phi = 0.0;
@@ -141,7 +142,6 @@ protected:
     double unnormalized_model_probability = 0.0;
 
     double uncertainty_joint_state = 0.0;
-    double joint_velocity = 0.0;
     double uncertainty_joint_velocity = 0.0;
 
     double measurements_likelihood = 0.0;

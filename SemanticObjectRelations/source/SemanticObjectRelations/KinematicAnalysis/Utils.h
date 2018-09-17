@@ -137,4 +137,32 @@ inline float distanceL2(Eigen::Vector3f a, Eigen::Vector3f b)
     return (a - b).norm();
 }
 
+template <int N>
+inline void makeSymmetric(Eigen::Matrix<double, N, N>& in)
+{
+    for (int i = 0; i < N; i++)
+    {
+        for (int j = 0; j <= i; j++)
+        {
+            in(i, j) = in(j, i);
+        }
+    }
+}
+
+inline double limitAngle(double value, double max, double tolerance)
+{
+    if (value < -tolerance)
+    {
+        while (value < 0.0)
+            value += max;
+    }
+    if (value > max + tolerance)
+    {
+        while (value > max)
+            value -= max;
+    }
+    return value;
+}
+
+
 }

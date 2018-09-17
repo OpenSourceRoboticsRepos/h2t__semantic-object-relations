@@ -84,34 +84,6 @@ static Eigen::Matrix<double, N, N> toEigen(BFL::SymmetricMatrix const& in)
     return result;
 }
 
-template <int N>
-static void makeSymmetric(Eigen::Matrix<double, N, N>& in)
-{
-    for (int i = 0; i < N; i++)
-    {
-        for (int j = 0; j <= i; j++)
-        {
-            in(i, j) = in(j, i);
-        }
-    }
-}
-
-static double limitAngle(double value, double max, double tolerance)
-{
-    if (value < -tolerance)
-    {
-        while (value < 0.0)
-            value += max;
-    }
-    if (value > max + tolerance)
-    {
-        while (value > max)
-            value -= max;
-    }
-    return value;
-}
-
-
 // Dimensions of the system state of the filter that tracks a prismatic joint: orientation (2 values), joint variable, and joint velocity
 #define PRISM_STATE_DIM 4
 #define MEAS_DIM 6
@@ -413,8 +385,6 @@ public:
 
     Eigen::Twistd predictMeasurement() override
     {
-        Eigen::Twistd result;
-
         Eigen::Vector4d state_updated_state = mu;
 
         Eigen::Matrix<double, 6, 1> predicted_delta_pose_in_rrbf;
@@ -445,8 +415,6 @@ public:
                     predicted_delta_pose_in_rrbf(0),
                     predicted_delta_pose_in_rrbf(1),
                     predicted_delta_pose_in_rrbf(2));
-
-        return result;
     }
 
     PrismaticFilterState correctState(Eigen::Twistd deltaPose,
@@ -463,21 +431,6 @@ public:
         rb2_measured_delta_relative_pose_cv(5) = deltaPose.rz();
 
         measurementCov = delta_pose_cov;
-
-#if 0
-        // This does not help! The uncertainty is created by the system update!
-        MeasurementVector currentMeasurement = rb2_measured_delta_relative_pose_cv;
-        MeasurementVector diffMeasurement = currentMeasurement - lastMeasurement;
-        lastMeasurement = currentMeasurement;
-        std::cout << "Diff: " << diffMeasurement.norm() << std::endl;
-        if (diffMeasurement.norm() < 0.001)
-        {
-            // If the measurement is not "new" enough, we ignore it
-            result.mean = mu;
-            result.covariance = sigma;
-            return result;
-        }
-#endif
 
         // Measurement update
         {

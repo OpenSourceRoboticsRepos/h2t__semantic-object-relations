@@ -3,6 +3,7 @@
 #include <pcl/point_types.h>
 #include <Eigen/Core>
 #include <Eigen/Geometry>
+#include <Eigen/Lgsm>
 
 namespace kinrel
 {
@@ -10,7 +11,6 @@ namespace kinrel
 typedef Eigen::Matrix<double, 6, 1> Vector6d;
 typedef Eigen::Matrix<double, 6, 6> Matrix6d;
 
-#if 0
 struct LgsmDisplacement;
 
 struct LgsmTwist
@@ -169,8 +169,6 @@ inline LgsmTwist operator * (Matrix6d const& adjoint, LgsmTwist const& twist)
 {
     return LgsmTwist(adjoint * twist.vector());
 }
-
-#endif
 
 // Eigen implementation
 
@@ -460,10 +458,13 @@ inline EigenTwist operator * (Matrix6d const& adjoint, EigenTwist const& twist)
 
 
 
-// typedef LgsmTwist Twist;
-// typedef LgsmDisplacement Displacement;
+#if 1
+typedef LgsmTwist Twist;
+typedef LgsmDisplacement Displacement;
+#else
 typedef EigenTwist Twist;
 typedef EigenDisplacement Displacement;
+#endif
 
 
 // Accuracy for exponential approximation
@@ -619,8 +620,5 @@ inline double limitAngle(double value, double max, double tolerance)
     }
     return value;
 }
-
-typedef Eigen::Matrix<double, 6, 1> Vector6f;
-
 
 }

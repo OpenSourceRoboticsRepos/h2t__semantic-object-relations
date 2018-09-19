@@ -25,24 +25,24 @@ set(LIBRARIES
     ${PCL_LIBRARIES}
 )
 
-find_package(EigenLgsm)
-if(EigenLgsm_FOUND)
-    include_directories(SYSTEM ${EigenLgsm_INCLUDE_DIR})
-endif()
+#find_package(EigenLgsm)
+#if(EigenLgsm_FOUND)
+#    include_directories(SYSTEM ${EigenLgsm_INCLUDE_DIR})
+#endif()
 
 find_package(OpenCV)
 if(OpenCV_FOUND)
     include_directories(SYSTEM ${OpenCV_INCLUDE_DIRS})
 endif()
 
-find_package(BFL)
-if (BFL_FOUND)
-    include_directories(SYSTEM "${BFL_INCLUDE_DIR}")
-    message(STATUS "BFL_INCLUDE_DIR: ${BFL_INCLUDE_DIR}")
-endif()
+#find_package(BFL)
+#if (BFL_FOUND)
+#    include_directories(SYSTEM "${BFL_INCLUDE_DIR}")
+#    message(STATUS "BFL_INCLUDE_DIR: ${BFL_INCLUDE_DIR}")
+#endif()
 
 set(SEMREL_ENABLE_KINEMATIC_RELATIONS OFF)
-if (EigenLgsm_FOUND AND OpenCV_FOUND AND BFL_FOUND)
+if (OpenCV_FOUND)
     set(SEMREL_ENABLE_KINEMATIC_RELATIONS ON)
 endif()
 
@@ -77,8 +77,8 @@ if (SEMREL_ENABLE_KINEMATIC_RELATIONS)
         )
 
     set(KINEMATIC_PRIVATE_HEADERS
-        KinematicAnalysis/JointTracking/pdf/NonLinearPrismaticMeasurementPdf.h
-        KinematicAnalysis/JointTracking/pdf/NonLinearRevoluteMeasurementPdf.h
+        #KinematicAnalysis/JointTracking/pdf/NonLinearPrismaticMeasurementPdf.h
+        #KinematicAnalysis/JointTracking/pdf/NonLinearRevoluteMeasurementPdf.h
         )
 
     set(KINEMATIC_SOURCES
@@ -102,8 +102,8 @@ if (SEMREL_ENABLE_KINEMATIC_RELATIONS)
         KinematicAnalysis/JointTracking/RevoluteJointFilter.cpp
         KinematicAnalysis/JointTracking/RigidJointFilter.cpp
         KinematicAnalysis/JointTracking/MultiJointTracker.cpp
-        KinematicAnalysis/JointTracking/pdf/NonLinearPrismaticMeasurementPdf.cpp
-        KinematicAnalysis/JointTracking/pdf/NonLinearRevoluteMeasurementPdf.cpp
+        #KinematicAnalysis/JointTracking/pdf/NonLinearPrismaticMeasurementPdf.cpp
+        #KinematicAnalysis/JointTracking/pdf/NonLinearRevoluteMeasurementPdf.cpp
         )
 endif()
 

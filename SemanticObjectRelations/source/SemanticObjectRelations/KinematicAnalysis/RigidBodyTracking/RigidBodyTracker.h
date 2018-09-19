@@ -8,7 +8,6 @@
 #include <SemanticObjectRelations/KinematicAnalysis/FeatureTracking/FeatureDatabase.h>
 
 #include <Eigen/Core>
-#include <Eigen/Lgsm>
 
 #include <map>
 #include <set>

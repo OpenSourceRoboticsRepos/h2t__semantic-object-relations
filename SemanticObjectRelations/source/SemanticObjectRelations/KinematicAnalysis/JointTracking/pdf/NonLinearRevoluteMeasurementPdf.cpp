@@ -43,20 +43,13 @@ MatrixWrapper::ColumnVector NonLinearRevoluteMeasurementPdf::ExpectedValueGet() 
 
     Eigen::Vector3d joint_translation = (-rv * rev_joint_orientation).cross(rev_joint_position);
 
-    Eigen::Twistd joint_pose = Eigen::Twistd(rv * rev_joint_orientation.x(),
-                                             rv * rev_joint_orientation.y(),
-                                             rv * rev_joint_orientation.z(),
-                                             joint_translation.x(),
-                                             joint_translation.y(),
-                                             joint_translation.z());
-
     ColumnVector expected_pose(REV_PDF_DIM);
-    expected_pose(1) = joint_pose.vx();
-    expected_pose(2) = joint_pose.vy();
-    expected_pose(3) = joint_pose.vz();
-    expected_pose(4) = joint_pose.rx();
-    expected_pose(5) = joint_pose.ry();
-    expected_pose(6) = joint_pose.rz();
+    expected_pose(1) = joint_translation.x();
+    expected_pose(2) = joint_translation.y();
+    expected_pose(3) = joint_translation.z();
+    expected_pose(4) = rv * rev_joint_orientation.x();
+    expected_pose(5) = rv * rev_joint_orientation.y();
+    expected_pose(6) = rv * rev_joint_orientation.z();
 
     return expected_pose + this->AdditiveNoiseMuGet();
 }

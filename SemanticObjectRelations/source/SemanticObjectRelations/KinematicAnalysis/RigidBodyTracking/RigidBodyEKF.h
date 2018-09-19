@@ -3,6 +3,7 @@
 #include "RigidBodyState.h"
 
 #include <SemanticObjectRelations/KinematicAnalysis/FeatureTracking/FeatureTypes.h>
+#include <SemanticObjectRelations/KinematicAnalysis/Utils.h>
 
 #include <Eigen/Core>
 #include <Eigen/Lgsm>
@@ -44,7 +45,7 @@ public:
     typedef std::vector<Eigen::Matrix4d> Trajectory;
 
     RigidBodyEKF(Trajectory const& trajectory,
-                 Eigen::Twistd initialVelocity,
+                 Twist initialVelocity,
                  RigidBodyEKFParameters const* params,
                  FeatureDatabase* featureDb);
 
@@ -96,13 +97,13 @@ protected:
 
     Eigen::Matrix<double, 6, 6> pose_covariance;
     // First derivative of the pose
-    Eigen::Twistd velocity;
+    Twist velocity;
     Eigen::Matrix<double, 6, 6> velocity_covariance;
 
     Eigen::Matrix4d predicted_pose;
     Eigen::Matrix<double, 6, 6> predicted_pose_covariance;
     // First derivative of the pose
-    Eigen::Twistd predicted_velocity;
+    Twist predicted_velocity;
     Eigen::Matrix<double, 6, 6> predicted_velocity_covariance;
 
     double currentTimeDelta = 0.0;
@@ -117,9 +118,9 @@ protected:
     Eigen::Matrix<double, 6, 6> predicted_pose_cov_bh; // Predicted pose covariance based on the brake hypothesis/model
     Eigen::Matrix<double, 6, 6> predicted_pose_cov_kh; // Predicted pose covariance based on the kinematic hypothesis/model
 
-    Eigen::Twistd predicted_velocity_vh;   // Predicted pose based on the velocity hypothesis/model
-    Eigen::Twistd predicted_velocity_bh;   // Predicted pose based on the brake-event hypothesis/model
-    Eigen::Twistd predicted_velocity_kh;   // Predicted pose based on the kinematic hypothesis/model
+    Twist predicted_velocity_vh;   // Predicted pose based on the velocity hypothesis/model
+    Twist predicted_velocity_bh;   // Predicted pose based on the brake-event hypothesis/model
+    Twist predicted_velocity_kh;   // Predicted pose based on the kinematic hypothesis/model
 
     Eigen::Matrix<double, 6, 6> predicted_velocity_cov_vh; // Predicted velocity covariance based on the velocity hypothesis/model
     Eigen::Matrix<double, 6, 6> predicted_velocity_cov_bh; // Predicted velocity covariance based on the brake hypothesis/model

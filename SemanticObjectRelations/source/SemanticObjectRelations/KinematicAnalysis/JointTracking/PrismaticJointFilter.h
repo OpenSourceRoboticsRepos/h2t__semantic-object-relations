@@ -29,9 +29,9 @@ public:
                               double joint_orientation_phi,
                               double joint_orientation_theta) = 0;
 
-    virtual Eigen::Twistd predictMeasurement() = 0;
+    virtual Twist predictMeasurement() = 0;
 
-    virtual PrismaticFilterState correctState(Eigen::Twistd deltaPose,
+    virtual PrismaticFilterState correctState(Twist deltaPose,
                                               Covariance6D delta_pose_cov) = 0;
 
     virtual Covariance6D getMeasurementCovariance() = 0;

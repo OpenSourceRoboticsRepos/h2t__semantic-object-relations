@@ -253,18 +253,12 @@ std::set<int> RigidBodyTracker::estimateBestPredictionsAndSupportingFeatures()
         // If there are no features supporting the EKF we delete it (no re-finding of RBs/EKFs possible)
         if (this_filter_supporting_features.size()  < (size_t)params.supporting_features_threshold)
         {
-            Eigen::Twistd last_pose_ec = toTwist(filter->pose);
+            //Twist last_pose_ec = toTwist(filter->pose);
             std::cout << "RigidBodyTracker: Lost tracked body "
                            << "ID " << filter->id
                            << ": Supporting feats: " << this_filter_supporting_features.size()
                            << " (" << params.supporting_features_threshold
-                           << "), Pose (vx,vy,vz,rx,ry,rz): "
-                           << last_pose_ec.vx() << ", "
-                           << last_pose_ec.vy() << ", "
-                           << last_pose_ec.vz() << ", "
-                           << last_pose_ec.rx() << ", "
-                           << last_pose_ec.ry() << ", "
-                           << last_pose_ec.rz() << std::endl;
+                           << ")" << std::endl;
 
             iter = kalman_filters.erase(iter);
         }
@@ -393,10 +387,10 @@ void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_fea
     }
 
     Eigen::Matrix4d last_delta = trajectory.at(trajectory.size()-1)*(trajectory.at(trajectory.size()-2).inverse());
-    Eigen::Twistd initial_velocity = toTwist(last_delta);
+    Twist initial_velocity = toTwist(last_delta);
 
     double measured_loop_period = measurement_timestamp - previous_measurement_timestamp;
-    initial_velocity /= measured_loop_period;
+    initial_velocity *= 1.0 / measured_loop_period;
 
     createNewFilter(trajectory, initial_velocity, ransac_best_trial_inliers);
 }
@@ -428,7 +422,9 @@ Eigen::Matrix4d RigidBodyTracker::estimateRigidTransformation(const std::map<int
     return Eigen::umeyama(cloud_src, cloud_tgt, false);
 }
 
-void RigidBodyTracker::createNewFilter(const std::vector<Eigen::Matrix4d> &initial_trajectory, const Eigen::Twistd &initial_velocity, const std::set<int> &initial_supporting_feats)
+void RigidBodyTracker::createNewFilter(const std::vector<Eigen::Matrix4d> &initial_trajectory,
+                                       const Twist &initial_velocity,
+                                       const std::set<int> &initial_supporting_feats)
 {
     kalman_filters.emplace_back(new RigidBodyEKF(initial_trajectory, initial_velocity, &params.ekf, &featureDb));
 

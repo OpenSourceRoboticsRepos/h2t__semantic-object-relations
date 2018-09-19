@@ -8,11 +8,11 @@ namespace kinrel
 {
 
 RigidBodyEnvironmentEKF::RigidBodyEnvironmentEKF(RigidBodyEKFParameters const* params, FeatureDatabase* featureDb)
-    : RigidBodyEKF(Trajectory(), Eigen::Twistd::Zero(), params, featureDb)
+    : RigidBodyEKF(Trajectory(), Twist::Zero(), params, featureDb)
 {
-    this->id = 0;
-    this->pose = Eigen::Matrix4d::Identity();
-    this->velocity = Eigen::Twistd(0.,0.,0.,0.,0.,0);
+    id = 0;
+    pose = Eigen::Matrix4d::Identity();
+    velocity = Twist::Zero();
     pose_covariance.setZero();
     velocity_covariance.setZero();
 
@@ -43,9 +43,9 @@ void RigidBodyEnvironmentEKF::predictState(double timeDelta)
 
     case STATIC_ENVIRONMENT_ICP_TRACKER:
     {
-        Eigen::Twistd predicted_delta_pose_vh = (this->_velocity*time_interval_ns/1e9);
-        this->_predicted_pose_vh = predicted_delta_pose_vh.exp(1e-12).toHomogeneousMatrix()*_pose;
-        this->_predicted_pose_bh = _pose;
+        Twist predicted_delta_pose_vh = timeDelta * this->_velocity;
+        this->predicted_pose_vh = predicted_delta_pose_vh.exp().toHomogeneousMatrix()*_pose;
+        this->predicted_pose_bh = pose;
     }
         break;
     case STATIC_ENVIRONMENT_EKF_TRACKER:
@@ -75,8 +75,8 @@ void RigidBodyEnvironmentEKF::correctState()
 
     // if(this->_motion_constraint == NO_MOTION)
     {
-        this->velocity = Eigen::Twistd(0,0,0,0,0,0);
-        this->trajectory.push_back(pose);
+        velocity = Twist::Zero();
+        trajectory.push_back(pose);
         return;
     }
 
@@ -97,7 +97,7 @@ void RigidBodyEnvironmentEKF::correctState()
         Eigen::Matrix4d set_setnext_T;
         set_setnext_Tf.getOpenGLMatrix(set_setnext_T.data());
 
-        Eigen::Twistd set_setnext_Twist;
+        Twist set_setnext_Twist;
         TransformMatrix2Twist(set_setnext_T, set_setnext_Twist);
 
         this->_velocity = set_setnext_Twist/(this->_loop_period_ns/1e9);

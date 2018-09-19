@@ -6,7 +6,6 @@
 #include <SemanticObjectRelations/KinematicAnalysis/Utils.h>
 
 #include <Eigen/Core>
-#include <Eigen/Lgsm>
 
 #include <vector>
 #include <map>

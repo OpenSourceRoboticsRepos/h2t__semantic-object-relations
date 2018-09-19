@@ -3,8 +3,6 @@
 #include <SemanticObjectRelations/KinematicAnalysis/RigidBodyTracking/RigidBodyState.h>
 
 #include <Eigen/Core>
-#include <Eigen/Lgsm>
-
 #include <vector>
 
 namespace kinrel

@@ -124,7 +124,7 @@ void kinrel::RigidJointFilter::estimateMeasurementHistoryLikelihood()
         }
 
         Eigen::Quaterniond rotation_error = rb2_last_delta_relative_rotation.inverse() * rb2_last_delta_relative_rotation_rigid_hyp;
-        double rotation_error_angle = Eigen::Displacementd(0., 0., 0., rotation_error.w(),rotation_error.x(), rotation_error.y(),rotation_error.z()).log(1e-12).norm();
+        double rotation_error_angle = Displacement(Eigen::Vector3d::Zero(), rotation_error).log().norm();
 
 
         if (rotation_error_angle > params->rig_max_rotation)

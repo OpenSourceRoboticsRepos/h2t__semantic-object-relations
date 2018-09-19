@@ -3,6 +3,8 @@
 namespace kinrel
 {
 
+#if 0
+
 Eigen::Twistd unwrapTwist(Eigen::Twistd current_twist, Eigen::Displacementd const& current_displacement, Eigen::Twistd previous_twist, bool& changed)
 {
     Eigen::Vector3d current_angular_component = Eigen::Vector3d(current_twist.rx(), current_twist.ry(), current_twist.rz());
@@ -77,5 +79,7 @@ Eigen::Twistd unwrapTwist(Eigen::Twistd current_twist, Eigen::Displacementd cons
         return current_twist;
     }
 }
+
+#endif
 
 }

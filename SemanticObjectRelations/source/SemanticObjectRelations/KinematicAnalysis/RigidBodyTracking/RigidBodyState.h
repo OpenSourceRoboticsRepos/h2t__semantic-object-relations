@@ -3,8 +3,6 @@
 #include <SemanticObjectRelations/KinematicAnalysis/Utils.h>
 
 #include <Eigen/Core>
-#include <Eigen/Lgsm>
-
 #include <vector>
 
 namespace kinrel
@@ -16,9 +14,9 @@ struct RigidBodyState
 {
     int id;
     Displacement pose;
-    Covariance6D poseCovariance;
+    Matrix6d poseCovariance;
     Twist velocity;
-    Covariance6D velocityCovariance;
+    Matrix6d velocityCovariance;
     Eigen::Vector3d centroid;
 };
 

@@ -19,8 +19,8 @@ RigidBodyState DisconnectedJointFilter::getPredictedStateInSensorFrame() const
     // We just give a random prediction
     std::default_random_engine generator;
     std::uniform_real_distribution<double> distr(-100.0, 100.0); // define the range
-    Eigen::Twistd srb_delta_pose_in_sf_next = Eigen::Twistd(distr(generator),distr(generator),distr(generator),
-                                                      distr(generator),distr(generator),distr(generator) );
+    Twist srb_delta_pose_in_sf_next(distr(generator),distr(generator),distr(generator),
+                                    distr(generator),distr(generator),distr(generator));
 
     hypothesis.pose = srb_delta_pose_in_sf_next.exp();
 
@@ -42,8 +42,8 @@ RigidBodyState DisconnectedJointFilter::getPredictedStateInSensorFrame() const
 
     // Velocity
     // We just give a random prediction
-    Eigen::Twistd srb_vel_in_sf_next = Eigen::Twistd(distr(generator),distr(generator),distr(generator),
-                                                      distr(generator),distr(generator),distr(generator) );
+    Twist srb_vel_in_sf_next = Twist(distr(generator),distr(generator),distr(generator),
+                                     distr(generator),distr(generator),distr(generator));
 
     hypothesis.velocity = srb_vel_in_sf_next;
 

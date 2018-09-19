@@ -31,12 +31,11 @@ void RigidJointFilter::predictState(double time_interval)
 void RigidJointFilter::predictMeasurement()
 {
     // We predict no motion
-    predicted_delta_pose_in_rrbf = Eigen::Twistd::Zero();
+    predicted_delta_pose_in_rrbf = Twist::Zero();
 
-    static const double ACCURACY = 1.0e-20;
-    Eigen::Displacementd predicted_delta = predicted_delta_pose_in_rrbf.exp(ACCURACY);
-    Eigen::Displacementd T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
-    Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
+    Displacement predicted_delta = predicted_delta_pose_in_rrbf.exp();
+    Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
+    Displacement T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
     srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
 }
@@ -55,17 +54,13 @@ RigidBodyState RigidJointFilter::getPredictedStateInSensorFrame() const
     result.velocityCovariance = rrb_vel_cov_in_sf;
 
     {
-        Eigen::Twistd delta_rrb_in_sf = rrb_current_vel_in_sf * params->loop_period;
-        Eigen::Twistd rrb_next_pose_in_sf = (delta_rrb_in_sf.exp(1e-12)*rrb_current_pose_in_sf).log(1e-12);
+        Twist delta_rrb_in_sf = params->loop_period * rrb_current_vel_in_sf;
+        Twist rrb_next_pose_in_sf = (delta_rrb_in_sf.exp()*rrb_current_pose_in_sf).log();
 
-        //Eigen::Twistd rrb_next_pose_in_sf = this->_rrb_current_pose_in_sf + this->_rrb_current_vel_in_sf;
-        // FIXME: This has already been calculated above!
-        Eigen::Displacementd T_sf_rrbf_next = rrb_next_pose_in_sf.exp(1e-12);
-        Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
+        Displacement T_sf_rrbf_next = rrb_next_pose_in_sf.exp();
+        Displacement T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
 
-        Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
-
-        //Eigen::Twistd srb_next_pose_in_sf = T_sf_srbf_next.log(1e-12);
+        Displacement T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
         result.pose = T_sf_srbf_next;
         result.poseCovariance = rrb_pose_cov_in_sf;
@@ -103,25 +98,22 @@ void kinrel::RigidJointFilter::estimateMeasurementHistoryLikelihood()
     for (size_t sample_idx = 0; sample_idx < amount_samples; sample_idx++)
     {
         current_idx = boost::math::round(sample_idx*delta_idx_samples);
-        Eigen::Displacementd rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
-        Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.getTranslation();
-        Eigen::Quaterniond rb2_last_delta_relative_rotation = Eigen::Quaterniond(rb2_last_delta_relative_displ.qw(),
-                                                                                 rb2_last_delta_relative_displ.qx(),
-                                                                                 rb2_last_delta_relative_displ.qy(),
-                                                                                 rb2_last_delta_relative_displ.qz());
+        Displacement rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
+        Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.translation();
+        Eigen::Quaterniond rb2_last_delta_relative_rotation = rb2_last_delta_relative_displ.rotation();
 
-        Eigen::Vector3d rigid_joint_translation = Eigen::Vector3d(0.,0.,0.);
-        Eigen::Displacementd rb2_last_delta_relative_displ_rigid_hyp = Eigen::Twistd(0.,
-                                                                                     0.,
-                                                                                     0.,
-                                                                                     rigid_joint_translation.x(),
-                                                                                     rigid_joint_translation.y(),
-                                                                                     rigid_joint_translation.z()).exp(1e-12);
-        Eigen::Vector3d rb2_last_delta_relative_translation_rigid_hyp = rb2_last_delta_relative_displ_rigid_hyp.getTranslation();
-        Eigen::Quaterniond rb2_last_delta_relative_rotation_rigid_hyp = Eigen::Quaterniond(rb2_last_delta_relative_displ_rigid_hyp.qw(),
-                                                                                           rb2_last_delta_relative_displ_rigid_hyp.qx(),
-                                                                                           rb2_last_delta_relative_displ_rigid_hyp.qy(),
-                                                                                           rb2_last_delta_relative_displ_rigid_hyp.qz());
+        Eigen::Vector3d rigid_joint_translation = Eigen::Vector3d::Zero();
+        Displacement rb2_last_delta_relative_displ_rigid_hyp =
+                Twist(0.,
+                      0.,
+                      0.,
+                      rigid_joint_translation.x(),
+                      rigid_joint_translation.y(),
+                      rigid_joint_translation.z()).exp();
+
+        Eigen::Vector3d rb2_last_delta_relative_translation_rigid_hyp = rb2_last_delta_relative_displ_rigid_hyp.translation();
+        Eigen::Quaterniond rb2_last_delta_relative_rotation_rigid_hyp =
+                rb2_last_delta_relative_displ_rigid_hyp.rotation();
 
         // Distance proposed by park and okamura in "Kinematic calibration using the product of exponentials formula"
         double translation_error = (rb2_last_delta_relative_translation - rb2_last_delta_relative_translation_rigid_hyp).norm();

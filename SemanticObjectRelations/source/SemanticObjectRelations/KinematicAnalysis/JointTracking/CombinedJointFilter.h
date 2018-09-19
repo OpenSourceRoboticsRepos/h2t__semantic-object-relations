@@ -21,8 +21,8 @@ public:
     void setParams(JointTrackerParameters const& params);
 
     void setInitialMeasurement(JointMeasurement const& measurement,
-                               Eigen::Displacementd rrb_pose_at_srb_birthday_in_sf,
-                               Eigen::Displacementd srb_pose_at_srb_birthday_in_sf);
+                               Displacement const& rrb_pose_at_srb_birthday_in_sf,
+                               Displacement const& srb_pose_at_srb_birthday_in_sf);
 
     void initialize();
 

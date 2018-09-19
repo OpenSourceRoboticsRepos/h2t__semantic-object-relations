@@ -80,7 +80,7 @@ private:
     Eigen::Matrix4d estimateRigidTransformation(std::map<int, std::pair<FeaturePosition, FeaturePosition>> const& last2locations);
 
     void createNewFilter(const std::vector<Eigen::Matrix4d>& initial_trajectory,
-                         const Eigen::Twistd& initial_velocity,
+                         const Twist &initial_velocity,
                          const std::set<int>& initial_supporting_feats);
 
 private:

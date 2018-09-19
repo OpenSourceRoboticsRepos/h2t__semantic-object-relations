@@ -31,10 +31,10 @@ public:
     virtual void predictState(JointTrackerParameters const& params,
                               double deltaTime) = 0;
 
-    virtual Eigen::Twistd predictMeasurement() = 0;
+    virtual Twist predictMeasurement() = 0;
 
     virtual RevoluteFilterState correctState(JointTrackerParameters const& params,
-                                             Eigen::Twistd deltaPose,
+                                             Twist deltaPose,
                                              Covariance6D delta_pose_cov) = 0;
 
     virtual Covariance6D getMeasurementCovariance() = 0;

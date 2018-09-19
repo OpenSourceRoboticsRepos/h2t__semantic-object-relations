@@ -239,7 +239,7 @@ public:
         ekf->Update(sys_MODEL.get());
     }
 
-    Eigen::Twistd predictMeasurement() override
+    Twist predictMeasurement() override
     {
         BFL::ColumnVector empty;
         BFL::ColumnVector state_updated_state = ekf->PostGet()->ExpectedValueGet();
@@ -247,7 +247,7 @@ public:
         BFL::ColumnVector predicted_delta_pose_in_rrbf = meas_MODEL->PredictionGet(empty, state_updated_state);
 
         // Switcheroo between translation and orientation
-        return Eigen::Twistd(
+        return Twist(
                     predicted_delta_pose_in_rrbf(4),
                     predicted_delta_pose_in_rrbf(5),
                     predicted_delta_pose_in_rrbf(6),
@@ -256,19 +256,19 @@ public:
                     predicted_delta_pose_in_rrbf(3));
     }
 
-    PrismaticFilterState correctState(Eigen::Twistd deltaPose,
+    PrismaticFilterState correctState(Twist deltaPose,
                                       Covariance6D delta_pose_cov) override
     {
         PrismaticFilterState result;
 
         BFL::ColumnVector rb2_measured_delta_relative_pose_cv(MEAS_DIM);
         rb2_measured_delta_relative_pose_cv = 0.;
-        rb2_measured_delta_relative_pose_cv(1) = deltaPose.vx();
-        rb2_measured_delta_relative_pose_cv(2) = deltaPose.vy();
-        rb2_measured_delta_relative_pose_cv(3) = deltaPose.vz();
-        rb2_measured_delta_relative_pose_cv(4) = deltaPose.rx();
-        rb2_measured_delta_relative_pose_cv(5) = deltaPose.ry();
-        rb2_measured_delta_relative_pose_cv(6) = deltaPose.rz();
+        rb2_measured_delta_relative_pose_cv(1) = deltaPose.linear().x();
+        rb2_measured_delta_relative_pose_cv(2) = deltaPose.linear().y();
+        rb2_measured_delta_relative_pose_cv(3) = deltaPose.linear().z();
+        rb2_measured_delta_relative_pose_cv(4) = deltaPose.angular().x();
+        rb2_measured_delta_relative_pose_cv(5) = deltaPose.angular().y();
+        rb2_measured_delta_relative_pose_cv(6) = deltaPose.angular().z();
 
         BFL::SymmetricMatrix current_delta_pose_cov_in_rrbf(6);
         assign(current_delta_pose_cov_in_rrbf, delta_pose_cov);
@@ -383,7 +383,7 @@ public:
         }
     }
 
-    Eigen::Twistd predictMeasurement() override
+    Twist predictMeasurement() override
     {
         Eigen::Vector4d state_updated_state = mu;
 
@@ -408,7 +408,7 @@ public:
         }
 
         // Switcheroo between translation and orientation
-        return Eigen::Twistd(
+        return Twist(
                     predicted_delta_pose_in_rrbf(3),
                     predicted_delta_pose_in_rrbf(4),
                     predicted_delta_pose_in_rrbf(5),
@@ -417,18 +417,18 @@ public:
                     predicted_delta_pose_in_rrbf(2));
     }
 
-    PrismaticFilterState correctState(Eigen::Twistd deltaPose,
+    PrismaticFilterState correctState(Twist deltaPose,
                                       Covariance6D delta_pose_cov) override
     {
         PrismaticFilterState result;
 
         MeasurementVector rb2_measured_delta_relative_pose_cv;
-        rb2_measured_delta_relative_pose_cv(0) = deltaPose.vx();
-        rb2_measured_delta_relative_pose_cv(1) = deltaPose.vy();
-        rb2_measured_delta_relative_pose_cv(2) = deltaPose.vz();
-        rb2_measured_delta_relative_pose_cv(3) = deltaPose.rx();
-        rb2_measured_delta_relative_pose_cv(4) = deltaPose.ry();
-        rb2_measured_delta_relative_pose_cv(5) = deltaPose.rz();
+        rb2_measured_delta_relative_pose_cv(0) = deltaPose.linear().x();
+        rb2_measured_delta_relative_pose_cv(1) = deltaPose.linear().y();
+        rb2_measured_delta_relative_pose_cv(2) = deltaPose.linear().z();
+        rb2_measured_delta_relative_pose_cv(3) = deltaPose.angular().x();
+        rb2_measured_delta_relative_pose_cv(4) = deltaPose.angular().y();
+        rb2_measured_delta_relative_pose_cv(5) = deltaPose.angular().z();
 
         measurementCov = delta_pose_cov;
 
@@ -536,10 +536,8 @@ void PrismaticJointFilter::initialize()
     {
 
 
-        joint_orientation = Eigen::Vector3d(
-                    current_delta_pose_in_rrbf.vx(),
-                    current_delta_pose_in_rrbf.vy(),
-                    current_delta_pose_in_rrbf.vz());
+        joint_orientation = current_delta_pose_in_rrbf.linear();
+
         joint_state = joint_orientation.norm();
 
         joint_states_all.push_back(joint_state);
@@ -551,7 +549,7 @@ void PrismaticJointFilter::initialize()
         joint_orientation.normalize();
 
         // The position of the prismatic joint is the centroid of the features that belong to the second rigid body (in RBF)
-        Eigen::Displacementd current_ref_pose_displ = rrb_current_pose_in_sf;
+        Displacement current_ref_pose_displ = rrb_current_pose_in_sf;
         Eigen::Affine3d current_ref_pose;
         current_ref_pose.matrix() = current_ref_pose_displ.toHomogeneousMatrix();
         joint_position = current_ref_pose.inverse() * srb_centroid_in_sf;
@@ -584,9 +582,9 @@ void PrismaticJointFilter::predictMeasurement()
     {
         predicted_delta_pose_in_rrbf = impl->predictMeasurement();
 
-        Eigen::Displacementd predicted_delta = predicted_delta_pose_in_rrbf.exp(1e-20);
-        Eigen::Displacementd T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
-        Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
+        Displacement predicted_delta = predicted_delta_pose_in_rrbf.exp();
+        Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
+        Displacement T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
         srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
 
@@ -605,15 +603,12 @@ void PrismaticJointFilter::correctState()
 
         // New 26.8.2016 -> There is small rotations in the reference frame that cause the prismatic joint to rotate
         // We eliminate this: we search for the closest motion without rotation that resembles the relative motion
-        Eigen::Displacementd srb_current_pose_in_rrbf = this->srb_current_pose_in_rrbf.exp(1.0e-20);
-
-        Eigen::Displacementd srb_current_pose_in_rrbf_no_rot = srb_current_pose_in_rrbf;
-
+        Displacement srb_current_pose_in_rrbf_no_rot = this->srb_current_pose_in_rrbf.exp();
         // Then set the rotation to the identity
-        srb_current_pose_in_rrbf_no_rot.getSO3Element().get() = Eigen::Quaterniond::Identity();
+        srb_current_pose_in_rrbf_no_rot.setRotation(Eigen::Quaterniond::Identity());
 
-        Eigen::Twistd current_delta_pose_in_rrbf_no_rot =
-                (srb_current_pose_in_rrbf_no_rot * srb_initial_pose_in_rrbf.inverse()).log(1e-12);
+        Twist current_delta_pose_in_rrbf_no_rot =
+                (srb_current_pose_in_rrbf_no_rot * srb_initial_pose_in_rrbf.inverse()).log();
 
         // Update the uncertainty on the measurement
         // NEW: The uncertainty on the measurement (the delta motion of the second rigid body wrt the reference rigid body) will be large if the measurement
@@ -661,16 +656,12 @@ RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const
 
     // Pose
     {
-        Eigen::Twistd delta_rrb_in_sf = rrb_current_vel_in_sf * params->loop_period;
-        Eigen::Displacementd T_sf_rrbf_next = (delta_rrb_in_sf.exp(1e-12) * rrb_current_pose_in_sf);
+        Twist delta_rrb_in_sf = params->loop_period * rrb_current_vel_in_sf;
+        Displacement T_sf_rrbf_next = (delta_rrb_in_sf.exp() * rrb_current_pose_in_sf);
 
-        //Eigen::Twistd rrb_next_pose_in_sf = this->_rrb_current_pose_in_sf + this->_rrb_current_vel_in_sf;
-        Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
+        Displacement T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
 
-        Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
-
-        //Eigen::Twistd srb_next_pose_in_sf = T_sf_srbf_next.log(1e-12);
-
+        Displacement T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
         result.pose = T_sf_srbf_next;
 
         // I need the covariance of the absolute pose of the second RB, so I add the cov of the relative pose to the
@@ -682,8 +673,8 @@ RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const
 
     // Velocity
     {
-        Covariance6D adjoint = computeAdjoint(rrb_current_pose_in_sf);
-        Eigen::Twistd predicted_delta_pose_in_sf = adjoint * (predicted_delta_pose_in_rrbf / params->loop_period);
+        Matrix6d adjoint = rrb_current_pose_in_sf.adjoint();
+        Twist predicted_delta_pose_in_sf = adjoint * (1.0 / params->loop_period * predicted_delta_pose_in_rrbf);
 
         result.velocity = predicted_delta_pose_in_sf;
 
@@ -732,26 +723,20 @@ void kinrel::PrismaticJointFilter::estimateMeasurementHistoryLikelihood()
     for (size_t sample_idx = 0; sample_idx < amount_samples; sample_idx++)
     {
         current_idx = boost::math::round(sample_idx*delta_idx_samples);
-        Eigen::Displacementd rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
+        Displacement rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
 
-        Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.getTranslation();
-        Eigen::Quaterniond rb2_last_delta_relative_rotation = Eigen::Quaterniond(rb2_last_delta_relative_displ.qw(),
-                                                                                 rb2_last_delta_relative_displ.qx(),
-                                                                                 rb2_last_delta_relative_displ.qy(),
-                                                                                 rb2_last_delta_relative_displ.qz());
+        Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.translation();
+        Eigen::Quaterniond rb2_last_delta_relative_rotation = rb2_last_delta_relative_displ.rotation();
 
         Eigen::Vector3d prism_joint_translation = joint_states_all.at(current_idx) * prism_joint_translation_unitary;
-        Eigen::Displacementd rb2_last_delta_relative_displ_prism_hyp = Eigen::Twistd(0.,
-                                                                                     0.,
-                                                                                     0.,
-                                                                                     prism_joint_translation.x(),
-                                                                                     prism_joint_translation.y(),
-                                                                                     prism_joint_translation.z()).exp(1e-12);
-        Eigen::Vector3d rb2_last_delta_relative_translation_prism_hyp = rb2_last_delta_relative_displ_prism_hyp.getTranslation();
-        Eigen::Quaterniond rb2_last_delta_relative_rotation_prism_hyp = Eigen::Quaterniond(rb2_last_delta_relative_displ_prism_hyp.qw(),
-                                                                                           rb2_last_delta_relative_displ_prism_hyp.qx(),
-                                                                                           rb2_last_delta_relative_displ_prism_hyp.qy(),
-                                                                                           rb2_last_delta_relative_displ_prism_hyp.qz());
+        Displacement rb2_last_delta_relative_displ_prism_hyp = Twist(0.,
+                                                                     0.,
+                                                                     0.,
+                                                                     prism_joint_translation.x(),
+                                                                     prism_joint_translation.y(),
+                                                                     prism_joint_translation.z()).exp();
+        Eigen::Vector3d rb2_last_delta_relative_translation_prism_hyp = rb2_last_delta_relative_displ_prism_hyp.translation();
+        Eigen::Quaterniond rb2_last_delta_relative_rotation_prism_hyp = rb2_last_delta_relative_displ_prism_hyp.rotation();
 
         // Distance proposed by park and okamura in "Kinematic calibration using the product of exponentials formula"
         double translation_error = (rb2_last_delta_relative_translation - rb2_last_delta_relative_translation_prism_hyp).norm();

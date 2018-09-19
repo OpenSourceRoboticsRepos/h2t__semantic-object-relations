@@ -20,7 +20,7 @@ const char* toString(JointType type)
 
 JointFilter::JointFilter()
 {
-    srb_initial_pose_in_rrbf = Eigen::Displacementd(
+    srb_initial_pose_in_rrbf = Displacement(
                 Eigen::Vector3d::Zero(),
                 Eigen::Quaterniond::Identity());
 }
@@ -54,11 +54,11 @@ void JointFilter::setMeasurement(const JointMeasurement &measurement, double tim
     rrb_vel_cov_in_sf = measurement.r.velocityCovariance;
     srb_pose_cov_in_sf = measurement.s.poseCovariance;
 
-    Eigen::Displacementd T_sf_rrbf = rrb_current_pose_in_sf;
-    Eigen::Displacementd T_sf_srbf = srb_current_pose_in_sf;
-    Eigen::Displacementd T_rrbf_sf = T_sf_rrbf.inverse();
-    Eigen::Displacementd T_rrbf_srbf = T_rrbf_sf * T_sf_srbf;
-    srb_current_pose_in_rrbf = T_rrbf_srbf.log(1e-20);
+    Displacement T_sf_rrbf = rrb_current_pose_in_sf;
+    Displacement T_sf_srbf = srb_current_pose_in_sf;
+    Displacement T_rrbf_sf = T_sf_rrbf.inverse();
+    Displacement T_rrbf_srbf = T_rrbf_sf * T_sf_srbf;
+    srb_current_pose_in_rrbf = T_rrbf_srbf.log();
 
     // If the rigid body makes a turn of n x PI/2 the twist changes abruptly
     // We try to avoid this by comparing to the previous delta and enforcing a smooth change
@@ -75,10 +75,10 @@ void JointFilter::setMeasurement(const JointMeasurement &measurement, double tim
     // Second-order approximation to the combined covariance
     srb_current_pose_cov_in_rrbf = rrb_pose_cov_in_rrbf + srb_pose_cov_in_rrbf;
 
-    Eigen::Displacementd T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
-    Eigen::Displacementd delta_displ = T_rrbf_srbf * (T_rrbf_srbf_t0.inverse());
+    Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
+    Displacement delta_displ = T_rrbf_srbf * (T_rrbf_srbf_t0.inverse());
 
-    current_delta_pose_in_rrbf = delta_displ.log(1.0e-20);
+    current_delta_pose_in_rrbf = delta_displ.log();
 
     // If the rigid body makes a turn of n x PI/2 the twist changes abruptly
     // We try to avoid this by comparing to the previous delta and enforcing a smooth change
@@ -143,8 +143,8 @@ void JointFilter::setParams(const JointTrackerParameters &params)
 }
 
 void JointFilter::setInitialMeasurement(const JointMeasurement &measurement,
-                                        Eigen::Displacementd rrb_pose_at_srb_birth_in_sf,
-                                        Eigen::Displacementd srb_pose_at_srb_birth_in_sf)
+                                        Displacement const& rrb_pose_at_srb_birth_in_sf,
+                                        Displacement const& srb_pose_at_srb_birth_in_sf)
 {
     // Extract current pose of the reference RB frame relative to the current sensor frame expressed in current sensor frame coordinates
     // PoseCoord({rrbf}|RRB,{sf}|S,[sf])(t)
@@ -172,10 +172,10 @@ void JointFilter::setInitialMeasurement(const JointMeasurement &measurement,
 
     // Estimate the initial pose of the second RB frame relative to the initial reference RB frame in initial reference RB frame coordinates
     // TwistCoord({srbf}|SRB,{rrbf}|RRB,[rrbf])(0)
-    Eigen::Displacementd T_sf_srbf_t0 = srb_pose_at_srb_birth_in_sf;
-    Eigen::Displacementd T_sf_rrbf_t0 = rrb_pose_at_srb_birth_in_sf;
-    Eigen::Displacementd T_rrbf_sf_t0 = T_sf_rrbf_t0.inverse();
-    Eigen::Displacementd T_rrbf_srbf_t0 = T_rrbf_sf_t0 * T_sf_srbf_t0;
+    Displacement T_sf_srbf_t0 = srb_pose_at_srb_birth_in_sf;
+    Displacement T_sf_rrbf_t0 = rrb_pose_at_srb_birth_in_sf;
+    Displacement T_rrbf_sf_t0 = T_sf_rrbf_t0.inverse();
+    Displacement T_rrbf_srbf_t0 = T_rrbf_sf_t0 * T_sf_srbf_t0;
     srb_initial_pose_in_rrbf = T_rrbf_srbf_t0;
 
     //See: http://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=6727494 (48,55)
@@ -188,16 +188,16 @@ void JointFilter::setInitialMeasurement(const JointMeasurement &measurement,
 
     // Estimate the current pose of the second RB frame relative to the current reference RB frame in current reference RB frame coordinates
     // TwistCoord({srbf}|SRB,{rrbf}|RRB,[rrbf])(t)
-    Eigen::Displacementd T_sf_rrbf_t = rrb_current_pose_in_sf;
-    Eigen::Displacementd T_sf_srbf_t = srb_current_pose_in_sf;
-    Eigen::Displacementd T_rrbf_sf_t = T_sf_rrbf_t.inverse();
-    Eigen::Displacementd T_rrbf_srbf_t = T_rrbf_sf_t * T_sf_srbf_t;
-    srb_current_pose_in_rrbf = T_rrbf_srbf_t.log(1.0e-20);
+    Displacement T_sf_rrbf_t = rrb_current_pose_in_sf;
+    Displacement T_sf_srbf_t = srb_current_pose_in_sf;
+    Displacement T_rrbf_sf_t = T_sf_rrbf_t.inverse();
+    Displacement T_rrbf_srbf_t = T_rrbf_sf_t * T_sf_srbf_t;
+    srb_current_pose_in_rrbf = T_rrbf_srbf_t.log();
     srb_previous_pose_in_rrbf = srb_current_pose_in_rrbf;
 
     // Estimate the transformation between the initial and the current pose of the second RB expressed in the coordinates of the reference RB frame
-    Eigen::Displacementd current_delta_pose_in_rrbf_T = T_rrbf_srbf_t * (srb_initial_pose_in_rrbf.inverse());
-    current_delta_pose_in_rrbf = current_delta_pose_in_rrbf_T.log(1e-12);
+    Displacement current_delta_pose_in_rrbf_T = T_rrbf_srbf_t * (srb_initial_pose_in_rrbf.inverse());
+    current_delta_pose_in_rrbf = current_delta_pose_in_rrbf_T.log();
 
     previous_delta_pose_in_rrbf = current_delta_pose_in_rrbf;
     delta_poses_in_rrbf.push_back(current_delta_pose_in_rrbf_T);

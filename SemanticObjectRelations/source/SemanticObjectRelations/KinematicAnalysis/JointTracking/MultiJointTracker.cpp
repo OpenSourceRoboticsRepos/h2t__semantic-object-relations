@@ -182,7 +182,7 @@ void MultiJointTracker::correctState()
                     // reference rigid body _min_num_frames_for_new_rb frames before
                     // Actually, we are not sure that the reference rb existed _min_num_frames_for_new_rb before
                     // so we query the oldest in our accumulator
-                    Eigen::Displacementd rrb_pose_at_srb_birthday_in_sf_twist = Eigen::Displacementd::Identity();
+                    Displacement rrb_pose_at_srb_birthday_in_sf_twist = Displacement::Identity();
                     auto acc_frames_it = n_previous_rcvd_poses_and_vels.begin();
                     auto acc_frames_end = n_previous_rcvd_poses_and_vels.end();
 
@@ -208,14 +208,14 @@ void MultiJointTracker::correctState()
                     // Now, with the OMIP version that places the body frames at the centroid of the body that assumption does not hold any longer
                     // SOLUTION: at the first frame/time step we get from the RBTracker in the field centroid of the rigid body the centroid we used for the trajectory estimation
                     // We can use this centroid as initial translation
-                    Eigen::Displacementd srb_pose_at_srb_birthday_in_sf_twist = Eigen::Displacementd::Identity();
+                    Displacement srb_pose_at_srb_birthday_in_sf_twist = Displacement::Identity();
 
                     for (RigidBodyState const& state : last_rcvd_poses_and_vels)
                     {
                         // The SRB was existing in the previous frame
                         if (state.id == srb_id)
                         {
-                            srb_pose_at_srb_birthday_in_sf_twist.getR3Element() = state.centroid;
+                            srb_pose_at_srb_birthday_in_sf_twist.setTranslation(state.centroid);
                         }
                     }
 
@@ -224,7 +224,7 @@ void MultiJointTracker::correctState()
                 else
                 {
                     // FIXME: Why is this variable not used?
-                    //Eigen::Twistd new_twist = last_rcvd_poses_and_vels.at(srb_idx).pose;
+                    // Tist new_twist = last_rcvd_poses_and_vels.at(srb_idx).pose;
 
                     // We accumulate _min_joint_age_for_ee iterations (pairs of poses) to initialize the filters with a better estimation
                     if (precomputing_counter[rrb_srb_ids] >= params.min_joint_age_for_ee)

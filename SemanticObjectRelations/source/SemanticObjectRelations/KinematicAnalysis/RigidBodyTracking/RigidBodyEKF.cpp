@@ -8,11 +8,17 @@
 namespace kinrel
 {
 
+static Eigen::Vector4d toHomogenous(Eigen::Vector3f location)
+{
+    Eigen::Vector4d result(location.x(), location.y(), location.z(), 1.0);
+    return result;
+}
+
 
 static int g_RigidBodyEKF_id = 0;
 
 RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
-                           Eigen::Twistd initialVelocity,
+                           Twist initialVelocity,
                            RigidBodyEKFParameters const* params,
                            FeatureDatabase* featureDb)
     : id(g_RigidBodyEKF_id++)
@@ -81,14 +87,14 @@ void RigidBodyEKF::predictState(double timeDelta)
     // This is slightly different to just adding the belief pose and the
     // belief delta pose in exponential coordinates, but the difference is small
     // because the delta pose is small when the velocity is small (it is the first linear approximation)
-    Eigen::Twistd belief_delta_pose_ec = timeDelta * velocity;
-    predicted_pose_vh = belief_delta_pose_ec.exp(ACC).toHomogeneousMatrix() * pose;
+    Twist belief_delta_pose_ec = timeDelta * velocity;
+    predicted_pose_vh = belief_delta_pose_ec.exp().toHomogeneousMatrix() * pose;
 
     // We also update the covariance based on Barfoot et al.
     Eigen::Matrix<double, 6, 6> delta_pose_covariance = timeDelta * velocity_covariance;
 
     // FIXME: The transformed covariance is never used!
-    //Eigen::Twistd pose_ec = detail::matrix2Twist(pose);
+    //Twist pose_ec = detail::matrix2Twist(pose);
     //Eigen::Matrix<double, 6, 6> transformed_cov = detail::adjointXcovXadjointT(pose_ec, delta_pose_covariance);
 
     // We update the predicted pose_covariance adding the uncertainty about the velocity
@@ -101,7 +107,7 @@ void RigidBodyEKF::predictState(double timeDelta)
     // The alternative forward model assumes that there was a break event (zero velocity) and therefore the pose remains constant
     // This model covers for abrupt stopping events
     predicted_pose_bh = pose;
-    predicted_velocity_bh = Eigen::Twistd(0,0,0,0,0,0);
+    predicted_velocity_bh = Twist::Zero();
     // The additive noise we use for the predicted covariance based on braking hypothesis is larger so that it is only used if it is really
     // more likely (larger and better support from input data) than the velocity based
     predicted_pose_cov_bh = pose_covariance +  delta_pose_covariance + 1.001*sys_noise_COV;
@@ -238,8 +244,8 @@ void RigidBodyEKF::correctState()
 
         Eigen::Matrix<double, 6, 1> pose_update = P_minus_seq * G_t * R_inv_times_innovation;
 
-        Eigen::Twistd pose_update_ec(pose_update[3], pose_update[4], pose_update[5], pose_update[0], pose_update[1], pose_update[2]);
-        pose = pose_update_ec.exp(1e-12).toHomogeneousMatrix() * predicted_pose;
+        Twist pose_update_ec(pose_update[3], pose_update[4], pose_update[5], pose_update[0], pose_update[1], pose_update[2]);
+        pose = pose_update_ec.exp().toHomogeneousMatrix() * predicted_pose;
     }
     else
     {
@@ -251,8 +257,8 @@ void RigidBodyEKF::correctState()
 
 
     Eigen::Matrix4d delta_pose = pose * trajectory.back().inverse();
-    Eigen::Twistd delta_pose_ec = toTwist(delta_pose);
-    velocity = delta_pose_ec / currentTimeDelta;
+    Twist delta_pose_ec = toTwist(delta_pose);
+    velocity = 1.0 / currentTimeDelta * delta_pose_ec;
     trajectory.push_back(pose);
 }
 
@@ -448,7 +454,7 @@ RigidBodyState RigidBodyEKF::getState() const
     RigidBodyState result;
 
     result.id = id;
-    result.pose = pose;
+    result.pose = Displacement(pose);
     result.poseCovariance = pose_covariance;
     result.velocity = velocity;
     result.velocityCovariance = velocity_covariance;

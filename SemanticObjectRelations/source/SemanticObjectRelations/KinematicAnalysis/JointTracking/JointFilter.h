@@ -115,8 +115,8 @@ public:
     void setID(int id) { joint_id = id; }
 
     void setInitialMeasurement(JointMeasurement const& measurement,
-                               Eigen::Displacementd rrb_pose_at_srb_birthday_in_sf,
-                               Eigen::Displacementd srb_pose_at_srb_birthday_in_sf);
+                               Displacement const& rrb_pose_at_srb_birthday_in_sf,
+                               Displacement const& srb_pose_at_srb_birthday_in_sf);
 
     void setNormalizingTerm(double normalizing_term);
 
@@ -150,31 +150,29 @@ protected:
     Eigen::Matrix3d uncertainty_joint_position = Eigen::Matrix3d::Identity();
 
 
-    Eigen::Displacementd rrb_current_pose_in_sf = Eigen::Displacementd::Identity();
-    Eigen::Displacementd rrb_previous_pose_in_sf = Eigen::Displacementd::Identity();
-    Eigen::Twistd rrb_current_vel_in_sf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
-    Eigen::Displacementd srb_current_pose_in_sf = Eigen::Displacementd::Identity();
-    Eigen::Twistd srb_current_vel_in_sf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
+    Displacement rrb_current_pose_in_sf = Displacement::Identity();
+    Displacement rrb_previous_pose_in_sf = Displacement::Identity();
+    Twist rrb_current_vel_in_sf = Twist::Zero();
+    Displacement srb_current_pose_in_sf = Displacement::Identity();
+    Twist srb_current_vel_in_sf = Twist::Zero();
 
-    //Eigen::Twistd srb_initial_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
-    Eigen::Displacementd srb_initial_pose_in_rrbf;
+    Displacement srb_initial_pose_in_rrbf;
     Covariance6D srb_initial_pose_cov_in_rrbf;
-    Eigen::Twistd srb_current_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
+    Twist srb_current_pose_in_rrbf = Twist::Zero();
     Covariance6D srb_current_pose_cov_in_rrbf;
-    Eigen::Twistd srb_previous_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
-    Eigen::Displacementd srb_predicted_pose_in_rrbf = Eigen::Displacementd::Identity();
-    //Eigen::Twistd srb_previous_predicted_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
-    Eigen::Twistd current_delta_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
+    Twist srb_previous_pose_in_rrbf = Twist::Zero();
+    Displacement srb_predicted_pose_in_rrbf = Displacement::Identity();
+    Twist current_delta_pose_in_rrbf = Twist::Zero();
     Covariance6D current_delta_pose_cov_in_rrbf;
-    Eigen::Twistd previous_delta_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
-    Eigen::Twistd predicted_delta_pose_in_rrbf = Eigen::Twistd(0.,0.,0.,0.,0.,0.);
+    Twist previous_delta_pose_in_rrbf = Twist::Zero();
+    Twist predicted_delta_pose_in_rrbf = Twist::Zero();
 
-    Covariance6D rrb_pose_cov_in_sf =  Eigen::Matrix<double, 6, 6>::Zero();
-    Covariance6D rrb_vel_cov_in_sf =  Eigen::Matrix<double, 6, 6>::Zero();
-    Covariance6D srb_pose_cov_in_sf =  Eigen::Matrix<double, 6, 6>::Zero();
-    Covariance6D srb_vel_cov_in_sf = Eigen::Matrix<double, 6, 6>::Zero();
+    Covariance6D rrb_pose_cov_in_sf =  Covariance6D::Zero();
+    Covariance6D rrb_vel_cov_in_sf =  Covariance6D::Zero();
+    Covariance6D srb_pose_cov_in_sf =  Covariance6D::Zero();
+    Covariance6D srb_vel_cov_in_sf = Covariance6D::Zero();
 
-    std::vector<Eigen::Displacementd> delta_poses_in_rrbf;
+    std::vector<Displacement> delta_poses_in_rrbf;
 
     double normalizing_term = 1.0;
 

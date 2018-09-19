@@ -1,5 +1,7 @@
 #pragma once
 
+#include <SemanticObjectRelations/KinematicAnalysis/Utils.h>
+
 #include <Eigen/Core>
 #include <Eigen/Lgsm>
 
@@ -13,12 +15,9 @@ typedef Eigen::Matrix<double, 6, 6> Covariance6D;
 struct RigidBodyState
 {
     int id;
-    // Why do represent the pose as a twist?
-    // FIXME: Try to use a Matrix4f instead
-    //Eigen::Twistd pose;
-    Eigen::Displacementd pose;
+    Displacement pose;
     Covariance6D poseCovariance;
-    Eigen::Twistd velocity;
+    Twist velocity;
     Covariance6D velocityCovariance;
     Eigen::Vector3d centroid;
 };

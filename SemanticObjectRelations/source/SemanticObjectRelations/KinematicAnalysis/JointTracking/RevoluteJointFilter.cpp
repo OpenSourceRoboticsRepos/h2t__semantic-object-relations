@@ -209,14 +209,14 @@ public:
         ekf->Update(sys_MODEL.get());
     }
 
-    Eigen::Twistd predictMeasurement() override
+    Twist predictMeasurement() override
     {
         BFL::ColumnVector empty;
         BFL::ColumnVector state_updated_state = ekf->PostGet()->ExpectedValueGet();
 
         BFL::ColumnVector predicted_delta_pose_in_rrbf = meas_MODEL->PredictionGet(empty, state_updated_state);
 
-        return Eigen::Twistd(
+        return Twist(
                     predicted_delta_pose_in_rrbf(4),
                     predicted_delta_pose_in_rrbf(5),
                     predicted_delta_pose_in_rrbf(6),
@@ -226,7 +226,7 @@ public:
     }
 
     RevoluteFilterState correctState(JointTrackerParameters const& params,
-                                     Eigen::Twistd deltaPose,
+                                     Twist deltaPose,
                                      Covariance6D delta_pose_cov) override
     {
         RevoluteFilterState result;
@@ -234,12 +234,12 @@ public:
         BFL::ColumnVector updated_state = ekf->PostGet()->ExpectedValueGet();
         BFL::ColumnVector rb2_measured_delta_relative_pose_cv(MEAS_DIM);
         rb2_measured_delta_relative_pose_cv = 0.;
-        rb2_measured_delta_relative_pose_cv(1) = deltaPose.vx();
-        rb2_measured_delta_relative_pose_cv(2) = deltaPose.vy();
-        rb2_measured_delta_relative_pose_cv(3) = deltaPose.vz();
-        rb2_measured_delta_relative_pose_cv(4) = deltaPose.rx();
-        rb2_measured_delta_relative_pose_cv(5) = deltaPose.ry();
-        rb2_measured_delta_relative_pose_cv(6) = deltaPose.rz();
+        rb2_measured_delta_relative_pose_cv(1) = deltaPose.linear().x();
+        rb2_measured_delta_relative_pose_cv(2) = deltaPose.linear().y();
+        rb2_measured_delta_relative_pose_cv(3) = deltaPose.linear().z();
+        rb2_measured_delta_relative_pose_cv(4) = deltaPose.angular().x();
+        rb2_measured_delta_relative_pose_cv(5) = deltaPose.angular().y();
+        rb2_measured_delta_relative_pose_cv(6) = deltaPose.angular().z();
 
         BFL::SymmetricMatrix current_delta_pose_cov_in_rrbf(6);
         for (unsigned int i = 0; i < 6; i++)
@@ -404,7 +404,7 @@ public:
         }
     }
 
-    Eigen::Twistd predictMeasurement() override
+    Twist predictMeasurement() override
     {
         // Measurement prediction
         StateVector state = mu;
@@ -427,29 +427,29 @@ public:
 
         Eigen::Vector3d joint_translation = (-rv * rev_joint_orientation).cross(rev_joint_position);
 
-        Eigen::Twistd joint_pose = Eigen::Twistd(rv * rev_joint_orientation.x(),
-                                                 rv * rev_joint_orientation.y(),
-                                                 rv * rev_joint_orientation.z(),
-                                                 joint_translation.x(),
-                                                 joint_translation.y(),
-                                                 joint_translation.z());
+        Twist joint_pose = Twist(rv * rev_joint_orientation.x(),
+                                 rv * rev_joint_orientation.y(),
+                                 rv * rev_joint_orientation.z(),
+                                 joint_translation.x(),
+                                 joint_translation.y(),
+                                 joint_translation.z());
 
         return joint_pose;
     }
 
     RevoluteFilterState correctState(JointTrackerParameters const& params,
-                                     Eigen::Twistd deltaPose,
+                                     Twist deltaPose,
                                      Covariance6D delta_pose_cov) override
     {
         RevoluteFilterState result;
 
         MeasurementVector rb2_measured_delta_relative_pose_cv;
-        rb2_measured_delta_relative_pose_cv(0) = deltaPose.vx();
-        rb2_measured_delta_relative_pose_cv(1) = deltaPose.vy();
-        rb2_measured_delta_relative_pose_cv(2) = deltaPose.vz();
-        rb2_measured_delta_relative_pose_cv(3) = deltaPose.rx();
-        rb2_measured_delta_relative_pose_cv(4) = deltaPose.ry();
-        rb2_measured_delta_relative_pose_cv(5) = deltaPose.rz();
+        rb2_measured_delta_relative_pose_cv(0) = deltaPose.linear().x();
+        rb2_measured_delta_relative_pose_cv(1) = deltaPose.linear().y();
+        rb2_measured_delta_relative_pose_cv(2) = deltaPose.linear().z();
+        rb2_measured_delta_relative_pose_cv(3) = deltaPose.angular().x();
+        rb2_measured_delta_relative_pose_cv(4) = deltaPose.angular().y();
+        rb2_measured_delta_relative_pose_cv(5) = deltaPose.angular().z();
 
         measurementCov = delta_pose_cov;
 
@@ -460,14 +460,14 @@ public:
             MeasurementVector Z;
             {
                 // Measurement prediction based on x
-                Eigen::Twistd expected_twist = predictMeasurement();
+                Twist expected_twist = predictMeasurement();
                 MeasurementVector expected_pose;
-                expected_pose(0) = expected_twist.vx();
-                expected_pose(1) = expected_twist.vy();
-                expected_pose(2) = expected_twist.vz();
-                expected_pose(3) = expected_twist.rx();
-                expected_pose(4) = expected_twist.ry();
-                expected_pose(5) = expected_twist.rz();
+                expected_pose(0) = expected_twist.linear().x();
+                expected_pose(1) = expected_twist.linear().y();
+                expected_pose(2) = expected_twist.linear().z();
+                expected_pose(3) = expected_twist.angular().x();
+                expected_pose(4) = expected_twist.angular().y();
+                expected_pose(5) = expected_twist.angular().z();
 
                 Z = expected_pose;
             }
@@ -599,9 +599,8 @@ void RevoluteJointFilter::initialize()
 
         JointFilter::initialize();
 
-        joint_orientation = Eigen::Vector3d(current_delta_pose_in_rrbf.rx(),
-                                            current_delta_pose_in_rrbf.ry(),
-                                            current_delta_pose_in_rrbf.rz());
+        joint_orientation = current_delta_pose_in_rrbf.angular();
+
         joint_state = joint_orientation.norm();
         //this->_joint_velocity = this->_joint_state/(this->_loop_period_ns/1e9);
         // Setting it to 0 is better.
@@ -615,9 +614,8 @@ void RevoluteJointFilter::initialize()
         Eigen::Matrix4d ht = current_delta_pose_in_rrbf.exp().toHomogeneousMatrix();
         joint_position = ht.block<3,1>(0,3) - ht.block<3,3>(0,0)*ht.block<3,1>(0,3);
         //#else
-        linear_part = Eigen::Vector3d(current_delta_pose_in_rrbf.vx(),
-                                      current_delta_pose_in_rrbf.vy(),
-                                      current_delta_pose_in_rrbf.vz());
+        linear_part = current_delta_pose_in_rrbf.linear();
+
         initial_joint_state = joint_state;
         double joint_state2 = joint_state * joint_state;
         ori_cross_linear = joint_orientation.cross(linear_part);
@@ -655,9 +653,9 @@ void RevoluteJointFilter::predictMeasurement()
     {
         this->predicted_delta_pose_in_rrbf = impl->predictMeasurement();
 
-        Eigen::Displacementd predicted_delta = this->predicted_delta_pose_in_rrbf.exp(1e-20);
-        Eigen::Displacementd T_rrbf_srbf_t0 = this->srb_initial_pose_in_rrbf;
-        Eigen::Displacementd T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
+        Displacement predicted_delta = predicted_delta_pose_in_rrbf.exp();
+        Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
+        Displacement T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
         srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
 
@@ -682,7 +680,7 @@ void RevoluteJointFilter::correctState()
         // The uncertainty on the measurement (the delta motion of the second rigid body wrt the reference rigid body) will be large if the measurement
         // is small and small if the measurement is large
         // Also at 2PI the uncertainty should be high (rotational periodicity of the exponential map)
-        Eigen::Vector3d angular_component(current_delta_pose_in_rrbf.rx(), current_delta_pose_in_rrbf.ry(), current_delta_pose_in_rrbf.rz());
+        Eigen::Vector3d angular_component = current_delta_pose_in_rrbf.angular();
         double meas_uncertainty_factor = 1 / (1.0 - std::exp(
                                                   -std::sin(angular_component.norm()/2.0)
                                                   /params->sigma_delta_meas_uncertainty_angular));
@@ -757,12 +755,11 @@ RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const
 
     Covariance6D measurement_cov_eigen = impl->getMeasurementCovariance();
     {
-        Eigen::Twistd delta_rrb_in_sf = rrb_current_vel_in_sf * deltaTime;
-        Eigen::Displacementd T_sf_rrbf_next = (delta_rrb_in_sf.exp(1e-12) * rrb_current_pose_in_sf);
+        Twist delta_rrb_in_sf = deltaTime * rrb_current_vel_in_sf;
 
-        Eigen::Displacementd T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
-
-        Eigen::Displacementd T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
+        Displacement T_sf_rrbf_next = delta_rrb_in_sf.exp() * rrb_current_pose_in_sf;
+        Displacement T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
+        Displacement T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
         result.pose = T_sf_srbf_next;
 
@@ -776,8 +773,8 @@ RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const
     }
 
     {
-        Covariance6D adjoint = computeAdjoint(rrb_current_pose_in_sf);
-        Eigen::Twistd predicted_delta_pose_in_sf = adjoint * (predicted_delta_pose_in_rrbf / deltaTime);
+        Covariance6D adjoint = rrb_current_pose_in_sf.adjoint();
+        Twist predicted_delta_pose_in_sf = adjoint * ((1.0 / deltaTime) * predicted_delta_pose_in_rrbf);
 
         result.velocity = predicted_delta_pose_in_sf;
         // FIXME: Why is this covariance used directly?
@@ -839,27 +836,21 @@ void kinrel::RevoluteJointFilter::estimateMeasurementHistoryLikelihood()
     for (size_t sample_idx = 0; sample_idx < amount_samples; sample_idx++)
     {
         current_idx = boost::math::round(sample_idx * delta_idx_samples);
-        Eigen::Displacementd rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
+        Displacement const& rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
 
-        Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.getTranslation();
-        Eigen::Quaterniond rb2_last_delta_relative_rotation = Eigen::Quaterniond(rb2_last_delta_relative_displ.qw(),
-                                                                                 rb2_last_delta_relative_displ.qx(),
-                                                                                 rb2_last_delta_relative_displ.qy(),
-                                                                                 rb2_last_delta_relative_displ.qz());
+        Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.translation();
+        Eigen::Quaterniond rb2_last_delta_relative_rotation = rb2_last_delta_relative_displ.rotation();
 
         Eigen::Vector3d rev_joint_translation = joint_states_all.at(current_idx) * rev_joint_translation_unitary;
         Eigen::Vector3d rev_joint_rotation = joint_states_all.at(current_idx) * rev_joint_rotation_unitary;
-        Eigen::Displacementd rb2_last_delta_relative_displ_rev_hyp = Eigen::Twistd( rev_joint_rotation.x(),
-                                                                                    rev_joint_rotation.y(),
-                                                                                    rev_joint_rotation.z(),
-                                                                                    rev_joint_translation.x(),
-                                                                                    rev_joint_translation.y(),
-                                                                                    rev_joint_translation.z()).exp(1e-12);
-        Eigen::Vector3d rb2_last_delta_relative_translation_rev_hyp = rb2_last_delta_relative_displ_rev_hyp.getTranslation();
-        Eigen::Quaterniond rb2_last_delta_relative_rotation_rev_hyp = Eigen::Quaterniond(rb2_last_delta_relative_displ_rev_hyp.qw(),
-                                                                                         rb2_last_delta_relative_displ_rev_hyp.qx(),
-                                                                                         rb2_last_delta_relative_displ_rev_hyp.qy(),
-                                                                                         rb2_last_delta_relative_displ_rev_hyp.qz());
+        Displacement rb2_last_delta_relative_displ_rev_hyp = Twist( rev_joint_rotation.x(),
+                                                                    rev_joint_rotation.y(),
+                                                                    rev_joint_rotation.z(),
+                                                                    rev_joint_translation.x(),
+                                                                    rev_joint_translation.y(),
+                                                                    rev_joint_translation.z()).exp();
+        Eigen::Vector3d rb2_last_delta_relative_translation_rev_hyp = rb2_last_delta_relative_displ_rev_hyp.translation();
+        Eigen::Quaterniond rb2_last_delta_relative_rotation_rev_hyp = rb2_last_delta_relative_displ_rev_hyp.rotation();;
 
         // Distance proposed by park and okamura in "Kinematic calibration using the product of exponentials formula"
         double translation_error = (rb2_last_delta_relative_translation - rb2_last_delta_relative_translation_rev_hyp).norm();

@@ -54,7 +54,6 @@ if (SEMREL_ENABLE_KINEMATIC_RELATIONS)
         KinematicAnalysis/RigidBodyTracking/RigidBodyEnvironmentEKF.h
         KinematicAnalysis/RigidBodyTracking/RigidBodyTracker.h
 
-        KinematicAnalysis/JointTracking/BFL.h
         KinematicAnalysis/JointTracking/JointFilter.h
         KinematicAnalysis/JointTracking/DisconnectedJointFilter.h
         KinematicAnalysis/JointTracking/PrismaticJointFilter.h

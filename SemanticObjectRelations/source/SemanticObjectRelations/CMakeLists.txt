@@ -25,11 +25,6 @@ set(LIBRARIES
     ${PCL_LIBRARIES}
 )
 
-find_package(EigenLgsm)
-if(EigenLgsm_FOUND)
-    include_directories(SYSTEM ${EigenLgsm_INCLUDE_DIR})
-endif()
-
 find_package(OpenCV)
 if(OpenCV_FOUND)
     include_directories(SYSTEM ${OpenCV_INCLUDE_DIRS})
@@ -44,7 +39,6 @@ if (SEMREL_ENABLE_KINEMATIC_RELATIONS)
     set(LIBRARIES
         ${LIBRARIES}
         ${OpenCV_LIBRARIES}
-        ${BFL_LIBRARIES}
         )
 
     set(KINEMATIC_PUBLIC_HEADERS

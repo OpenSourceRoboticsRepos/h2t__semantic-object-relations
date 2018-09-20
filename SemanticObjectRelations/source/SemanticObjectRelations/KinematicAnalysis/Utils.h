@@ -178,48 +178,57 @@ struct EigenTwist
 {
     EigenTwist() = default;
 
-    template <typename T>
-    explicit EigenTwist(T const& data)
-        : data(data)
-    { }
-
     EigenTwist(double rx, double ry, double rz,
                double vx, double vy, double vz)
-        : data()
     {
-        data << vx, vy, vz,
-                rx, ry, rz;
+        angular() = Eigen::Vector3d(rx, ry, rz);
+        linear() = Eigen::Vector3d(vx, vy, vz);
     }
 
-    EigenTwist(Eigen::Vector3d const& linear,
-               Eigen::Vector3d const& angular)
+    EigenTwist(Eigen::Vector3d const& lin,
+               Eigen::Vector3d const& ang)
     {
-        data << linear, angular;
+        linear() = lin;
+        angular() = ang;
     }
 
     static EigenTwist Zero()
     {
-        return EigenTwist(Vector6d::Zero());
+        return EigenTwist(Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero());
     }
 
     Vector6d vector() const
     {
-        return data;
+        Vector6d result;
+        result << linear(), angular();
+        return result;
     }
 
-    Eigen::Vector3d angular() const
-    {
-        return data.tail<3>();
-    }
-
-    Eigen::Vector3d linear() const
+    Eigen::VectorBlock<const Vector6d, 3> linear() const
     {
         return data.head<3>();
     }
 
+    Eigen::VectorBlock<Vector6d, 3> linear()
+    {
+        return data.head<3>();
+    }
+
+    Eigen::VectorBlock<const Vector6d, 3> angular() const
+    {
+        return data.tail<3>();
+    }
+
+    Eigen::VectorBlock<Vector6d, 3> angular()
+    {
+        return data.tail<3>();
+    }
+
     EigenTwist operator - () const
     {
-        return EigenTwist(-data);
+        Eigen::Vector3d negLinear = -linear();
+        Eigen::Vector3d negAngular = -angular();
+        return EigenTwist(negLinear, negAngular);
     }
 
     double norm() const
@@ -260,6 +269,7 @@ struct EigenDisplacement
     explicit EigenDisplacement(Eigen::Matrix4d const& pose)
     {
         trans = pose.col(3).head<3>();
+        rot = Eigen::Quaterniond(pose.block<3, 3>(0, 0));
     }
 
     static EigenDisplacement Identity()
@@ -290,13 +300,12 @@ struct EigenDisplacement
 
     EigenDisplacement inverse() const
     {
-        Eigen::Quaterniond invRot = rot.inverse();
+        Eigen::Quaterniond invRot = rot.conjugate();
         return EigenDisplacement(-(invRot * trans), invRot);
     }
 
     EigenDisplacement operator * (EigenDisplacement const& right) const
     {
-
         return EigenDisplacement(rot * right.trans + trans, rot * right.rot);
     }
 
@@ -319,11 +328,11 @@ struct EigenDisplacement
             }
         }
 
+        // SE(3) log
         double n2 = ang.squaredNorm();  // ||wtidle||^2
-
         if(n2 < PRECISION)
         {
-            return EigenTwist(ang, trans);
+            return EigenTwist(trans, ang);
         }
         else
         {
@@ -337,7 +346,7 @@ struct EigenDisplacement
             lin += (1.0 - val * n2) * trans;
             lin += val * ang.dot(trans) * ang;
 
-            return EigenTwist(ang, lin);
+            return EigenTwist(lin, ang);
         }
     }
 
@@ -368,10 +377,9 @@ struct EigenDisplacement
 
     Eigen::Matrix4d toHomogeneousMatrix() const
     {
-        Eigen::Matrix4d result;
+        Eigen::Matrix4d result = Eigen::Matrix4d::Identity();
         result.block<3, 3>(0, 0) = rot.toRotationMatrix();
-        result.block<3, 1>(0, 3) = trans;
-        result.block<1, 4>(3, 0) = Eigen::Vector4d(0.0, 0.0, 0.0, 1.0);
+        result.col(3).head<3>() = trans;
         return result;
     }
 
@@ -396,8 +404,6 @@ template<typename Scalar> inline Scalar ei_lie_algebra_so3_derivative_f3(Scalar 
 
 inline EigenDisplacement EigenTwist::exp() const
 {
-    Eigen::Vector3d trans;
-
     // dexp()
     Eigen::Vector3d angular = this->angular();
     Eigen::Matrix3d dexp;
@@ -425,7 +431,7 @@ inline EigenDisplacement EigenTwist::exp() const
         dexp(2, 1) = f3 * coeff(1) * coeff(2) - f2 * coeff(0);
         dexp(1, 2) = dexp(2,1) + 2 * f2 * coeff(0);
     }
-    trans = dexp.transpose() * trans;
+    Eigen::Vector3d trans = dexp.transpose() * this->linear();
 
     Eigen::Quaterniond rot;
     // rot = exp(angular)
@@ -453,12 +459,13 @@ inline EigenDisplacement EigenTwist::exp() const
 
 inline EigenTwist operator * (Matrix6d const& adjoint, EigenTwist const& twist)
 {
-    return EigenTwist(adjoint * twist.vector());
+    Vector6d result = adjoint * twist.vector();
+    return EigenTwist(result.head<3>(), result.tail<3>());
 }
 
 
 
-#if 1
+#if 0
 typedef LgsmTwist Twist;
 typedef LgsmDisplacement Displacement;
 #else

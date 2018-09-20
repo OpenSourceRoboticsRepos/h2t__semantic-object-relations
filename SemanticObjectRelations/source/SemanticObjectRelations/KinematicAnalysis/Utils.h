@@ -301,19 +301,70 @@ inline EigenTwist operator * (Matrix6d const& adjoint, EigenTwist const& twist)
     return EigenTwist(result.head<3>(), result.tail<3>());
 }
 
-
-
-#if 0
-typedef LgsmTwist Twist;
-typedef LgsmDisplacement Displacement;
-#else
 typedef EigenTwist Twist;
 typedef EigenDisplacement Displacement;
-#endif
+
+template <int N>
+inline void makeSymmetric(Eigen::Matrix<double, N, N>& in)
+{
+    for (int i = 0; i < N; i++)
+    {
+        for (int j = 0; j <= i; j++)
+        {
+            in(i, j) = in(j, i);
+        }
+    }
+}
+
+struct UncertainPose
+{
+    Displacement mean;
+    Matrix6d covariance;
+
+    UncertainPose inverse() const
+    {
+        UncertainPose result;
+
+        result.mean = mean.inverse();
+        Matrix6d adj = result.mean.adjoint();
+        result.covariance = adj * covariance * adj.transpose();
+        makeSymmetric(result.covariance);
+
+        return result;
+    }
+};
+
+inline UncertainPose operator * (Displacement const& left, UncertainPose const& right)
+{
+    UncertainPose result;
+
+    // Based on https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=6727494&tag=1
+    // Equation (26)
+    result.mean = left * right.mean;
+    Matrix6d leftAdj = left.adjoint();
+    result.covariance = leftAdj * right.covariance * leftAdj.transpose();
+    makeSymmetric(result.covariance);
+
+    return result;
+}
 
 
-// Accuracy for exponential approximation
-static const double ACC = 1e-12;
+inline UncertainPose operator * (UncertainPose const& left, UncertainPose const& right)
+{
+    UncertainPose result;
+
+    result.mean = left.mean * right.mean;
+
+    Matrix6d leftAdj = left.mean.adjoint();
+    Matrix6d const& sigma_1 = left.covariance;
+    Matrix6d sigma_2_transformed = leftAdj * right.covariance * leftAdj.transpose();
+
+    // FIXME: Replace this second order approximation with a better one!
+    result.covariance = sigma_1 + sigma_2_transformed;
+    makeSymmetric(result.covariance);
+
+    return result;
+}
 
 inline Twist toTwist(Eigen::Matrix4d const& transformation)
 {
@@ -343,54 +394,6 @@ inline Twist invertTwist(Twist current_twist, Twist& previous_twist, bool& inver
         return current_twist;
     }
 }
-
-#if 0
-// We should somehow describe what the purpose of this function si
-Eigen::Twistd unwrapTwist(Eigen::Twistd current_twist, Eigen::Displacementd const& current_displacement, Eigen::Twistd previous_twist, bool& changed);
-
-inline Eigen::Matrix<double, 6, 6> computeAdjoint(const Eigen::Twistd &pose_ec)
-{
-    Eigen::Displacementd pose_disp = pose_ec.exp(ACC);
-    Eigen::Matrix<double, 6, 6> adjoint_rot_trans = pose_disp.adjoint();
-
-    // Careful, the LGSM lib assumes first rotation then translation, and we assume the opposite
-    //LGSM adjoint:
-    // (   R    0 )
-    // ((t x R) R )
-    //Desired adjoint:
-    // ( R (t x R))
-    // ( 0    R   )
-    Eigen::Matrix<double, 6, 6> adjoint_out = adjoint_rot_trans;
-    adjoint_out.block<3,3>(0,3) = adjoint_rot_trans.block<3,3>(3,0);
-    adjoint_out.block<3,3>(3,0) = adjoint_rot_trans.block<3,3>(0,3);
-    return adjoint_out;
-}
-
-inline Eigen::Matrix<double, 6, 6> computeAdjoint(const Eigen::Displacementd &pose_disp)
-{
-    Eigen::Matrix<double, 6, 6> adjoint_rot_trans = pose_disp.adjoint();
-
-    // Careful, the LGSM lib assumes first rotation then translation, and we assume the opposite
-    //LGSM adjoint:
-    // (   R    0 )
-    // ((t x R) R )
-    //Desired adjoint:
-    // ( R (t x R))
-    // ( 0    R   )
-    Eigen::Matrix<double, 6, 6> adjoint_out = adjoint_rot_trans;
-    adjoint_out.block<3,3>(0,3) = adjoint_rot_trans.block<3,3>(3,0);
-    adjoint_out.block<3,3>(3,0) = adjoint_rot_trans.block<3,3>(0,3);
-    return adjoint_out;
-}
-
-inline Eigen::Matrix<double, 6, 6> adjointXcovXadjointT(const Eigen::Twistd& pose_ec, const Eigen::Matrix<double, 6, 6>& cov)
-{
-    Eigen::Matrix<double, 6, 6> adjoint = computeAdjoint(pose_ec);
-    Eigen::Matrix<double, 6, 6> transformed_cov = adjoint * cov * adjoint.transpose();
-    return transformed_cov;
-}
-
-#endif
 
 inline Matrix6d adjointXcovXadjointT(Displacement const& pose_ec, Eigen::Matrix<double, 6, 6> const& cov)
 {
@@ -437,18 +440,6 @@ inline pcl::PointXYZ toXYZ(Eigen::Vector3f location)
 inline float distanceL2(Eigen::Vector3f a, Eigen::Vector3f b)
 {
     return (a - b).norm();
-}
-
-template <int N>
-inline void makeSymmetric(Eigen::Matrix<double, N, N>& in)
-{
-    for (int i = 0; i < N; i++)
-    {
-        for (int j = 0; j <= i; j++)
-        {
-            in(i, j) = in(j, i);
-        }
-    }
 }
 
 inline double limitAngle(double value, double max, double tolerance)

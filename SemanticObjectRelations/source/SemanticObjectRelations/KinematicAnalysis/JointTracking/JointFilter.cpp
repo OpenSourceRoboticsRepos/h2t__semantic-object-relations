@@ -41,22 +41,22 @@ void JointFilter::setMeasurement(const JointMeasurement &measurement, double tim
 
     // Store the previous pose of the rrb
     rrb_previous_pose_in_sf = rrb_current_pose_in_sf;
+
     // Extract pose of the reference RB in sensor frame
     rrb_current_pose_in_sf = measurement.r.pose;
+    rrb_pose_cov_in_sf = measurement.r.poseCovariance;
     // Extract velocity of the reference RB in sensor frame
     rrb_current_vel_in_sf = measurement.r.velocity;
+    rrb_vel_cov_in_sf = measurement.r.velocityCovariance;
     // Extract pose of the second RB in sensor frame
     srb_current_pose_in_sf = measurement.s.pose;
+    srb_pose_cov_in_sf = measurement.s.poseCovariance;
     // Extract velocity of the reference RB in sensor frame
     srb_current_vel_in_sf = measurement.s.velocity;
-    // Extract covariance of the reference and the second RB wrt sensor frame
-    rrb_pose_cov_in_sf = measurement.r.poseCovariance;
-    rrb_vel_cov_in_sf = measurement.r.velocityCovariance;
-    srb_pose_cov_in_sf = measurement.s.poseCovariance;
 
-    Displacement T_sf_rrbf = rrb_current_pose_in_sf;
-    Displacement T_sf_srbf = srb_current_pose_in_sf;
-    Displacement T_rrbf_sf = T_sf_rrbf.inverse();
+    // Calculate the pose of the second body in the frame of the reference body
+    Displacement const& T_sf_srbf = srb_current_pose_in_sf;
+    Displacement T_rrbf_sf = rrb_current_pose_in_sf.inverse();
     Displacement T_rrbf_srbf = T_rrbf_sf * T_sf_srbf;
     srb_current_pose_in_rrbf = T_rrbf_srbf.log();
 
@@ -65,7 +65,6 @@ void JointFilter::setMeasurement(const JointMeasurement &measurement, double tim
     bool inverted = false;
     srb_current_pose_in_rrbf = invertTwist(srb_current_pose_in_rrbf, srb_previous_pose_in_rrbf, inverted);
 
-    //ROS_ERROR_STREAM("After unwrapping pose of second in ref: " << this->_srb_current_pose_in_rrbf);
     srb_previous_pose_in_rrbf = srb_current_pose_in_rrbf;
 
     // See: http://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=6727494 (48,55)
@@ -181,8 +180,8 @@ void JointFilter::setInitialMeasurement(const JointMeasurement &measurement,
     //See: http://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=6727494 (48,55)
     //See http://ethaneade.com/lie.pdf 8.3
     // Transform the uncertainty (covariance) to the rrb frame
-    Eigen::Matrix<double, 6, 6> rrb_pose_cov_in_rrbf = adjointXcovXadjointT(T_rrbf_sf_t0, rrb_pose_cov_in_sf);
-    Eigen::Matrix<double, 6, 6> srb_pose_cov_in_rrbf = adjointXcovXadjointT(T_rrbf_sf_t0, srb_pose_cov_in_sf);
+    Covariance6D rrb_pose_cov_in_rrbf = adjointXcovXadjointT(T_rrbf_sf_t0, rrb_pose_cov_in_sf);
+    Covariance6D srb_pose_cov_in_rrbf = adjointXcovXadjointT(T_rrbf_sf_t0, srb_pose_cov_in_sf);
 
     srb_initial_pose_cov_in_rrbf = rrb_pose_cov_in_rrbf + srb_pose_cov_in_rrbf;
 

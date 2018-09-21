@@ -34,7 +34,7 @@ void RigidJointFilter::predictMeasurement()
     predicted_delta_pose_in_rrbf = Twist::Zero();
 
     Displacement predicted_delta = predicted_delta_pose_in_rrbf.exp();
-    Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
+    Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf.mean;
     Displacement T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
     srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
@@ -55,7 +55,7 @@ RigidBodyState RigidJointFilter::getPredictedStateInSensorFrame() const
 
     {
         Twist delta_rrb_in_sf = params->loop_period * rrb_current_vel_in_sf;
-        Twist rrb_next_pose_in_sf = (delta_rrb_in_sf.exp()*rrb_current_pose_in_sf).log();
+        Twist rrb_next_pose_in_sf = (delta_rrb_in_sf.exp()*rrb_current_pose_in_sf.mean).log();
 
         Displacement T_sf_rrbf_next = rrb_next_pose_in_sf.exp();
         Displacement T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
@@ -63,7 +63,7 @@ RigidBodyState RigidJointFilter::getPredictedStateInSensorFrame() const
         Displacement T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
         result.pose = T_sf_srbf_next;
-        result.poseCovariance = rrb_pose_cov_in_sf;
+        result.poseCovariance = rrb_current_pose_in_sf.covariance;
     }
 
     return result;

@@ -263,7 +263,7 @@ void PrismaticJointFilter::initialize()
     {
 
 
-        joint_orientation = current_delta_pose_in_rrbf.linear();
+        joint_orientation = current_delta_twist_in_rrbf.linear();
 
         joint_state = joint_orientation.norm();
 
@@ -276,7 +276,7 @@ void PrismaticJointFilter::initialize()
         joint_orientation.normalize();
 
         // The position of the prismatic joint is the centroid of the features that belong to the second rigid body (in RBF)
-        Displacement current_ref_pose_displ = rrb_current_pose_in_sf;
+        Displacement current_ref_pose_displ = rrb_current_pose_in_sf.mean;
         Eigen::Affine3d current_ref_pose;
         current_ref_pose.matrix() = current_ref_pose_displ.toHomogeneousMatrix();
         joint_position = current_ref_pose.inverse() * srb_centroid_in_sf;
@@ -310,7 +310,7 @@ void PrismaticJointFilter::predictMeasurement()
         predicted_delta_pose_in_rrbf = impl->predictMeasurement();
 
         Displacement predicted_delta = predicted_delta_pose_in_rrbf.exp();
-        Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
+        Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf.mean;
         Displacement T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
         srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
@@ -330,23 +330,23 @@ void PrismaticJointFilter::correctState()
 
         // New 26.8.2016 -> There is small rotations in the reference frame that cause the prismatic joint to rotate
         // We eliminate this: we search for the closest motion without rotation that resembles the relative motion
-        Displacement srb_current_pose_in_rrbf_no_rot = this->srb_current_pose_in_rrbf.exp();
+        Displacement srb_current_pose_in_rrbf_no_rot = this->srb_current_pose_in_rrbf.mean;
         // Then set the rotation to the identity
         srb_current_pose_in_rrbf_no_rot.setRotation(Eigen::Quaterniond::Identity());
 
         Twist current_delta_pose_in_rrbf_no_rot =
-                (srb_current_pose_in_rrbf_no_rot * srb_initial_pose_in_rrbf.inverse()).log();
+                (srb_current_pose_in_rrbf_no_rot * srb_initial_pose_in_rrbf.mean.inverse()).log();
 
         // Update the uncertainty on the measurement
         // NEW: The uncertainty on the measurement (the delta motion of the second rigid body wrt the reference rigid body) will be large if the measurement
         // is small and small if the measurement is large
-        double meas_uncertainty_factor = 1.0 / (1.0 - std::exp(current_delta_pose_in_rrbf.norm()/params->sigma_delta_meas_uncertainty_linear));
+        double meas_uncertainty_factor = 1.0 / (1.0 - std::exp(current_delta_twist_in_rrbf.norm()/params->sigma_delta_meas_uncertainty_linear));
         // FIXME: The factor can get negative! This breaks the assumption of positive-definite covariance matrices
         meas_uncertainty_factor = 1.0;
 
         // Truncate the factor
         meas_uncertainty_factor = std::min(meas_uncertainty_factor, 1.0e6);
-        Covariance6D delta_pose_cov_in_rrbf = meas_uncertainty_factor * this->current_delta_pose_cov_in_rrbf;
+        Covariance6D delta_pose_cov_in_rrbf = meas_uncertainty_factor * this->current_delta_pose_in_rrbf.covariance;
 
         PrismaticFilterState state = impl->correctState(current_delta_pose_in_rrbf_no_rot, delta_pose_cov_in_rrbf);
         double phi = state.mean[0];
@@ -384,28 +384,25 @@ RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const
     // Pose
     {
         Twist delta_rrb_in_sf = params->loop_period * rrb_current_vel_in_sf;
-        Displacement T_sf_rrbf_next = (delta_rrb_in_sf.exp() * rrb_current_pose_in_sf);
+        UncertainPose delta_pose;
+        delta_pose.mean = delta_rrb_in_sf.exp();
+        delta_pose.covariance = measurement_cov_eigen;
 
         Displacement T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
+        UncertainPose T_sf_rrbf_next = delta_pose * rrb_current_pose_in_sf;
+        UncertainPose T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
-        Displacement T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
-        result.pose = T_sf_srbf_next;
-
-        // I need the covariance of the absolute pose of the second RB, so I add the cov of the relative pose to the
-        // cov of the reference pose. I need to "move" the second covariance to align it to the reference frame (see Barfoot)
-        Covariance6D transformed_cov = adjointXcovXadjointT(rrb_current_pose_in_sf, measurement_cov_eigen);
-
-        result.poseCovariance = transformed_cov;
+        result.pose = T_sf_srbf_next.mean;
+        result.poseCovariance = T_sf_srbf_next.covariance;
     }
 
     // Velocity
     {
-        Matrix6d adjoint = rrb_current_pose_in_sf.adjoint();
+        Matrix6d adjoint = rrb_current_pose_in_sf.mean.adjoint();
         Twist predicted_delta_pose_in_sf = adjoint * (1.0 / params->loop_period * predicted_delta_pose_in_rrbf);
 
         result.velocity = predicted_delta_pose_in_sf;
 
-        // BFL Types use 1-based indices
         // FIXME: Why do we use the pose covariance also for the velocity?
         result.velocityCovariance = measurement_cov_eigen;
     }

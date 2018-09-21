@@ -148,26 +148,33 @@ protected:
     Eigen::Matrix3d uncertainty_joint_position = Eigen::Matrix3d::Identity();
 
 
-    Displacement rrb_current_pose_in_sf = Displacement::Identity();
+    UncertainPose rrb_current_pose_in_sf;
+
     Displacement rrb_previous_pose_in_sf = Displacement::Identity();
     Twist rrb_current_vel_in_sf = Twist::Zero();
-    Displacement srb_current_pose_in_sf = Displacement::Identity();
+
+    UncertainPose srb_current_pose_in_sf;
+
     Twist srb_current_vel_in_sf = Twist::Zero();
 
-    Displacement srb_initial_pose_in_rrbf;
-    Covariance6D srb_initial_pose_cov_in_rrbf;
-    Twist srb_current_pose_in_rrbf = Twist::Zero();
-    Covariance6D srb_current_pose_cov_in_rrbf;
+    UncertainPose srb_initial_pose_in_rrbf;
+    //Displacement srb_initial_pose_in_rrbf;
+    //Covariance6D srb_initial_pose_cov_in_rrbf;
+
+    Twist srb_current_twist_in_rrbf = Twist::Zero();
+    UncertainPose srb_current_pose_in_rrbf;
+
     Twist srb_previous_pose_in_rrbf = Twist::Zero();
     Displacement srb_predicted_pose_in_rrbf = Displacement::Identity();
-    Twist current_delta_pose_in_rrbf = Twist::Zero();
-    Covariance6D current_delta_pose_cov_in_rrbf;
+
+    Twist current_delta_twist_in_rrbf = Twist::Zero();
+    UncertainPose current_delta_pose_in_rrbf;
+    //Covariance6D current_delta_pose_cov_in_rrbf;
+
     Twist previous_delta_pose_in_rrbf = Twist::Zero();
     Twist predicted_delta_pose_in_rrbf = Twist::Zero();
 
-    Covariance6D rrb_pose_cov_in_sf =  Covariance6D::Zero();
     Covariance6D rrb_vel_cov_in_sf =  Covariance6D::Zero();
-    Covariance6D srb_pose_cov_in_sf =  Covariance6D::Zero();
     Covariance6D srb_vel_cov_in_sf = Covariance6D::Zero();
 
     std::vector<Displacement> delta_poses_in_rrbf;

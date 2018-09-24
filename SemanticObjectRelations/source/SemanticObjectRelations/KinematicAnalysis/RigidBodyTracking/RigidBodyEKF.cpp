@@ -115,11 +115,11 @@ void RigidBodyEKF::predictMeasurement()
     }
 
     // We need to do this outside because if we do not have any features we still want to use the predictions from kh
-    int endPredictionIndex = RigidBodyPredictionStrategies::COUNT;
+    int endPredictionIndex = RigidBodyPredictionStrategies::Kinematic;
     if (use_predicted_state_from_kh)
     {
         use_predicted_measurement_from_kh = true;
-        endPredictionIndex = RigidBodyPredictionStrategies::Kinematic;
+        endPredictionIndex = RigidBodyPredictionStrategies::COUNT;
     }
 
     FeaturePointCloud predicted_location_pcl;
@@ -312,7 +312,7 @@ void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures()
             alive_supporting_features_ids.insert(supporting_feat_id);
         }
     }
-    supporting_features_ids.swap(alive_supporting_features_ids);
+    //supporting_features_ids.swap(alive_supporting_features_ids);
 
     // 2: Count the supporting features by comparing the received feature location to the predicted location based on each
     // hypothesis (velocity based, brake event based, kinematic state based)
@@ -329,19 +329,19 @@ void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures()
     for (int index = 0; index < endPredictionIndex; ++index)
     {
         RigidBodyPrediction& prediction = predictions[index];
-        PredictionStrategyStatistics statistic = statistics[index];
+        PredictionStrategyStatistics* statistic = statistics + index;
 
-        statistic.pose_covariance = prediction.pose_covariance;
+        statistic->pose_covariance = prediction.pose_covariance;
 
-        for (int supporting_feat_id : supporting_features_ids)
+        for (int supporting_feat_id : alive_supporting_features_ids)
         {
             FeaturePosition last_location = featureDb->get(supporting_feat_id)->lastLocation();
             FeaturePosition predicted_location = prediction.measurement_map[supporting_feat_id];
             double error = distanceL2(last_location, predicted_location);
             if (error < params->estimation_error_threshold)
             {
-                statistic.supporting_features.insert(supporting_feat_id);
-                statistic.error += error;
+                statistic->supporting_features.insert(supporting_feat_id);
+                statistic->error += error;
             }
         }
     }

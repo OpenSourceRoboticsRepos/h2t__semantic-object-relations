@@ -48,53 +48,60 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
     predictedStates[0] = currentState;
 }
 
-void FeatureTracker::processFrame(cv::Mat rgb, cv::Mat depth, const pcl::PointCloud<pcl::PointXYZRGBA>::Ptr &pointCloud, double timestamp)
+void FeatureTracker::processFrame(FeatureTrackerMeasurement const& measurement, boost::optional<FeatureTrackerPrediction> const& prediction)
 {
-    setMeasurement(rgb, depth, pointCloud, timestamp);
+    if (prediction)
+    {
+        setHigherLevelPrediction(*prediction);
+    }
+
+    setMeasurement(measurement);
     predictState(currentMeasurementTimestamp - previousMeasurementTimestamp);
     predictMeasurement();
     correctState();
+
+    useHigherLevelPrediction = false;
 }
 
-void FeatureTracker::setHigherLevelPrediction(const pcl::PointCloud<pcl::PointXYZL>::Ptr& state, double timestamp)
+void FeatureTracker::setHigherLevelPrediction(FeatureTrackerPrediction const& prediction)
 {
-    predictedStates[1] = state;
-    predictedStateReceivedTimestamp = timestamp;
+    predictedStates[1] = prediction.state;
+    predictedStateReceivedTimestamp = prediction.timestamp;
     useHigherLevelPrediction = true;
 }
 
-void FeatureTracker::setMeasurement(cv::Mat rgb, cv::Mat depth, const pcl::PointCloud<pcl::PointXYZRGBA>::Ptr &pointCloud, double timestamp)
+void FeatureTracker::setMeasurement(FeatureTrackerMeasurement const& measurement)
 {
-    if (rgb.type() != CV_8UC3)
+    if (measurement.rgb.type() != CV_8UC3)
     {
         throw std::runtime_error("Expected an RGB image but got an image of type: "
-                                 + std::to_string(rgb.type()) + ", channels: "
-                                 + std::to_string(rgb.channels()));
+                                 + std::to_string(measurement.rgb.type()) + ", channels: "
+                                 + std::to_string(measurement.rgb.channels()));
     }
-    if (depth.type() != CV_32FC1)
+    if (measurement.depth.type() != CV_32FC1)
     {
         throw std::runtime_error("Expected a depth image (float) but got an image of type:  "
-                                 + std::to_string(depth.type())
-                                 + ", channels: " + std::to_string(depth.channels()));
+                                 + std::to_string(measurement.depth.type())
+                                 + ", channels: " + std::to_string(measurement.depth.channels()));
     }
-    currentDepth = depth;
-    currentPointCloud = pointCloud;
+    currentDepth = measurement.depth;
+    currentPointCloud = measurement.pointCloud;
     previousMeasurementTimestamp = currentMeasurementTimestamp;
-    currentMeasurementTimestamp = timestamp;
+    currentMeasurementTimestamp = measurement.timestamp;
 
     previousMeasurement = correctedMeasurement;
 
     if (!currentGrayImage.data)
     {
-        currentGrayImage = cv::Mat(rgb.rows, rgb.cols, CV_8UC1);
+        currentGrayImage = cv::Mat(measurement.rgb.rows, measurement.rgb.cols, CV_8UC1);
     }
     if (!previousGrayImage.data)
     {
-        previousGrayImage = cv::Mat(rgb.rows, rgb.cols, CV_8UC1);
+        previousGrayImage = cv::Mat(measurement.rgb.rows, measurement.rgb.cols, CV_8UC1);
     }
 
     currentGrayImage.copyTo(previousGrayImage);
-    cv::cvtColor(rgb, currentGrayImage, cv::COLOR_RGB2GRAY);
+    cv::cvtColor(measurement.rgb, currentGrayImage, cv::COLOR_RGB2GRAY);
 
     this->previousFeatureIDs = this->currentFeatureIDs;
     this->previousBelief = this->correctedBelief;
@@ -123,11 +130,6 @@ void FeatureTracker::predictMeasurement()
     // By copying the previous vector of 2D feature locations we assure an initial value for tracking the features
     predictedMeasurements[1] = correctedMeasurement;
 
-    if (firstFrame || !predictedStates[1])
-        return;
-
-    //double loopPeriod = 1.0 / params.processingFps;
-    //double timeSinceUpperPrediction = predictedStateReceivedTimestamp - currentMeasurementTimestamp;
     if (!useHigherLevelPrediction)
         return;
 
@@ -203,16 +205,8 @@ void FeatureTracker::correctState()
 
     processDepthImage();
 
-    if (firstFrame)
-    {
-        // Detect new features in the image
-        detectNewFeatures();
-        firstFrame = false;
-    }
-    else
-    {
-        trackFeatures();
-    }
+    trackFeatures();
+    detectNewFeatures();
 
     // Copy the result
     for (int num_feats = 0; num_feats < params.maxNumberOfFeatures; num_feats++)
@@ -479,7 +473,7 @@ void FeatureTracker::detectNewFeatures()
             {
                 if (new_feats_status[new_feats_idx])
                 {
-                    currentFeatureIDs[old_feats_idx] = ++feature_id_counter;
+                    currentFeatureIDs[old_feats_idx] = ++featureIDGenerator;
                     correctedMeasurement[old_feats_idx] = new_features[new_feats_idx];
                     correctedBelief[old_feats_idx] = new_features_3d[new_feats_idx];
 
@@ -528,9 +522,7 @@ void FeatureTracker::trackFeatures()
     bool received_useful_prediction = false;
     std::vector<bool> using_predicted_location;
     using_predicted_location.resize(params.maxNumberOfFeatures, false);
-    //double time_since_last_prediction = currentMeasurementTimestamp - predictedStateReceivedTimestamp;
-    //float loopPeriod = 1.0 / params.processingFps;
-    if(useHigherLevelPrediction)
+    if (useHigherLevelPrediction)
     {
         received_useful_prediction = true;
         // Track using the predictions
@@ -675,8 +667,6 @@ void FeatureTracker::trackFeatures()
                   << num_lost_features_compare_3d << " because of jumping in 3D)"
                   << std::endl;
     }
-
-    detectNewFeatures();
 }
 
 int FeatureTracker::compare3DCoords()

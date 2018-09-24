@@ -6,6 +6,8 @@
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 
+#include <boost/optional.hpp>
+
 #include <set>
 
 namespace kinrel
@@ -43,14 +45,27 @@ struct FeatureTrackingParameters
 
 typedef pcl::PointCloud<pcl::PointXYZRGBA> ColoredPointCloud;
 
+struct FeatureTrackerMeasurement
+{
+    cv::Mat rgb;
+    cv::Mat depth;
+    ColoredPointCloud::Ptr pointCloud;
+    double timestamp = 0.0;
+};
+
+struct FeatureTrackerPrediction
+{
+    FeaturePointCloud::Ptr state;
+    double timestamp = 0.0;
+};
+
 class FeatureTracker
 {
 public:
     explicit FeatureTracker(FeatureTrackingParameters const& params = FeatureTrackingParameters());
 
-    void processFrame(cv::Mat rgb, cv::Mat depth, ColoredPointCloud::Ptr const& pointCloud, double timestamp);
-
-    void setHigherLevelPrediction(FeaturePointCloud::Ptr const& state, double timestamp);
+    void processFrame(FeatureTrackerMeasurement const& measurement,
+                      boost::optional<FeatureTrackerPrediction> const& prediction);
 
 public:
     // TODO: Which of these variables are actually needed by the next step?
@@ -77,13 +92,15 @@ public:
     double previousMeasurementTimestamp = 0.0;
 
 private:
-    void setMeasurement(cv::Mat rgb, cv::Mat depth, pcl::PointCloud<pcl::PointXYZRGBA>::Ptr const& pointCloud, double timestamp);
+    void setMeasurement(FeatureTrackerMeasurement const& measurement);
 
     void predictState(double deltaT);
 
     void predictMeasurement();
 
     void correctState();
+
+    void setHigherLevelPrediction(FeatureTrackerPrediction const& prediction);
 
     void processDepthImage();
 
@@ -95,9 +112,6 @@ private:
 private:
     FeatureTrackingParameters params;
 
-    // Internal state
-    bool firstFrame = true;
-
     Eigen::Matrix<double, 3, 4> imagePlaneProjection;
 
     cv::Mat featureDetectionMask;
@@ -106,7 +120,7 @@ private:
     cv::Mat previousGrayImage;
     cv::Mat predictedFeatureMask;
 
-    int feature_id_counter = 0;
+    int featureIDGenerator = 0;
 
     cv::Mat currentDepth;
     ColoredPointCloud::Ptr currentPointCloud;

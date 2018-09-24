@@ -27,15 +27,11 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
 
     int numberOfFeatures = params.maxNumberOfFeatures;
 
-    currentFeatureIDs.resize(numberOfFeatures, -1);
-    featureStatus.resize(numberOfFeatures, false);
-
     correctedMeasurement.resize(numberOfFeatures, cv::Point2f(-1., -1.));
     correctedBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
     previousBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
     currentFeatureIDs.resize(numberOfFeatures, 0);
     previousFeatureIDs = currentFeatureIDs;
-    featureStatus.resize(numberOfFeatures, false);
 
     // Initialize pcl point clouds
     pcl::PointXYZL init_feature;
@@ -311,9 +307,9 @@ void FeatureTracker::processDepthImage()
     // ^This comment is totally wrong! We draw a circle around the feature so that we do not detect new features in the vicinity
     for (std::size_t n = 0; n < this->correctedMeasurement.size(); n++)
     {
-        if (this->featureStatus[n])
+        if (currentFeatureIDs[n] > 0)
         {
-            cv::circle(this->featureDetectionMask, this->correctedMeasurement[n],
+            cv::circle(featureDetectionMask, correctedMeasurement[n],
                         2, // RADIUS
                        //params.trackingWindowSize,
                        CV_RGB(0, 0, 0), -1, 8, 0);
@@ -386,7 +382,7 @@ void FeatureTracker::processDepthImage()
 
 static int retrieve3DCoords(std::vector<cv::Point2f> const& points_in_2d,
                      pcl::PointCloud<pcl::PointXYZRGBA> const& pointCloud,
-                     std::vector<bool>* points_status,
+                     std::vector<int>* points_ids,
                      std::vector<Eigen::Vector3f>* points_in_3d)
 {
     int features_without_3d_ctr = 0;
@@ -394,7 +390,8 @@ static int retrieve3DCoords(std::vector<cv::Point2f> const& points_in_2d,
     for (size_t features_idx = 0; features_idx < points_in_2d.size();
          features_idx++)
     {
-        if ((*points_status)[features_idx])
+        int& current_id = (*points_ids)[features_idx];
+        if (current_id > 0)
         {
             // Get the pixel index
             std::size_t xIdx = cvRound(points_in_2d[features_idx].x);
@@ -415,14 +412,14 @@ static int retrieve3DCoords(std::vector<cv::Point2f> const& points_in_2d,
                 else
                 {
                     (*points_in_3d)[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
-                    (*points_status)[features_idx] = false;
+                    current_id = false;
                     features_without_3d_ctr++;
                 }
             }
             else
             {
                 (*points_in_3d)[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
-                (*points_status)[features_idx] = false;
+                current_id = false;
                 features_without_3d_ctr++;
             }
         }
@@ -435,7 +432,7 @@ void FeatureTracker::detectNewFeatures()
     int detected_good_features = 0;
     double min_distance = 30;
     double min_feat_quality = params.minFeatureQuality;
-    int num_new_features_to_detect = std::count(this->featureStatus.begin(), this->featureStatus.end(), false);
+    int num_new_features_to_detect = std::count(currentFeatureIDs.begin(), currentFeatureIDs.end(), 0);
 
     // Repeat the detection until the desired minimum number of features is detected (maximum 5 times)
     int repetition_counter = 0;
@@ -446,25 +443,25 @@ void FeatureTracker::detectNewFeatures()
         {
             for (std::size_t n = 0; n < this->correctedMeasurement.size(); n++)
             {
-                if (this->featureStatus[n])
+                if (currentFeatureIDs[n] > 0)
                 {
                     cv::circle(this->featureDetectionMask, this->correctedMeasurement[n], 2*params.erosionSizeDetecting, CV_RGB(0, 0, 0), -1, 8, 0);
                 }
             }
         }
 
-        //If we try to detect very few features (1 or 2) the probability that we cannot retrieve their 3D location
-        //is high, and then even if we reduce the neccessary quality level, we do not get valid features
+        // If we try to detect very few features (1 or 2) the probability that we cannot retrieve their 3D location
+        // is high, and then even if we reduce the neccessary quality level, we do not get valid features
         int minNewFeaturesToDetect = 40;
-        num_new_features_to_detect = std::max(2*num_new_features_to_detect, minNewFeaturesToDetect);
+        num_new_features_to_detect = std::max(2 * num_new_features_to_detect, minNewFeaturesToDetect);
 
         // DETECTION /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
         std::vector<cv::Point2f> new_features;
         cv::goodFeaturesToTrack(currentGrayImage, new_features, num_new_features_to_detect, min_feat_quality, min_distance, this->featureDetectionMask);
 
 
-        std::vector<bool> new_feats_status;
-        new_feats_status.resize(num_new_features_to_detect, true);
+        std::vector<int> new_feats_status;
+        new_feats_status.resize(num_new_features_to_detect, 1);
         std::vector<FeaturePosition> new_features_3d;
         new_features_3d.resize(num_new_features_to_detect, FeaturePosition(-1., -1., -1.));
 
@@ -472,7 +469,7 @@ void FeatureTracker::detectNewFeatures()
 
         for (int old_feats_idx = 0; old_feats_idx < params.maxNumberOfFeatures; old_feats_idx++)
         {
-            if (this->featureStatus[old_feats_idx])
+            if (currentFeatureIDs[old_feats_idx] > 0)
             {
                 continue;
             }
@@ -482,10 +479,10 @@ void FeatureTracker::detectNewFeatures()
             {
                 if (new_feats_status[new_feats_idx])
                 {
-                    this->currentFeatureIDs[old_feats_idx] = this->feature_id_counter++;
-                    this->correctedMeasurement[old_feats_idx] = new_features[new_feats_idx];
-                    this->correctedBelief[old_feats_idx] = new_features_3d[new_feats_idx];
-                    this->featureStatus[old_feats_idx] = true;
+                    currentFeatureIDs[old_feats_idx] = ++feature_id_counter;
+                    correctedMeasurement[old_feats_idx] = new_features[new_feats_idx];
+                    correctedBelief[old_feats_idx] = new_features_3d[new_feats_idx];
+
                     new_feats_status[new_feats_idx] = false;
                     detected_good_features++;
                     break;
@@ -494,10 +491,9 @@ void FeatureTracker::detectNewFeatures()
         }
         min_feat_quality /= 2.0;
         min_feat_quality = std::max(min_feat_quality, 0.0001);
-        num_new_features_to_detect = std::count(this->featureStatus.begin(), this->featureStatus.end(), false);
+        num_new_features_to_detect = std::count(currentFeatureIDs.begin(), currentFeatureIDs.end(), false);
         repetition_counter++;
     }
-    // FIXME: Something is wrong with this condition
     while (num_new_features_to_detect > (params.maxNumberOfFeatures - params.minNumberOfFeatures) && repetition_counter < 5);
 }
 
@@ -561,6 +557,10 @@ void FeatureTracker::trackFeatures()
             // Both trackers found the point -> Select the one with lower error
             if (feat_tracked[0][feat_idx] && feat_tracked[1][feat_idx])
             {
+                if (currentFeatureIDs[feat_idx] < 0)
+                {
+                    continue;
+                }
                 this->correctedMeasurement[feat_idx] =
                         (feat_quality[1][feat_idx] <= feat_quality[0][feat_idx] ?
                             this->predictedMeasurements[1][feat_idx] :
@@ -586,9 +586,11 @@ void FeatureTracker::trackFeatures()
             // Both lost the feature
             else
             {
-                this->currentFeatureIDs[feat_idx] = 0;
-                this->featureStatus[feat_idx] = false;
-                num_lost_features_tracking++;
+                if (currentFeatureIDs[feat_idx] > 0)
+                {
+                    currentFeatureIDs[feat_idx] = 0;
+                    num_lost_features_tracking++;
+                }
             }
         }
 //        std::cout << "PointFeatureTracker.TrackFeatures: Using "
@@ -611,9 +613,11 @@ void FeatureTracker::trackFeatures()
             // Both lost the feature
             else
             {
-                this->currentFeatureIDs[feat_idx] = 0;
-                this->featureStatus[feat_idx] = false;
-                num_lost_features_tracking++;
+                if (currentFeatureIDs[feat_idx] > 0)
+                {
+                    this->currentFeatureIDs[feat_idx] = 0;
+                    num_lost_features_tracking++;
+                }
             }
         }
     }
@@ -622,13 +626,12 @@ void FeatureTracker::trackFeatures()
     int num_lost_features_mask = 0;
     for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
     {
-        if (this->featureStatus[feat_idx])
+        if (currentFeatureIDs[feat_idx] > 0)
         {
-            auto point = this->correctedMeasurement[feat_idx];
-            if (!this->featureTrackingMask.at<uchar>(point.y,point.x))
+            auto point = correctedMeasurement[feat_idx];
+            if (!featureTrackingMask.at<uchar>(point.y, point.x))
             {
                 this->currentFeatureIDs[feat_idx] = 0;
-                this->featureStatus[feat_idx] = false;
                 num_lost_features_mask++;
             }
         }
@@ -640,15 +643,15 @@ void FeatureTracker::trackFeatures()
     {
         for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
         {
-            if (this->featureStatus[feat_idx]
-                    && receivedPredictionIDs.count(currentFeatureIDs[feat_idx]) > 0
+            int& currentFeatureID = currentFeatureIDs[feat_idx];
+            if (currentFeatureID > 0
+                    && receivedPredictionIDs.count(currentFeatureID) > 0
                     && using_predicted_location[feat_idx])
             {
                 auto point = correctedMeasurement[feat_idx];
                 if (!predictedFeatureMask.at<uchar>(point.y, point.x))
                 {
-                    this->currentFeatureIDs[feat_idx] = 0;
-                    this->featureStatus[feat_idx] = false;
+                    currentFeatureID = 0;
                     num_lost_features_prediction_mask++;
                 }
             }
@@ -656,14 +659,14 @@ void FeatureTracker::trackFeatures()
     }
 
     int num_lost_features_retrieve_3d =
-            retrieve3DCoords(correctedMeasurement, *currentPointCloud, &featureStatus, &correctedBelief);
+            retrieve3DCoords(correctedMeasurement, *currentPointCloud, &currentFeatureIDs, &correctedBelief);
 
     int num_lost_features_compare_3d = compare3DCoords();
 
     int sumLost = num_lost_features_tracking + num_lost_features_mask + num_lost_features_prediction_mask + num_lost_features_retrieve_3d + num_lost_features_compare_3d;
     if (sumLost > 10)
     {
-        std::cout << "FeatureTracker._TrackFeatures: "
+        std::cout << "FeatureTracker::trackFeatures(): "
                   << "Lost features: " << sumLost
                   << "(" << num_lost_features_tracking << " because of tracking, "
                   << num_lost_features_mask << " because of masking, "
@@ -682,8 +685,9 @@ int FeatureTracker::compare3DCoords()
 
     for (int features_idx = 0; features_idx < params.maxNumberOfFeatures; features_idx++)
     {
-        if (previousFeatureIDs[features_idx] == currentFeatureIDs[features_idx]
-                && featureStatus[features_idx])
+        int& currentFeatureID = currentFeatureIDs[features_idx];
+        if (previousFeatureIDs[features_idx] == currentFeatureID
+                && currentFeatureID > 0)
         {
             FeaturePosition current_coord = correctedBelief[features_idx];
             FeaturePosition previous_coord = previousBelief[features_idx];
@@ -692,8 +696,7 @@ int FeatureTracker::compare3DCoords()
             if (interframe_distance >= params.maxInterframeJump)
             {
                 correctedBelief[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
-                currentFeatureIDs[features_idx] = 0;
-                featureStatus[features_idx] = false;
+                currentFeatureID = 0;
                 jumping_features_ctr++;
             }
         }

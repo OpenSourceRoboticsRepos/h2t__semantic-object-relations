@@ -25,27 +25,21 @@ void RigidBodyTracker::setMeasurement(FeaturePointCloud::Ptr const& measurement,
 {
     previous_measurement_timestamp = measurement_timestamp;
 
-    {
-        // Why do we need a mutex here? and only for the timestamp?
-        //boost::mutex::scoped_lock(this->_measurement_timestamp_ns_mutex);
-        measurement_timestamp = timestamp;
-    }
+    measurement_timestamp = timestamp;
     this->measurement = measurement;
 
     featureDb.beginUpdate();
     for (pcl::PointXYZL point : measurement->points)
     {
         int feature_id = point.label;
-        if(feature_id != 0)
+        if (feature_id > 0)
         {
             FeaturePosition feature_location(point.x, point.y, point.z);
-            //this->addFeatureLocation(feature_id, feature_location);
+            bool newFeature = featureDb.add(feature_id, feature_location);
+            if (newFeature)
             {
-                if (featureDb.add(feature_id, feature_location))
-                {
-                    // Feature is new, so we add it to the environment first
-                    static_environment_filter->addSupportingFeature(feature_id);
-                }
+                // Feature is new, so we add it to the environment first
+                static_environment_filter->addSupportingFeature(feature_id);
             }
         }
     }

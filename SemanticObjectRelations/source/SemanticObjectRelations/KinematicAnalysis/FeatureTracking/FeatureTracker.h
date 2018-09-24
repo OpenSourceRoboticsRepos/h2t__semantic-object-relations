@@ -66,8 +66,6 @@ public:
     std::vector<FeaturePosition> correctedBelief;
     std::vector<FeaturePosition> previousBelief;
 
-    // TODO: Convert to a bitset (and is this even necessary)
-    std::vector<bool> featureStatus;
     std::vector<int> currentFeatureIDs;
     std::vector<int> previousFeatureIDs;
 

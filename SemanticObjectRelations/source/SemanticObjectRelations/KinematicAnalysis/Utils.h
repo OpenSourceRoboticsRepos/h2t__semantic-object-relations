@@ -402,18 +402,6 @@ inline Matrix6d adjointXcovXadjointT(Displacement const& pose_ec, Eigen::Matrix<
     return transformed_cov;
 }
 
-inline Matrix6d adjointXinvAdjointXcovXinvAdjointTXadjointT(
-        const Displacement& pose_disp1,
-        const Displacement& pose_disp2,
-        const Eigen::Matrix<double, 6, 6>& cov)
-{
-    //T_rrbf_srbf.adjoint()*T_rrbf_srbf_t0.inverse().adjoint()*_srb_initial_pose_cov_in_rrbf*T_rrbf_srbf_t0.inverse().adjoint().transpose()*T_rrbf_srbf.adjoint().transpose()
-    Matrix6d adjoint1 = pose_disp1.adjoint();
-    Matrix6d adjoint2 = pose_disp2.inverse().adjoint();
-
-    return adjoint1*adjoint2*cov*adjoint2.transpose()*adjoint1.transpose();
-}
-
 inline Eigen::Vector3f transformLocation(Eigen::Vector3f const& origin, Eigen::Matrix4d const& transformation)
 {
     Eigen::Affine3d motion_matrix(transformation);

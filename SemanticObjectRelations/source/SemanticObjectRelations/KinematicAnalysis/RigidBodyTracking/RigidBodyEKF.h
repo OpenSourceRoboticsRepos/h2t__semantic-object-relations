@@ -38,6 +38,31 @@ struct RigidBodyEKFParameters
     int min_num_frames_for_new_rb = 20;
 };
 
+namespace RigidBodyPredictionStrategies
+{
+enum RigidBodyPredictionStrategy
+{
+    Velocity,
+    Brake,
+    Kinematic,
+
+    COUNT
+};
+}
+using RigidBodyPredictionStrategies::RigidBodyPredictionStrategy;
+
+struct RigidBodyPrediction
+{
+    Eigen::Matrix4d pose = Eigen::Matrix4d::Identity();
+    Covariance6D pose_covariance = Covariance6D::Zero();
+
+    Twist velocity = Twist::Zero();
+    Covariance6D velocity_covariance = Covariance6D::Zero();
+
+    FeaturePointCloud::Ptr measurement_pc{new FeaturePointCloud()};
+    std::map<int, FeaturePosition> measurement_map;
+};
+
 class RigidBodyEKF
 {
 public:
@@ -107,42 +132,16 @@ protected:
 
     double currentTimeDelta = 0.0;
 
-    // Predicted poses in exponential coordinates
-    Eigen::Matrix4d predicted_pose_vh;   // Predicted pose based on the velocity hypothesis/model
-    Eigen::Matrix4d predicted_pose_bh;   // Predicted pose based on the brake-event hypothesis/model
-    Eigen::Matrix4d predicted_delta_pose_kh;   // Predicted change in pose based on the kinematic hypothesis/model
-    Eigen::Matrix4d predicted_pose_kh;   // Predicted pose based on the kinematic hypothesis/model
-
-    Eigen::Matrix<double, 6, 6> predicted_pose_cov_vh; // Predicted pose covariance based on the velocity hypothesis/model
-    Eigen::Matrix<double, 6, 6> predicted_pose_cov_bh; // Predicted pose covariance based on the brake hypothesis/model
-    Eigen::Matrix<double, 6, 6> predicted_pose_cov_kh; // Predicted pose covariance based on the kinematic hypothesis/model
-
-    Twist predicted_velocity_vh;   // Predicted pose based on the velocity hypothesis/model
-    Twist predicted_velocity_bh;   // Predicted pose based on the brake-event hypothesis/model
-    Twist predicted_velocity_kh;   // Predicted pose based on the kinematic hypothesis/model
-
-    Eigen::Matrix<double, 6, 6> predicted_velocity_cov_vh; // Predicted velocity covariance based on the velocity hypothesis/model
-    Eigen::Matrix<double, 6, 6> predicted_velocity_cov_bh; // Predicted velocity covariance based on the brake hypothesis/model
-    Eigen::Matrix<double, 6, 6> predicted_velocity_cov_kh; // Predicted velocity covariance based on the kinematic hypothesis/model
+    RigidBodyPrediction predictions[RigidBodyPredictionStrategies::COUNT];
 
     // Do these need to be shared_ptr? Can we store some as value?
     FeaturePointCloud::Ptr features_predicted;
     FeaturePointCloud::Ptr features_at_birth;
 
-    FeaturePointCloud::Ptr predicted_measurement_pc_vh;
-    FeaturePointCloud::Ptr predicted_measurement_pc_bh;
-    FeaturePointCloud::Ptr predicted_measurement_pc_kh;
-
-    std::map<int, FeaturePosition> predicted_measurement_map_vh;
-    std::map<int, FeaturePosition> predicted_measurement_map_bh;
-    std::map<int, FeaturePosition> predicted_measurement_map_kh;
-
-
     std::map<int, FeaturePosition> predicted_measurement_map;
 
     bool use_predicted_state_from_kh = false;
     bool use_predicted_measurement_from_kh = false;
-
 
     Eigen::MatrixXd G_t_memory;
     Eigen::VectorXd R_inv_times_innovation_memory;

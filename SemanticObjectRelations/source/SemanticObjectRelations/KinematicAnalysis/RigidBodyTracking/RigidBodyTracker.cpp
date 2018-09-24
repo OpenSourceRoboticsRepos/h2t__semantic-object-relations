@@ -59,7 +59,7 @@ void RigidBodyTracker::predictState(double deltaTime)
     {
         filter->predictState(deltaTime);
         // Why is the higher level prediction disabled?
-        filter->doNotUsePredictionFromHigherLevel();
+        // filter->doNotUsePredictionFromHigherLevel();
     }
 }
 

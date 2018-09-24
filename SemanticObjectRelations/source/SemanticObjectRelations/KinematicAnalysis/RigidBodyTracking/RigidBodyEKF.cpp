@@ -47,17 +47,10 @@ RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
         velocity_covariance(i, i) = params->prior_cov_vel;
     }
 
-
     predicted_measurement.reset(new FeaturePointCloud());
-    predicted_measurement_pc_vh.reset(new FeaturePointCloud());
-    predicted_measurement_pc_bh.reset(new FeaturePointCloud());
-    predicted_measurement_pc_kh.reset(new FeaturePointCloud());
+
     features_at_birth.reset(new FeaturePointCloud());
     features_predicted.reset(new FeaturePointCloud());
-
-    predicted_pose_vh = Eigen::Matrix4d::Identity();
-    predicted_pose_bh = Eigen::Matrix4d::Identity();
-    predicted_pose_kh = Eigen::Matrix4d::Identity();
 
     G_t_memory = Eigen::MatrixXd(6, 3*params->num_tracked_feats);
     R_inv_times_innovation_memory = Eigen::VectorXd(3*params->num_tracked_feats);
@@ -87,8 +80,9 @@ void RigidBodyEKF::predictState(double timeDelta)
     // This is slightly different to just adding the belief pose and the
     // belief delta pose in exponential coordinates, but the difference is small
     // because the delta pose is small when the velocity is small (it is the first linear approximation)
+    RigidBodyPrediction& prediction_velocity = predictions[RigidBodyPredictionStrategies::Velocity];
     Twist belief_delta_pose_ec = timeDelta * velocity;
-    predicted_pose_vh = belief_delta_pose_ec.exp().toHomogeneousMatrix() * pose;
+    prediction_velocity.pose = belief_delta_pose_ec.exp().toHomogeneousMatrix() * pose;
 
     // We also update the covariance based on Barfoot et al.
     Eigen::Matrix<double, 6, 6> delta_pose_covariance = timeDelta * velocity_covariance;
@@ -98,35 +92,34 @@ void RigidBodyEKF::predictState(double timeDelta)
     //Eigen::Matrix<double, 6, 6> transformed_cov = detail::adjointXcovXadjointT(pose_ec, delta_pose_covariance);
 
     // We update the predicted pose_covariance adding the uncertainty about the velocity
-    predicted_pose_cov_vh = pose_covariance +  delta_pose_covariance;
+    prediction_velocity.pose_covariance = pose_covariance +  delta_pose_covariance + sys_noise_COV;
     // FIXME: transformed_cov is never used! Should this be + transformed_cov?
-
-    // Finally we add the (constant) system noise
-    predicted_pose_cov_vh += sys_noise_COV;
 
     // The alternative forward model assumes that there was a break event (zero velocity) and therefore the pose remains constant
     // This model covers for abrupt stopping events
-    predicted_pose_bh = pose;
-    predicted_velocity_bh = Twist::Zero();
+    RigidBodyPrediction& prediction_brake = predictions[RigidBodyPredictionStrategies::Brake];
+    prediction_brake.pose = pose;
+    prediction_brake.velocity = Twist::Zero();
     // The additive noise we use for the predicted covariance based on braking hypothesis is larger so that it is only used if it is really
     // more likely (larger and better support from input data) than the velocity based
-    predicted_pose_cov_bh = pose_covariance +  delta_pose_covariance + 1.001*sys_noise_COV;
-    predicted_velocity_cov_bh =  sys_noise_COV;
+    prediction_brake.pose_covariance = pose_covariance +  delta_pose_covariance + 1.001*sys_noise_COV;
+    prediction_brake.velocity_covariance =  sys_noise_COV;
 }
 
 void RigidBodyEKF::predictMeasurement()
 {
-    predicted_measurement_pc_vh->points.clear();
-    predicted_measurement_map_vh.clear();
-    predicted_measurement_pc_bh->points.clear();
-    predicted_measurement_map_bh.clear();
-    predicted_measurement_pc_kh->points.clear();
-    predicted_measurement_map_kh.clear();
+    for (auto& prediction : predictions)
+    {
+        prediction.measurement_pc->points.clear();
+        prediction.measurement_map.clear();
+    }
 
     // We need to do this outside because if we do not have any features we still want to use the predictions from kh
+    int endPredictionIndex = RigidBodyPredictionStrategies::COUNT;
     if (use_predicted_state_from_kh)
     {
         use_predicted_measurement_from_kh = true;
+        endPredictionIndex = RigidBodyPredictionStrategies::Kinematic;
     }
 
     FeaturePointCloud predicted_location_pcl;
@@ -135,29 +128,19 @@ void RigidBodyEKF::predictMeasurement()
         Feature const* supporting_feat_ptr = featureDb->get(supporting_feat_id);
         if (supporting_feat_ptr)
         {
-            // Predict feature location based on velocity hypothesis
-            FeaturePosition predicted_location = predictFeatureLocation(*supporting_feat_ptr, predicted_pose_vh, true);
-            pcl::PointXYZL predicted_location_pcl = toPoint(predicted_location, supporting_feat_id);
-            predicted_measurement_pc_vh->points.push_back(predicted_location_pcl);
-            predicted_measurement_map_vh[supporting_feat_id] = predicted_location;
-
-            // Predict feature location based on brake hypothesis (same as last)
-            predicted_location = predictFeatureLocation(*supporting_feat_ptr, predicted_pose_bh, true);
-            predicted_location_pcl = toPoint(predicted_location, supporting_feat_id);
-            predicted_measurement_pc_bh->points.push_back(predicted_location_pcl);
-            predicted_measurement_map_bh[supporting_feat_id] = predicted_location;
-
-            if (use_predicted_state_from_kh)
+            for (int index = 0; index < endPredictionIndex; ++index)
             {
-                // Predict feature location based on kinematic hypothesis
-                predicted_location = predictFeatureLocation(*supporting_feat_ptr, predicted_pose_kh, true);
-                predicted_location_pcl = toPoint(predicted_location, supporting_feat_id);
-                predicted_measurement_pc_kh->points.push_back(predicted_location_pcl);
-                predicted_measurement_map_kh[supporting_feat_id] = predicted_location;
-                use_predicted_state_from_kh = false;
+                RigidBodyPrediction& prediction = predictions[index];
+                FeaturePosition predicted_location = predictFeatureLocation(*supporting_feat_ptr, prediction.pose, true);
+                pcl::PointXYZL predicted_location_pcl = toPoint(predicted_location, supporting_feat_id);
+                prediction.measurement_pc->points.push_back(predicted_location_pcl);
+                prediction.measurement_map[supporting_feat_id] = predicted_location;
             }
         }
     }
+
+    // Only use the predicted state once?
+    use_predicted_state_from_kh = false;
 }
 
 void RigidBodyEKF::correctState()
@@ -262,18 +245,29 @@ void RigidBodyEKF::correctState()
     trajectory.push_back(pose);
 }
 
-// FIXME: Replace Tuple with a struct with named members
-static bool isPredictionYBetterThanX(boost::tuple<size_t, double, Eigen::Matrix<double, 6, 6> > X, boost::tuple<size_t, double, Eigen::Matrix<double, 6, 6> > Y)
+namespace
+{
+
+struct PredictionStrategyStatistics
+{
+    std::set<int> supporting_features;
+    double error = 0.0;
+    Covariance6D pose_covariance = Covariance6D::Zero();
+};
+
+}
+
+static bool isPredictionYBetterThanX(PredictionStrategyStatistics const& X, PredictionStrategyStatistics const& Y)
 {
     // If the number of supporting features based on X is smaller than based on Y
     // then YBetterThanX = true
-    if(boost::tuples::get<0>(X) < boost::tuples::get<0>(Y))
+    if (X.supporting_features.size() < Y.supporting_features.size())
     {
         return true;
     }
     // If the number of supporting features based on X is larger than based on Y
     // then YBetterThanX = false
-    if(boost::tuples::get<0>(X) > boost::tuples::get<0>(Y))
+    if (X.supporting_features.size() > Y.supporting_features.size())
     {
         return false;
     }
@@ -282,13 +276,13 @@ static bool isPredictionYBetterThanX(boost::tuple<size_t, double, Eigen::Matrix<
 
     // If the accumulated error based on X is larger than based on Y
     // then YBetterThanX = true
-    if(boost::tuples::get<1>(X) > boost::tuples::get<1>(Y))
+    if (X.error > Y.error)
     {
         return true;
     }
     // If the accumulated error based on X is smaller than based on Y
     // then YBetterThanX = false
-    if(boost::tuples::get<1>(X) < boost::tuples::get<1>(Y))
+    if (X.error < Y.error)
     {
         return false;
     }
@@ -298,7 +292,7 @@ static bool isPredictionYBetterThanX(boost::tuple<size_t, double, Eigen::Matrix<
     int num_larger_x_covariance = 0;
     for(int i =0; i < 6; i++)
     {
-        if(boost::tuples::get<2>(X)(i,i) > boost::tuples::get<2>(Y)(i,i))
+        if (X.pose_covariance(i, i) > Y.pose_covariance(i, i))
         {
             num_larger_x_covariance += 1;
         }
@@ -306,7 +300,6 @@ static bool isPredictionYBetterThanX(boost::tuple<size_t, double, Eigen::Matrix<
 
     return num_larger_x_covariance > 3;
 }
-
 
 void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures()
 {
@@ -321,110 +314,48 @@ void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures()
     }
     supporting_features_ids.swap(alive_supporting_features_ids);
 
-    std::vector<boost::tuple<size_t, double, Eigen::Matrix<double, 6, 6> > > num_supporting_feats_and_error_and_pose_cov;
-
     // 2: Count the supporting features by comparing the received feature location to the predicted location based on each
     // hypothesis (velocity based, brake event based, kinematic state based)
-    std::set<int> supporting_feats_based_on_vh;
-    std::set<int> supporting_feats_based_on_bh;
-    std::set<int> supporting_feats_based_on_kh;
-    double error_vh = 0.0;
-    double error_bh = 0.0;
-    double error_kh = 0.0;
-    double acc_error_vh = 0.0;
-    double acc_error_bh = 0.0;
-    double acc_error_kh = 0.0;
-    for (int supporting_feat_id : supporting_features_ids)
+    PredictionStrategyStatistics statistics[RigidBodyPredictionStrategies::COUNT];
+
+    int endPredictionIndex = RigidBodyPredictionStrategies::Kinematic;
+    // If we had a predicted state from kinematics that we used to predict measurements
+    if (use_predicted_measurement_from_kh)
     {
-        FeaturePosition last_location = featureDb->get(supporting_feat_id)->lastLocation();
+        endPredictionIndex = RigidBodyPredictionStrategies::COUNT;
+        use_predicted_measurement_from_kh = false;
+    }
 
-        FeaturePosition predicted_location_vh = predicted_measurement_map_vh[supporting_feat_id];
-        error_vh = distanceL2(last_location, predicted_location_vh);
-        if (error_vh < params->estimation_error_threshold)
-        {
-            supporting_feats_based_on_vh.insert(supporting_feat_id);
-            acc_error_vh += error_vh;
-        }
+    for (int index = 0; index < endPredictionIndex; ++index)
+    {
+        RigidBodyPrediction& prediction = predictions[index];
+        PredictionStrategyStatistics statistic = statistics[index];
 
-        FeaturePosition predicted_location_bh = predicted_measurement_map_bh[supporting_feat_id];
-        error_bh = distanceL2(last_location, predicted_location_bh);
-        if (error_bh < params->estimation_error_threshold)
-        {
-            supporting_feats_based_on_bh.insert(supporting_feat_id);
-            acc_error_bh += error_bh;
-        }
+        statistic.pose_covariance = prediction.pose_covariance;
 
-        // If we had a predicted state from kinematics that we used to predict measurements
-        if(use_predicted_measurement_from_kh)
+        for (int supporting_feat_id : supporting_features_ids)
         {
-            FeaturePosition predicted_location_kh = predicted_measurement_map_kh[supporting_feat_id];
-            error_kh = distanceL2(last_location, predicted_location_kh);
-            if (error_kh < params->estimation_error_threshold)
+            FeaturePosition last_location = featureDb->get(supporting_feat_id)->lastLocation();
+            FeaturePosition predicted_location = prediction.measurement_map[supporting_feat_id];
+            double error = distanceL2(last_location, predicted_location);
+            if (error < params->estimation_error_threshold)
             {
-                supporting_feats_based_on_kh.insert(supporting_feat_id);
-                acc_error_kh += error_kh;
+                statistic.supporting_features.insert(supporting_feat_id);
+                statistic.error += error;
             }
         }
     }
-
-    num_supporting_feats_and_error_and_pose_cov.push_back(boost::tuple<size_t, double, Eigen::Matrix<double, 6, 6> >(supporting_feats_based_on_vh.size(), acc_error_vh, predicted_pose_cov_vh));
-    num_supporting_feats_and_error_and_pose_cov.push_back(boost::tuple<size_t, double, Eigen::Matrix<double, 6, 6> >(supporting_feats_based_on_bh.size(), acc_error_bh, predicted_pose_cov_bh));
-
-    // If we had a predicted state from kinematics that we used to predict measurements
-    if(use_predicted_measurement_from_kh)
-    {
-        num_supporting_feats_and_error_and_pose_cov.push_back(boost::tuple<size_t, double, Eigen::Matrix<double, 6, 6> >(supporting_feats_based_on_kh.size(), acc_error_kh, predicted_pose_cov_kh));
-        use_predicted_measurement_from_kh = false;
-    }
     // Find the best hypothesis based on the number of supporting features and the accumulated error of them
     auto hyp_with_max_support_it =
-            std::max_element(num_supporting_feats_and_error_and_pose_cov.begin(),
-                             num_supporting_feats_and_error_and_pose_cov.end(),
-                             isPredictionYBetterThanX);
-    int hyp_with_max_support_idx = std::distance(num_supporting_feats_and_error_and_pose_cov.begin(), hyp_with_max_support_it);
+            std::max_element(statistics, statistics + endPredictionIndex, isPredictionYBetterThanX);
+    int hyp_with_max_support_idx = std::distance(statistics, hyp_with_max_support_it);
 
-    // FIXME: This can be done much more elegantly! We need to group the state that belongs to one hypothesis and then assign index based
-    //  We should make a state array indexed by an enum that describes which hypothesis we are talking about.
-    switch(hyp_with_max_support_idx)
-    {
-
-    case 0:
-    {
-        //std::cout << "RB" << id<<" Using velocity prediction" << std::endl;
-        predicted_pose = predicted_pose_vh;
-        predicted_pose_covariance = predicted_pose_cov_vh;
-        supporting_features_ids = supporting_feats_based_on_vh;
-        predicted_measurement = predicted_measurement_pc_vh;
-        predicted_measurement_map = predicted_measurement_map_vh;
-        break;
-    }
-
-    case 1:
-    {
-        //std::cout << "RB" << id <<" Using brake prediction" << std::endl;
-        predicted_pose = predicted_pose_bh;
-        predicted_pose_covariance = predicted_pose_cov_bh;
-        supporting_features_ids = supporting_feats_based_on_bh;
-        predicted_measurement = predicted_measurement_pc_bh;
-        predicted_measurement_map = predicted_measurement_map_bh;
-        break;
-    }
-
-    case 2:
-    {
-        std::cout << "RBFilter.estimateBestPredictionAndSupportingFeatures: "
-                  << "RB" << id << " using prediction from higher level!";
-        predicted_pose = predicted_pose_kh;
-        predicted_pose_covariance = predicted_pose_cov_kh;
-        supporting_features_ids = supporting_feats_based_on_kh;
-        predicted_measurement = predicted_measurement_pc_kh;
-        predicted_measurement_map = predicted_measurement_map_kh;
-        break;
-    }
-
-    default:
-        break;
-    }
+    RigidBodyPrediction const& best_prediction = predictions[hyp_with_max_support_idx];
+    predicted_pose = best_prediction.pose;
+    predicted_pose_covariance = best_prediction.pose_covariance;
+    supporting_features_ids = statistics[hyp_with_max_support_idx].supporting_features;
+    predicted_measurement = best_prediction.measurement_pc;
+    predicted_measurement_map = best_prediction.measurement_map;
 }
 
 void RigidBodyEKF::addSupportingFeature(int supporting_feat_id)
@@ -438,15 +369,25 @@ void RigidBodyEKF::addPredictedFeatureLocation(FeaturePosition predicted_locatio
     predicted_measurement->points.push_back(predicted_feature_pcl);
     predicted_measurement_map[feature_id] = predicted_location_velocity;
 
-    predicted_measurement_pc_vh->points.push_back(predicted_feature_pcl);
-    predicted_measurement_map_vh[feature_id] = predicted_location_velocity;
+    for (RigidBodyPrediction& prediction : predictions)
+    {
+        prediction.measurement_pc->points.push_back(predicted_feature_pcl);
+    }
 
-    predicted_measurement_pc_kh->points.push_back(predicted_feature_pcl);
-    predicted_measurement_map_kh[feature_id] = predicted_location_brake;
+    RigidBodyPrediction& prediction_velocity = predictions[RigidBodyPredictionStrategies::Velocity];
+    prediction_velocity.measurement_pc->points.push_back(predicted_feature_pcl);
+    prediction_velocity.measurement_map[feature_id] = predicted_location_velocity;
+
+    // FIXME: This looks weird: Mixing of velocity and brake strategy?
+    RigidBodyPrediction& prediction_kinematic = predictions[RigidBodyPredictionStrategies::Kinematic];
+    prediction_kinematic.measurement_pc->points.push_back(predicted_feature_pcl);
+    prediction_kinematic.measurement_map[feature_id] = predicted_location_brake;
 
     predicted_feature_pcl = toPoint(predicted_location_brake, feature_id);
-    predicted_measurement_pc_bh->points.push_back(predicted_feature_pcl);
-    predicted_measurement_map_bh[feature_id] = predicted_location_brake;
+
+    RigidBodyPrediction& prediction_brake = predictions[RigidBodyPredictionStrategies::Brake];
+    prediction_brake.measurement_pc->points.push_back(predicted_feature_pcl);
+    prediction_brake.measurement_map[feature_id] = predicted_location_brake;
 }
 
 RigidBodyState RigidBodyEKF::getState() const
@@ -496,10 +437,11 @@ void RigidBodyEKF::setPredictedState(const RigidBodyState &state)
 {
     use_predicted_state_from_kh = true;
 
-    predicted_pose_kh = state.pose.toHomogeneousMatrix();
-    predicted_pose_cov_kh = state.poseCovariance;
-    predicted_velocity_kh = state.velocity;
-    predicted_velocity_cov_kh = state.velocityCovariance;
+    RigidBodyPrediction& prediction_kinematic = predictions[RigidBodyPredictionStrategies::Kinematic];
+    prediction_kinematic.pose = state.pose.toHomogeneousMatrix();
+    prediction_kinematic.pose_covariance = state.poseCovariance;
+    prediction_kinematic.velocity = state.velocity;
+    prediction_kinematic.velocity_covariance = state.velocityCovariance;
 }
 
 FeaturePosition RigidBodyEKF::predictFeatureLocation(const Feature &feature, const Eigen::Matrix4d &predicted_pose, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
@@ -509,37 +451,6 @@ FeaturePosition RigidBodyEKF::predictFeatureLocation(const Feature &feature, con
 
     FeaturePosition predicted_location = transformLocation(location_at_birth_of_rb, predicted_pose);
     return predicted_location;
-
-// This seems to be only relevant for publishing the resulting feature point clouds
-// We do not need that at the moment...
-//    if(publish_locations)
-//    {
-//        if(this->_id != 0)
-//        {
-//            Feature::Location at_birth_location = location_at_birth_of_rb + _initial_location_of_centroid;
-//            boost::shared_ptr<FeaturePCLwc> at_birth_feat(new FeaturePCLwc());
-//            at_birth_feat->x = boost::tuples::get<0>(at_birth_location);
-//            at_birth_feat->y = boost::tuples::get<1>(at_birth_location);
-//            at_birth_feat->z = boost::tuples::get<2>(at_birth_location);
-//            at_birth_feat->label = feature->getId();
-
-//            _features_at_birth->points.push_back(*at_birth_feat);
-//        }else{
-//            boost::shared_ptr<FeaturePCLwc> at_birth_feat(new FeaturePCLwc());
-//            at_birth_feat->x = boost::tuples::get<0>(location_at_birth_of_rb);
-//            at_birth_feat->y = boost::tuples::get<1>(location_at_birth_of_rb);
-//            at_birth_feat->z = boost::tuples::get<2>(location_at_birth_of_rb);
-//            at_birth_feat->label = feature->getId();
-
-//            _features_at_birth->points.push_back(*at_birth_feat);
-//        }
-//        boost::shared_ptr<FeaturePCLwc> predicted_feat(new FeaturePCLwc());
-//        predicted_feat->x = boost::tuples::get<0>(predicted_location);
-//        predicted_feat->y = boost::tuples::get<1>(predicted_location);
-//        predicted_feat->z = boost::tuples::get<2>(predicted_location);
-//        predicted_feat->label = feature->getId();
-//        _features_predicted->points.push_back(*predicted_feat);
-//    }
 }
 
 FeaturePosition RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& feature, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const

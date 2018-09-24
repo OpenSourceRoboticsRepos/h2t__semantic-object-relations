@@ -64,9 +64,19 @@ void JointFilter::setMeasurement(const JointMeasurement &measurement, double tim
 
     srb_previous_pose_in_rrbf = srb_current_twist_in_rrbf;
 
-    Displacement const& T_rrbf_srbf = srb_current_pose_in_rrbf.mean;
-    Displacement const& T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf.mean;
-    current_delta_pose_in_rrbf.mean = T_rrbf_srbf * (T_rrbf_srbf_t0.inverse());
+    UncertainPose const& T_rrbf_srbf = srb_current_pose_in_rrbf;
+    UncertainPose const& T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf;
+    current_delta_pose_in_rrbf = T_rrbf_srbf * (T_rrbf_srbf_t0.inverse());
+    if (current_delta_pose_in_rrbf.covariance(0,0) < 0.0
+            || current_delta_pose_in_rrbf.covariance(1,1) < 0.0
+            || current_delta_pose_in_rrbf.covariance(2,2) < 0.0
+            || current_delta_pose_in_rrbf.covariance(3,3) < 0.0
+            || current_delta_pose_in_rrbf.covariance(4,4) < 0.0
+            || current_delta_pose_in_rrbf.covariance(5,5) < 0.0
+            )
+    {
+        std::cerr << "Negative covariance diagonals!" << std::endl;
+    }
 
     current_delta_twist_in_rrbf = current_delta_pose_in_rrbf.mean.log();
 
@@ -91,22 +101,6 @@ void JointFilter::setMeasurement(const JointMeasurement &measurement, double tim
     }
 
     delta_poses_in_rrbf.push_back(current_delta_pose_in_rrbf.mean);
-
-    // See: http://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=6727494 (48,55)
-    // See http://ethaneade.com/lie.pdf 8.3
-    Covariance6D transformed_cov = adjointXinvAdjointXcovXinvAdjointTXadjointT(T_rrbf_srbf, T_rrbf_srbf_t0, srb_initial_pose_in_rrbf.covariance);
-    current_delta_pose_in_rrbf.covariance = srb_current_pose_in_rrbf.covariance + transformed_cov;
-    if (current_delta_pose_in_rrbf.covariance(0,0) < 0.0
-            || current_delta_pose_in_rrbf.covariance(1,1) < 0.0
-            || current_delta_pose_in_rrbf.covariance(2,2) < 0.0
-            || current_delta_pose_in_rrbf.covariance(3,3) < 0.0
-            || current_delta_pose_in_rrbf.covariance(4,4) < 0.0
-            || current_delta_pose_in_rrbf.covariance(5,5) < 0.0
-            )
-    {
-        std::cerr << "Negative covariance diagonals!" << std::endl;
-        transformed_cov = adjointXinvAdjointXcovXinvAdjointTXadjointT(T_rrbf_srbf, T_rrbf_srbf_t0, srb_initial_pose_in_rrbf.covariance);
-    }
 
     // Extract centroid of the reference RB in sensor frame
     if (rrb_id == 0)
@@ -162,19 +156,12 @@ void JointFilter::setInitialMeasurement(const JointMeasurement &measurement,
 
     // Estimate the initial pose of the second RB frame relative to the initial reference RB frame in initial reference RB frame coordinates
     // TwistCoord({srbf}|SRB,{rrbf}|RRB,[rrbf])(0)
-    Displacement T_sf_srbf_t0 = srb_pose_at_srb_birth_in_sf;
-    Displacement T_sf_rrbf_t0 = rrb_pose_at_srb_birth_in_sf;
-    Displacement T_rrbf_sf_t0 = T_sf_rrbf_t0.inverse();
-    Displacement T_rrbf_srbf_t0 = T_rrbf_sf_t0 * T_sf_srbf_t0;
-    srb_initial_pose_in_rrbf.mean = T_rrbf_srbf_t0;
-
-    //See: http://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=6727494 (48,55)
-    //See http://ethaneade.com/lie.pdf 8.3
-    // Transform the uncertainty (covariance) to the rrb frame
-    Covariance6D rrb_pose_cov_in_rrbf = adjointXcovXadjointT(T_rrbf_sf_t0, rrb_current_pose_in_sf.covariance);
-    Covariance6D srb_pose_cov_in_rrbf = adjointXcovXadjointT(T_rrbf_sf_t0, srb_current_pose_in_sf.covariance);
-
-    srb_initial_pose_in_rrbf.covariance = rrb_pose_cov_in_rrbf + srb_pose_cov_in_rrbf;
+    // We use the current covariance also for the intial pose (that's a hack)
+    UncertainPose T_sf_srbf_t0 = { srb_pose_at_srb_birth_in_sf, srb_current_pose_in_sf.covariance };
+    UncertainPose T_sf_rrbf_t0 = { rrb_pose_at_srb_birth_in_sf, rrb_current_pose_in_sf.covariance };
+    UncertainPose T_rrbf_sf_t0 = T_sf_rrbf_t0.inverse();
+    UncertainPose T_rrbf_srbf_t0 = T_rrbf_sf_t0 * T_sf_srbf_t0;
+    srb_initial_pose_in_rrbf = T_rrbf_srbf_t0;
 
     // Estimate the current pose of the second RB frame relative to the current reference RB frame in current reference RB frame coordinates
     // TwistCoord({srbf}|SRB,{rrbf}|RRB,[rrbf])(t)

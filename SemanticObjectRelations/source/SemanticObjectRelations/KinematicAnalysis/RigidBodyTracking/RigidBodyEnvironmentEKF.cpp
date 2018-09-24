@@ -32,8 +32,10 @@ void RigidBodyEnvironmentEKF::predictState(double timeDelta)
     // We only support NO_MOTION prediction for the environment at the moment
     // if(this->_motion_constraint == NO_MOTION)
     {
-        this->predicted_pose_vh = pose;
-        this->predicted_pose_bh = pose;
+        for (RigidBodyPrediction& prediction : predictions)
+        {
+            prediction.pose = pose;
+        }
         return;
     }
 
@@ -133,14 +135,16 @@ void RigidBodyEnvironmentEKF::addSupportingFeature(int supporting_feat_id)
 
     FeaturePosition predicted_location_velocity = this->featureDb->get(supporting_feat_id)->lastLocation();
     pcl::PointXYZL predicted_feature_pcl = toPoint(predicted_location_velocity, supporting_feat_id);
-    this->predicted_measurement_pc_vh->points.push_back(predicted_feature_pcl);
-    this->predicted_measurement_map_vh[supporting_feat_id] = predicted_location_velocity;
+    RigidBodyPrediction& prediction_velocity = predictions[RigidBodyPredictionStrategies::Velocity];
+    prediction_velocity.measurement_pc->points.push_back(predicted_feature_pcl);
+    prediction_velocity.measurement_map[supporting_feat_id] = predicted_location_velocity;
 
     // Predict feature location based on brake hypothesis (same as last)
     FeaturePosition predicted_location_brake = this->featureDb->get(supporting_feat_id)->lastLocation();
     predicted_feature_pcl = toPoint(predicted_location_brake, supporting_feat_id);
-    this->predicted_measurement_pc_bh->points.push_back(predicted_feature_pcl);
-    this->predicted_measurement_map_bh[supporting_feat_id] = predicted_location_brake;
+    RigidBodyPrediction& prediction_brake = predictions[RigidBodyPredictionStrategies::Brake];
+    prediction_brake.measurement_pc->points.push_back(predicted_feature_pcl);
+    prediction_brake.measurement_map[supporting_feat_id] = predicted_location_brake;
 }
 
 }

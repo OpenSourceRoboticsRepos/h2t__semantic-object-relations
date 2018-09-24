@@ -49,22 +49,15 @@ RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
 
     predicted_measurement.reset(new FeaturePointCloud());
 
-    features_at_birth.reset(new FeaturePointCloud());
-    features_predicted.reset(new FeaturePointCloud());
-
     G_t_memory = Eigen::MatrixXd(6, 3*params->num_tracked_feats);
     R_inv_times_innovation_memory = Eigen::VectorXd(3*params->num_tracked_feats);
-
-    D_T_p0_circle = Eigen::Matrix<double, 3, 6>::Zero();
-    D_T_p0_circle.block<3,3>(0,0) = Eigen::Matrix3d::Identity();
-    D_T_p0_circle.block<3,3>(0,3) = Eigen::Matrix3d::Zero();
 }
 
 void RigidBodyEKF::predictState(double timeDelta)
 {
     currentTimeDelta = timeDelta;
 
-    Eigen::Matrix<double, 6, 6> sys_noise_COV = Eigen::Matrix<double, 6, 6>::Zero();
+    Covariance6D sys_noise_COV = Covariance6D::Zero();
     sys_noise_COV(0, 0) = params->cov_sys_acc_tx;
     sys_noise_COV(1, 1) = params->cov_sys_acc_ty;
     sys_noise_COV(2, 2) = params->cov_sys_acc_tz;
@@ -85,7 +78,7 @@ void RigidBodyEKF::predictState(double timeDelta)
     prediction_velocity.pose = belief_delta_pose_ec.exp().toHomogeneousMatrix() * pose;
 
     // We also update the covariance based on Barfoot et al.
-    Eigen::Matrix<double, 6, 6> delta_pose_covariance = timeDelta * velocity_covariance;
+    Covariance6D delta_pose_covariance = timeDelta * velocity_covariance;
 
     // FIXME: The transformed covariance is never used!
     //Twist pose_ec = detail::matrix2Twist(pose);
@@ -148,30 +141,30 @@ void RigidBodyEKF::correctState()
     // Resize matrices
     int num_supporting_feats = (int)supporting_features_ids.size();
 
-    if(num_supporting_feats > params->min_num_supporting_feats_to_correct)
+    if (num_supporting_feats > params->min_num_supporting_feats_to_correct)
     {
         int meas_dimension = 3 * num_supporting_feats;
 
         Eigen::Map<Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> > G_t(G_t_memory.data(), 6, meas_dimension);
         Eigen::Map<Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic> > R_inv_times_innovation(R_inv_times_innovation_memory.data(), meas_dimension, 1);
 
-        // We need to set them to zero because they are pointing to existing memory regions!
-        G_t.setZero();
-        R_inv_times_innovation.setZero();
-
-        FeaturePosition location_at_birth;
-
         int feat_idx = 0;
 
         Eigen::Matrix3d R_seq = Eigen::Matrix3d::Zero();
         Eigen::Matrix<double, 6, 6> P_minus_seq = predicted_pose_covariance;
 
+        Eigen::Matrix<double, 3, 6> D_T_p0_circle = Eigen::Matrix<double, 3, 6>::Zero();
+        D_T_p0_circle.block<3,3>(0, 0) = Eigen::Matrix3d::Identity();
+        D_T_p0_circle.block<3,3>(0, 3) = Eigen::Matrix3d::Zero();
         for (int supporting_feat_id : supporting_features_ids)
         {
             Feature const* supporting_feat_ptr = featureDb->get(supporting_feat_id);
 
+            FeaturePosition location_at_birth = FeaturePosition::Zero();
             if (supporting_feat_ptr->age() > 1)
+            {
                 location_at_birth = getLocationOfFeatureAtBirthOfRB(*supporting_feat_ptr, false);
+            }
             Eigen::Vector4d location_at_birth_eig = toHomogenous(location_at_birth);
 
             FeaturePosition current_loc = supporting_feat_ptr->lastLocation();

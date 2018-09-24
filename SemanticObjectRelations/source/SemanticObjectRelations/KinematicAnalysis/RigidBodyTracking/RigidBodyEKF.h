@@ -134,10 +134,6 @@ protected:
 
     RigidBodyPrediction predictions[RigidBodyPredictionStrategies::COUNT];
 
-    // Do these need to be shared_ptr? Can we store some as value?
-    FeaturePointCloud::Ptr features_predicted;
-    FeaturePointCloud::Ptr features_at_birth;
-
     std::map<int, FeaturePosition> predicted_measurement_map;
 
     bool use_predicted_state_from_kh = false;
@@ -145,8 +141,6 @@ protected:
 
     Eigen::MatrixXd G_t_memory;
     Eigen::VectorXd R_inv_times_innovation_memory;
-
-    Eigen::Matrix<double, 3, 6> D_T_p0_circle;
 
     RigidBodyEKFParameters const* params;
     FeatureDatabase const* featureDb;

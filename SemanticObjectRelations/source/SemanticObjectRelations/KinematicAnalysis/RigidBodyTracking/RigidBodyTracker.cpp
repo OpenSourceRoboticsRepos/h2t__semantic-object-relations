@@ -26,7 +26,6 @@ void RigidBodyTracker::setMeasurement(FeaturePointCloud::Ptr const& measurement,
     previous_measurement_timestamp = measurement_timestamp;
 
     measurement_timestamp = timestamp;
-    this->measurement = measurement;
 
     featureDb.beginUpdate();
     for (pcl::PointXYZL point : measurement->points)
@@ -52,8 +51,6 @@ void RigidBodyTracker::predictState(double deltaTime)
     for (auto& filter : kalman_filters)
     {
         filter->predictState(deltaTime);
-        // Why is the higher level prediction disabled?
-        // filter->doNotUsePredictionFromHigherLevel();
     }
 }
 
@@ -178,7 +175,6 @@ std::set<int> RigidBodyTracker::estimateFreeFeatures(const std::set<int> & suppo
             free_feat_ids.insert(alive_feat_id);
         }
     }
-    this->free_feat_ids = free_feat_ids;
     return free_feat_ids;
 }
 
@@ -230,7 +226,6 @@ std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& free_f
             really_free_feat_ids.insert(free_feat_id);
         }
     }
-    this->really_free_feat_ids = really_free_feat_ids;
     return really_free_feat_ids;
 }
 

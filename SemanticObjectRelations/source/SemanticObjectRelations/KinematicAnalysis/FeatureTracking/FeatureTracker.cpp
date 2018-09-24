@@ -33,22 +33,12 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
     currentFeatureIDs.resize(numberOfFeatures, 0);
     previousFeatureIDs = currentFeatureIDs;
 
-    // Initialize pcl point clouds
-    pcl::PointXYZL init_feature;
-    init_feature.x = -1.f;
-    init_feature.y = -1.f;
-    init_feature.z = -1.f;
-    init_feature.label = 0;
-    currentState.reset(new  pcl::PointCloud<pcl::PointXYZL>());
-    currentState->points.resize(numberOfFeatures, init_feature);
-
     // The predicted states are always 2
     // The first element of the predicted states is obtained from the internal state model that predicts that the locations of the
     // features in the next step will be the locations of the features in the last step
-    predictedStates[0] = currentState;
 }
 
-void FeatureTracker::processFrame(FeatureTrackerMeasurement const& measurement, boost::optional<FeatureTrackerPrediction> const& prediction)
+FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement const& measurement, boost::optional<FeatureTrackerPrediction> const& prediction)
 {
     if (prediction)
     {
@@ -61,11 +51,27 @@ void FeatureTracker::processFrame(FeatureTrackerMeasurement const& measurement, 
     correctState();
 
     useHigherLevelPrediction = false;
+
+    // Copy the result
+    FeatureTrackerPrediction result;
+    result.timestamp = currentMeasurementTimestamp;
+    result.state.reset(new FeaturePointCloud());
+    result.state->reserve(params.maxNumberOfFeatures);
+    for (int num_feats = 0; num_feats < params.maxNumberOfFeatures; num_feats++)
+    {
+        pcl::PointXYZL point;
+        result.state->points[num_feats].label = currentFeatureIDs[num_feats];
+        result.state->points[num_feats].x = correctedBelief[num_feats].x();
+        result.state->points[num_feats].y = correctedBelief[num_feats].y();
+        result.state->points[num_feats].z = correctedBelief[num_feats].z();
+    }
+
+    return result;
 }
 
 void FeatureTracker::setHigherLevelPrediction(FeatureTrackerPrediction const& prediction)
 {
-    predictedStates[1] = prediction.state;
+    higherLevelPrediction = prediction.state;
     predictedStateReceivedTimestamp = prediction.timestamp;
     useHigherLevelPrediction = true;
 }
@@ -111,7 +117,6 @@ void FeatureTracker::predictState(double deltaT)
 {
     // The predicted state based on current state is the current state itself (based on continuity prior: the features in
     // current step will be very close to where they were in the step before)
-    predictedStates[0] = currentState;
 }
 
 void FeatureTracker::predictMeasurement()
@@ -136,13 +141,8 @@ void FeatureTracker::predictMeasurement()
     // Initialize variables
     receivedPredictionIDs.clear();
     predictedFeatureMask = cv::Scalar(0);
-    Eigen::Vector4d predicted_feat_3d_eigen = Eigen::Vector4d(0., 0., 0., 1.);
-    Eigen::Vector3d predicted_feat_2d_eigen = Eigen::Vector3d(0., 0., 0.);
-    cv::Point predicted_feat_2d_cv_int = cvPoint(0, 0);
-    cv::Point2f predicted_feat_2d_cv_f = cvPoint2D32f(0.f, 0.f);
-    double predicted_distance_to_sensor = 0.;
 
-    for (pcl::PointXYZL const& predicted_feat_3d_pcl : predictedStates[1]->points)
+    for (pcl::PointXYZL const& predicted_feat_3d_pcl : higherLevelPrediction->points)
     {
         // Find the index of this feature in the vector of current features
         int predicted_feat_idx = std::find(currentFeatureIDs.begin(),
@@ -155,25 +155,22 @@ void FeatureTracker::predictMeasurement()
         {
             receivedPredictionIDs.insert(predicted_feat_3d_pcl.label);
             // Convert the predicted feature from PCL point into Eigen vector homogeneous coordinates
-            predicted_feat_3d_eigen.x() = predicted_feat_3d_pcl.x;
-            predicted_feat_3d_eigen.y() = predicted_feat_3d_pcl.y;
-            predicted_feat_3d_eigen.z() = predicted_feat_3d_pcl.z;
+            Eigen::Vector4d predicted_feat_3d_eigen(
+                        predicted_feat_3d_pcl.x, predicted_feat_3d_pcl.y, predicted_feat_3d_pcl.z, 1.0);
 
             // Estimate the distance of the predicted feature to the sensor
-            predicted_distance_to_sensor = sqrt(predicted_feat_3d_pcl.x * predicted_feat_3d_pcl.x +
-                                                predicted_feat_3d_pcl.y * predicted_feat_3d_pcl.y +
-                                                predicted_feat_3d_pcl.z * predicted_feat_3d_pcl.z);
+            double predicted_distance_to_sensor = predicted_feat_3d_eigen.head<3>().norm();
 
             // Project the predicted feature from 3D space into the image plane
-            predicted_feat_2d_eigen = imagePlaneProjection * predicted_feat_3d_eigen;
+            Eigen::Vector3d predicted_feat_2d_eigen = imagePlaneProjection * predicted_feat_3d_eigen;
 
             // Convert the predicted feature from image coordinates to pixel coordinates
+            cv::Point2f predicted_feat_2d_cv_f;
             predicted_feat_2d_cv_f.x = predicted_feat_2d_eigen.x() / predicted_feat_2d_eigen.z();
             predicted_feat_2d_cv_f.y = predicted_feat_2d_eigen.y() / predicted_feat_2d_eigen.z();
 
             // Estimate the pixel (round the float pixel coordinates to the closest integer value)
-            predicted_feat_2d_cv_int.x = cvRound(predicted_feat_2d_cv_f.x);
-            predicted_feat_2d_cv_int.y = cvRound(predicted_feat_2d_cv_f.y);
+            cv::Point predicted_feat_2d_cv_int(cvRound(predicted_feat_2d_cv_f.x), cvRound(predicted_feat_2d_cv_f.y));
 
             // If the predicted feature is inside the image limits
             // 1: We store this feature as prediction to help the tracker (it will use this locations as starting point)
@@ -207,15 +204,6 @@ void FeatureTracker::correctState()
 
     trackFeatures();
     detectNewFeatures();
-
-    // Copy the result
-    for (int num_feats = 0; num_feats < params.maxNumberOfFeatures; num_feats++)
-    {
-        currentState->points[num_feats].label = currentFeatureIDs[num_feats];
-        currentState->points[num_feats].x = correctedBelief[num_feats].x();
-        currentState->points[num_feats].y = correctedBelief[num_feats].y();
-        currentState->points[num_feats].z = correctedBelief[num_feats].z();
-    }
 }
 
 void FeatureTracker::processDepthImage()
@@ -519,12 +507,10 @@ void FeatureTracker::trackFeatures()
     int num_lost_features_tracking = 0;
 
     // If we had a recent prediction about the next feature locations
-    bool received_useful_prediction = false;
     std::vector<bool> using_predicted_location;
     using_predicted_location.resize(params.maxNumberOfFeatures, false);
     if (useHigherLevelPrediction)
     {
-        received_useful_prediction = true;
         // Track using the predictions
         cv::calcOpticalFlowPyrLK(
                     previousGrayImage,
@@ -631,7 +617,7 @@ void FeatureTracker::trackFeatures()
 
     // 2) If we are using predictions: check if the tracked features are in a predicted region
     int num_lost_features_prediction_mask = 0;
-    if(received_useful_prediction)
+    if (useHigherLevelPrediction)
     {
         for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
         {

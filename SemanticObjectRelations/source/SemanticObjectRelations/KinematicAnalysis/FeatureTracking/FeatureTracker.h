@@ -64,15 +64,14 @@ class FeatureTracker
 public:
     explicit FeatureTracker(FeatureTrackingParameters const& params = FeatureTrackingParameters());
 
-    void processFrame(FeatureTrackerMeasurement const& measurement,
-                      boost::optional<FeatureTrackerPrediction> const& prediction);
+    FeatureTrackerPrediction processFrame(FeatureTrackerMeasurement const& measurement,
+                                          boost::optional<FeatureTrackerPrediction> const& prediction);
 
 public:
     // TODO: Which of these variables are actually needed by the next step?
 
     // Main feature tracking state
-    FeaturePointCloud::Ptr currentState;
-    FeaturePointCloud::Ptr predictedStates[2];
+    FeaturePointCloud::Ptr higherLevelPrediction;
 
     std::vector<cv::Point2f> predictedMeasurements[2];
     std::vector<cv::Point2f> correctedMeasurement;

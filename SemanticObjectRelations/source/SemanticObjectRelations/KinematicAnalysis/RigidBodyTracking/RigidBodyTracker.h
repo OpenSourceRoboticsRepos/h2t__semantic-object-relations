@@ -86,11 +86,6 @@ private:
     RigidBodyTrackerParameters params;
 
     RigidBodyEnvironmentEKF* static_environment_filter;
-
-    FeaturePointCloud::Ptr measurement;
-
-    std::set<int> free_feat_ids;
-    std::set<int> really_free_feat_ids;
 };
 
 

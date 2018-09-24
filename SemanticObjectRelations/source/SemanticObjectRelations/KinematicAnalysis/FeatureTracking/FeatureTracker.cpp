@@ -60,10 +60,14 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
     for (int num_feats = 0; num_feats < params.maxNumberOfFeatures; num_feats++)
     {
         pcl::PointXYZL point;
-        result.state->points[num_feats].label = currentFeatureIDs[num_feats];
-        result.state->points[num_feats].x = correctedBelief[num_feats].x();
-        result.state->points[num_feats].y = correctedBelief[num_feats].y();
-        result.state->points[num_feats].z = correctedBelief[num_feats].z();
+        point.label = currentFeatureIDs[num_feats];
+        if (point.label > 0)
+        {
+            point.x = correctedBelief[num_feats].x();
+            point.y = correctedBelief[num_feats].y();
+            point.z = correctedBelief[num_feats].z();
+            result.state->push_back(point);
+        }
     }
 
     return result;
@@ -72,7 +76,6 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
 void FeatureTracker::setHigherLevelPrediction(FeatureTrackerPrediction const& prediction)
 {
     higherLevelPrediction = prediction.state;
-    predictedStateReceivedTimestamp = prediction.timestamp;
     useHigherLevelPrediction = true;
 }
 

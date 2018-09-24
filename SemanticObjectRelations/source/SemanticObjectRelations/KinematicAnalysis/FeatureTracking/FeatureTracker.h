@@ -39,8 +39,6 @@ struct FeatureTrackingParameters
 
     float maxInterframeJump = 0.04f;
     int trackingWindowSize = 21;
-
-    //float processingFps = 5.0f;
 };
 
 typedef pcl::PointCloud<pcl::PointXYZRGBA> ColoredPointCloud;
@@ -67,29 +65,6 @@ public:
     FeatureTrackerPrediction processFrame(FeatureTrackerMeasurement const& measurement,
                                           boost::optional<FeatureTrackerPrediction> const& prediction);
 
-public:
-    // TODO: Which of these variables are actually needed by the next step?
-
-    // Main feature tracking state
-    FeaturePointCloud::Ptr higherLevelPrediction;
-
-    std::vector<cv::Point2f> predictedMeasurements[2];
-    std::vector<cv::Point2f> correctedMeasurement;
-    std::vector<cv::Point2f> previousMeasurement;
-
-    std::vector<FeaturePosition> correctedBelief;
-    std::vector<FeaturePosition> previousBelief;
-
-    std::vector<int> currentFeatureIDs;
-    std::vector<int> previousFeatureIDs;
-
-    std::set<int> receivedPredictionIDs;
-    double predictedStateReceivedTimestamp = 0.0;
-    bool useHigherLevelPrediction = false;
-
-    double currentMeasurementTimestamp = 0.0;
-    double previousMeasurementTimestamp = 0.0;
-
 private:
     void setMeasurement(FeatureTrackerMeasurement const& measurement);
 
@@ -110,8 +85,25 @@ private:
 
 private:
     FeatureTrackingParameters params;
-
     Eigen::Matrix<double, 3, 4> imagePlaneProjection;
+
+    FeaturePointCloud::Ptr higherLevelPrediction;
+
+    double currentMeasurementTimestamp = 0.0;
+    double previousMeasurementTimestamp = 0.0;
+
+    std::vector<cv::Point2f> predictedMeasurements[2];
+    std::vector<cv::Point2f> correctedMeasurement;
+    std::vector<cv::Point2f> previousMeasurement;
+
+    std::vector<FeaturePosition> correctedBelief;
+    std::vector<FeaturePosition> previousBelief;
+
+    std::vector<int> currentFeatureIDs;
+    std::vector<int> previousFeatureIDs;
+
+    std::set<int> receivedPredictionIDs;
+    bool useHigherLevelPrediction = false;
 
     cv::Mat featureDetectionMask;
     cv::Mat featureTrackingMask;

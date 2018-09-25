@@ -21,7 +21,6 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
     correctedBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
     previousBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
     currentFeatureIDs.resize(numberOfFeatures, 0);
-    previousFeatureIDs.resize(numberOfFeatures, 0);
 
     // The predicted states are always 2
     // The first element of the predicted states is obtained from the internal state model that predicts that the locations of the
@@ -32,7 +31,6 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
 {
     cv::swap(previousGrayImage, currentGrayImage);
     previousMeasurement = correctedMeasurement;
-    previousFeatureIDs = currentFeatureIDs;
     previousBelief = correctedBelief;
 
     // We use the grayscale image as measurement
@@ -83,12 +81,12 @@ void FeatureTracker::predictMeasurement(boost::optional<FeatureTrackerPrediction
     // By copying the previous vector of 2D feature locations we assure an initial value for tracking the features
     predictedMeasurements[1] = correctedMeasurement;
 
-    if (!prediction)
-        return;
-
     // Initialize variables
     receivedPredictionIDs.clear();
     predictedFeatureMask = cv::Scalar(0);
+
+    if (!prediction)
+        return;
 
     Eigen::Matrix<double, 3, 4> imagePlaneProjection;
     imagePlaneProjection(0, 0) = params.cameraFx;
@@ -319,51 +317,47 @@ void FeatureTracker::processDepthImage(cv::Mat const& depthImg)
     //        }
 }
 
-static int retrieve3DCoords(std::vector<cv::Point2f> const& points_in_2d,
+static int retrieve3DCoords(std::vector<cv::Point2f> const& points2D,
                      ColoredPointCloud const& pointCloud,
-                     std::vector<int>* points_ids,
-                     std::vector<Eigen::Vector3f>* points_in_3d)
+                     std::vector<int>* featureIDs,
+                     std::vector<Eigen::Vector3f>* points3D)
 {
-    int features_without_3d_ctr = 0;
+    int countLostDueToMissing3D = 0;
 
-    for (size_t features_idx = 0; features_idx < points_in_2d.size();
-         features_idx++)
+    for (size_t featureIndex = 0; featureIndex < points2D.size(); featureIndex++)
     {
-        int& current_id = (*points_ids)[features_idx];
+        int& current_id = (*featureIDs)[featureIndex];
+        Eigen::Vector3f& point3D = (*points3D)[featureIndex];
+        bool pointSet = false;
         if (current_id > 0)
         {
             // Get the pixel index
-            std::size_t xIdx = cvRound(points_in_2d[features_idx].x);
-            std::size_t yIdx = cvRound(points_in_2d[features_idx].y);
-            if (xIdx < pointCloud.width && yIdx < pointCloud.height)
+            std::size_t indexX = cvRound(points2D[featureIndex].x);
+            std::size_t indexY = cvRound(points2D[featureIndex].y);
+            if (indexX < pointCloud.width && indexY < pointCloud.height)
             {
-                int idx = yIdx * pointCloud.width + xIdx;
+                int indexPixel = indexY * pointCloud.width + indexX;
 
-                float x_coord = pointCloud.points[idx].x;
-                float y_coord = pointCloud.points[idx].y;
-                float z_coord = pointCloud.points[idx].z;
+                float x_coord = pointCloud.points[indexPixel].x;
+                float y_coord = pointCloud.points[indexPixel].y;
+                float z_coord = pointCloud.points[indexPixel].z;
 
                 // If the data from Kinect for this feature is RIGHT
                 if (!std::isnan(x_coord) && !std::isnan(y_coord) && !std::isnan(z_coord))
                 {
-                    (*points_in_3d)[features_idx] = FeaturePosition(x_coord, y_coord, z_coord);
+                    point3D = FeaturePosition(x_coord, y_coord, z_coord);
+                    pointSet = true;
                 }
-                else
-                {
-                    (*points_in_3d)[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
-                    current_id = 0;
-                    features_without_3d_ctr++;
-                }
-            }
-            else
-            {
-                (*points_in_3d)[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
-                current_id = 0;
-                features_without_3d_ctr++;
             }
         }
+        if (!pointSet)
+        {
+            point3D = FeaturePosition(-1.0f, -1.0f, -1.0f);
+            current_id = 0;
+            countLostDueToMissing3D++;
+        }
     }
-    return features_without_3d_ctr;
+    return countLostDueToMissing3D;
 }
 
 void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
@@ -420,6 +414,7 @@ void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
                     currentFeatureIDs[oldIndex] = ++featureIDGenerator;
                     correctedMeasurement[oldIndex] = newMeasurement[newIndex];
                     correctedBelief[oldIndex] = newBelief[newIndex];
+                    previousBelief[oldIndex] = newBelief[newIndex];
 
                     newFeatureIDs[newIndex] = false;
                     newIndexBegin = newIndex + 1;
@@ -437,37 +432,34 @@ void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
 void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
 {
     // Track features
-    std::vector<uchar> feat_tracked[2];
-    std::vector<float> feat_quality[2];
+    std::vector<uchar> tracked[2];
+    std::vector<float> quality[2];
 
+    // Build the pyramids for optical flow calculation
     cv::Size trackingWindow(params.trackingWindowSize, params.trackingWindowSize);
     int pyramidLevel = 2;
     std::vector<cv::Mat> previousPyramid;
-    int prevLevel = cv::buildOpticalFlowPyramid(previousGrayImage, previousPyramid, trackingWindow, pyramidLevel);
+    cv::buildOpticalFlowPyramid(previousGrayImage, previousPyramid, trackingWindow, pyramidLevel);
     std::vector<cv::Mat> currentPyramid;
-    int currentLevel = cv::buildOpticalFlowPyramid(currentGrayImage, currentPyramid, trackingWindow, pyramidLevel);
-    (void) prevLevel;
-    (void) currentLevel;
+    cv::buildOpticalFlowPyramid(currentGrayImage, currentPyramid, trackingWindow, pyramidLevel);
 
+    cv::TermCriteria terminationCriteria(cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
+                                         30, 0.01);
     for (int index = 0; index < 2; ++index)
     {
-        cv::calcOpticalFlowPyrLK(
-                    previousPyramid, currentPyramid,
-                    previousMeasurement, predictedMeasurements[index],
-                feat_tracked[index], feat_quality[index],
-                trackingWindow,
-                pyramidLevel,
-                cv::TermCriteria(cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
-                                 30,
-                                 0.01),
-                cv::OPTFLOW_USE_INITIAL_FLOW + cv::OPTFLOW_LK_GET_MIN_EIGENVALS,
-                params.minFeatureQuality/2.0);
+        cv::calcOpticalFlowPyrLK(previousPyramid, currentPyramid,
+                                 previousMeasurement, predictedMeasurements[index],
+                                 tracked[index], quality[index],
+                                 trackingWindow, pyramidLevel,
+                                 terminationCriteria,
+                                 cv::OPTFLOW_USE_INITIAL_FLOW + cv::OPTFLOW_LK_GET_MIN_EIGENVALS,
+                                 params.minFeatureQuality/2.0);
     }
 
     int countLostDueToTracking = 0;
-    // Check if the tracked features are in a tracking allowed region and if they could be tracked
+    // Check if the tracked features are in a tracking allowed region
     int countLostDueToMasking = 0;
-    // If we are using predictions: check if the tracked features are in a predicted region
+    // Check if the tracked features are in a predicted region
     int countLostDueToPredictionMasking = 0;
 
     // Select the tracked location with lower error
@@ -475,23 +467,23 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
     {
         int& currentFeatureID = currentFeatureIDs[feat_idx];
 
-        bool tracked0 = feat_tracked[0][feat_idx] != 0;
-        bool tracked1 = feat_tracked[1][feat_idx] != 0;
+        bool tracked0 = tracked[0][feat_idx] != 0;
+        bool tracked1 = tracked[1][feat_idx] != 0;
         int predictionIndex = 0;
         if (tracked0 && tracked1)
         {
             // Both trackers found the point -> Select the one with lower error
-            predictionIndex = (feat_quality[1][feat_idx] > feat_quality[0][feat_idx]) ? 1 : 0;
-        }
-        else if (tracked1)
-        {
-            // Only the tracker with predictions could track it
-            predictionIndex = 1;
+            predictionIndex = (quality[1][feat_idx] > quality[0][feat_idx]) ? 1 : 0;
         }
         else if (tracked0)
         {
             // Only the tracker with previous could track it
             predictionIndex = 0;
+        }
+        else if (tracked1)
+        {
+            // Only the tracker with predictions could track it
+            predictionIndex = 1;
         }
         else
         {
@@ -547,27 +539,26 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
 
 int FeatureTracker::compare3DCoords()
 {
-    int jumping_features_ctr = 0;
+    int countLostDueToJumping3D = 0;
 
     for (int features_idx = 0; features_idx < params.maxNumberOfFeatures; features_idx++)
     {
         int& currentFeatureID = currentFeatureIDs[features_idx];
-        if (previousFeatureIDs[features_idx] == currentFeatureID
-                && currentFeatureID > 0)
+        if (currentFeatureID > 0)
         {
             FeaturePosition current_coord = correctedBelief[features_idx];
             FeaturePosition previous_coord = previousBelief[features_idx];
 
             float interframe_distance = (current_coord - previous_coord).norm();
-            if (interframe_distance >= params.maxInterframeJump)
+            if (interframe_distance > params.maxInterframeJump)
             {
                 correctedBelief[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
                 currentFeatureID = 0;
-                jumping_features_ctr++;
+                countLostDueToJumping3D++;
             }
         }
     }
-    return jumping_features_ctr;
+    return countLostDueToJumping3D;
 }
 
 

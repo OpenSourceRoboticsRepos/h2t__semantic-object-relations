@@ -91,7 +91,6 @@ private:
 
     // Previous
     cv::Mat previousGrayImage;
-    std::vector<int> previousFeatureIDs;
     std::vector<FeaturePosition> previousBelief;
     std::vector<cv::Point2f> previousMeasurement;
 

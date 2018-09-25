@@ -31,7 +31,7 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
     correctedBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
     previousBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
     currentFeatureIDs.resize(numberOfFeatures, 0);
-    previousFeatureIDs = currentFeatureIDs;
+    previousFeatureIDs.resize(numberOfFeatures, 0);
 
     // The predicted states are always 2
     // The first element of the predicted states is obtained from the internal state model that predicts that the locations of the
@@ -42,15 +42,15 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
 {
     if (prediction)
     {
-        setHigherLevelPrediction(*prediction);
+        higherLevelPrediction = prediction->state;
     }
 
     setMeasurement(measurement);
     predictState(currentMeasurementTimestamp - previousMeasurementTimestamp);
     predictMeasurement();
-    correctState();
+    correctState(measurement.depth, *measurement.pointCloud);
 
-    useHigherLevelPrediction = false;
+    higherLevelPrediction = nullptr;
 
     // Copy the result
     FeatureTrackerPrediction result;
@@ -73,12 +73,6 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
     return result;
 }
 
-void FeatureTracker::setHigherLevelPrediction(FeatureTrackerPrediction const& prediction)
-{
-    higherLevelPrediction = prediction.state;
-    useHigherLevelPrediction = true;
-}
-
 void FeatureTracker::setMeasurement(FeatureTrackerMeasurement const& measurement)
 {
     if (measurement.rgb.type() != CV_8UC3)
@@ -93,8 +87,6 @@ void FeatureTracker::setMeasurement(FeatureTrackerMeasurement const& measurement
                                  + std::to_string(measurement.depth.type())
                                  + ", channels: " + std::to_string(measurement.depth.channels()));
     }
-    currentDepth = measurement.depth;
-    currentPointCloud = measurement.pointCloud;
     previousMeasurementTimestamp = currentMeasurementTimestamp;
     currentMeasurementTimestamp = measurement.timestamp;
 
@@ -112,8 +104,8 @@ void FeatureTracker::setMeasurement(FeatureTrackerMeasurement const& measurement
     currentGrayImage.copyTo(previousGrayImage);
     cv::cvtColor(measurement.rgb, currentGrayImage, cv::COLOR_RGB2GRAY);
 
-    this->previousFeatureIDs = this->currentFeatureIDs;
-    this->previousBelief = this->correctedBelief;
+    previousFeatureIDs = currentFeatureIDs;
+    previousBelief = correctedBelief;
 }
 
 void FeatureTracker::predictState(double deltaT)
@@ -138,7 +130,7 @@ void FeatureTracker::predictMeasurement()
     // By copying the previous vector of 2D feature locations we assure an initial value for tracking the features
     predictedMeasurements[1] = correctedMeasurement;
 
-    if (!useHigherLevelPrediction)
+    if (!higherLevelPrediction)
         return;
 
     // Initialize variables
@@ -199,20 +191,18 @@ void FeatureTracker::predictMeasurement()
     }
 }
 
-void FeatureTracker::correctState()
+void FeatureTracker::correctState(cv::Mat const& depth, ColoredPointCloud const& pointCloud)
 {
     //this->_ProcessOcclusionMaskImg();
 
-    processDepthImage();
+    processDepthImage(depth);
 
-    trackFeatures();
-    detectNewFeatures();
+    trackFeatures(pointCloud);
+    detectNewFeatures(pointCloud);
 }
 
-void FeatureTracker::processDepthImage()
+void FeatureTracker::processDepthImage(cv::Mat const& depthImg)
 {
-    cv::Mat depthImg = currentDepth;
-
     // Grayscale images with the same dimensions as the depth image
     cv::Mat depthMat(depthImg.rows, depthImg.cols, CV_8UC1);
     cv::Mat aux1Mat(depthImg.rows, depthImg.cols, CV_8UC1);
@@ -366,7 +356,7 @@ void FeatureTracker::processDepthImage()
 }
 
 static int retrieve3DCoords(std::vector<cv::Point2f> const& points_in_2d,
-                     pcl::PointCloud<pcl::PointXYZRGBA> const& pointCloud,
+                     ColoredPointCloud const& pointCloud,
                      std::vector<int>* points_ids,
                      std::vector<Eigen::Vector3f>* points_in_3d)
 {
@@ -412,7 +402,7 @@ static int retrieve3DCoords(std::vector<cv::Point2f> const& points_in_2d,
     return features_without_3d_ctr;
 }
 
-void FeatureTracker::detectNewFeatures()
+void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
 {
     int detected_good_features = 0;
     double min_distance = 30;
@@ -450,7 +440,7 @@ void FeatureTracker::detectNewFeatures()
         std::vector<FeaturePosition> new_features_3d;
         new_features_3d.resize(num_new_features_to_detect, FeaturePosition(-1., -1., -1.));
 
-        retrieve3DCoords(new_features, *currentPointCloud, &new_feats_status, &new_features_3d);
+        retrieve3DCoords(new_features, pointCloud, &new_feats_status, &new_features_3d);
 
         for (int old_feats_idx = 0; old_feats_idx < params.maxNumberOfFeatures; old_feats_idx++)
         {
@@ -482,7 +472,7 @@ void FeatureTracker::detectNewFeatures()
     while (num_new_features_to_detect > (params.maxNumberOfFeatures - params.minNumberOfFeatures) && repetition_counter < 5);
 }
 
-void FeatureTracker::trackFeatures()
+void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
 {
     // Track features
     std::vector<std::vector<uchar>> feat_tracked;
@@ -512,7 +502,7 @@ void FeatureTracker::trackFeatures()
     // If we had a recent prediction about the next feature locations
     std::vector<bool> using_predicted_location;
     using_predicted_location.resize(params.maxNumberOfFeatures, false);
-    if (useHigherLevelPrediction)
+    if (higherLevelPrediction)
     {
         // Track using the predictions
         cv::calcOpticalFlowPyrLK(
@@ -620,7 +610,7 @@ void FeatureTracker::trackFeatures()
 
     // 2) If we are using predictions: check if the tracked features are in a predicted region
     int num_lost_features_prediction_mask = 0;
-    if (useHigherLevelPrediction)
+    if (higherLevelPrediction)
     {
         for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
         {
@@ -640,7 +630,7 @@ void FeatureTracker::trackFeatures()
     }
 
     int num_lost_features_retrieve_3d =
-            retrieve3DCoords(correctedMeasurement, *currentPointCloud, &currentFeatureIDs, &correctedBelief);
+            retrieve3DCoords(correctedMeasurement, pointCloud, &currentFeatureIDs, &correctedBelief);
 
     int num_lost_features_compare_3d = compare3DCoords();
 

@@ -62,7 +62,7 @@ class FeatureTracker
 public:
     explicit FeatureTracker(FeatureTrackingParameters const& params = FeatureTrackingParameters());
 
-    FeatureTrackerPrediction processFrame(FeatureTrackerMeasurement const& measurement,
+    FeatureTrackerPrediction process(FeatureTrackerMeasurement const& measurement,
                                           boost::optional<FeatureTrackerPrediction> const& prediction);
 
 private:

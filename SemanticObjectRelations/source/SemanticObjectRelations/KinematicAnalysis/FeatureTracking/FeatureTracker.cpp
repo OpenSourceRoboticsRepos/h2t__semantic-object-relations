@@ -30,11 +30,11 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
     // features in the next step will be the locations of the features in the last step
 }
 
-FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement const& measurement, boost::optional<FeatureTrackerPrediction> const& prediction)
+FeatureTrackerPrediction FeatureTracker::process(FeatureTrackerMeasurement const& measurement, boost::optional<FeatureTrackerPrediction> const& prediction)
 {
     cv::swap(previousGrayImage, currentGrayImage);
     previousMeasurement = correctedMeasurement;
-    previousBelief = correctedBelief;
+    std::swap(previousBelief, correctedBelief);
 
     // We use the grayscale image as measurement
     cv::cvtColor(measurement.rgb, currentGrayImage, cv::COLOR_RGB2GRAY);
@@ -76,13 +76,13 @@ void FeatureTracker::predictMeasurement(boost::optional<FeatureTrackerPrediction
     // Uses the first predicted state, which is the same that the previous state (no feature motion)
     // Therefore, we could project the 3D features back to the image, but for the sake of accuracy and computation time, we just take
     // the previous "refined" measurement
-    predictedMeasurements[0] = correctedMeasurement;
+    predictedMeasurements[0] = previousMeasurement;
 
     // Second predicted measurement:
     // If we received from the higher level (RBT) a prediction about the next feature 3D locations, we project them to the image plane
 
     // By copying the previous vector of 2D feature locations we assure an initial value for tracking the features
-    predictedMeasurements[1] = correctedMeasurement;
+    predictedMeasurements[1] = previousMeasurement;
 
     // Initialize variables
     receivedPredictionIDs.clear();
@@ -244,12 +244,11 @@ void FeatureTracker::processDepthImage(cv::Mat const& depthImg)
     cv::erode(featureDetectionMask, featureTrackingMask, erosionElementTracking);
 
     // We draw a circle around every detected feature so that we try to look in the vicinity of last detection
-    // ^This comment is totally wrong! We draw a circle around the feature so that we do not detect new features in the vicinity
-    for (std::size_t n = 0; n < correctedMeasurement.size(); n++)
+    for (std::size_t n = 0; n < previousMeasurement.size(); n++)
     {
         if (featureIDs[n] > 0)
         {
-            cv::circle(featureDetectionMask, correctedMeasurement[n],
+            cv::circle(featureDetectionMask, previousMeasurement[n],
                         2, // RADIUS
                        //params.trackingWindowSize,
                        CV_RGB(0, 0, 0), -1, 8, 0);
@@ -373,7 +372,7 @@ void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
     do
     {
         // Prevent detection of new features close to already tracked features
-        for (std::size_t n = 0; n < this->correctedMeasurement.size(); n++)
+        for (std::size_t n = 0; n < correctedMeasurement.size(); n++)
         {
             if (featureIDs[n] > 0)
             {
@@ -494,15 +493,15 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
         }
         if (currentFeatureID > 0)
         {
-            correctedMeasurement[feat_idx] = predictedMeasurements[predictionIndex][feat_idx];
+            cv::Point2f& measurement = correctedMeasurement[feat_idx];
+            measurement = predictedMeasurements[predictionIndex][feat_idx];
 
             if (!tracked0 && !tracked1)
             {
                 countLostDueToTracking++;
             }
 
-            auto point = correctedMeasurement[feat_idx];
-            if (!featureTrackingMask.at<uchar>(point.y, point.x))
+            if (!featureTrackingMask.at<uchar>(measurement.y, measurement.x))
             {
                 currentFeatureID = 0;
                 countLostDueToMasking++;
@@ -511,7 +510,7 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
             if (receivedPredictionIDs.count(currentFeatureID) > 0
                     && (predictionIndex == 1))
             {
-                if (!predictedFeatureMask.at<uchar>(point.y, point.x))
+                if (!predictedFeatureMask.at<uchar>(measurement.y, measurement.x))
                 {
                     currentFeatureID = 0;
                     countLostDueToPredictionMasking++;
@@ -529,8 +528,8 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
     if (sumLost > 10)
     {
         std::cout << "FeatureTracker::trackFeatures(): "
-                  << "Lost features: " << sumLost
-                  << "(" << countLostDueToTracking << " because of tracking, "
+                  << "Lost features: " << sumLost << "("
+                  << countLostDueToTracking << " because of tracking, "
                   << countLostDueToMasking << " because of masking, "
                   << countLostDueToPredictionMasking << " because of out of prediction,"
                   << countLostDueToMissing3D << " because of not having 3D data, "

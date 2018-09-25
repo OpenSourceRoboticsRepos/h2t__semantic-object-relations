@@ -45,8 +45,10 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
         higherLevelPrediction = prediction->state;
     }
 
-    setMeasurement(measurement);
-    predictState(currentMeasurementTimestamp - previousMeasurementTimestamp);
+    setMeasurement(measurement.rgb);
+    // The predicted state based on current state is the current state itself (based on continuity prior: the features in
+    // current step will be very close to where they were in the step before)
+    // Therefore, we do not need a predictState() method.
     predictMeasurement();
     correctState(measurement.depth, *measurement.pointCloud);
 
@@ -54,7 +56,7 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
 
     // Copy the result
     FeatureTrackerPrediction result;
-    result.timestamp = currentMeasurementTimestamp;
+    result.timestamp = measurement.timestamp;
     result.state.reset(new FeaturePointCloud());
     result.state->reserve(params.maxNumberOfFeatures);
     for (int num_feats = 0; num_feats < params.maxNumberOfFeatures; num_feats++)
@@ -73,45 +75,31 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
     return result;
 }
 
-void FeatureTracker::setMeasurement(FeatureTrackerMeasurement const& measurement)
+void FeatureTracker::setMeasurement(cv::Mat const& rgb)
 {
-    if (measurement.rgb.type() != CV_8UC3)
+    if (rgb.type() != CV_8UC3)
     {
         throw std::runtime_error("Expected an RGB image but got an image of type: "
-                                 + std::to_string(measurement.rgb.type()) + ", channels: "
-                                 + std::to_string(measurement.rgb.channels()));
+                                 + std::to_string(rgb.type()) + ", channels: "
+                                 + std::to_string(rgb.channels()));
     }
-    if (measurement.depth.type() != CV_32FC1)
-    {
-        throw std::runtime_error("Expected a depth image (float) but got an image of type:  "
-                                 + std::to_string(measurement.depth.type())
-                                 + ", channels: " + std::to_string(measurement.depth.channels()));
-    }
-    previousMeasurementTimestamp = currentMeasurementTimestamp;
-    currentMeasurementTimestamp = measurement.timestamp;
 
     previousMeasurement = correctedMeasurement;
 
     if (!currentGrayImage.data)
     {
-        currentGrayImage = cv::Mat(measurement.rgb.rows, measurement.rgb.cols, CV_8UC1);
+        currentGrayImage = cv::Mat(rgb.rows, rgb.cols, CV_8UC1);
     }
     if (!previousGrayImage.data)
     {
-        previousGrayImage = cv::Mat(measurement.rgb.rows, measurement.rgb.cols, CV_8UC1);
+        previousGrayImage = cv::Mat(rgb.rows, rgb.cols, CV_8UC1);
     }
 
     currentGrayImage.copyTo(previousGrayImage);
-    cv::cvtColor(measurement.rgb, currentGrayImage, cv::COLOR_RGB2GRAY);
+    cv::cvtColor(rgb, currentGrayImage, cv::COLOR_RGB2GRAY);
 
     previousFeatureIDs = currentFeatureIDs;
     previousBelief = correctedBelief;
-}
-
-void FeatureTracker::predictState(double deltaT)
-{
-    // The predicted state based on current state is the current state itself (based on continuity prior: the features in
-    // current step will be very close to where they were in the step before)
 }
 
 void FeatureTracker::predictMeasurement()

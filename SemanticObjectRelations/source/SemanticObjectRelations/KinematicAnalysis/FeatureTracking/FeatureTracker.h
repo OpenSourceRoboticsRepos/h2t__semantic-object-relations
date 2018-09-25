@@ -66,9 +66,7 @@ public:
                                           boost::optional<FeatureTrackerPrediction> const& prediction);
 
 private:
-    void setMeasurement(FeatureTrackerMeasurement const& measurement);
-
-    void predictState(double deltaT);
+    void setMeasurement(cv::Mat const& rgb);
 
     void predictMeasurement();
 
@@ -86,9 +84,6 @@ private:
     Eigen::Matrix<double, 3, 4> imagePlaneProjection;
 
     FeaturePointCloud::Ptr higherLevelPrediction = nullptr;
-
-    double currentMeasurementTimestamp = 0.0;
-    double previousMeasurementTimestamp = 0.0;
 
     std::vector<cv::Point2f> predictedMeasurements[2];
     std::vector<cv::Point2f> correctedMeasurement;

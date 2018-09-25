@@ -11,10 +11,13 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
     : params(params)
 {
     predictedFeatureMask = cv::Mat::zeros(params.cameraHeight, params.cameraWidth, CV_8UC1);
+    currentGrayImage = cv::Mat(params.cameraHeight, params.cameraWidth, CV_8UC1);
+    previousGrayImage = cv::Mat(params.cameraHeight, params.cameraWidth, CV_8UC1);
 
     int numberOfFeatures = params.maxNumberOfFeatures;
 
     correctedMeasurement.resize(numberOfFeatures, cv::Point2f(-1., -1.));
+    previousMeasurement.resize(numberOfFeatures, cv::Point(-1.0, -1.0));
     correctedBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
     previousBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
     currentFeatureIDs.resize(numberOfFeatures, 0);
@@ -27,19 +30,20 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
 
 FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement const& measurement, boost::optional<FeatureTrackerPrediction> const& prediction)
 {
-    if (prediction)
-    {
-        higherLevelPrediction = prediction->state;
-    }
+    cv::swap(previousGrayImage, currentGrayImage);
+    previousMeasurement = correctedMeasurement;
+    previousFeatureIDs = currentFeatureIDs;
+    previousBelief = correctedBelief;
 
-    setMeasurement(measurement.rgb);
+    higherLevelPrediction = prediction ? prediction->state : nullptr;
+
+    // We use the grayscale image as measurement
+    cv::cvtColor(measurement.rgb, currentGrayImage, cv::COLOR_RGB2GRAY);
     // The predicted state based on current state is the current state itself (based on continuity prior: the features in
     // current step will be very close to where they were in the step before)
     // Therefore, we do not need a predictState() method.
     predictMeasurement();
     correctState(measurement.depth, *measurement.pointCloud);
-
-    higherLevelPrediction = nullptr;
 
     // Copy the result
     FeatureTrackerPrediction result;
@@ -60,33 +64,6 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
     }
 
     return result;
-}
-
-void FeatureTracker::setMeasurement(cv::Mat const& rgb)
-{
-    if (rgb.type() != CV_8UC3)
-    {
-        throw std::runtime_error("Expected an RGB image but got an image of type: "
-                                 + std::to_string(rgb.type()) + ", channels: "
-                                 + std::to_string(rgb.channels()));
-    }
-
-    previousMeasurement = correctedMeasurement;
-
-    if (!currentGrayImage.data)
-    {
-        currentGrayImage = cv::Mat(rgb.rows, rgb.cols, CV_8UC1);
-    }
-    if (!previousGrayImage.data)
-    {
-        previousGrayImage = cv::Mat(rgb.rows, rgb.cols, CV_8UC1);
-    }
-
-    currentGrayImage.copyTo(previousGrayImage);
-    cv::cvtColor(rgb, currentGrayImage, cv::COLOR_RGB2GRAY);
-
-    previousFeatureIDs = currentFeatureIDs;
-    previousBelief = correctedBelief;
 }
 
 void FeatureTracker::predictMeasurement()
@@ -126,56 +103,53 @@ void FeatureTracker::predictMeasurement()
     imagePlaneProjection(2, 2) = 0.0;
     imagePlaneProjection(2, 3) = 0.0;
 
-    for (pcl::PointXYZL const& predicted_feat_3d_pcl : higherLevelPrediction->points)
+    for (pcl::PointXYZL const& feature : higherLevelPrediction->points)
     {
-        // Find the index of this feature in the vector of current features
-        int predicted_feat_idx = std::find(currentFeatureIDs.begin(),
-                                           currentFeatureIDs.end(),
-                                           predicted_feat_3d_pcl.label)
-                - currentFeatureIDs.begin();
-
-        // There is a current point with this idx
-        if (predicted_feat_idx < params.maxNumberOfFeatures)
+        auto featureIter = std::find(currentFeatureIDs.begin(), currentFeatureIDs.end(), feature.label);
+        if (featureIter == currentFeatureIDs.end())
         {
-            receivedPredictionIDs.insert(predicted_feat_3d_pcl.label);
-            // Convert the predicted feature from PCL point into Eigen vector homogeneous coordinates
-            Eigen::Vector4d predicted_feat_3d_eigen(
-                        predicted_feat_3d_pcl.x, predicted_feat_3d_pcl.y, predicted_feat_3d_pcl.z, 1.0);
+            // The feature is not tracked currently => Ignore it
+            continue;
+        }
+        int featureIndex = featureIter - currentFeatureIDs.begin();
 
-            // Estimate the distance of the predicted feature to the sensor
-            double predicted_distance_to_sensor = predicted_feat_3d_eigen.head<3>().norm();
+        receivedPredictionIDs.insert(feature.label);
+        // Convert the predicted feature from PCL point into Eigen vector homogeneous coordinates
+        Eigen::Vector4d featureLocation3D(feature.x, feature.y, feature.z, 1.0);
 
-            // Project the predicted feature from 3D space into the image plane
-            Eigen::Vector3d predicted_feat_2d_eigen = imagePlaneProjection * predicted_feat_3d_eigen;
+        // Estimate the distance of the predicted feature to the sensor
+        double predicted_distance_to_sensor = featureLocation3D.head<3>().norm();
 
-            // Convert the predicted feature from image coordinates to pixel coordinates
-            cv::Point2f predicted_feat_2d_cv_f;
-            predicted_feat_2d_cv_f.x = predicted_feat_2d_eigen.x() / predicted_feat_2d_eigen.z();
-            predicted_feat_2d_cv_f.y = predicted_feat_2d_eigen.y() / predicted_feat_2d_eigen.z();
+        // Project the predicted feature from 3D space into the image plane
+        Eigen::Vector3d featureLocation2D = imagePlaneProjection * featureLocation3D;
 
-            // Estimate the pixel (round the float pixel coordinates to the closest integer value)
-            cv::Point predicted_feat_2d_cv_int(cvRound(predicted_feat_2d_cv_f.x), cvRound(predicted_feat_2d_cv_f.y));
+        // Convert the predicted feature from image coordinates to pixel coordinates
+        cv::Point2f featurePoint2D;
+        featurePoint2D.x = featureLocation2D.x() / featureLocation2D.z();
+        featurePoint2D.y = featureLocation2D.y() / featureLocation2D.z();
 
-            // If the predicted feature is inside the image limits
-            // 1: We store this feature as prediction to help the tracker (it will use this locations as starting point)
-            // 2: We clear a circular area around its location in the tracking mask. The tracker (as part of the correction of the predicted state)
-            // will search for the feature only in this area of the image
-            if (predicted_feat_2d_cv_int.x >= 0 && predicted_feat_2d_cv_int.x < params.cameraWidth
-                    && predicted_feat_2d_cv_int.y >= 0 && predicted_feat_2d_cv_int.y < params.cameraHeight)
-            {
-                predictedMeasurements[1][predicted_feat_idx] = predicted_feat_2d_cv_int;
-                // The radius of the circle in the mask is inversely proportional to the depth of the predicted location
-                // Motion of close 3-D points (small depth) will translate in large motion in image plane -> large RGB searching area for
-                // the feature
-                // Motion of distanced 3-D points (large depth) will translate in smaller motion in image plane -> small RGB searching area
-                // for the feature
-                // TODO: There are two other variables that should be taken into account when defining the searching area:
-                //        1: Uncertainty in the RBM: If the motion is very uncertain, the searching area should be larger. If the motion is
-                //        very certain, the feature location should be very close to the predicted one
-                //        2: Velocity of the RB: Large velocities are more difficult to track, and thus, the searching area should be larger.
-                int correction_search_area_radius = std::max(3, (int)(8.0 / predicted_distance_to_sensor));
-                cv::circle(predictedFeatureMask, predicted_feat_2d_cv_int, correction_search_area_radius, cvScalar(255, 255, 255, 0), -1, 8, 0);
-            }
+        // Estimate the pixel (round the float pixel coordinates to the closest integer value)
+        cv::Point featurePointInt2D(cvRound(featurePoint2D.x), cvRound(featurePoint2D.y));
+
+        // If the predicted feature is inside the image limits
+        // 1: We store this feature as prediction to help the tracker (it will use this locations as starting point)
+        // 2: We clear a circular area around its location in the tracking mask. The tracker (as part of the correction of the predicted state)
+        // will search for the feature only in this area of the image
+        if (featurePointInt2D.x >= 0 && featurePointInt2D.x < params.cameraWidth
+                && featurePointInt2D.y >= 0 && featurePointInt2D.y < params.cameraHeight)
+        {
+            predictedMeasurements[1][featureIndex] = featurePointInt2D;
+            // The radius of the circle in the mask is inversely proportional to the depth of the predicted location
+            // Motion of close 3-D points (small depth) will translate in large motion in image plane -> large RGB searching area for
+            // the feature
+            // Motion of distanced 3-D points (large depth) will translate in smaller motion in image plane -> small RGB searching area
+            // for the feature
+            // TODO: There are two other variables that should be taken into account when defining the searching area:
+            //        1: Uncertainty in the RBM: If the motion is very uncertain, the searching area should be larger. If the motion is
+            //        very certain, the feature location should be very close to the predicted one
+            //        2: Velocity of the RB: Large velocities are more difficult to track, and thus, the searching area should be larger.
+            int correction_search_area_radius = std::max(3, (int)(8.0 / predicted_distance_to_sensor));
+            cv::circle(predictedFeatureMask, featurePointInt2D, correction_search_area_radius, cvScalar(255, 255, 255, 0), -1, 8, 0);
         }
     }
 }
@@ -376,14 +350,14 @@ static int retrieve3DCoords(std::vector<cv::Point2f> const& points_in_2d,
                 else
                 {
                     (*points_in_3d)[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
-                    current_id = false;
+                    current_id = 0;
                     features_without_3d_ctr++;
                 }
             }
             else
             {
                 (*points_in_3d)[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
-                current_id = false;
+                current_id = 0;
                 features_without_3d_ctr++;
             }
         }
@@ -393,72 +367,70 @@ static int retrieve3DCoords(std::vector<cv::Point2f> const& points_in_2d,
 
 void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
 {
-    int detected_good_features = 0;
-    double min_distance = 30;
-    double min_feat_quality = params.minFeatureQuality;
-    int num_new_features_to_detect = std::count(currentFeatureIDs.begin(), currentFeatureIDs.end(), 0);
+    double minDistance = 30;
+    double minQuality = params.minFeatureQuality;
+    int countNewFeaturesToDetect = std::count(currentFeatureIDs.begin(), currentFeatureIDs.end(), 0);
 
     // Repeat the detection until the desired minimum number of features is detected (maximum 5 times)
-    int repetition_counter = 0;
+    int countTries = 0;
     do
     {
-        // FIXME: We do something very similar in the process depth image, where the feature detecting mask is
-        // created initially. Do we need to do this here again?
+        // Prevent detection of new features close to already tracked features
+        for (std::size_t n = 0; n < this->correctedMeasurement.size(); n++)
         {
-            for (std::size_t n = 0; n < this->correctedMeasurement.size(); n++)
+            if (currentFeatureIDs[n] > 0)
             {
-                if (currentFeatureIDs[n] > 0)
-                {
-                    cv::circle(this->featureDetectionMask, this->correctedMeasurement[n], 2*params.erosionSizeDetecting, CV_RGB(0, 0, 0), -1, 8, 0);
-                }
+                cv::circle(featureDetectionMask, correctedMeasurement[n], 2 * params.erosionSizeDetecting, CV_RGB(0, 0, 0), -1, 8, 0);
             }
         }
 
         // If we try to detect very few features (1 or 2) the probability that we cannot retrieve their 3D location
         // is high, and then even if we reduce the neccessary quality level, we do not get valid features
         int minNewFeaturesToDetect = 40;
-        num_new_features_to_detect = std::max(2 * num_new_features_to_detect, minNewFeaturesToDetect);
+        countNewFeaturesToDetect = std::max(2 * countNewFeaturesToDetect, minNewFeaturesToDetect);
 
-        // DETECTION /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-        std::vector<cv::Point2f> new_features;
-        cv::goodFeaturesToTrack(currentGrayImage, new_features, num_new_features_to_detect, min_feat_quality, min_distance, this->featureDetectionMask);
+        // Detect new features
+        std::vector<cv::Point2f> newMeasurement;
+        cv::goodFeaturesToTrack(currentGrayImage, newMeasurement, countNewFeaturesToDetect, minQuality, minDistance, featureDetectionMask);
 
 
-        std::vector<int> new_feats_status;
-        new_feats_status.resize(num_new_features_to_detect, 1);
-        std::vector<FeaturePosition> new_features_3d;
-        new_features_3d.resize(num_new_features_to_detect, FeaturePosition(-1., -1., -1.));
+        // We abuse the feature ID array to detect which feature have plausible 3D coordinates
+        std::vector<int> newFeatureIDs;
+        newFeatureIDs.resize(countNewFeaturesToDetect, 1);
+        std::vector<FeaturePosition> newBelief;
+        newBelief.resize(countNewFeaturesToDetect, FeaturePosition(-1., -1., -1.));
 
-        retrieve3DCoords(new_features, pointCloud, &new_feats_status, &new_features_3d);
+        retrieve3DCoords(newMeasurement, pointCloud, &newFeatureIDs, &newBelief);
 
-        for (int old_feats_idx = 0; old_feats_idx < params.maxNumberOfFeatures; old_feats_idx++)
+        int newIndexBegin = 0;
+        for (int oldIndex = 0; oldIndex < params.maxNumberOfFeatures; oldIndex++)
         {
-            if (currentFeatureIDs[old_feats_idx] > 0)
+            // We fill the empty slots with the newly detected features
+            if (currentFeatureIDs[oldIndex] > 0)
             {
                 continue;
             }
 
 
-            for (size_t new_feats_idx = 0; new_feats_idx < new_features.size();new_feats_idx++)
+            for (size_t newIndex = newIndexBegin; newIndex < newMeasurement.size(); newIndex++)
             {
-                if (new_feats_status[new_feats_idx])
+                if (newFeatureIDs[newIndex] > 0)
                 {
-                    currentFeatureIDs[old_feats_idx] = ++featureIDGenerator;
-                    correctedMeasurement[old_feats_idx] = new_features[new_feats_idx];
-                    correctedBelief[old_feats_idx] = new_features_3d[new_feats_idx];
+                    currentFeatureIDs[oldIndex] = ++featureIDGenerator;
+                    correctedMeasurement[oldIndex] = newMeasurement[newIndex];
+                    correctedBelief[oldIndex] = newBelief[newIndex];
 
-                    new_feats_status[new_feats_idx] = false;
-                    detected_good_features++;
+                    newFeatureIDs[newIndex] = false;
+                    newIndexBegin = newIndex + 1;
                     break;
                 }
             }
         }
-        min_feat_quality /= 2.0;
-        min_feat_quality = std::max(min_feat_quality, 0.0001);
-        num_new_features_to_detect = std::count(currentFeatureIDs.begin(), currentFeatureIDs.end(), false);
-        repetition_counter++;
+        minQuality = std::max(minQuality / 2.0, 0.0001);
+        countNewFeaturesToDetect = std::count(currentFeatureIDs.begin(), currentFeatureIDs.end(), false);
+        countTries++;
     }
-    while (num_new_features_to_detect > (params.maxNumberOfFeatures - params.minNumberOfFeatures) && repetition_counter < 5);
+    while ((params.maxNumberOfFeatures - countNewFeaturesToDetect) < params.minNumberOfFeatures && countTries < 5);
 }
 
 void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
@@ -471,12 +443,9 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
 
     // Track using the previous locations
     cv::calcOpticalFlowPyrLK(
-                this->previousGrayImage,
-                currentGrayImage,
-                this->previousMeasurement,
-                this->predictedMeasurements[0],
-            feat_tracked[0],
-            feat_quality[0],
+                previousGrayImage, currentGrayImage,
+                previousMeasurement, predictedMeasurements[0],
+            feat_tracked[0], feat_quality[0],
             cv::Size(params.trackingWindowSize, params.trackingWindowSize),
             2,
             cv::TermCriteria(cv::TermCriteria::COUNT + cv::TermCriteria::EPS,

@@ -66,8 +66,6 @@ public:
                                           boost::optional<FeatureTrackerPrediction> const& prediction);
 
 private:
-    void setMeasurement(cv::Mat const& rgb);
-
     void predictMeasurement();
 
     void correctState(cv::Mat const& depth, ColoredPointCloud const& pointCloud);
@@ -84,22 +82,25 @@ private:
 
     FeaturePointCloud::Ptr higherLevelPrediction = nullptr;
 
+    // All these vectors are parallel arrays
     std::vector<cv::Point2f> predictedMeasurements[2];
-    std::vector<cv::Point2f> correctedMeasurement;
-    std::vector<cv::Point2f> previousMeasurement;
 
-    std::vector<FeaturePosition> correctedBelief;
-    std::vector<FeaturePosition> previousBelief;
-
+    // Current
+    cv::Mat currentGrayImage;
     std::vector<int> currentFeatureIDs;
+    std::vector<FeaturePosition> correctedBelief;
+    std::vector<cv::Point2f> correctedMeasurement;
+
+    // Previous
+    cv::Mat previousGrayImage;
     std::vector<int> previousFeatureIDs;
+    std::vector<FeaturePosition> previousBelief;
+    std::vector<cv::Point2f> previousMeasurement;
 
     std::set<int> receivedPredictionIDs;
 
     cv::Mat featureDetectionMask;
     cv::Mat featureTrackingMask;
-    cv::Mat currentGrayImage;
-    cv::Mat previousGrayImage;
     cv::Mat predictedFeatureMask;
 
     int featureIDGenerator = 0;

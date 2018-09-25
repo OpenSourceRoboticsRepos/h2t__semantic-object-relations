@@ -489,17 +489,16 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
         else
         {
             // Both lost the feature
-            currentFeatureID = 0;
+            if (currentFeatureID > 0)
+            {
+                currentFeatureID = 0;
+                countLostDueToTracking++;
+            }
         }
         if (currentFeatureID > 0)
         {
             cv::Point2f& measurement = correctedMeasurement[feat_idx];
             measurement = predictedMeasurements[predictionIndex][feat_idx];
-
-            if (!tracked0 && !tracked1)
-            {
-                countLostDueToTracking++;
-            }
 
             if (!featureTrackingMask.at<uchar>(measurement.y, measurement.x))
             {

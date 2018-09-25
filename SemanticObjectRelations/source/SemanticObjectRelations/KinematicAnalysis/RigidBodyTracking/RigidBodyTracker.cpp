@@ -183,6 +183,7 @@ std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& free_f
     std::set<int> really_free_feat_ids;
 
     // Check for each free feature if we can add it to one of the existing vision-based rigid bodies
+    std::vector<int> stats(kalman_filters.size());
     for (int free_feat_id : free_feat_ids)
     {
         Feature const* free_feat = featureDb.get(free_feat_id);
@@ -203,8 +204,7 @@ std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& free_f
             //prediction_error = this->_kalman_filters.at(filter_idx)->PredictFeatureLocationNew(free_feat, false, true);
 
             Eigen::Matrix4d predicted_pose = kalman_filters[filter_idx]->pose;
-            // NOTE: Publish locations was set to true here. Do we need to implement that?
-            // This would fill the containers _features_at_birth and _features_predicted
+
             FeaturePosition free_feature_predicted_location = kalman_filters[filter_idx]->predictFeatureLocation(*free_feat, predicted_pose, false);
             double prediction_error = distanceL2(free_feature_last_location, free_feature_predicted_location);
 
@@ -220,10 +220,19 @@ std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& free_f
         {
             kalman_filters[best_ekf_idx]->addSupportingFeature(free_feat_id);
             kalman_filters[best_ekf_idx]->addPredictedFeatureLocation(best_predicted_location, free_feature_pre_last_location, free_feat_id);
+            ++stats[best_ekf_idx];
         }
         else
         {
             really_free_feat_ids.insert(free_feat_id);
+        }
+    }
+    for (std::size_t i = 0; i < stats.size(); ++i)
+    {
+        if (stats[i] > 0)
+        {
+            std::cout << "Adding free features to RB " << kalman_filters[i]->id
+                      << ": " << stats[i] << std::endl;
         }
     }
     return really_free_feat_ids;

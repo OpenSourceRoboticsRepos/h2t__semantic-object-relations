@@ -64,6 +64,9 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
     return result;
 }
 
+// This method fills predictedMeasurement with the two hypotheses about the feature movement
+// - no movement (0)
+// - rigid body prediction (1)
 void FeatureTracker::predictMeasurement(boost::optional<FeatureTrackerPrediction> const& prediction)
 {
     // We have two predictions for the measurements, one using each predicted state
@@ -136,7 +139,7 @@ void FeatureTracker::predictMeasurement(boost::optional<FeatureTrackerPrediction
         if (featurePointInt2D.x >= 0 && featurePointInt2D.x < params.cameraWidth
                 && featurePointInt2D.y >= 0 && featurePointInt2D.y < params.cameraHeight)
         {
-            predictedMeasurements[1][featureIndex] = featurePointInt2D;
+            predictedMeasurements[1][featureIndex] = featurePoint2D;
             // The radius of the circle in the mask is inversely proportional to the depth of the predicted location
             // Motion of close 3-D points (small depth) will translate in large motion in image plane -> large RGB searching area for
             // the feature
@@ -437,114 +440,107 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
     std::vector<uchar> feat_tracked[2];
     std::vector<float> feat_quality[2];
 
-    auto calculateOpticalFlow = [&](int index)
+    cv::Size trackingWindow(params.trackingWindowSize, params.trackingWindowSize);
+    int pyramidLevel = 2;
+    std::vector<cv::Mat> previousPyramid;
+    int prevLevel = cv::buildOpticalFlowPyramid(previousGrayImage, previousPyramid, trackingWindow, pyramidLevel);
+    std::vector<cv::Mat> currentPyramid;
+    int currentLevel = cv::buildOpticalFlowPyramid(currentGrayImage, currentPyramid, trackingWindow, pyramidLevel);
+    (void) prevLevel;
+    (void) currentLevel;
+
+    for (int index = 0; index < 2; ++index)
     {
         cv::calcOpticalFlowPyrLK(
-                    previousGrayImage, currentGrayImage,
+                    previousPyramid, currentPyramid,
                     previousMeasurement, predictedMeasurements[index],
                 feat_tracked[index], feat_quality[index],
-                cv::Size(params.trackingWindowSize, params.trackingWindowSize),
-                2,
+                trackingWindow,
+                pyramidLevel,
                 cv::TermCriteria(cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
-                                 40,
+                                 30,
                                  0.01),
                 cv::OPTFLOW_USE_INITIAL_FLOW + cv::OPTFLOW_LK_GET_MIN_EIGENVALS,
                 params.minFeatureQuality/2.0);
-    };
+    }
 
-    // Track using the previous locations
-    calculateOpticalFlow(0);
-    // Track using the predictions
-    calculateOpticalFlow(1);
-
-    int num_lost_features_tracking = 0;
-
-    // If we had a recent prediction about the next feature locations
-    std::vector<bool> using_predicted_location;
-    using_predicted_location.resize(params.maxNumberOfFeatures, false);
+    int countLostDueToTracking = 0;
+    // Check if the tracked features are in a tracking allowed region and if they could be tracked
+    int countLostDueToMasking = 0;
+    // If we are using predictions: check if the tracked features are in a predicted region
+    int countLostDueToPredictionMasking = 0;
 
     // Select the tracked location with lower error
     for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
     {
-        // Both trackers found the point -> Select the one with lower error
+        int& currentFeatureID = currentFeatureIDs[feat_idx];
+
         bool tracked0 = feat_tracked[0][feat_idx] != 0;
         bool tracked1 = feat_tracked[1][feat_idx] != 0;
+        int predictionIndex = 0;
         if (tracked0 && tracked1)
         {
-            if (currentFeatureIDs[feat_idx] <= 0)
-            {
-                continue;
-            }
-
-            correctedMeasurement[feat_idx] =
-                    (feat_quality[1][feat_idx] <= feat_quality[0][feat_idx] ?
-                        predictedMeasurements[1][feat_idx]
-                    : predictedMeasurements[0][feat_idx]);
+            // Both trackers found the point -> Select the one with lower error
+            predictionIndex = (feat_quality[1][feat_idx] > feat_quality[0][feat_idx]) ? 1 : 0;
         }
         else if (tracked1)
         {
             // Only the tracker with predictions could track it
-            correctedMeasurement[feat_idx] = predictedMeasurements[1][feat_idx];
-            using_predicted_location[feat_idx] = true;
+            predictionIndex = 1;
         }
         else if (tracked0)
         {
             // Only the tracker with previous could track it
-            correctedMeasurement[feat_idx] = predictedMeasurements[0][feat_idx];
+            predictionIndex = 0;
         }
         else
         {
             // Both lost the feature
-            currentFeatureIDs[feat_idx] = 0;
-            num_lost_features_tracking++;
-        }
-    }
-
-    // 1) Check if the tracked features are in a tracking allowed region and if they could be tracked
-    int num_lost_features_mask = 0;
-    // 2) If we are using predictions: check if the tracked features are in a predicted region
-    int num_lost_features_prediction_mask = 0;
-    for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
-    {
-        int& currentFeatureID = currentFeatureIDs[feat_idx];
-        if (currentFeatureID <= 0)
-        {
-            continue;
-        }
-
-        auto point = correctedMeasurement[feat_idx];
-        if (!featureTrackingMask.at<uchar>(point.y, point.x))
-        {
             currentFeatureID = 0;
-            num_lost_features_mask++;
         }
-
-        if (receivedPredictionIDs.count(currentFeatureID) > 0
-                && using_predicted_location[feat_idx])
+        if (currentFeatureID > 0)
         {
-            if (!predictedFeatureMask.at<uchar>(point.y, point.x))
+            correctedMeasurement[feat_idx] = predictedMeasurements[predictionIndex][feat_idx];
+
+            if (!tracked0 && !tracked1)
+            {
+                countLostDueToTracking++;
+            }
+
+            auto point = correctedMeasurement[feat_idx];
+            if (!featureTrackingMask.at<uchar>(point.y, point.x))
             {
                 currentFeatureID = 0;
-                num_lost_features_prediction_mask++;
+                countLostDueToMasking++;
+            }
+
+            if (receivedPredictionIDs.count(currentFeatureID) > 0
+                    && (predictionIndex == 1))
+            {
+                if (!predictedFeatureMask.at<uchar>(point.y, point.x))
+                {
+                    currentFeatureID = 0;
+                    countLostDueToPredictionMasking++;
+                }
             }
         }
     }
 
-    int num_lost_features_retrieve_3d =
+    int countLostDueToMissing3D =
             retrieve3DCoords(correctedMeasurement, pointCloud, &currentFeatureIDs, &correctedBelief);
 
-    int num_lost_features_compare_3d = compare3DCoords();
+    int countLostDueToJumping3D = compare3DCoords();
 
-    int sumLost = num_lost_features_tracking + num_lost_features_mask + num_lost_features_prediction_mask + num_lost_features_retrieve_3d + num_lost_features_compare_3d;
+    int sumLost = countLostDueToTracking + countLostDueToMasking + countLostDueToPredictionMasking + countLostDueToMissing3D + countLostDueToJumping3D;
     if (sumLost > 10)
     {
         std::cout << "FeatureTracker::trackFeatures(): "
                   << "Lost features: " << sumLost
-                  << "(" << num_lost_features_tracking << " because of tracking, "
-                  << num_lost_features_mask << " because of masking, "
-                  << num_lost_features_prediction_mask << " because of out of prediction,"
-                  << num_lost_features_retrieve_3d << " because of not having 3D data, "
-                  << num_lost_features_compare_3d << " because of jumping in 3D)"
+                  << "(" << countLostDueToTracking << " because of tracking, "
+                  << countLostDueToMasking << " because of masking, "
+                  << countLostDueToPredictionMasking << " because of out of prediction,"
+                  << countLostDueToMissing3D << " because of not having 3D data, "
+                  << countLostDueToJumping3D << " because of jumping in 3D)"
                   << std::endl;
     }
 }

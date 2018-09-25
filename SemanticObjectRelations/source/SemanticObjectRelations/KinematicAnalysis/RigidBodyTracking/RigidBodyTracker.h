@@ -31,7 +31,7 @@ struct RigidBodyTrackerParameters
     int ransac_iterations = 500;
     double static_motion_threshold = 0.03;
     double new_rbm_error_threshold = 0.006;
-    double max_error_to_reassign_feats = 0.02;
+    double max_error_to_reassign_feats = 0.005;
     int supporting_features_threshold = 5;
 
     int min_num_feats_for_new_rb = 30;

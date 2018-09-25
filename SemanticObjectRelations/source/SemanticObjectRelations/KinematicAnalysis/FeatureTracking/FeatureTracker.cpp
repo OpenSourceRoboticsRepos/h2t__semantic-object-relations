@@ -10,19 +10,6 @@ namespace kinrel
 FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
     : params(params)
 {
-    imagePlaneProjection(0, 0) = params.cameraFx;
-    imagePlaneProjection(0, 1) = 0.0;
-    imagePlaneProjection(0, 2) = params.cameraCx;
-    imagePlaneProjection(0, 3) = 0.0;
-    imagePlaneProjection(1, 0) = params.cameraFy;
-    imagePlaneProjection(1, 1) = params.cameraCy;
-    imagePlaneProjection(1, 2) = 0.0;
-    imagePlaneProjection(1, 3) = 0.0;
-    imagePlaneProjection(2, 0) = 1.0;
-    imagePlaneProjection(2, 1) = 0.0;
-    imagePlaneProjection(2, 2) = 0.0;
-    imagePlaneProjection(2, 3) = 0.0;
-
     predictedFeatureMask = cv::Mat::zeros(params.cameraHeight, params.cameraWidth, CV_8UC1);
 
     int numberOfFeatures = params.maxNumberOfFeatures;
@@ -124,6 +111,20 @@ void FeatureTracker::predictMeasurement()
     // Initialize variables
     receivedPredictionIDs.clear();
     predictedFeatureMask = cv::Scalar(0);
+
+    Eigen::Matrix<double, 3, 4> imagePlaneProjection;
+    imagePlaneProjection(0, 0) = params.cameraFx;
+    imagePlaneProjection(0, 1) = 0.0;
+    imagePlaneProjection(0, 2) = params.cameraCx;
+    imagePlaneProjection(0, 3) = 0.0;
+    imagePlaneProjection(1, 0) = params.cameraFy;
+    imagePlaneProjection(1, 1) = params.cameraCy;
+    imagePlaneProjection(1, 2) = 0.0;
+    imagePlaneProjection(1, 3) = 0.0;
+    imagePlaneProjection(2, 0) = 1.0;
+    imagePlaneProjection(2, 1) = 0.0;
+    imagePlaneProjection(2, 2) = 0.0;
+    imagePlaneProjection(2, 3) = 0.0;
 
     for (pcl::PointXYZL const& predicted_feat_3d_pcl : higherLevelPrediction->points)
     {

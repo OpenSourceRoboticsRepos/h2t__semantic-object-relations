@@ -81,7 +81,6 @@ private:
 
 private:
     FeatureTrackingParameters params;
-    Eigen::Matrix<double, 3, 4> imagePlaneProjection;
 
     FeaturePointCloud::Ptr higherLevelPrediction = nullptr;
 

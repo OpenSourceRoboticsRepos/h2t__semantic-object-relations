@@ -82,10 +82,10 @@ private:
 
     // All these vectors are parallel arrays
     std::vector<cv::Point2f> predictedMeasurements[2];
+    std::vector<int> featureIDs;
 
     // Current
     cv::Mat currentGrayImage;
-    std::vector<int> currentFeatureIDs;
     std::vector<FeaturePosition> correctedBelief;
     std::vector<cv::Point2f> correctedMeasurement;
 

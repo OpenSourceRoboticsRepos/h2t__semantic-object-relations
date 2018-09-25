@@ -16,11 +16,14 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
 
     int numberOfFeatures = params.maxNumberOfFeatures;
 
-    correctedMeasurement.resize(numberOfFeatures, cv::Point2f(-1., -1.));
-    previousMeasurement.resize(numberOfFeatures, cv::Point(-1.0, -1.0));
-    correctedBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
-    previousBelief.resize(numberOfFeatures, FeaturePosition(-1., -1., -1.));
-    currentFeatureIDs.resize(numberOfFeatures, 0);
+    cv::Point2f invalidPoint(-1.0, -1.0);
+    correctedMeasurement.resize(numberOfFeatures, invalidPoint);
+    previousMeasurement.resize(numberOfFeatures, invalidPoint);
+    FeaturePosition invalidPosition(-1.0, -1.0, -1.0);
+    correctedBelief.resize(numberOfFeatures, invalidPosition);
+    previousBelief.resize(numberOfFeatures, invalidPosition);
+    int invalidID = 0;
+    featureIDs.resize(numberOfFeatures, invalidID);
 
     // The predicted states are always 2
     // The first element of the predicted states is obtained from the internal state model that predicts that the locations of the
@@ -49,7 +52,7 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
     for (int num_feats = 0; num_feats < params.maxNumberOfFeatures; num_feats++)
     {
         pcl::PointXYZL point;
-        point.label = currentFeatureIDs[num_feats];
+        point.label = featureIDs[num_feats];
         if (point.label > 0)
         {
             point.x = correctedBelief[num_feats].x();
@@ -104,13 +107,13 @@ void FeatureTracker::predictMeasurement(boost::optional<FeatureTrackerPrediction
 
     for (pcl::PointXYZL const& feature : prediction->state->points)
     {
-        auto featureIter = std::find(currentFeatureIDs.begin(), currentFeatureIDs.end(), feature.label);
-        if (featureIter == currentFeatureIDs.end())
+        auto featureIter = std::find(featureIDs.begin(), featureIDs.end(), feature.label);
+        if (featureIter == featureIDs.end())
         {
             // The feature is not tracked currently => Ignore it
             continue;
         }
-        int featureIndex = featureIter - currentFeatureIDs.begin();
+        int featureIndex = featureIter - featureIDs.begin();
 
         receivedPredictionIDs.insert(feature.label);
         // Convert the predicted feature from PCL point into Eigen vector homogeneous coordinates
@@ -205,7 +208,7 @@ void FeatureTracker::processDepthImage(cv::Mat const& depthImg)
 
 
     // Filter OUT large distances and disappeared points and edges
-    // _depth_map contains 255 for the values that are not 0
+    // depthMat contains 255 for the values that are not 0
     cv::threshold(aux1Mat, depthMat, 0, 255, cv::THRESH_BINARY);
 
     // Reduce noise with a kernel 3x3
@@ -238,13 +241,13 @@ void FeatureTracker::processDepthImage(cv::Mat const& depthImg)
                 cv::Point(params.erosionSizeTracking,
                           params.erosionSizeTracking)
                 );
-    cv::erode(this->featureDetectionMask, this->featureTrackingMask, erosionElementTracking);
+    cv::erode(featureDetectionMask, featureTrackingMask, erosionElementTracking);
 
     // We draw a circle around every detected feature so that we try to look in the vicinity of last detection
     // ^This comment is totally wrong! We draw a circle around the feature so that we do not detect new features in the vicinity
-    for (std::size_t n = 0; n < this->correctedMeasurement.size(); n++)
+    for (std::size_t n = 0; n < correctedMeasurement.size(); n++)
     {
-        if (currentFeatureIDs[n] > 0)
+        if (featureIDs[n] > 0)
         {
             cv::circle(featureDetectionMask, correctedMeasurement[n],
                         2, // RADIUS
@@ -352,7 +355,6 @@ static int retrieve3DCoords(std::vector<cv::Point2f> const& points2D,
         }
         if (!pointSet)
         {
-            point3D = FeaturePosition(-1.0f, -1.0f, -1.0f);
             current_id = 0;
             countLostDueToMissing3D++;
         }
@@ -364,7 +366,7 @@ void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
 {
     double minDistance = 30;
     double minQuality = params.minFeatureQuality;
-    int countNewFeaturesToDetect = std::count(currentFeatureIDs.begin(), currentFeatureIDs.end(), 0);
+    int countNewFeaturesToDetect = std::count(featureIDs.begin(), featureIDs.end(), 0);
 
     // Repeat the detection until the desired minimum number of features is detected (maximum 5 times)
     int countTries = 0;
@@ -373,7 +375,7 @@ void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
         // Prevent detection of new features close to already tracked features
         for (std::size_t n = 0; n < this->correctedMeasurement.size(); n++)
         {
-            if (currentFeatureIDs[n] > 0)
+            if (featureIDs[n] > 0)
             {
                 cv::circle(featureDetectionMask, correctedMeasurement[n], 2 * params.erosionSizeDetecting, CV_RGB(0, 0, 0), -1, 8, 0);
             }
@@ -401,7 +403,7 @@ void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
         for (int oldIndex = 0; oldIndex < params.maxNumberOfFeatures; oldIndex++)
         {
             // We fill the empty slots with the newly detected features
-            if (currentFeatureIDs[oldIndex] > 0)
+            if (featureIDs[oldIndex] > 0)
             {
                 continue;
             }
@@ -411,7 +413,7 @@ void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
             {
                 if (newFeatureIDs[newIndex] > 0)
                 {
-                    currentFeatureIDs[oldIndex] = ++featureIDGenerator;
+                    featureIDs[oldIndex] = ++featureIDGenerator;
                     correctedMeasurement[oldIndex] = newMeasurement[newIndex];
                     correctedBelief[oldIndex] = newBelief[newIndex];
                     previousBelief[oldIndex] = newBelief[newIndex];
@@ -423,7 +425,7 @@ void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
             }
         }
         minQuality = std::max(minQuality / 2.0, 0.0001);
-        countNewFeaturesToDetect = std::count(currentFeatureIDs.begin(), currentFeatureIDs.end(), false);
+        countNewFeaturesToDetect = std::count(featureIDs.begin(), featureIDs.end(), false);
         countTries++;
     }
     while ((params.maxNumberOfFeatures - countNewFeaturesToDetect) < params.minNumberOfFeatures && countTries < 5);
@@ -465,7 +467,7 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
     // Select the tracked location with lower error
     for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
     {
-        int& currentFeatureID = currentFeatureIDs[feat_idx];
+        int& currentFeatureID = featureIDs[feat_idx];
 
         bool tracked0 = tracked[0][feat_idx] != 0;
         bool tracked1 = tracked[1][feat_idx] != 0;
@@ -519,7 +521,7 @@ void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
     }
 
     int countLostDueToMissing3D =
-            retrieve3DCoords(correctedMeasurement, pointCloud, &currentFeatureIDs, &correctedBelief);
+            retrieve3DCoords(correctedMeasurement, pointCloud, &featureIDs, &correctedBelief);
 
     int countLostDueToJumping3D = compare3DCoords();
 
@@ -541,18 +543,17 @@ int FeatureTracker::compare3DCoords()
 {
     int countLostDueToJumping3D = 0;
 
-    for (int features_idx = 0; features_idx < params.maxNumberOfFeatures; features_idx++)
+    for (int featureIndex = 0; featureIndex < params.maxNumberOfFeatures; featureIndex++)
     {
-        int& currentFeatureID = currentFeatureIDs[features_idx];
+        int& currentFeatureID = featureIDs[featureIndex];
         if (currentFeatureID > 0)
         {
-            FeaturePosition current_coord = correctedBelief[features_idx];
-            FeaturePosition previous_coord = previousBelief[features_idx];
+            FeaturePosition& currentPosition = correctedBelief[featureIndex];
+            FeaturePosition previousPosition = previousBelief[featureIndex];
 
-            float interframe_distance = (current_coord - previous_coord).norm();
+            float interframe_distance = (currentPosition - previousPosition).norm();
             if (interframe_distance > params.maxInterframeJump)
             {
-                correctedBelief[features_idx] = FeaturePosition(-1.0f, -1.0f, -1.0f);
                 currentFeatureID = 0;
                 countLostDueToJumping3D++;
             }

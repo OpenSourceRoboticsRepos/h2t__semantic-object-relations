@@ -72,14 +72,12 @@ private:
 
     void predictMeasurement();
 
-    void correctState();
+    void correctState(cv::Mat const& depth, ColoredPointCloud const& pointCloud);
 
-    void setHigherLevelPrediction(FeatureTrackerPrediction const& prediction);
+    void processDepthImage(cv::Mat const& depthImg);
 
-    void processDepthImage();
-
-    void detectNewFeatures();
-    void trackFeatures();
+    void detectNewFeatures(ColoredPointCloud const& pointCloud);
+    void trackFeatures(ColoredPointCloud const& pointCloud);
 
     int compare3DCoords();
 
@@ -87,7 +85,7 @@ private:
     FeatureTrackingParameters params;
     Eigen::Matrix<double, 3, 4> imagePlaneProjection;
 
-    FeaturePointCloud::Ptr higherLevelPrediction;
+    FeaturePointCloud::Ptr higherLevelPrediction = nullptr;
 
     double currentMeasurementTimestamp = 0.0;
     double previousMeasurementTimestamp = 0.0;
@@ -103,7 +101,6 @@ private:
     std::vector<int> previousFeatureIDs;
 
     std::set<int> receivedPredictionIDs;
-    bool useHigherLevelPrediction = false;
 
     cv::Mat featureDetectionMask;
     cv::Mat featureTrackingMask;
@@ -112,9 +109,6 @@ private:
     cv::Mat predictedFeatureMask;
 
     int featureIDGenerator = 0;
-
-    cv::Mat currentDepth;
-    ColoredPointCloud::Ptr currentPointCloud;
 };
 
 }

@@ -218,7 +218,7 @@ void RigidBodyEKF::correctState()
 
         pose_covariance = P_minus_seq;
 
-        Eigen::Matrix<double, 6, 1> pose_update = P_minus_seq * G_t * R_inv_times_innovation;
+        Vector6d pose_update = P_minus_seq * G_t * R_inv_times_innovation;
 
         Twist pose_update_ec(pose_update[3], pose_update[4], pose_update[5], pose_update[0], pose_update[1], pose_update[2]);
         pose = pose_update_ec.exp().toHomogeneousMatrix() * predicted_pose;

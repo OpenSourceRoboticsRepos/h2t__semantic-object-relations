@@ -66,7 +66,7 @@ public:
                                           boost::optional<FeatureTrackerPrediction> const& prediction);
 
 private:
-    void predictMeasurement();
+    void predictMeasurement(boost::optional<FeatureTrackerPrediction> const& prediction);
 
     void correctState(cv::Mat const& depth, ColoredPointCloud const& pointCloud);
 
@@ -79,8 +79,6 @@ private:
 
 private:
     FeatureTrackingParameters params;
-
-    FeaturePointCloud::Ptr higherLevelPrediction = nullptr;
 
     // All these vectors are parallel arrays
     std::vector<cv::Point2f> predictedMeasurements[2];

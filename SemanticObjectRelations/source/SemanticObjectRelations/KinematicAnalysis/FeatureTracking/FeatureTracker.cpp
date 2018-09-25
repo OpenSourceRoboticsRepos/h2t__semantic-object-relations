@@ -35,14 +35,12 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
     previousFeatureIDs = currentFeatureIDs;
     previousBelief = correctedBelief;
 
-    higherLevelPrediction = prediction ? prediction->state : nullptr;
-
     // We use the grayscale image as measurement
     cv::cvtColor(measurement.rgb, currentGrayImage, cv::COLOR_RGB2GRAY);
     // The predicted state based on current state is the current state itself (based on continuity prior: the features in
     // current step will be very close to where they were in the step before)
     // Therefore, we do not need a predictState() method.
-    predictMeasurement();
+    predictMeasurement(prediction);
     correctState(measurement.depth, *measurement.pointCloud);
 
     // Copy the result
@@ -66,7 +64,7 @@ FeatureTrackerPrediction FeatureTracker::processFrame(FeatureTrackerMeasurement 
     return result;
 }
 
-void FeatureTracker::predictMeasurement()
+void FeatureTracker::predictMeasurement(boost::optional<FeatureTrackerPrediction> const& prediction)
 {
     // We have two predictions for the measurements, one using each predicted state
 
@@ -82,7 +80,7 @@ void FeatureTracker::predictMeasurement()
     // By copying the previous vector of 2D feature locations we assure an initial value for tracking the features
     predictedMeasurements[1] = correctedMeasurement;
 
-    if (!higherLevelPrediction)
+    if (!prediction)
         return;
 
     // Initialize variables
@@ -103,7 +101,7 @@ void FeatureTracker::predictMeasurement()
     imagePlaneProjection(2, 2) = 0.0;
     imagePlaneProjection(2, 3) = 0.0;
 
-    for (pcl::PointXYZL const& feature : higherLevelPrediction->points)
+    for (pcl::PointXYZL const& feature : prediction->state->points)
     {
         auto featureIter = std::find(currentFeatureIDs.begin(), currentFeatureIDs.end(), feature.label);
         if (featureIter == currentFeatureIDs.end())
@@ -436,153 +434,98 @@ void FeatureTracker::detectNewFeatures(ColoredPointCloud const& pointCloud)
 void FeatureTracker::trackFeatures(ColoredPointCloud const& pointCloud)
 {
     // Track features
-    std::vector<std::vector<uchar>> feat_tracked;
-    feat_tracked.resize(2);
-
+    std::vector<uchar> feat_tracked[2];
     std::vector<float> feat_quality[2];
 
+    auto calculateOpticalFlow = [&](int index)
+    {
+        cv::calcOpticalFlowPyrLK(
+                    previousGrayImage, currentGrayImage,
+                    previousMeasurement, predictedMeasurements[index],
+                feat_tracked[index], feat_quality[index],
+                cv::Size(params.trackingWindowSize, params.trackingWindowSize),
+                2,
+                cv::TermCriteria(cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
+                                 40,
+                                 0.01),
+                cv::OPTFLOW_USE_INITIAL_FLOW + cv::OPTFLOW_LK_GET_MIN_EIGENVALS,
+                params.minFeatureQuality/2.0);
+    };
+
     // Track using the previous locations
-    cv::calcOpticalFlowPyrLK(
-                previousGrayImage, currentGrayImage,
-                previousMeasurement, predictedMeasurements[0],
-            feat_tracked[0], feat_quality[0],
-            cv::Size(params.trackingWindowSize, params.trackingWindowSize),
-            2,
-            cv::TermCriteria(cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
-                             40,
-                             0.01),
-            cv::OPTFLOW_USE_INITIAL_FLOW + cv::OPTFLOW_LK_GET_MIN_EIGENVALS,
-            //0,
-            params.minFeatureQuality/2.0);
+    calculateOpticalFlow(0);
+    // Track using the predictions
+    calculateOpticalFlow(1);
 
     int num_lost_features_tracking = 0;
 
     // If we had a recent prediction about the next feature locations
     std::vector<bool> using_predicted_location;
     using_predicted_location.resize(params.maxNumberOfFeatures, false);
-    if (higherLevelPrediction)
+
+    // Select the tracked location with lower error
+    for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
     {
-        // Track using the predictions
-        cv::calcOpticalFlowPyrLK(
-                    previousGrayImage,
-                    currentGrayImage,
-                    previousMeasurement,
-                    predictedMeasurements[1],
-                feat_tracked[1],
-                feat_quality[1],
-                cv::Size(params.trackingWindowSize, params.trackingWindowSize),
-                1,
-                cv::TermCriteria(cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
-                                 30,
-                                 0.01),
-                cv::OPTFLOW_USE_INITIAL_FLOW + cv::OPTFLOW_LK_GET_MIN_EIGENVALS,
-                params.minFeatureQuality/2.0);
-
-        // Select the tracked location with lower error
-        int using_pred = 0;
-        int using_prev = 0;
-        for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
+        // Both trackers found the point -> Select the one with lower error
+        bool tracked0 = feat_tracked[0][feat_idx] != 0;
+        bool tracked1 = feat_tracked[1][feat_idx] != 0;
+        if (tracked0 && tracked1)
         {
-            // Both trackers found the point -> Select the one with lower error
-            if (feat_tracked[0][feat_idx] && feat_tracked[1][feat_idx])
+            if (currentFeatureIDs[feat_idx] <= 0)
             {
-                if (currentFeatureIDs[feat_idx] < 0)
-                {
-                    continue;
-                }
-                this->correctedMeasurement[feat_idx] =
-                        (feat_quality[1][feat_idx] <= feat_quality[0][feat_idx] ?
-                            this->predictedMeasurements[1][feat_idx] :
-                        this->predictedMeasurements[0][feat_idx]);
+                continue;
+            }
 
-                // Count the tracked point used
-                if (feat_quality[1][feat_idx] <= feat_quality[0][feat_idx])
-                    using_pred++;
-                else
-                    using_prev++;
-            }
-            // Only the tracker with predictions could track it
-            else if (feat_tracked[1][feat_idx])
-            {
-                this->correctedMeasurement[feat_idx] = this->predictedMeasurements[1][feat_idx];
-                using_predicted_location[feat_idx] = true;
-            }
-            // Only the tracker with previous could track it
-            else if (feat_tracked[0][feat_idx])
-            {
-                this->correctedMeasurement[feat_idx] = this->predictedMeasurements[0][feat_idx];
-            }
-            // Both lost the feature
-            else
-            {
-                if (currentFeatureIDs[feat_idx] > 0)
-                {
-                    currentFeatureIDs[feat_idx] = 0;
-                    num_lost_features_tracking++;
-                }
-            }
+            correctedMeasurement[feat_idx] =
+                    (feat_quality[1][feat_idx] <= feat_quality[0][feat_idx] ?
+                        predictedMeasurements[1][feat_idx]
+                    : predictedMeasurements[0][feat_idx]);
         }
-//        std::cout << "PointFeatureTracker.TrackFeatures: Using "
-//                  << using_pred << " predicted and "
-//                  << using_prev << " previous Locations." << std::endl;
-    }
-    else
-    {
-        std::cout << "PointFeatureTracker.measurementCallback: "
-                  << "The prediction from higher level can NOT be used to predict next measurement before correction."
-                  << std::endl;
-
-        for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
+        else if (tracked1)
         {
-            // If the tracker with previous could track it
-            if (feat_tracked[0][feat_idx])
-            {
-                this->correctedMeasurement[feat_idx] = this->predictedMeasurements[0][feat_idx];
-            }
+            // Only the tracker with predictions could track it
+            correctedMeasurement[feat_idx] = predictedMeasurements[1][feat_idx];
+            using_predicted_location[feat_idx] = true;
+        }
+        else if (tracked0)
+        {
+            // Only the tracker with previous could track it
+            correctedMeasurement[feat_idx] = predictedMeasurements[0][feat_idx];
+        }
+        else
+        {
             // Both lost the feature
-            else
-            {
-                if (currentFeatureIDs[feat_idx] > 0)
-                {
-                    this->currentFeatureIDs[feat_idx] = 0;
-                    num_lost_features_tracking++;
-                }
-            }
+            currentFeatureIDs[feat_idx] = 0;
+            num_lost_features_tracking++;
         }
     }
 
     // 1) Check if the tracked features are in a tracking allowed region and if they could be tracked
     int num_lost_features_mask = 0;
-    for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
-    {
-        if (currentFeatureIDs[feat_idx] > 0)
-        {
-            auto point = correctedMeasurement[feat_idx];
-            if (!featureTrackingMask.at<uchar>(point.y, point.x))
-            {
-                this->currentFeatureIDs[feat_idx] = 0;
-                num_lost_features_mask++;
-            }
-        }
-    }
-
     // 2) If we are using predictions: check if the tracked features are in a predicted region
     int num_lost_features_prediction_mask = 0;
-    if (higherLevelPrediction)
+    for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
     {
-        for (int feat_idx = 0; feat_idx < params.maxNumberOfFeatures; feat_idx++)
+        int& currentFeatureID = currentFeatureIDs[feat_idx];
+        if (currentFeatureID <= 0)
         {
-            int& currentFeatureID = currentFeatureIDs[feat_idx];
-            if (currentFeatureID > 0
-                    && receivedPredictionIDs.count(currentFeatureID) > 0
-                    && using_predicted_location[feat_idx])
+            continue;
+        }
+
+        auto point = correctedMeasurement[feat_idx];
+        if (!featureTrackingMask.at<uchar>(point.y, point.x))
+        {
+            currentFeatureID = 0;
+            num_lost_features_mask++;
+        }
+
+        if (receivedPredictionIDs.count(currentFeatureID) > 0
+                && using_predicted_location[feat_idx])
+        {
+            if (!predictedFeatureMask.at<uchar>(point.y, point.x))
             {
-                auto point = correctedMeasurement[feat_idx];
-                if (!predictedFeatureMask.at<uchar>(point.y, point.x))
-                {
-                    currentFeatureID = 0;
-                    num_lost_features_prediction_mask++;
-                }
+                currentFeatureID = 0;
+                num_lost_features_prediction_mask++;
             }
         }
     }

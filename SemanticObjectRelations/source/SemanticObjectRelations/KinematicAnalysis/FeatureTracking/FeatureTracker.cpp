@@ -33,7 +33,7 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
 FeatureTrackerPrediction FeatureTracker::process(FeatureTrackerMeasurement const& measurement, boost::optional<FeatureTrackerPrediction> const& prediction)
 {
     cv::swap(previousGrayImage, currentGrayImage);
-    previousMeasurement = correctedMeasurement;
+    std::swap(previousMeasurement, correctedMeasurement);
     std::swap(previousBelief, correctedBelief);
 
     // We use the grayscale image as measurement

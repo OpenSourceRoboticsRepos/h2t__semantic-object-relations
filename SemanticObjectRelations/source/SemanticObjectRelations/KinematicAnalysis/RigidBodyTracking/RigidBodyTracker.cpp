@@ -227,14 +227,14 @@ std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& free_f
             really_free_feat_ids.insert(free_feat_id);
         }
     }
-    for (std::size_t i = 0; i < stats.size(); ++i)
-    {
-        if (stats[i] > 0)
-        {
-            std::cout << "Adding free features to RB " << kalman_filters[i]->id
-                      << ": " << stats[i] << std::endl;
-        }
-    }
+//    for (std::size_t i = 0; i < stats.size(); ++i)
+//    {
+//        if (stats[i] > 0)
+//        {
+//            std::cout << "Adding free features to RB " << kalman_filters[i]->id
+//                      << ": " << stats[i] << std::endl;
+//        }
+//    }
     return really_free_feat_ids;
 }
 

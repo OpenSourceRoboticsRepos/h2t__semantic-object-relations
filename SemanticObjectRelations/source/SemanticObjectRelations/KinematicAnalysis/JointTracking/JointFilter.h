@@ -43,8 +43,8 @@ struct JointTrackerParameters
     double rev_min_rot_for_ee = 0.045;
     double rev_max_joint_distance_for_ee = 0.5;
 
-    double rig_max_translation = 0.05;
-    double rig_max_rotation = 0.1;
+    double rig_max_translation = 0.02;
+    double rig_max_rotation = 0.05;
 
     int min_joint_age_for_ee = 3;
 

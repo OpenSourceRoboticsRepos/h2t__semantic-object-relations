@@ -11,9 +11,7 @@ struct Feature
     int initialFrameNumber = 0;
     FeatureTrajectory trajectory;
 
-    Feature() = default;
-
-    Feature(int id, int initialFrame)
+    explicit Feature(int id = 0, int initialFrame = 0)
         : id(id)
         , initialFrameNumber(initialFrame)
     { }

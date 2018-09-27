@@ -9,7 +9,7 @@ namespace kinrel
 {
 
 
-RigidBodyTracker::RigidBodyTracker(const RigidBodyTrackerParameters &params)
+RigidBodyTracker::RigidBodyTracker(RigidBodyTrackerParameters const& params)
     : params(params)
 {
     predicted_measurement.reset(new FeaturePointCloud());
@@ -17,8 +17,37 @@ RigidBodyTracker::RigidBodyTracker(const RigidBodyTrackerParameters &params)
     // The static environment exists always as initial hypothesis
     // We can track the static enviroment (visual odometry) using different computation methods: ICP or EKF
 
-    static_environment_filter = new RigidBodyEnvironmentEKF(&this->params.ekf, &this->featureDb);
+    // We need a permanent pointer to the parameters (do not use the parameter)
+    RigidBodyEKFParameters const* ekfParams = &this->params.ekf;
+    static_environment_filter = new RigidBodyEnvironmentEKF(ekfParams, &featureDb);
     kalman_filters.emplace_back(static_environment_filter);
+}
+
+RigidBodyTrackerResult RigidBodyTracker::process(FeatureTrackerState const& measurement, boost::optional<MultiRigidBodyState> const& prediction)
+{
+    // Prediction from joint tracker to rigid body tracker
+    setMeasurement(measurement.features, measurement.timestamp);
+    if (prediction)
+    {
+        setHigherLevelPrediction(*prediction);
+
+        correctState();
+    }
+
+    double deltaTime = measurement_timestamp - previous_measurement_timestamp;
+    predictState(deltaTime);
+    predictMeasurement();
+
+    RigidBodyTrackerResult result;
+    result.state = getState();
+    result.measurementPrediction.features = predicted_measurement;
+    result.measurementPrediction.timestamp = measurement_timestamp;
+    return result;
+}
+
+const Feature*RigidBodyTracker::getFeature(int id) const
+{
+    return featureDb.get(id);
 }
 
 void RigidBodyTracker::setMeasurement(FeaturePointCloud::Ptr const& measurement, double timestamp)
@@ -83,7 +112,7 @@ void RigidBodyTracker::predictMeasurement()
             continue;
         }
 
-        FeaturePointCloud::Ptr one_filter_predicted_measurement = filter->predicted_measurement;
+        FeaturePointCloud::Ptr one_filter_predicted_measurement = filter->getBestPredictedMeasurement();
         for (pcl::PointXYZL point : one_filter_predicted_measurement->points)
         {
             predicted_measurement->points.push_back(point);
@@ -134,7 +163,7 @@ void RigidBodyTracker::correctState()
     }
 }
 
-void RigidBodyTracker::setHigherLevelPrediction(const MultiRigidBodyState &state, double timestamp)
+void RigidBodyTracker::setHigherLevelPrediction(const MultiRigidBodyState &state)
 {
     for (RigidBodyState const& predicted_pose_and_vel : state)
     {

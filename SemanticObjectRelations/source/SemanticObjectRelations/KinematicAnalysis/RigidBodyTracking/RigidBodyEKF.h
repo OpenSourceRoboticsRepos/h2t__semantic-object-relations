@@ -100,8 +100,9 @@ public:
 
     void setPredictedState(RigidBodyState const& state);
 
+    FeaturePointCloud::Ptr getBestPredictedMeasurement() const;
+
 public:
-    FeaturePointCloud::Ptr predicted_measurement;
     std::set<int> supporting_features_ids;
     Eigen::Matrix4d pose;
     int id = 0;
@@ -119,22 +120,15 @@ protected:
 
     // Current pose of the rigid body
 
-    Eigen::Matrix<double, 6, 6> pose_covariance;
+    Covariance6D pose_covariance;
     // First derivative of the pose
     Twist velocity;
-    Eigen::Matrix<double, 6, 6> velocity_covariance;
-
-    Eigen::Matrix4d predicted_pose;
-    Eigen::Matrix<double, 6, 6> predicted_pose_covariance;
-    // First derivative of the pose
-    Twist predicted_velocity;
-    Eigen::Matrix<double, 6, 6> predicted_velocity_covariance;
+    Covariance6D velocity_covariance;
 
     double currentTimeDelta = 0.0;
 
     RigidBodyPrediction predictions[RigidBodyPredictionStrategies::COUNT];
-
-    std::map<int, FeaturePosition> predicted_measurement_map;
+    int bestPredictionIndex = 0;
 
     bool use_predicted_state_from_kh = false;
     bool use_predicted_measurement_from_kh = false;

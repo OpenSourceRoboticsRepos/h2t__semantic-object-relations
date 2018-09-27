@@ -30,7 +30,7 @@ FeatureTracker::FeatureTracker(const FeatureTrackingParameters &params)
     // features in the next step will be the locations of the features in the last step
 }
 
-FeatureTrackerPrediction FeatureTracker::process(FeatureTrackerMeasurement const& measurement, boost::optional<FeatureTrackerPrediction> const& prediction)
+FeatureTrackerState FeatureTracker::process(FeatureTrackerMeasurement const& measurement, boost::optional<FeatureTrackerState> const& prediction)
 {
     cv::swap(previousGrayImage, currentGrayImage);
     std::swap(previousMeasurement, correctedMeasurement);
@@ -45,10 +45,10 @@ FeatureTrackerPrediction FeatureTracker::process(FeatureTrackerMeasurement const
     correctState(measurement.depth, *measurement.pointCloud);
 
     // Copy the result
-    FeatureTrackerPrediction result;
+    FeatureTrackerState result;
     result.timestamp = measurement.timestamp;
-    result.state.reset(new FeaturePointCloud());
-    result.state->reserve(params.maxNumberOfFeatures);
+    result.features.reset(new FeaturePointCloud());
+    result.features->reserve(params.maxNumberOfFeatures);
     for (int num_feats = 0; num_feats < params.maxNumberOfFeatures; num_feats++)
     {
         pcl::PointXYZL point;
@@ -58,7 +58,7 @@ FeatureTrackerPrediction FeatureTracker::process(FeatureTrackerMeasurement const
             point.x = correctedBelief[num_feats].x();
             point.y = correctedBelief[num_feats].y();
             point.z = correctedBelief[num_feats].z();
-            result.state->push_back(point);
+            result.features->push_back(point);
         }
     }
 
@@ -68,7 +68,7 @@ FeatureTrackerPrediction FeatureTracker::process(FeatureTrackerMeasurement const
 // This method fills predictedMeasurement with the two hypotheses about the feature movement
 // - no movement (0)
 // - rigid body prediction (1)
-void FeatureTracker::predictMeasurement(boost::optional<FeatureTrackerPrediction> const& prediction)
+void FeatureTracker::predictMeasurement(boost::optional<FeatureTrackerState> const& prediction)
 {
     // We have two predictions for the measurements, one using each predicted state
 
@@ -105,7 +105,7 @@ void FeatureTracker::predictMeasurement(boost::optional<FeatureTrackerPrediction
     imagePlaneProjection(2, 2) = 0.0;
     imagePlaneProjection(2, 3) = 0.0;
 
-    for (pcl::PointXYZL const& feature : prediction->state->points)
+    for (pcl::PointXYZL const& feature : prediction->features->points)
     {
         auto featureIter = std::find(featureIDs.begin(), featureIDs.end(), feature.label);
         if (featureIter == featureIDs.end())
@@ -330,9 +330,9 @@ static int retrieve3DCoords(std::vector<cv::Point2f> const& points2D,
     {
         int& current_id = (*featureIDs)[featureIndex];
         Eigen::Vector3f& point3D = (*points3D)[featureIndex];
-        bool pointSet = false;
         if (current_id > 0)
         {
+            bool pointSet = false;
             // Get the pixel index
             std::size_t indexX = cvRound(points2D[featureIndex].x);
             std::size_t indexY = cvRound(points2D[featureIndex].y);
@@ -351,11 +351,11 @@ static int retrieve3DCoords(std::vector<cv::Point2f> const& points2D,
                     pointSet = true;
                 }
             }
-        }
-        if (!pointSet)
-        {
-            current_id = 0;
-            countLostDueToMissing3D++;
+            if (!pointSet)
+            {
+                current_id = 0;
+                countLostDueToMissing3D++;
+            }
         }
     }
     return countLostDueToMissing3D;

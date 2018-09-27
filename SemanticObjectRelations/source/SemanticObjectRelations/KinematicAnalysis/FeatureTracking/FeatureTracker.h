@@ -41,32 +41,16 @@ struct FeatureTrackingParameters
     int trackingWindowSize = 21;
 };
 
-typedef pcl::PointCloud<pcl::PointXYZRGBA> ColoredPointCloud;
-
-struct FeatureTrackerMeasurement
-{
-    cv::Mat rgb;
-    cv::Mat depth;
-    ColoredPointCloud::Ptr pointCloud;
-    double timestamp = 0.0;
-};
-
-struct FeatureTrackerPrediction
-{
-    FeaturePointCloud::Ptr state;
-    double timestamp = 0.0;
-};
-
 class FeatureTracker
 {
 public:
     explicit FeatureTracker(FeatureTrackingParameters const& params = FeatureTrackingParameters());
 
-    FeatureTrackerPrediction process(FeatureTrackerMeasurement const& measurement,
-                                          boost::optional<FeatureTrackerPrediction> const& prediction);
+    FeatureTrackerState process(FeatureTrackerMeasurement const& measurement,
+                                          boost::optional<FeatureTrackerState> const& prediction);
 
 private:
-    void predictMeasurement(boost::optional<FeatureTrackerPrediction> const& prediction);
+    void predictMeasurement(boost::optional<FeatureTrackerState> const& prediction);
 
     void correctState(cv::Mat const& depth, ColoredPointCloud const& pointCloud);
 
@@ -80,7 +64,8 @@ private:
 private:
     FeatureTrackingParameters params;
 
-    // All these vectors are parallel arrays
+    // All these vectors are parallel arrays:
+    // Each index represents a feature and its associated properties (measurement, belief, ...)
     std::vector<cv::Point2f> predictedMeasurements[2];
     std::vector<int> featureIDs;
 

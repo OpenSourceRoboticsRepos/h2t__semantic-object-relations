@@ -6,9 +6,11 @@
 #include "RigidBodyEnvironmentEKF.h"
 
 #include <SemanticObjectRelations/KinematicAnalysis/FeatureTracking/FeatureDatabase.h>
+#include <SemanticObjectRelations/KinematicAnalysis/FeatureTracking/FeatureTypes.h>
 
 #include <Eigen/Core>
 
+#include <boost/optional.hpp>
 #include <map>
 #include <set>
 
@@ -39,12 +41,30 @@ struct RigidBodyTrackerParameters
     double min_amount_rotation_for_new_rb = 6.0;
 };
 
+struct RigidBodyTrackerResult
+{
+    MultiRigidBodyState state;
+    FeatureTrackerState measurementPrediction;
+};
+
 
 class RigidBodyTracker
 {
 public:
     RigidBodyTracker(RigidBodyTrackerParameters const& params = RigidBodyTrackerParameters());
 
+    RigidBodyTrackerResult process(FeatureTrackerState const& measurement,
+                                   boost::optional<MultiRigidBodyState> const& prediction);
+
+    Feature const* getFeature(int id) const;
+
+public:
+    double measurement_timestamp = 0.0;
+    double previous_measurement_timestamp = 0.0;
+
+    std::vector<std::unique_ptr<RigidBodyEKF>> kalman_filters;
+
+private:
     void setMeasurement(FeaturePointCloud::Ptr const& measurement, double timestamp);
 
     void predictState(double deltaTime);
@@ -55,17 +75,7 @@ public:
 
     MultiRigidBodyState getState();
 
-    void setHigherLevelPrediction(MultiRigidBodyState const& state, double timestamp);
-
-public:
-    double measurement_timestamp = 0.0;
-    double previous_measurement_timestamp = 0.0;
-
-    FeaturePointCloud::Ptr predicted_measurement;
-
-    std::vector<std::unique_ptr<RigidBodyEKF>> kalman_filters;
-
-    FeatureDatabase featureDb;
+    void setHigherLevelPrediction(MultiRigidBodyState const& state);
 
 private:
     std::set<int> estimateFreeFeatures(std::set<int> const& features);
@@ -86,6 +96,9 @@ private:
     RigidBodyTrackerParameters params;
 
     RigidBodyEnvironmentEKF* static_environment_filter;
+
+    FeaturePointCloud::Ptr predicted_measurement;
+    FeatureDatabase featureDb;
 };
 
 

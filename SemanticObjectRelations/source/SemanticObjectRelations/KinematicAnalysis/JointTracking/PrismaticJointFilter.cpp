@@ -392,8 +392,7 @@ RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const
         UncertainPose T_sf_rrbf_next = delta_pose * rrb_current_pose_in_sf;
         UncertainPose T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
-        result.pose = T_sf_srbf_next.mean;
-        result.poseCovariance = T_sf_srbf_next.covariance;
+        result.pose = T_sf_srbf_next;
     }
 
     // Velocity
@@ -401,10 +400,10 @@ RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const
         Matrix6d adjoint = rrb_current_pose_in_sf.mean.adjoint();
         Twist predicted_delta_pose_in_sf = adjoint * (1.0 / params->loop_period * predicted_delta_pose_in_rrbf);
 
-        result.velocity = predicted_delta_pose_in_sf;
+        result.velocity.mean = predicted_delta_pose_in_sf;
 
         // FIXME: Why do we use the pose covariance also for the velocity?
-        result.velocityCovariance = measurement_cov_eigen;
+        result.velocity.covariance = measurement_cov_eigen;
     }
 
     return result;

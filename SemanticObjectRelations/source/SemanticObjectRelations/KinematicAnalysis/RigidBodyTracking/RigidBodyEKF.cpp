@@ -22,7 +22,6 @@ RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
                            RigidBodyEKFParameters const* params,
                            FeatureDatabase* featureDb)
     : id(g_RigidBodyEKF_id++)
-    , velocity(initialVelocity)
     , params(params)
     , featureDb(featureDb)
 {
@@ -40,12 +39,13 @@ RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
     }
 
     pose_covariance = Eigen::Matrix<double, 6, 6>::Zero();
-    velocity_covariance = Eigen::Matrix<double, 6, 6>::Zero();
+    Covariance6D velocity_covariance = Covariance6D::Zero();
     for (int i = 0; i < 6; i++)
     {
         pose_covariance(i, i) = params->prior_cov_pose;
         velocity_covariance(i, i) = params->prior_cov_vel;
     }
+    velocity = UncertainVelocity{initialVelocity, velocity_covariance};
 
     G_t_memory = Eigen::MatrixXd(6, 3*params->num_tracked_feats);
     R_inv_times_innovation_memory = Eigen::VectorXd(3*params->num_tracked_feats);
@@ -72,11 +72,11 @@ void RigidBodyEKF::predictState(double timeDelta)
     // belief delta pose in exponential coordinates, but the difference is small
     // because the delta pose is small when the velocity is small (it is the first linear approximation)
     RigidBodyPrediction& prediction_velocity = predictions[RigidBodyPredictionStrategies::Velocity];
-    Twist belief_delta_pose_ec = timeDelta * velocity;
-    prediction_velocity.pose = belief_delta_pose_ec.exp().toHomogeneousMatrix() * pose;
+    UncertainPose belief_delta_pose = Time::Seconds(timeDelta) * velocity;
+    prediction_velocity.pose = belief_delta_pose.mean.toHomogeneousMatrix() * pose;
 
     // We also update the covariance based on Barfoot et al.
-    Covariance6D delta_pose_covariance = timeDelta * velocity_covariance;
+    Covariance6D delta_pose_covariance = belief_delta_pose.covariance;
 
     // FIXME: The transformed covariance is never used!
     //Twist pose_ec = detail::matrix2Twist(pose);
@@ -90,11 +90,11 @@ void RigidBodyEKF::predictState(double timeDelta)
     // This model covers for abrupt stopping events
     RigidBodyPrediction& prediction_brake = predictions[RigidBodyPredictionStrategies::Brake];
     prediction_brake.pose = pose;
-    prediction_brake.velocity = Twist::Zero();
+    prediction_brake.velocity.mean = Twist::Zero();
     // The additive noise we use for the predicted covariance based on braking hypothesis is larger so that it is only used if it is really
     // more likely (larger and better support from input data) than the velocity based
     prediction_brake.pose_covariance = pose_covariance +  delta_pose_covariance + 1.001*sys_noise_COV;
-    prediction_brake.velocity_covariance =  sys_noise_COV;
+    prediction_brake.velocity.covariance =  sys_noise_COV;
 }
 
 void RigidBodyEKF::predictMeasurement()
@@ -235,7 +235,7 @@ void RigidBodyEKF::correctState()
 
     Displacement delta_pose(pose * trajectory.back().inverse());
     Twist delta_pose_ec = delta_pose.log();
-    velocity = 1.0 / currentTimeDelta * delta_pose_ec;
+    velocity.mean = 1.0 / currentTimeDelta * delta_pose_ec;
     trajectory.push_back(pose);
 }
 
@@ -372,10 +372,9 @@ RigidBodyState RigidBodyEKF::getState() const
     RigidBodyState result;
 
     result.id = id;
-    result.pose = Displacement(pose);
-    result.poseCovariance = pose_covariance;
+    result.pose.mean = Displacement(pose);
+    result.pose.covariance = pose_covariance;
     result.velocity = velocity;
-    result.velocityCovariance = velocity_covariance;
 
     // Calculating the centroid is more complex
     Eigen::Vector3d centroid = Eigen::Vector3d::Zero();
@@ -415,10 +414,9 @@ void RigidBodyEKF::setPredictedState(const RigidBodyState &state)
     use_predicted_state_from_kh = true;
 
     RigidBodyPrediction& prediction_kinematic = predictions[RigidBodyPredictionStrategies::Kinematic];
-    prediction_kinematic.pose = state.pose.toHomogeneousMatrix();
-    prediction_kinematic.pose_covariance = state.poseCovariance;
+    prediction_kinematic.pose = state.pose.mean.toHomogeneousMatrix();
+    prediction_kinematic.pose_covariance = state.pose.covariance;
     prediction_kinematic.velocity = state.velocity;
-    prediction_kinematic.velocity_covariance = state.velocityCovariance;
 }
 
 FeaturePointCloud::Ptr RigidBodyEKF::getBestPredictedMeasurement() const

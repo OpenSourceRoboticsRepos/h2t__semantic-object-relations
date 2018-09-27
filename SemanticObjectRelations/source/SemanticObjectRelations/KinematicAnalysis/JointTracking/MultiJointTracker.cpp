@@ -194,7 +194,7 @@ void MultiJointTracker::correctState()
                             // The RRB was existing in the previous frame
                             if(state.id == rrb_id)
                             {
-                                rrb_pose_at_srb_birthday_in_sf_twist = state.pose;
+                                rrb_pose_at_srb_birthday_in_sf_twist = state.pose.mean;
                             }
                         }
                     }

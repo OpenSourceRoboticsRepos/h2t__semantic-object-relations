@@ -22,7 +22,7 @@ RigidBodyState DisconnectedJointFilter::getPredictedStateInSensorFrame() const
     Twist srb_delta_pose_in_sf_next(distr(generator),distr(generator),distr(generator),
                                     distr(generator),distr(generator),distr(generator));
 
-    hypothesis.pose = srb_delta_pose_in_sf_next.exp();
+    hypothesis.pose.mean = srb_delta_pose_in_sf_next.exp();
 
     // If the bodies are disconnected, we cannot use the kinematic structure to give an accurate predition
     for (unsigned int i = 0; i < 6; i++)
@@ -31,11 +31,11 @@ RigidBodyState DisconnectedJointFilter::getPredictedStateInSensorFrame() const
         {
             if(i == j)
             {
-                hypothesis.poseCovariance(j, i) = 1.0e6;
+                hypothesis.pose.covariance(j, i) = 1.0e6;
             }
             else
             {
-                hypothesis.poseCovariance(j, i) = 1.0e3;
+                hypothesis.pose.covariance(j, i) = 1.0e3;
             }
         }
     }
@@ -45,7 +45,7 @@ RigidBodyState DisconnectedJointFilter::getPredictedStateInSensorFrame() const
     Twist srb_vel_in_sf_next = Twist(distr(generator),distr(generator),distr(generator),
                                      distr(generator),distr(generator),distr(generator));
 
-    hypothesis.velocity = srb_vel_in_sf_next;
+    hypothesis.velocity.mean = srb_vel_in_sf_next;
 
     // If the bodies are disconnected, we cannot use the kinematic structure to give an accurate predition
     for (unsigned int i = 0; i < 6; i++)
@@ -54,11 +54,11 @@ RigidBodyState DisconnectedJointFilter::getPredictedStateInSensorFrame() const
         {
             if(i == j)
             {
-                hypothesis.velocityCovariance(j, i) = 1.0e6;
+                hypothesis.velocity.covariance(j, i) = 1.0e6;
             }
             else
             {
-                hypothesis.velocityCovariance(j, i) = 1.0e3;
+                hypothesis.velocity.covariance(j, i) = 1.0e3;
             }
         }
     }

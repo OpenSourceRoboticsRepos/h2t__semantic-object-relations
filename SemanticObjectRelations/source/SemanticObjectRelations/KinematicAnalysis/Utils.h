@@ -368,11 +368,23 @@ struct UncertainVelocity
 {
     Twist mean;
     Matrix6d covariance;
+
+    static UncertainVelocity Zero()
+    {
+        UncertainVelocity result = { Twist::Zero(), Matrix6d::Zero() };
+        return result;
+    }
 };
 
 struct Time
 {
-    double seconds = 0.0;
+    double seconds;
+
+    static Time Seconds(double value)
+    {
+        Time result = { value };
+        return result;
+    }
 };
 
 inline UncertainPose operator * (Time duration, UncertainVelocity const& velocity)

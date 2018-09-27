@@ -12,9 +12,9 @@ RigidBodyEnvironmentEKF::RigidBodyEnvironmentEKF(RigidBodyEKFParameters const* p
 {
     id = 0;
     pose = Eigen::Matrix4d::Identity();
-    velocity = Twist::Zero();
     pose_covariance.setZero();
-    velocity_covariance.setZero();
+
+    velocity = UncertainVelocity::Zero();
 
     //this->_motion_constraint = NO_MOTION;
 
@@ -77,7 +77,7 @@ void RigidBodyEnvironmentEKF::correctState()
 
     // if(this->_motion_constraint == NO_MOTION)
     {
-        velocity = Twist::Zero();
+        velocity.mean = Twist::Zero();
         trajectory.push_back(pose);
         return;
     }

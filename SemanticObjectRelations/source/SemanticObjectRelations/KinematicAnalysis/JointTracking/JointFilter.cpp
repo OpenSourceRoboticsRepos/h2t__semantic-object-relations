@@ -42,16 +42,16 @@ void JointFilter::setMeasurement(const JointMeasurement &measurement, double tim
     rrb_previous_pose_in_sf = rrb_current_pose_in_sf.mean;
 
     // Extract pose of the reference RB in sensor frame
-    rrb_current_pose_in_sf = UncertainPose{measurement.r.pose, measurement.r.poseCovariance};
+    rrb_current_pose_in_sf = measurement.r.pose;
     //rrb_pose_cov_in_sf = measurement.r.poseCovariance;
     // Extract velocity of the reference RB in sensor frame
-    rrb_current_vel_in_sf = measurement.r.velocity;
-    rrb_vel_cov_in_sf = measurement.r.velocityCovariance;
+    rrb_current_vel_in_sf = measurement.r.velocity.mean;
+    rrb_vel_cov_in_sf = measurement.r.velocity.covariance;
     // Extract pose of the second RB in sensor frame
-    srb_current_pose_in_sf = UncertainPose{measurement.s.pose, measurement.s.poseCovariance};
+    srb_current_pose_in_sf = measurement.s.pose;
     //srb_pose_cov_in_sf = measurement.s.poseCovariance;
     // Extract velocity of the reference RB in sensor frame
-    srb_current_vel_in_sf = measurement.s.velocity;
+    srb_current_vel_in_sf = measurement.s.velocity.mean;
 
     // Calculate the pose of the second body in the frame of the reference body
     srb_current_pose_in_rrbf = rrb_current_pose_in_sf.inverse() * srb_current_pose_in_sf;
@@ -132,26 +132,24 @@ void JointFilter::setInitialMeasurement(const JointMeasurement &measurement,
 {
     // Extract current pose of the reference RB frame relative to the current sensor frame expressed in current sensor frame coordinates
     // PoseCoord({rrbf}|RRB,{sf}|S,[sf])(t)
-    rrb_current_pose_in_sf.mean = measurement.r.pose;
-    rrb_current_pose_in_sf.covariance = measurement.r.poseCovariance;
+    rrb_current_pose_in_sf = measurement.r.pose;
 
     rrb_previous_pose_in_sf = rrb_current_pose_in_sf.mean;
 
     // Extract current velocity of the reference RB frame relative to the current sensor frame expressed in current sensor frame coordinates
     // TwistCoord({rrbf}|RRB,{sf}|S,[sf])(t)
-    rrb_current_vel_in_sf = measurement.r.velocity;
+    rrb_current_vel_in_sf = measurement.r.velocity.mean;
 
     // Extract current pose of the second RB frame relative to the current sensor frame expressed in current sensor frame coordinates
     // TwistCoord({sfbf}|SRB,{sf}|S,[sf])(t)
-    srb_current_pose_in_sf.mean = measurement.s.pose;
-    srb_current_pose_in_sf.covariance = measurement.s.poseCovariance;
+    srb_current_pose_in_sf = measurement.s.pose;
 
     // Extract current velocity of the second RB frame relative to the current sensor frame expressed in current sensor frame coordinates
     // TwistCoord({sfbf}|SRB,{sf}|S,[sf])(t)
-    srb_current_vel_in_sf = measurement.s.velocity;
+    srb_current_vel_in_sf = measurement.s.velocity.mean;
 
     // Extract covariance of the reference and the second RB wrt sensor frame
-    rrb_vel_cov_in_sf = measurement.r.velocityCovariance;
+    rrb_vel_cov_in_sf = measurement.r.velocity.covariance;
     // FIXME: Why no srb_vel_cov_in_sf??
 
     // Estimate the initial pose of the second RB frame relative to the initial reference RB frame in initial reference RB frame coordinates

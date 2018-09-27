@@ -56,8 +56,7 @@ struct RigidBodyPrediction
     Eigen::Matrix4d pose = Eigen::Matrix4d::Identity();
     Covariance6D pose_covariance = Covariance6D::Zero();
 
-    Twist velocity = Twist::Zero();
-    Covariance6D velocity_covariance = Covariance6D::Zero();
+    UncertainVelocity velocity = UncertainVelocity::Zero();
 
     FeaturePointCloud::Ptr measurement_pc{new FeaturePointCloud()};
     std::map<int, FeaturePosition> measurement_map;
@@ -122,8 +121,7 @@ protected:
 
     Covariance6D pose_covariance;
     // First derivative of the pose
-    Twist velocity;
-    Covariance6D velocity_covariance;
+    UncertainVelocity velocity;
 
     double currentTimeDelta = 0.0;
 

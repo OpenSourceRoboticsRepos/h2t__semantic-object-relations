@@ -503,7 +503,7 @@ RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const
         Displacement T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
         Displacement T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
-        result.pose = T_sf_srbf_next;
+        result.pose.mean = T_sf_srbf_next;
 
 
         // I need the covariance of the absolute pose of the second RB, so I add the cov of the relative pose to the
@@ -511,16 +511,16 @@ RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const
         Covariance6D tranformed_cov = adjointXcovXadjointT(rrb_current_pose_in_sf.mean, delta_pose_cov_in_rrbf);
         Covariance6D new_pose_covariance = rrb_current_pose_in_sf.covariance + tranformed_cov;
 
-        result.poseCovariance = new_pose_covariance;
+        result.pose.covariance = new_pose_covariance;
     }
 
     {
         Covariance6D adjoint = rrb_current_pose_in_sf.mean.adjoint();
         Twist predicted_delta_pose_in_sf = adjoint * ((1.0 / deltaTime) * predicted_delta_pose_in_rrbf);
 
-        result.velocity = predicted_delta_pose_in_sf;
+        result.velocity.mean = predicted_delta_pose_in_sf;
         // FIXME: Why is this covariance used directly?
-        result.velocityCovariance = delta_pose_cov_in_rrbf;
+        result.velocity.covariance = delta_pose_cov_in_rrbf;
     }
 
     return result;

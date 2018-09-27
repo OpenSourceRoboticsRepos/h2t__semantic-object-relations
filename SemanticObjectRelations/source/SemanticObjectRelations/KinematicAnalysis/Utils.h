@@ -366,12 +366,6 @@ inline UncertainPose operator * (UncertainPose const& left, UncertainPose const&
     return result;
 }
 
-inline Twist toTwist(Eigen::Matrix4d const& transformation)
-{
-    Displacement displacement(transformation);
-    return displacement.log();
-}
-
 inline Twist invertTwist(Twist current_twist, Twist& previous_twist, bool& inverted)
 {
     Eigen::Vector3d current_angular_component = current_twist.angular();
@@ -416,18 +410,6 @@ inline pcl::PointXYZL toPoint(Eigen::Vector3f location, int id)
     result.getVector3fMap() = location;
     result.label = id;
     return result;
-}
-
-inline pcl::PointXYZ toXYZ(Eigen::Vector3f location)
-{
-    pcl::PointXYZ result;
-    result.getArray3fMap() = location;
-    return result;
-}
-
-inline float distanceL2(Eigen::Vector3f a, Eigen::Vector3f b)
-{
-    return (a - b).norm();
 }
 
 inline double limitAngle(double value, double max, double tolerance)

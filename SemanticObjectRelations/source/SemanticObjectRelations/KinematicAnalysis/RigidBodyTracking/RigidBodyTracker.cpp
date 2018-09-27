@@ -235,7 +235,8 @@ std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& free_f
             Eigen::Matrix4d predicted_pose = kalman_filters[filter_idx]->pose;
 
             FeaturePosition free_feature_predicted_location = kalman_filters[filter_idx]->predictFeatureLocation(*free_feat, predicted_pose, false);
-            double prediction_error = distanceL2(free_feature_last_location, free_feature_predicted_location);
+            FeaturePosition positionDifference = free_feature_last_location - free_feature_predicted_location;
+            double prediction_error = positionDifference.norm();
 
             if (prediction_error < feat_error)
             {
@@ -297,6 +298,13 @@ std::set<int> RigidBodyTracker::estimateBestPredictionsAndSupportingFeatures()
         }
     }
     return all_filters_supporting_features;
+}
+
+static pcl::PointXYZ toXYZ(Eigen::Vector3f location)
+{
+    pcl::PointXYZ result;
+    result.getArray3fMap() = location;
+    return result;
 }
 
 void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_feat_ids)
@@ -413,8 +421,8 @@ void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_fea
         trajectory.push_back(one_frame_best_transformation_matrix);
     }
 
-    Eigen::Matrix4d last_delta = trajectory.at(trajectory.size()-1)*(trajectory.at(trajectory.size()-2).inverse());
-    Twist initial_velocity = toTwist(last_delta);
+    Displacement last_delta(trajectory.at(trajectory.size()-1)*(trajectory.at(trajectory.size()-2).inverse()));
+    Twist initial_velocity = last_delta.log();
 
     double measured_loop_period = measurement_timestamp - previous_measurement_timestamp;
     initial_velocity *= 1.0 / measured_loop_period;

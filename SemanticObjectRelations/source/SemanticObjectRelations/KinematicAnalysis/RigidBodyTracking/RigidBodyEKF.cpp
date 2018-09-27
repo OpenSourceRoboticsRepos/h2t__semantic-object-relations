@@ -233,8 +233,8 @@ void RigidBodyEKF::correctState()
     }
 
 
-    Eigen::Matrix4d delta_pose = pose * trajectory.back().inverse();
-    Twist delta_pose_ec = toTwist(delta_pose);
+    Displacement delta_pose(pose * trajectory.back().inverse());
+    Twist delta_pose_ec = delta_pose.log();
     velocity = 1.0 / currentTimeDelta * delta_pose_ec;
     trajectory.push_back(pose);
 }
@@ -430,7 +430,6 @@ FeaturePointCloud::Ptr RigidBodyEKF::getBestPredictedMeasurement() const
 FeaturePosition RigidBodyEKF::predictFeatureLocation(const Feature &feature, const Eigen::Matrix4d &predicted_pose, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
 {
     FeaturePosition location_at_birth_of_rb = getLocationOfFeatureAtBirthOfRB(feature, contemporary_last_feat_loc_and_last_pose_in_trajectory);
-
 
     FeaturePosition predicted_location = transformLocation(location_at_birth_of_rb, predicted_pose);
     return predicted_location;

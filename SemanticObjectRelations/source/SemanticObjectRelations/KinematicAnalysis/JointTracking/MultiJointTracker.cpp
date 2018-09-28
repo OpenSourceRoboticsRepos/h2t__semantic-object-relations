@@ -11,6 +11,29 @@ MultiJointTracker::MultiJointTracker(const JointTrackerParameters &params)
     // TODO: Initialization
 }
 
+MultiJointTrackerResult MultiJointTracker::process(const MultiRigidBodyState& measurement, double timestamp)
+{
+    setMeasurement(measurement, timestamp);
+
+    if (!firstFrame)
+    {
+        correctState();
+    }
+    firstFrame = false;
+
+    estimateJointFilterProbabilities();
+
+    double deltaTime = measurement_timestamp - previous_measurement_timestamp;
+    predictState(deltaTime);
+    predictMeasurement();
+
+    MultiJointTrackerResult result;
+    // Prediction from joint tracker to rigid body tracker
+    result.state = &joint_combined_filters;
+    result.measurementPrediction = predicted_measurement;
+    return result;
+}
+
 void MultiJointTracker::predictState(double time_interval)
 {
     // Call predict state on all single joint filters
@@ -94,7 +117,7 @@ void MultiJointTracker::setMeasurement(const MultiRigidBodyState &measurement, d
     previous_measurement_timestamp = measurement_timestamp;
     measurement_timestamp = timestamp;
 
-    previous_rcvd_poses_and_vels = std::move(last_rcvd_poses_and_vels);
+    std::swap(previous_rcvd_poses_and_vels, last_rcvd_poses_and_vels);
     last_rcvd_poses_and_vels = measurement;
 
     // This implements a circular buffer. Should we use one explicitly?
@@ -112,7 +135,8 @@ void MultiJointTracker::setMeasurement(const MultiRigidBodyState &measurement, d
     rrb_idx_end = last_rcvd_poses_and_vels.size();
 
     // This loop iterates over all possible pairs of rigid bodies in the measurement
-    // What does r and s stand for?
+    // rrb: Reference rigid body
+    // srb: Second rigid body (moving in relation to the reference)
     for (size_t rrb_idx = rrb_idx_begin; rrb_idx < rrb_idx_end; rrb_idx++)
     {
         auto& r_state = last_rcvd_poses_and_vels.at(rrb_idx);

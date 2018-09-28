@@ -2,6 +2,7 @@
 
 #include "CombinedJointFilter.h"
 
+#include <boost/optional.hpp>
 #include <deque>
 #include <map>
 
@@ -10,11 +11,20 @@ namespace kinrel
 
 typedef std::map<std::pair<int, int>, CombinedJointFilter> MultiJointState;
 
+struct MultiJointTrackerResult
+{
+    MultiJointState const* state;
+    MultiRigidBodyState measurementPrediction;
+};
+
 class MultiJointTracker
 {
 public:
     explicit MultiJointTracker(JointTrackerParameters const& params = JointTrackerParameters());
 
+    MultiJointTrackerResult process(MultiRigidBodyState const& measurement, double timestamp);
+
+private:
     void predictState(double time_interval);
 
     void predictMeasurement();
@@ -25,14 +35,13 @@ public:
 
     void estimateJointFilterProbabilities();
 
-    MultiJointState& getState() { return joint_combined_filters; }
+private:
+    bool firstFrame = true;
+    JointTrackerParameters params;
 
     double measurement_timestamp = 0.0;
     double previous_measurement_timestamp = 0.0;
     MultiRigidBodyState predicted_measurement;
-
-private:
-    JointTrackerParameters params;
 
     MultiRigidBodyState previous_rcvd_poses_and_vels;
     MultiRigidBodyState last_rcvd_poses_and_vels;

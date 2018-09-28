@@ -28,12 +28,12 @@ public:
     MultiJointState& getState() { return joint_combined_filters; }
 
     double measurement_timestamp = 0.0;
+    double previous_measurement_timestamp = 0.0;
     MultiRigidBodyState predicted_measurement;
 
 private:
     JointTrackerParameters params;
 
-    double previous_measurement_timestamp = 0.0;
     MultiRigidBodyState previous_rcvd_poses_and_vels;
     MultiRigidBodyState last_rcvd_poses_and_vels;
     std::deque<MultiRigidBodyState> n_previous_rcvd_poses_and_vels;

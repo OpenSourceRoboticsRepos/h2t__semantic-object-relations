@@ -432,21 +432,6 @@ inline Twist invertTwist(Twist current_twist, Twist& previous_twist, bool& inver
     }
 }
 
-inline Matrix6d adjointXcovXadjointT(Displacement const& pose_ec, Eigen::Matrix<double, 6, 6> const& cov)
-{
-    Matrix6d adjoint = pose_ec.adjoint();
-    Matrix6d transformed_cov = adjoint * cov * adjoint.transpose();
-    return transformed_cov;
-}
-
-inline Eigen::Vector3f transformLocation(Eigen::Vector3f const& origin, Eigen::Matrix4d const& transformation)
-{
-    Eigen::Affine3d motion_matrix(transformation);
-    Eigen::Vector3d origin_vector(origin.x(), origin.y(), origin.z());
-    Eigen::Vector3d destination = motion_matrix * origin_vector;
-    return destination.cast<float>();
-}
-
 inline pcl::PointXYZL toPoint(Eigen::Vector3f location, int id)
 {
     pcl::PointXYZL result;

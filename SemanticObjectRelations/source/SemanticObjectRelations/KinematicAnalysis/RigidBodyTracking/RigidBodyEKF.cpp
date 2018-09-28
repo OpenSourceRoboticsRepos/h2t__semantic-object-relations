@@ -8,14 +8,12 @@
 namespace kinrel
 {
 
-// FIXME: This ID should be kept inside the RigidBodyTracker object!
-static int g_RigidBodyEKF_id = 0;
-
-RigidBodyEKF::RigidBodyEKF(Trajectory const& initialTrajectory,
+RigidBodyEKF::RigidBodyEKF(int id,
+                           Trajectory const& initialTrajectory,
                            Twist initialVelocity,
                            RigidBodyEKFParameters const* params,
                            FeatureDatabase* featureDb)
-    : id(g_RigidBodyEKF_id++)
+    : id(id)
     , params(params)
     , featureDb(featureDb)
 {
@@ -68,28 +66,22 @@ void RigidBodyEKF::predictState(double timeDelta)
     // because the delta pose is small when the velocity is small (it is the first linear approximation)
     RigidBodyPrediction& prediction_velocity = predictions[RigidBodyPredictionStrategies::Velocity];
     UncertainPose belief_delta_pose = Time::Seconds(timeDelta) * velocity;
-    prediction_velocity.pose.mean = belief_delta_pose.mean * pose.mean;
 
-    // We also update the covariance based on Barfoot et al.
-    Covariance6D delta_pose_covariance = belief_delta_pose.covariance;
-
-    // FIXME: The transformed covariance is never used!
-    //Twist pose_ec = detail::matrix2Twist(pose);
-    //Eigen::Matrix<double, 6, 6> transformed_cov = detail::adjointXcovXadjointT(pose_ec, delta_pose_covariance);
-
-    // We update the predicted pose_covariance adding the uncertainty about the velocity
-    prediction_velocity.pose.covariance = pose.covariance +  delta_pose_covariance + sys_noise_COV;
-    // FIXME: transformed_cov is never used! Should this be + transformed_cov?
+    // Try to do the calculation above using the UncertainPose methods!
+    prediction_velocity.pose = belief_delta_pose * pose;
+    // Do we need to add the system noise manually?
+    prediction_velocity.pose.covariance += sys_noise_COV;
 
     // The alternative forward model assumes that there was a break event (zero velocity) and therefore the pose remains constant
     // This model covers for abrupt stopping events
     RigidBodyPrediction& prediction_brake = predictions[RigidBodyPredictionStrategies::Brake];
     prediction_brake.pose.mean = pose.mean;
-    prediction_brake.velocity.mean = Twist::Zero();
     // The additive noise we use for the predicted covariance based on braking hypothesis is larger so that it is only used if it is really
     // more likely (larger and better support from input data) than the velocity based
-    prediction_brake.pose.covariance = pose.covariance +  delta_pose_covariance + 1.001*sys_noise_COV;
-    prediction_brake.velocity.covariance =  sys_noise_COV;
+    prediction_brake.pose.covariance = prediction_velocity.pose.covariance + 0.001 * sys_noise_COV;
+
+    prediction_brake.velocity.mean = Twist::Zero();
+    prediction_brake.velocity.covariance = sys_noise_COV;
 }
 
 void RigidBodyEKF::predictMeasurement()
@@ -147,7 +139,7 @@ void RigidBodyEKF::correctState()
         int feat_idx = 0;
 
         Eigen::Matrix3d R_seq = Eigen::Matrix3d::Zero();
-        Eigen::Matrix<double, 6, 6> P_minus_seq = predicted_pose_covariance;
+        Matrix6d P_minus_seq = predicted_pose_covariance;
 
         Eigen::Matrix<double, 3, 6> D_T_p0_circle = Eigen::Matrix<double, 3, 6>::Zero();
         D_T_p0_circle.block<3,3>(0, 0) = Eigen::Matrix3d::Identity();
@@ -196,37 +188,26 @@ void RigidBodyEKF::correctState()
             Eigen::Matrix<double, 6, 3> K_seq = P_HT_seq * S_seq.inverse();
 
             P_minus_seq -= (K_seq * D_T_p0_circle) * P_minus_seq;
-
-            // copy elements
-            for (unsigned int i = 0; i < P_minus_seq.rows(); i++)
-            {
-                for (unsigned int j = 0; j <= i; j++)
-                {
-                    P_minus_seq(j,i) = P_minus_seq(i,j);
-                }
-            }
+            makeSymmetric(P_minus_seq);
 
             feat_idx++;
         }
 
-        pose.covariance = P_minus_seq;
-
         Vector6d pose_update = P_minus_seq * G_t * R_inv_times_innovation;
 
         Twist pose_update_ec(pose_update[3], pose_update[4], pose_update[5], pose_update[0], pose_update[1], pose_update[2]);
-        pose.mean = pose_update_ec.exp() * predicted_pose;
+        pose = UncertainPose{pose_update_ec.exp() * predicted_pose, P_minus_seq};
     }
     else
     {
-        std::cout << "RBFilter::correctState: " << " RB" << id
-                  << ": using predicted state as corrected state!" << std::endl;
-        pose.mean = predicted_pose;
-        pose.covariance = predicted_pose_covariance;
+        std::cout << "RigidBodyEKF::correctState: " << " RB" << id
+                  << ": not enough features to correct state!" << std::endl;
+        pose = UncertainPose{predicted_pose, predicted_pose_covariance};
     }
 
 
-    Displacement delta_pose = pose.mean * trajectory.back().inverse();
-    Twist delta_pose_ec = delta_pose.log();
+    Displacement deltaPose = pose.mean * trajectory.back().inverse();
+    Twist delta_pose_ec = deltaPose.log();
     velocity.mean = 1.0 / currentTimeDelta * delta_pose_ec;
     trajectory.push_back(pose.mean);
 }
@@ -425,8 +406,6 @@ FeaturePosition RigidBodyEKF::predictFeatureLocation(Feature const& feature,
 
 Eigen::Vector3d RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& feature, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
 {
-    FeatureTrajectory const& feat_traj = feature.trajectory;
-
     // Feature age counts the last step (this)
     int feature_age = feature.age();
     int rigid_body_age = (int)trajectory.size();
@@ -459,7 +438,7 @@ Eigen::Vector3d RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& fea
 
             // This moves the feature from its initial location to where it would be when the rb was born
             Displacement inverse_transform_from_rb_birth_to_feat_birth = transform_from_rb_birth_to_feat_birth.inverse();
-            Eigen::Vector3d location_at_birth = inverse_transform_from_rb_birth_to_feat_birth * feat_traj.at(0).cast<double>();
+            Eigen::Vector3d location_at_birth = inverse_transform_from_rb_birth_to_feat_birth * feature.trajectory.at(0).cast<double>();
             return location_at_birth;
         }
         catch (std::exception const& ex)
@@ -474,7 +453,7 @@ Eigen::Vector3d RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& fea
     }
     else
     {
-        Eigen::Vector3d location_at_birth = feat_traj.at(feature_age - (rigid_body_age + 1)).cast<double>();
+        Eigen::Vector3d location_at_birth = feature.trajectory.at(feature_age - (rigid_body_age + 1)).cast<double>();
         // FIXME: Is this an exception for the static environment filter which is always assumend to be created first?
         if (id != 0)
         {

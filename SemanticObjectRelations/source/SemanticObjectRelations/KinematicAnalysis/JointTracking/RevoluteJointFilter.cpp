@@ -494,24 +494,16 @@ RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const
 
     double deltaTime = params->loop_period;
 
-    Covariance6D delta_pose_cov_in_rrbf = impl->getMeasurementCovariance();
+    Covariance6D measurement_covariance = impl->getMeasurementCovariance();
     {
         Twist delta_rrb_in_sf = deltaTime * rrb_current_vel_in_sf;
+        UncertainPose delta_pose = { delta_rrb_in_sf.exp(), measurement_covariance };
 
-        // I don't get the logic behind this transformation
-        Displacement T_sf_rrbf_next = delta_rrb_in_sf.exp() * rrb_current_pose_in_sf.mean;
         Displacement T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
-        Displacement T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
+        UncertainPose T_sf_rrbf_next = delta_pose * rrb_current_pose_in_sf;
+        UncertainPose T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
-        result.pose.mean = T_sf_srbf_next;
-
-
-        // I need the covariance of the absolute pose of the second RB, so I add the cov of the relative pose to the
-        // cov of the reference pose. I need to "move" the second covariance to align it to the reference frame (see Barfoot)
-        Covariance6D tranformed_cov = adjointXcovXadjointT(rrb_current_pose_in_sf.mean, delta_pose_cov_in_rrbf);
-        Covariance6D new_pose_covariance = rrb_current_pose_in_sf.covariance + tranformed_cov;
-
-        result.pose.covariance = new_pose_covariance;
+        result.pose = T_sf_srbf_next;
     }
 
     {
@@ -520,7 +512,7 @@ RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const
 
         result.velocity.mean = predicted_delta_pose_in_sf;
         // FIXME: Why is this covariance used directly?
-        result.velocity.covariance = delta_pose_cov_in_rrbf;
+        result.velocity.covariance = measurement_covariance;
     }
 
     return result;

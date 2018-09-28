@@ -12,36 +12,40 @@ namespace kinrel
 RigidBodyTracker::RigidBodyTracker(RigidBodyTrackerParameters const& params)
     : params(params)
 {
-    predicted_measurement.reset(new FeaturePointCloud());
-
     // The static environment exists always as initial hypothesis
     // We can track the static enviroment (visual odometry) using different computation methods: ICP or EKF
 
     // We need a permanent pointer to the parameters (do not use the parameter)
     RigidBodyEKFParameters const* ekfParams = &this->params.ekf;
-    static_environment_filter = new RigidBodyEnvironmentEKF(ekfParams, &featureDb);
-    kalman_filters.emplace_back(static_environment_filter);
+    staticEnvironmentFilter = new RigidBodyEnvironmentEKF(ekfParams, &featureDb);
+    kalmanFilters.emplace_back(staticEnvironmentFilter);
 }
 
 RigidBodyTrackerResult RigidBodyTracker::process(FeatureTrackerState const& measurement, boost::optional<MultiRigidBodyState> const& prediction)
 {
+    double deltaTime = measurement.timestamp - previousMeasurementTimestamp;
+    previousMeasurementTimestamp = measurement.timestamp;
+
     // Prediction from joint tracker to rigid body tracker
-    setMeasurement(measurement.features, measurement.timestamp);
+    setMeasurement(measurement.features);
     if (prediction)
     {
         setHigherLevelPrediction(*prediction);
 
-        correctState();
+        correctState(deltaTime);
     }
 
-    double deltaTime = measurement_timestamp - previous_measurement_timestamp;
-    predictState(deltaTime);
-    predictMeasurement();
+    // First, we update the filters using the internal state (system update)
+    for (auto& filter : kalmanFilters)
+    {
+        filter->predictState(deltaTime);
+    }
+    FeaturePointCloud::Ptr measurementPrediction = predictMeasurement();
 
     RigidBodyTrackerResult result;
     result.state = getState();
-    result.measurementPrediction.features = predicted_measurement;
-    result.measurementPrediction.timestamp = measurement_timestamp;
+    result.measurementPrediction.features = measurementPrediction;
+    result.measurementPrediction.timestamp = measurement.timestamp;
     return result;
 }
 
@@ -50,40 +54,27 @@ const Feature*RigidBodyTracker::getFeature(int id) const
     return featureDb.get(id);
 }
 
-void RigidBodyTracker::setMeasurement(FeaturePointCloud::Ptr const& measurement, double timestamp)
+void RigidBodyTracker::setMeasurement(FeaturePointCloud::Ptr const& measurement)
 {
-    previous_measurement_timestamp = measurement_timestamp;
-
-    measurement_timestamp = timestamp;
-
     featureDb.beginUpdate();
     for (pcl::PointXYZL point : measurement->points)
     {
-        int feature_id = point.label;
-        if (feature_id > 0)
+        int featureID = point.label;
+        if (featureID > 0)
         {
             FeaturePosition feature_location(point.x, point.y, point.z);
-            bool newFeature = featureDb.add(feature_id, feature_location);
+            bool newFeature = featureDb.add(featureID, feature_location);
             if (newFeature)
             {
                 // Feature is new, so we add it to the environment first
-                static_environment_filter->addSupportingFeature(feature_id);
+                staticEnvironmentFilter->addSupportingFeature(featureID);
             }
         }
     }
     featureDb.endUpdate();
 }
 
-void RigidBodyTracker::predictState(double deltaTime)
-{
-    // First, we update the filters using the internal state (system update)
-    for (auto& filter : kalman_filters)
-    {
-        filter->predictState(deltaTime);
-    }
-}
-
-void RigidBodyTracker::predictMeasurement()
+FeaturePointCloud::Ptr RigidBodyTracker::predictMeasurement()
 {
     // NOTE: The location of the Features predicted by the static RBFilter is the initial location of these Features
     // When these predictions are used for the visual tracking the searching area for the Features is static until these Features can
@@ -95,19 +86,20 @@ void RigidBodyTracker::predictMeasurement()
     //      2- Only for the static RBFilter the predicted locations retrieved here are the latest locations of the Features. This is ugly (treats the static
     //         RBFilter as an special one) but easier
 
-    for (auto& filter : kalman_filters)
+    for (auto& filter : kalmanFilters)
     {
         filter->predictMeasurement();
     }
 
-    predicted_measurement->points.clear();
+    FeaturePointCloud::Ptr predicted_measurement(new FeaturePointCloud());
+    predicted_measurement->reserve(params.ekf.num_tracked_feats);
 
     // Add the predicted point cloud for each rigid body to the predicted measurement
     std::set<int> feature_ids;
-    for (auto& filter : kalman_filters)
+    for (auto& filter : kalmanFilters)
     {
         // We do not consider the static environment here
-        if (filter.get() == static_environment_filter)
+        if (filter.get() == staticEnvironmentFilter)
         {
             continue;
         }
@@ -127,14 +119,13 @@ void RigidBodyTracker::predictMeasurement()
         FeaturePosition location = featureDb.get(id)->lastLocation();
         pcl::PointXYZL free_feat = toPoint(location, id);
 
-        // FIXME: Why is only one value set to 20?
-        // We have to determine where the covariance of a point feature is used
-        //free_feat.covariance[0] = 20;
         predicted_measurement->points.push_back(free_feat);
     }
+
+    return predicted_measurement;
 }
 
-void RigidBodyTracker::correctState()
+void RigidBodyTracker::correctState(double deltaTime)
 {
     // 1: Estimate the supporting features of each filter
     std::set<int> all_filters_supporting_features = estimateBestPredictionsAndSupportingFeatures();
@@ -150,28 +141,28 @@ void RigidBodyTracker::correctState()
 //              << ", free features: " << really_free_feat_ids.size() << std::endl;
 
     // 4: Correct the predicted state of each RBFilter using the last acquired Measurement
-    for (auto& filter : kalman_filters)
+    for (auto& filter : kalmanFilters)
     {
         filter->correctState();
     }
 
     // 5: Try to create new filters for the "really free" features
     // NOTE: Keep this step after the correctState of the RBFilters, otherwise you will create a filter and correct it in the first iteration!
-    if ((int)kalman_filters.size() < params.max_num_rb)
+    if ((int)kalmanFilters.size() < params.max_num_rb)
     {
-        tryToCreateNewFilter(really_free_feat_ids);
+        tryToCreateNewFilter(really_free_feat_ids, deltaTime);
     }
 }
 
-void RigidBodyTracker::setHigherLevelPrediction(const MultiRigidBodyState &state)
+void RigidBodyTracker::setHigherLevelPrediction(MultiRigidBodyState const& allStates)
 {
-    for (RigidBodyState const& predicted_pose_and_vel : state)
+    for (RigidBodyState const& predictedState : allStates)
     {
-        for (auto& filter : kalman_filters)
+        for (auto& filter : kalmanFilters)
         {
-            if (filter->id == predicted_pose_and_vel.id)
+            if (filter->id == predictedState.id)
             {
-                filter->setPredictedState(predicted_pose_and_vel);
+                filter->setPredictedState(predictedState);
             }
         }
     }
@@ -180,10 +171,10 @@ void RigidBodyTracker::setHigherLevelPrediction(const MultiRigidBodyState &state
 std::vector<RigidBodyState> RigidBodyTracker::getState()
 {
     std::vector<RigidBodyState> result;
-    for (auto& filter : kalman_filters)
+    for (auto& filter : kalmanFilters)
     {
         RigidBodyState state = filter->getState();
-        if (filter.get() == static_environment_filter)
+        if (filter.get() == staticEnvironmentFilter)
         {
             state.centroid = Eigen::Vector3d::Zero();
         }
@@ -192,14 +183,14 @@ std::vector<RigidBodyState> RigidBodyTracker::getState()
     return result;
 }
 
-std::set<int> RigidBodyTracker::estimateFreeFeatures(const std::set<int> & supporting_features)
+std::set<int> RigidBodyTracker::estimateFreeFeatures(std::set<int> const& featureIDs)
 {
     // We check the set of free features = alive features - supporting features
     std::set<int> free_feat_ids;
     for (int alive_feat_id :  featureDb.aliveIDs())
     {
         // If the feature ID is not in the list of supporting features -> Free feature
-        if (supporting_features.count(alive_feat_id) == 0)
+        if (featureIDs.count(alive_feat_id) == 0)
         {
             free_feat_ids.insert(alive_feat_id);
         }
@@ -207,54 +198,50 @@ std::set<int> RigidBodyTracker::estimateFreeFeatures(const std::set<int> & suppo
     return free_feat_ids;
 }
 
-std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& free_feat_ids)
+std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& freeFeatureIDs)
 {
     std::set<int> really_free_feat_ids;
 
     // Check for each free feature if we can add it to one of the existing vision-based rigid bodies
-    std::vector<int> stats(kalman_filters.size());
-    for (int free_feat_id : free_feat_ids)
+    std::vector<int> stats(kalmanFilters.size());
+    for (int freeFeatureID : freeFeatureIDs)
     {
-        Feature const* free_feat = featureDb.get(free_feat_id);
-        FeaturePosition free_feature_last_location = free_feat->lastLocation();
-        FeaturePosition free_feature_pre_last_location = free_feat->nextToLastLocation();
+        Feature const* freeFeature = featureDb.get(freeFeatureID);
+        FeaturePosition lastLocation = freeFeature->lastLocation();
+        FeaturePosition preLastLocation = freeFeature->nextToLastLocation();
 
         // FIXME: This minimize loop can be simplified (do not save the index but a pointer to the filter)
-        double feat_error = params.max_error_to_reassign_feats;
-        int best_ekf_idx = -1;
-        FeaturePosition best_predicted_location;
+        double minPredictionError = params.max_error_to_reassign_feats;
+        int bestFilterIndex = -1;
+        FeaturePosition bestPredictedLocation;
 
         // Get the prediction from each of the existing vision-based rigid bodies
         // TODO: Use the Mahalanobis distance between the uncertain feature location and its predicted location
-        for (size_t filter_idx = 0; filter_idx < kalman_filters.size(); ++filter_idx)
+        for (size_t filterIndex = 0; filterIndex < kalmanFilters.size(); ++filterIndex)
         {
-            // Get the most likely prediction about the next feature state (the likelihood is estimated in estimateSupportingFeatures and copied to the others
-            // so it is equivalent to get the belief pose from any hypothesis)
-            //prediction_error = this->_kalman_filters.at(filter_idx)->PredictFeatureLocationNew(free_feat, false, true);
+            Displacement const& predictedPose = kalmanFilters[filterIndex]->pose.mean;
 
-            Displacement predicted_pose = kalman_filters[filter_idx]->pose.mean;
+            FeaturePosition predictedLocation = kalmanFilters[filterIndex]->predictFeatureLocation(*freeFeature, predictedPose, false);
+            FeaturePosition positionDifference = lastLocation - predictedLocation;
+            double predictionError = positionDifference.norm();
 
-            FeaturePosition free_feature_predicted_location = kalman_filters[filter_idx]->predictFeatureLocation(*free_feat, predicted_pose, false);
-            FeaturePosition positionDifference = free_feature_last_location - free_feature_predicted_location;
-            double prediction_error = positionDifference.norm();
-
-            if (prediction_error < feat_error)
+            if (predictionError < minPredictionError)
             {
-                feat_error = prediction_error;
-                best_ekf_idx = filter_idx;
-                best_predicted_location = free_feature_predicted_location;
+                minPredictionError = predictionError;
+                bestFilterIndex = filterIndex;
+                bestPredictedLocation = predictedLocation;
             }
         }
 
-        if (best_ekf_idx != -1)
+        if (bestFilterIndex != -1)
         {
-            kalman_filters[best_ekf_idx]->addSupportingFeature(free_feat_id);
-            kalman_filters[best_ekf_idx]->addPredictedFeatureLocation(best_predicted_location, free_feature_pre_last_location, free_feat_id);
-            ++stats[best_ekf_idx];
+            kalmanFilters[bestFilterIndex]->addSupportingFeature(freeFeatureID);
+            kalmanFilters[bestFilterIndex]->addPredictedFeatureLocation(bestPredictedLocation, preLastLocation, freeFeatureID);
+            ++stats[bestFilterIndex];
         }
         else
         {
-            really_free_feat_ids.insert(free_feat_id);
+            really_free_feat_ids.insert(freeFeatureID);
         }
     }
 //    for (std::size_t i = 0; i < stats.size(); ++i)
@@ -272,7 +259,7 @@ std::set<int> RigidBodyTracker::estimateBestPredictionsAndSupportingFeatures()
 {
     std::set<int> all_filters_supporting_features;
     // We have to iterate over all filters (including the static environment filter)
-    for (auto iter = kalman_filters.begin(); iter != kalman_filters.end();)
+    for (auto iter = kalmanFilters.begin(); iter != kalmanFilters.end();)
     {
         auto& filter = *iter;
         filter->estimateBestPredictionAndSupportingFeatures();
@@ -288,7 +275,7 @@ std::set<int> RigidBodyTracker::estimateBestPredictionsAndSupportingFeatures()
                            << " (" << params.supporting_features_threshold
                            << ")" << std::endl;
 
-            iter = kalman_filters.erase(iter);
+            iter = kalmanFilters.erase(iter);
         }
         else
         {
@@ -307,7 +294,26 @@ static pcl::PointXYZ toXYZ(Eigen::Vector3f location)
     return result;
 }
 
-void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_feat_ids)
+static Displacement estimateRigidTransformation(std::vector<std::pair<Eigen::Vector3d, Eigen::Vector3d>> const& last2locations)
+{
+    std::size_t npts = last2locations.size();
+    Eigen::Matrix<double, 3, Eigen::Dynamic> cloudSource(3, npts);
+    Eigen::Matrix<double, 3, Eigen::Dynamic> cloudTarget(3, npts);
+
+    int i = 0;
+    for (auto& pair : last2locations)
+    {
+        cloudSource.block<3, 1>(0, i) = pair.second;
+        cloudTarget.block<3, 1>(0, i) = pair.first;
+
+        ++i;
+    }
+
+    Eigen::Matrix4d estimatedTransformation = Eigen::umeyama(cloudSource, cloudTarget, false);
+    return Displacement(estimatedTransformation);
+}
+
+void RigidBodyTracker::tryToCreateNewFilter(std::set<int> const& really_free_feat_ids, double deltaTime)
 {
     // First check that the number of free features is over the minimum number to estimate motion
     if ((int)really_free_feat_ids.size() < params.min_num_feats_for_new_rb)
@@ -318,9 +324,10 @@ void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_fea
     pcl::PointCloud<pcl::PointXYZ>::Ptr target = pcl::PointCloud<pcl::PointXYZ>::Ptr(new pcl::PointCloud<pcl::PointXYZ>());
     pcl::Correspondences initial_correspondeces, filtered_correspondences;
     int index = 0;
-    std::map<int, int> index_to_feat_id;
+    std::vector<int> index_to_feat_id;
 
     //Iterate over the free features
+    index_to_feat_id.resize(really_free_feat_ids.size());
     for (int free_feat_id : really_free_feat_ids)
     {
         // If the free feature is old enough, we add it to the source-target point clouds and add a correspondence
@@ -332,13 +339,14 @@ void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_fea
             source->push_back(toXYZ(first));
             target->push_back(toXYZ(second));
             initial_correspondeces.push_back(pcl::Correspondence(index, index, 0.0));
+
             index_to_feat_id[index] = free_feat_id;
             index++;
         }
     }
 
     // If enough of the free features are old enough, we try to estimate the motion
-    if(index < params.min_num_feats_for_new_rb)
+    if (index < params.min_num_feats_for_new_rb)
     {
         return;
     }
@@ -374,109 +382,75 @@ void RigidBodyTracker::tryToCreateNewFilter(const std::set<int> &really_free_fea
 //                    << std::endl;
         return;
     }
-    std::vector<Eigen::Matrix4d> trajectory;
-    FeaturePosition centroid_in_cf = FeaturePosition::Zero();
+    Eigen::Vector3d centroid_in_cf = Eigen::Vector3d::Zero();
 
-    //Collect the ids of the matched features
-    //and compute the centroid of the supporting features N frames ago
-    //The centroid will be used to "place" the frame of the rigid body -> Initial transformation of the rigid body
-    //is a pure translation to the location of the centroid
-    std::set<int> ransac_best_trial_inliers;
+    // Collect the IDs of the matched features
+    // and compute the centroid of the supporting features N frames ago
+    // The centroid will be used to "place" the frame of the rigid body -> Initial transformation of the rigid body
+    // is a pure translation to the location of the centroid
+    std::vector<int> ransac_best_trial_inliers;
+    ransac_best_trial_inliers.reserve(filtered_correspondences.size());
     for (pcl::Correspondence const& filter_correspondence : filtered_correspondences)
     {
         int feature_id = index_to_feat_id.at(filter_correspondence.index_match);
-        ransac_best_trial_inliers.insert(feature_id);
+        ransac_best_trial_inliers.push_back(feature_id);
+
         FeaturePosition feat_loc = featureDb.get(feature_id)->nToLastLocation(params.ekf.min_num_frames_for_new_rb-1);
-        if (std::abs(feat_loc.x()) > 100.0f
-                || std::abs(feat_loc.y()) > 100.0f
-                || std::abs(feat_loc.z()) > 100.0f)
+        if (std::abs(feat_loc.norm()) > 100.0f)
         {
-            feat_loc = featureDb.get(feature_id)->nToLastLocation(params.ekf.min_num_frames_for_new_rb-1);
-            std::cerr << "feat_loc: " << feat_loc;
+            // Check for errornouos locations (not plausible values)
+            std::cerr << "feat_loc: " << feat_loc << std::endl;
         }
-        centroid_in_cf += feat_loc;
+        centroid_in_cf += feat_loc.cast<double>();
     }
 
     double invSize = 1.0 / filtered_correspondences.size();
     centroid_in_cf *= invSize;
 
-    Eigen::Matrix4d pre_translation = Eigen::Matrix4d::Identity();
-    pre_translation(0,3) = centroid_in_cf.x();
-    pre_translation(1,3) = centroid_in_cf.y();
-    pre_translation(2,3) = centroid_in_cf.z();
+    Displacement pre_translation = Displacement::Identity();
+    pre_translation.setTranslation(centroid_in_cf);
 
+    std::vector<Displacement> trajectory;
     trajectory.push_back(pre_translation);
 
-    // Estimate the trajectory in the last _min_num_frames_for_new_rb frames
+    // Estimate the trajectory in the last min_num_frames_for_new_rb frames
     for(int frame = params.ekf.min_num_frames_for_new_rb - 2; frame >= 0; --frame)
     {
-        std::map<int, std::pair<FeaturePosition, FeaturePosition>> one_frame_best_subset;
+        std::vector<std::pair<Eigen::Vector3d, Eigen::Vector3d>> one_frame_best_subset;
+        one_frame_best_subset.reserve(ransac_best_trial_inliers.size());
         for (int matched_feat_id : ransac_best_trial_inliers)
         {
             Feature const* feature = featureDb.get(matched_feat_id);
-            one_frame_best_subset[matched_feat_id] = std::make_pair(feature->nToLastLocation(frame),
-                                                                    feature->nToLastLocation(params.ekf.min_num_frames_for_new_rb - 1) - centroid_in_cf);
+            Eigen::Vector3d positionAtBirthOfRB = feature->nToLastLocation(params.ekf.min_num_frames_for_new_rb - 1).cast<double>();
+            one_frame_best_subset.emplace_back(feature->nToLastLocation(frame).cast<double>(),
+                                               positionAtBirthOfRB - centroid_in_cf);
         }
-        Eigen::Matrix4d one_frame_best_transformation_matrix = estimateRigidTransformation(one_frame_best_subset);
+        Displacement one_frame_best_transformation_matrix = estimateRigidTransformation(one_frame_best_subset);
         trajectory.push_back(one_frame_best_transformation_matrix);
     }
 
     Displacement last_delta(trajectory.at(trajectory.size()-1)*(trajectory.at(trajectory.size()-2).inverse()));
     Twist initial_velocity = last_delta.log();
 
-    double measured_loop_period = measurement_timestamp - previous_measurement_timestamp;
-    initial_velocity *= 1.0 / measured_loop_period;
+    initial_velocity *= 1.0 / deltaTime;
 
     createNewFilter(trajectory, initial_velocity, ransac_best_trial_inliers);
 }
 
-Eigen::Matrix4d RigidBodyTracker::estimateRigidTransformation(const std::map<int, std::pair<FeaturePosition, FeaturePosition>>& last2locations)
+void RigidBodyTracker::createNewFilter(std::vector<Displacement> const& initialTrajectory,
+                                       Twist const& initialVelocity,
+                                       std::vector<int> const& initialSupportingFeatures)
 {
-    // Convert to Eigen format
-    const int npts = static_cast<int>(last2locations.size());
+    int newRigidBodyID = ++rigidBodyIDGenerator;
+    kalmanFilters.emplace_back(new RigidBodyEKF(newRigidBodyID, initialTrajectory, initialVelocity, &params.ekf, &featureDb));
 
-    Eigen::Matrix<double, 3, Eigen::Dynamic> cloud_src(3, npts);
-    Eigen::Matrix<double, 3, Eigen::Dynamic> cloud_tgt(3, npts);
-
-    int i = 0;
-    for (auto& pair : last2locations)
+    auto& newRigidBody = kalmanFilters.back();
+    for (int supporting_feat_id : initialSupportingFeatures)
     {
-        // FIXME: This can be done more concisely
-        cloud_src(0, i) = pair.second.second.x();
-        cloud_src(1, i) = pair.second.second.y();
-        cloud_src(2, i) = pair.second.second.z();
-
-        cloud_tgt(0, i) = pair.second.first.x();
-        cloud_tgt(1, i) = pair.second.first.y();
-        cloud_tgt(2, i) = pair.second.first.z();
-
-        ++i;
+        newRigidBody->addSupportingFeature(supporting_feat_id);
     }
-
-    // Call Umeyama directly from Eigen (PCL patched version until Eigen is released)
-    return Eigen::umeyama(cloud_src, cloud_tgt, false);
-}
-
-void RigidBodyTracker::createNewFilter(const std::vector<Eigen::Matrix4d> &initial_trajectory,
-                                       const Twist &initial_velocity,
-                                       const std::set<int> &initial_supporting_feats)
-{
-    // FIXME: We should prevent this conversion here. It should be done earlier!
-    std::vector<Displacement> initialTrajectoryDispl;
-    initialTrajectoryDispl.reserve(initial_trajectory.size());
-    for (Eigen::Matrix4d const& pose : initial_trajectory)
-    {
-        initialTrajectoryDispl.emplace_back(pose);
-    }
-    kalman_filters.emplace_back(new RigidBodyEKF(initialTrajectoryDispl, initial_velocity, &params.ekf, &featureDb));
-
-    auto& new_kf = kalman_filters.back();
-    for (int supporting_feat_id : initial_supporting_feats)
-    {
-        new_kf->addSupportingFeature(supporting_feat_id);
-    }
-    std::cout << "Created new filter with " << initial_supporting_feats.size() << " features"
-              << std::endl;
+    std::cout << "Created new filter with " << initialSupportingFeatures.size()
+              << " features" << std::endl;
 }
 
 }

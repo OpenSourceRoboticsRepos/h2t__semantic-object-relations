@@ -65,7 +65,8 @@ class RigidBodyEKF
 public:
     typedef std::vector<Displacement> Trajectory;
 
-    RigidBodyEKF(Trajectory const& initialTrajectory,
+    RigidBodyEKF(int id,
+                 Trajectory const& initialTrajectory,
                  Twist initialVelocity,
                  RigidBodyEKFParameters const* params,
                  FeatureDatabase* featureDb);
@@ -88,8 +89,8 @@ public:
     }
 
     FeaturePosition predictFeatureLocation(Feature const& feature,
-                                       Displacement const& predicted_pose,
-                                       bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const;
+                                           Displacement const& predicted_pose,
+                                           bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const;
 
     void addPredictedFeatureLocation(FeaturePosition predicted_location_velocity, FeaturePosition predicted_location_brake, int feature_id);
 

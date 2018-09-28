@@ -59,46 +59,42 @@ public:
     Feature const* getFeature(int id) const;
 
 public:
-    double measurement_timestamp = 0.0;
-    double previous_measurement_timestamp = 0.0;
-
-    std::vector<std::unique_ptr<RigidBodyEKF>> kalman_filters;
+    std::vector<std::unique_ptr<RigidBodyEKF>> kalmanFilters;
 
 private:
-    void setMeasurement(FeaturePointCloud::Ptr const& measurement, double timestamp);
+    void setMeasurement(FeaturePointCloud::Ptr const& measurement);
 
-    void predictState(double deltaTime);
+    FeaturePointCloud::Ptr predictMeasurement();
 
-    void predictMeasurement();
-
-    void correctState();
+    void correctState(double deltaTime);
 
     MultiRigidBodyState getState();
 
-    void setHigherLevelPrediction(MultiRigidBodyState const& state);
+    void setHigherLevelPrediction(MultiRigidBodyState const& allStates);
 
 private:
-    std::set<int> estimateFreeFeatures(std::set<int> const& features);
+    std::set<int> estimateFreeFeatures(std::set<int> const& featureIDs);
 
-    std::set<int> reassignFreeFeatures(std::set<int> const& free_feat_ids);
+    std::set<int> reassignFreeFeatures(std::set<int> const& freeFeatureIDs);
 
     std::set<int> estimateBestPredictionsAndSupportingFeatures();
 
-    void tryToCreateNewFilter(std::set<int> const& really_free_feat_ids);
+    void tryToCreateNewFilter(std::set<int> const& reallyFreeFeatureIDs, double deltaTime);
 
-    Eigen::Matrix4d estimateRigidTransformation(std::map<int, std::pair<FeaturePosition, FeaturePosition>> const& last2locations);
-
-    void createNewFilter(const std::vector<Eigen::Matrix4d>& initial_trajectory,
-                         const Twist &initial_velocity,
-                         const std::set<int>& initial_supporting_feats);
+    void createNewFilter(std::vector<Displacement> const& initialTrajectory,
+                         Twist const& initialVelocity,
+                         std::vector<int> const& initialSupportingFeatures);
 
 private:
     RigidBodyTrackerParameters params;
 
-    RigidBodyEnvironmentEKF* static_environment_filter;
+    RigidBodyEnvironmentEKF* staticEnvironmentFilter;
 
-    FeaturePointCloud::Ptr predicted_measurement;
     FeatureDatabase featureDb;
+
+    double previousMeasurementTimestamp = 0.0;
+
+    int rigidBodyIDGenerator = 0;
 };
 
 

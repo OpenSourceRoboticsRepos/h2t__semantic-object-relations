@@ -39,7 +39,7 @@ void MultiJointTracker::predictMeasurement()
         filter.predictMeasurement();
         int rbid_predicted = pair.first.second;
 
-        JointFilter& most_probable_joint_hypothesis = filter.getMostProbableJointFilter();
+        JointFilter const& most_probable_joint_hypothesis = filter.getMostProbableJointFilter();
 
         // The prediction is useful only if the bodies are not disconnected
         if(most_probable_joint_hypothesis.getType() == JointType::Disconnected)

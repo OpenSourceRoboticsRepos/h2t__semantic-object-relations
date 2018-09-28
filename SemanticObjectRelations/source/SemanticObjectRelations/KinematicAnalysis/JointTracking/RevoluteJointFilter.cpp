@@ -548,12 +548,12 @@ void kinrel::RevoluteJointFilter::estimateMeasurementHistoryLikelihood()
         double p_one_meas_given_model_params = (1.0/(sigma_translation*sqrt(2.0*M_PI)))*exp((-1.0/2.0)*pow(translation_error/sigma_translation, 2)) *
                 (1.0/(sigma_rotation*sqrt(2.0*M_PI)))*exp((-1.0/2.0)*pow(rotation_error_angle/sigma_rotation, 2));
 
-        p_all_meas_given_model_params += (p_one_meas_given_model_params/(double)amount_samples);
+        p_all_meas_given_model_params += p_one_meas_given_model_params;
     }
 
     if (amount_samples > 0)
     {
-        measurements_likelihood = p_all_meas_given_model_params;
+        measurements_likelihood = p_all_meas_given_model_params / amount_samples;
     }
     else
     {

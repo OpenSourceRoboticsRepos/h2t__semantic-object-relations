@@ -38,11 +38,15 @@ public:
 
     void normalizeJointFilterProbabilities();
 
-    JointFilter& getMostProbableJointFilter();
+    JointFilter const& getMostProbableJointFilter() const;
 
-    std::array<JointFilter*, JointType::COUNT> filters();
+    std::array<JointFilter const*, JointType::COUNT> filters() const;
 
     int id = 0;
+
+private:
+    std::array<JointFilter*, JointType::COUNT> filters();
+
 private:
     double normalizing_term = 0.0;
     JointTrackerParameters const* params = nullptr;

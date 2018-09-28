@@ -83,11 +83,6 @@ public:
 
     virtual void addSupportingFeature(int supporting_feat_id);
 
-    void doNotUsePredictionFromHigherLevel()
-    {
-        use_predicted_state_from_kh = false;
-    }
-
     FeaturePosition predictFeatureLocation(Feature const& feature,
                                            Displacement const& predicted_pose,
                                            bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const;
@@ -101,39 +96,39 @@ public:
     FeaturePointCloud::Ptr getBestPredictedMeasurement() const;
 
 public:
-    std::set<int> supporting_features_ids;
+    int id = 0;
+
     // Current pose of the rigid body
     UncertainPose pose;
 
-    int id = 0;
-
+    std::set<int> supporting_features_ids;
     Eigen::Vector3d initial_location_of_centroid;
     Trajectory trajectory;
 
 private:
-
     Eigen::Vector3d getLocationOfFeatureAtBirthOfRB(Feature const& feature,
                                                     bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const;
 
     // Uh, we need to make this protected, in order to implement the StaticEnvironmentFilter
 protected:
-
     // First derivative of the pose
     UncertainVelocity velocity;
 
-    double currentTimeDelta = 0.0;
-
     RigidBodyPrediction predictions[RigidBodyPredictionStrategies::COUNT];
-    int bestPredictionIndex = 0;
+
+    RigidBodyEKFParameters const* params;
+    FeatureDatabase const* featureDb;
+
+private:
+    double currentTimeDelta = 0.0;
 
     bool use_predicted_state_from_kh = false;
     bool use_predicted_measurement_from_kh = false;
 
+    int bestPredictionIndex = 0;
+
     Eigen::MatrixXd G_t_memory;
     Eigen::VectorXd R_inv_times_innovation_memory;
-
-    RigidBodyEKFParameters const* params;
-    FeatureDatabase const* featureDb;
 };
 
 }

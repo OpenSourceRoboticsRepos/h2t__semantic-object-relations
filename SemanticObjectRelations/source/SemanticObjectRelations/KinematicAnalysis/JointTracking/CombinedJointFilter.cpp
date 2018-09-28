@@ -120,11 +120,11 @@ void CombinedJointFilter::normalizeJointFilterProbabilities()
     }
 }
 
-JointFilter& CombinedJointFilter::getMostProbableJointFilter()
+JointFilter const& CombinedJointFilter::getMostProbableJointFilter() const
 {
     double max_probability_of_a_model = 0.0;
-    JointFilter* most_probable_joint_type = &disconnectedFilter;
-    for (JointFilter* filter : filters())
+    JointFilter const* most_probable_joint_type = &disconnectedFilter;
+    for (JointFilter const* filter : filters())
     {
         double probability_of_a_model =filter->getProbabilityOfJointFilter();
         if (probability_of_a_model > max_probability_of_a_model)
@@ -134,6 +134,16 @@ JointFilter& CombinedJointFilter::getMostProbableJointFilter()
         }
     }
     return *most_probable_joint_type;
+}
+
+std::array<JointFilter const*, JointTypes::COUNT> CombinedJointFilter::filters() const
+{
+    std::array<JointFilter const*, JointTypes::COUNT> result;
+    result[JointType::Disconnected] = &disconnectedFilter;
+    result[JointType::Rigid] = &rigidFilter;
+    result[JointType::Prismatic] = &prismaticFilter;
+    result[JointType::Revolute] = &revoluteFilter;
+    return result;
 }
 
 std::array<JointFilter*, JointTypes::COUNT> CombinedJointFilter::filters()

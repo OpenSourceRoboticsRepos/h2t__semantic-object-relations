@@ -54,14 +54,12 @@ RigidBodyState RigidJointFilter::getPredictedStateInSensorFrame() const
 
     {
         Twist delta_rrb_in_sf = params->loop_period * rrb_current_vel_in_sf;
-        Twist rrb_next_pose_in_sf = (delta_rrb_in_sf.exp()*rrb_current_pose_in_sf.mean).log();
 
-        Displacement T_sf_rrbf_next = rrb_next_pose_in_sf.exp();
         Displacement T_rrbf_srbf_next = srb_predicted_pose_in_rrbf;
+        UncertainPose T_sf_rrbf_next = delta_rrb_in_sf.exp() * rrb_current_pose_in_sf;
+        UncertainPose T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
 
-        Displacement T_sf_srbf_next = T_rrbf_srbf_next * T_sf_rrbf_next;
-
-        result.pose = UncertainPose{T_sf_srbf_next, rrb_current_pose_in_sf.covariance};
+        result.pose = T_sf_srbf_next;
     }
 
     return result;

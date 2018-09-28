@@ -376,6 +376,7 @@ RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const
 
     // Pose
     {
+        // TODO: Can we use UncertainVelocity here?
         Twist delta_rrb_in_sf = params->loop_period * rrb_current_vel_in_sf;
         UncertainPose delta_pose;
         delta_pose.mean = delta_rrb_in_sf.exp();
@@ -407,9 +408,6 @@ RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const
 
 void kinrel::PrismaticJointFilter::estimateMeasurementHistoryLikelihood()
 {
-    double accumulated_error = 0.;
-
-    double p_one_meas_given_model_params = 0;
     double p_all_meas_given_model_params = 0;
 
     double sigma_translation = 0.05;
@@ -422,14 +420,12 @@ void kinrel::PrismaticJointFilter::estimateMeasurementHistoryLikelihood()
     joint_states_all.push_back(state_updated_state(2));
 
     // This vector is in the ref RB with the initial relative transformation to the second RB
-    Eigen::Vector3d prism_joint_translation_unitary = Eigen::Vector3d(cos(phi) * sin(theta), sin(phi) * sin(theta), cos(theta));
+    Eigen::Vector3d prism_joint_translation_unitary(std::cos(phi) * std::sin(theta), std::sin(phi) * std::sin(theta), std::cos(theta));
     prism_joint_translation_unitary.normalize();
 
-    double frame_counter = 0.;
     size_t trajectory_length = delta_poses_in_rrbf.size();
     size_t amount_samples = std::min(trajectory_length, (size_t)params->likelihood_sample_num);
     double delta_idx_samples = (double)std::max(1., (double)trajectory_length/(double)params->likelihood_sample_num);
-    size_t current_idx = 0;
 
     // Estimation of the quality of the parameters of the prismatic joint
     // If the joint is prismatic and the parameters are accurate, the joint axis orientation should not change over time
@@ -438,13 +434,15 @@ void kinrel::PrismaticJointFilter::estimateMeasurementHistoryLikelihood()
     // We test amount_samples of the relative trajectory
     for (size_t sample_idx = 0; sample_idx < amount_samples; sample_idx++)
     {
-        current_idx = boost::math::round(sample_idx*delta_idx_samples);
+        std::size_t current_idx = (std::size_t)std::round(sample_idx * delta_idx_samples);
         Displacement rb2_last_delta_relative_displ = delta_poses_in_rrbf.at(current_idx);
 
         Eigen::Vector3d rb2_last_delta_relative_translation = rb2_last_delta_relative_displ.translation();
         Eigen::Quaterniond rb2_last_delta_relative_rotation = rb2_last_delta_relative_displ.rotation();
 
         Eigen::Vector3d prism_joint_translation = joint_states_all.at(current_idx) * prism_joint_translation_unitary;
+        // TODO: Do we need to construct the twist and call exp() here?
+        // I think we can just determine the translation, rotation (should be identity rotation)
         Displacement rb2_last_delta_relative_displ_prism_hyp = Twist(0.,
                                                                      0.,
                                                                      0.,
@@ -457,21 +455,15 @@ void kinrel::PrismaticJointFilter::estimateMeasurementHistoryLikelihood()
         // Distance proposed by park and okamura in "Kinematic calibration using the product of exponentials formula"
         double translation_error = (rb2_last_delta_relative_translation - rb2_last_delta_relative_translation_prism_hyp).norm();
         // Actually both rotations should be zero because a prismatic joint constraints the rotation
-        Eigen::Quaterniond rotation_error = rb2_last_delta_relative_rotation.inverse() * rb2_last_delta_relative_rotation_prism_hyp;
-        double rotation_error_angle = Displacement(Eigen::Vector3d::Zero(), rotation_error).log().norm();
+        double rotation_error_angle = rb2_last_delta_relative_rotation_prism_hyp.angularDistance(rb2_last_delta_relative_rotation);
 
-
-        accumulated_error += translation_error + std::fabs(rotation_error_angle);
-
-        p_one_meas_given_model_params = (1.0/(sigma_translation*sqrt(2.0*M_PI)))*exp((-1.0/2.0)*pow(translation_error/sigma_translation, 2)) *
+        double p_one_meas_given_model_params = (1.0/(sigma_translation*sqrt(2.0*M_PI)))*exp((-1.0/2.0)*pow(translation_error/sigma_translation, 2)) *
                 (1.0/(sigma_rotation*sqrt(2.0*M_PI)))*exp((-1.0/2.0)*pow(rotation_error_angle/sigma_rotation, 2));
 
         p_all_meas_given_model_params += (p_one_meas_given_model_params/(double)amount_samples);
-
-        frame_counter++;
     }
 
-    if (frame_counter != 0)
+    if (amount_samples > 0)
     {
         measurements_likelihood = p_all_meas_given_model_params;
     }

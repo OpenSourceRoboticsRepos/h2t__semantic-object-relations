@@ -147,6 +147,13 @@ struct Displacement
         return Displacement(rot * right.trans + trans, rot * right.rot);
     }
 
+    // Transform a 3D vector
+    Eigen::Vector3d operator * (Eigen::Vector3d const& vector) const
+    {
+        Eigen::Vector3d result = rot * vector + trans;
+        return result;
+    }
+
     Twist log() const
     {
         // SO(3) log
@@ -318,6 +325,12 @@ struct UncertainPose
 {
     Displacement mean;
     Matrix6d covariance;
+
+    static UncertainPose Identity()
+    {
+        UncertainPose result = { Displacement::Identity(), Matrix6d::Zero() };
+        return result;
+    }
 
     UncertainPose inverse() const
     {

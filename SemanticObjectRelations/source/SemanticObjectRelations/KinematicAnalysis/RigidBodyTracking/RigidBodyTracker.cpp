@@ -232,7 +232,7 @@ std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& free_f
             // so it is equivalent to get the belief pose from any hypothesis)
             //prediction_error = this->_kalman_filters.at(filter_idx)->PredictFeatureLocationNew(free_feat, false, true);
 
-            Eigen::Matrix4d predicted_pose = kalman_filters[filter_idx]->pose;
+            Displacement predicted_pose = kalman_filters[filter_idx]->pose.mean;
 
             FeaturePosition free_feature_predicted_location = kalman_filters[filter_idx]->predictFeatureLocation(*free_feat, predicted_pose, false);
             FeaturePosition positionDifference = free_feature_last_location - free_feature_predicted_location;
@@ -461,7 +461,14 @@ void RigidBodyTracker::createNewFilter(const std::vector<Eigen::Matrix4d> &initi
                                        const Twist &initial_velocity,
                                        const std::set<int> &initial_supporting_feats)
 {
-    kalman_filters.emplace_back(new RigidBodyEKF(initial_trajectory, initial_velocity, &params.ekf, &featureDb));
+    // FIXME: We should prevent this conversion here. It should be done earlier!
+    std::vector<Displacement> initialTrajectoryDispl;
+    initialTrajectoryDispl.reserve(initial_trajectory.size());
+    for (Eigen::Matrix4d const& pose : initial_trajectory)
+    {
+        initialTrajectoryDispl.emplace_back(pose);
+    }
+    kalman_filters.emplace_back(new RigidBodyEKF(initialTrajectoryDispl, initial_velocity, &params.ekf, &featureDb));
 
     auto& new_kf = kalman_filters.back();
     for (int supporting_feat_id : initial_supporting_feats)

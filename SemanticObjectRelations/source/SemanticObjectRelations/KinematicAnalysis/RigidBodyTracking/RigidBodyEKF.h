@@ -53,9 +53,7 @@ using RigidBodyPredictionStrategies::RigidBodyPredictionStrategy;
 
 struct RigidBodyPrediction
 {
-    Eigen::Matrix4d pose = Eigen::Matrix4d::Identity();
-    Covariance6D pose_covariance = Covariance6D::Zero();
-
+    UncertainPose pose = UncertainPose::Identity();
     UncertainVelocity velocity = UncertainVelocity::Zero();
 
     FeaturePointCloud::Ptr measurement_pc{new FeaturePointCloud()};
@@ -65,7 +63,7 @@ struct RigidBodyPrediction
 class RigidBodyEKF
 {
 public:
-    typedef std::vector<Eigen::Matrix4d> Trajectory;
+    typedef std::vector<Displacement> Trajectory;
 
     RigidBodyEKF(Trajectory const& trajectory,
                  Twist initialVelocity,
@@ -90,7 +88,7 @@ public:
     }
 
     FeaturePosition predictFeatureLocation(Feature const& feature,
-                                       Eigen::Matrix4d const& predicted_pose,
+                                       Displacement const& predicted_pose,
                                        bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const;
 
     void addPredictedFeatureLocation(FeaturePosition predicted_location_velocity, FeaturePosition predicted_location_brake, int feature_id);
@@ -103,7 +101,9 @@ public:
 
 public:
     std::set<int> supporting_features_ids;
-    Eigen::Matrix4d pose;
+    // Current pose of the rigid body
+    UncertainPose pose;
+
     int id = 0;
 
     FeaturePosition initial_location_of_centroid;
@@ -117,9 +117,6 @@ private:
     // Uh, we need to make this protected, in order to implement the StaticEnvironmentFilter
 protected:
 
-    // Current pose of the rigid body
-
-    Covariance6D pose_covariance;
     // First derivative of the pose
     UncertainVelocity velocity;
 

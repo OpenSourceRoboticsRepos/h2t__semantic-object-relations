@@ -8,13 +8,6 @@
 namespace kinrel
 {
 
-static Eigen::Vector4d toHomogenous(Eigen::Vector3f location)
-{
-    Eigen::Vector4d result(location.x(), location.y(), location.z(), 1.0);
-    return result;
-}
-
-
 static int g_RigidBodyEKF_id = 0;
 
 RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
@@ -25,11 +18,13 @@ RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
     , params(params)
     , featureDb(featureDb)
 {
+    Displacement pose_mean = Displacement::Identity();
     if (trajectory.size() > 1)
     {
-        pose = trajectory.back();
+        pose_mean = trajectory.back();
         // FIXME: Improve the construction of FeaturePosition
-        initial_location_of_centroid = FeaturePosition(trajectory[0](0,3),trajectory[0](1,3),trajectory[0](2,3));
+        Eigen::Vector3d initialTranslation = trajectory.front().translation();
+        initial_location_of_centroid = initialTranslation.cast<float>();
         this->trajectory.assign(trajectory.begin() + 1, trajectory.end());
     }
     else
@@ -38,13 +33,14 @@ RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
         // We have to ignore this error if this constructor is called from StaticEnvironmentFilter
     }
 
-    pose_covariance = Eigen::Matrix<double, 6, 6>::Zero();
+    Covariance6D pose_covariance = Covariance6D::Zero();
     Covariance6D velocity_covariance = Covariance6D::Zero();
     for (int i = 0; i < 6; i++)
     {
         pose_covariance(i, i) = params->prior_cov_pose;
         velocity_covariance(i, i) = params->prior_cov_vel;
     }
+    pose = UncertainPose{pose_mean, pose_covariance};
     velocity = UncertainVelocity{initialVelocity, velocity_covariance};
 
     G_t_memory = Eigen::MatrixXd(6, 3*params->num_tracked_feats);
@@ -73,7 +69,7 @@ void RigidBodyEKF::predictState(double timeDelta)
     // because the delta pose is small when the velocity is small (it is the first linear approximation)
     RigidBodyPrediction& prediction_velocity = predictions[RigidBodyPredictionStrategies::Velocity];
     UncertainPose belief_delta_pose = Time::Seconds(timeDelta) * velocity;
-    prediction_velocity.pose = belief_delta_pose.mean.toHomogeneousMatrix() * pose;
+    prediction_velocity.pose.mean = belief_delta_pose.mean * pose.mean;
 
     // We also update the covariance based on Barfoot et al.
     Covariance6D delta_pose_covariance = belief_delta_pose.covariance;
@@ -83,17 +79,17 @@ void RigidBodyEKF::predictState(double timeDelta)
     //Eigen::Matrix<double, 6, 6> transformed_cov = detail::adjointXcovXadjointT(pose_ec, delta_pose_covariance);
 
     // We update the predicted pose_covariance adding the uncertainty about the velocity
-    prediction_velocity.pose_covariance = pose_covariance +  delta_pose_covariance + sys_noise_COV;
+    prediction_velocity.pose.covariance = pose.covariance +  delta_pose_covariance + sys_noise_COV;
     // FIXME: transformed_cov is never used! Should this be + transformed_cov?
 
     // The alternative forward model assumes that there was a break event (zero velocity) and therefore the pose remains constant
     // This model covers for abrupt stopping events
     RigidBodyPrediction& prediction_brake = predictions[RigidBodyPredictionStrategies::Brake];
-    prediction_brake.pose = pose;
+    prediction_brake.pose.mean = pose.mean;
     prediction_brake.velocity.mean = Twist::Zero();
     // The additive noise we use for the predicted covariance based on braking hypothesis is larger so that it is only used if it is really
     // more likely (larger and better support from input data) than the velocity based
-    prediction_brake.pose_covariance = pose_covariance +  delta_pose_covariance + 1.001*sys_noise_COV;
+    prediction_brake.pose.covariance = pose.covariance +  delta_pose_covariance + 1.001*sys_noise_COV;
     prediction_brake.velocity.covariance =  sys_noise_COV;
 }
 
@@ -122,7 +118,7 @@ void RigidBodyEKF::predictMeasurement()
             for (int index = 0; index < endPredictionIndex; ++index)
             {
                 RigidBodyPrediction& prediction = predictions[index];
-                FeaturePosition predicted_location = predictFeatureLocation(*supporting_feat_ptr, prediction.pose, true);
+                FeaturePosition predicted_location = predictFeatureLocation(*supporting_feat_ptr, prediction.pose.mean, true);
                 pcl::PointXYZL predicted_location_pcl = toPoint(predicted_location, supporting_feat_id);
                 prediction.measurement_pc->points.push_back(predicted_location_pcl);
                 prediction.measurement_map[supporting_feat_id] = predicted_location;
@@ -140,8 +136,8 @@ void RigidBodyEKF::correctState()
     int num_supporting_feats = (int)supporting_features_ids.size();
 
     RigidBodyPrediction const& bestPrediction = predictions[bestPredictionIndex];
-    Eigen::Matrix4d predicted_pose = bestPrediction.pose;
-    Covariance6D predicted_pose_covariance = bestPrediction.pose_covariance;
+    Displacement const& predicted_pose = bestPrediction.pose.mean;
+    Covariance6D const& predicted_pose_covariance = bestPrediction.pose.covariance;
     if (num_supporting_feats > params->min_num_supporting_feats_to_correct)
     {
         int meas_dimension = 3 * num_supporting_feats;
@@ -166,16 +162,15 @@ void RigidBodyEKF::correctState()
             {
                 location_at_birth = getLocationOfFeatureAtBirthOfRB(*supporting_feat_ptr, false);
             }
-            Eigen::Vector4d location_at_birth_eig = toHomogenous(location_at_birth);
 
-            FeaturePosition current_loc = supporting_feat_ptr->lastLocation();
-            Eigen::Vector4d current_location = toHomogenous(current_loc);
+            Eigen::Vector3d current_location = supporting_feat_ptr->lastLocation().cast<double>();
 
-            Eigen::Vector4d predicted_location = predicted_pose * location_at_birth_eig;
+            Eigen::Vector3d location_at_birth_eig = location_at_birth.cast<double>();
+            Eigen::Vector3d predicted_location = predicted_pose * location_at_birth_eig;
 
-            Eigen::Vector4d feature_innovation = current_location - predicted_location;
+            Eigen::Vector3d feature_innovation = current_location - predicted_location;
 
-            double feature_depth = current_loc.z();
+            double feature_depth = current_location.z();
 
             double minCoord = feature_depth / params->meas_depth_factor;
             R_seq(0, 0) =  std::max(params->min_cov_meas_x, minCoord);
@@ -217,26 +212,26 @@ void RigidBodyEKF::correctState()
             feat_idx++;
         }
 
-        pose_covariance = P_minus_seq;
+        pose.covariance = P_minus_seq;
 
         Vector6d pose_update = P_minus_seq * G_t * R_inv_times_innovation;
 
         Twist pose_update_ec(pose_update[3], pose_update[4], pose_update[5], pose_update[0], pose_update[1], pose_update[2]);
-        pose = pose_update_ec.exp().toHomogeneousMatrix() * predicted_pose;
+        pose.mean = pose_update_ec.exp() * predicted_pose;
     }
     else
     {
         std::cout << "RBFilter::correctState: " << " RB" << id
                   << ": using predicted state as corrected state!" << std::endl;
-        pose = predicted_pose;
-        pose_covariance = predicted_pose_covariance;
+        pose.mean = predicted_pose;
+        pose.covariance = predicted_pose_covariance;
     }
 
 
-    Displacement delta_pose(pose * trajectory.back().inverse());
+    Displacement delta_pose = pose.mean * trajectory.back().inverse();
     Twist delta_pose_ec = delta_pose.log();
     velocity.mean = 1.0 / currentTimeDelta * delta_pose_ec;
-    trajectory.push_back(pose);
+    trajectory.push_back(pose.mean);
 }
 
 namespace
@@ -325,7 +320,7 @@ void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures()
         RigidBodyPrediction& prediction = predictions[index];
         PredictionStrategyStatistics* statistic = statistics + index;
 
-        statistic->pose_covariance = prediction.pose_covariance;
+        statistic->pose_covariance = prediction.pose.covariance;
 
         for (int supporting_feat_id : aliveSupportingFeatureIDs)
         {
@@ -372,8 +367,7 @@ RigidBodyState RigidBodyEKF::getState() const
     RigidBodyState result;
 
     result.id = id;
-    result.pose.mean = Displacement(pose);
-    result.pose.covariance = pose_covariance;
+    result.pose = pose;
     result.velocity = velocity;
 
     // Calculating the centroid is more complex
@@ -414,8 +408,7 @@ void RigidBodyEKF::setPredictedState(const RigidBodyState &state)
     use_predicted_state_from_kh = true;
 
     RigidBodyPrediction& prediction_kinematic = predictions[RigidBodyPredictionStrategies::Kinematic];
-    prediction_kinematic.pose = state.pose.mean.toHomogeneousMatrix();
-    prediction_kinematic.pose_covariance = state.pose.covariance;
+    prediction_kinematic.pose = state.pose;
     prediction_kinematic.velocity = state.velocity;
 }
 
@@ -425,12 +418,13 @@ FeaturePointCloud::Ptr RigidBodyEKF::getBestPredictedMeasurement() const
     return prediction.measurement_pc;
 }
 
-FeaturePosition RigidBodyEKF::predictFeatureLocation(const Feature &feature, const Eigen::Matrix4d &predicted_pose, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
+FeaturePosition RigidBodyEKF::predictFeatureLocation(Feature const& feature,
+                                                     Displacement const& predicted_pose, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
 {
     FeaturePosition location_at_birth_of_rb = getLocationOfFeatureAtBirthOfRB(feature, contemporary_last_feat_loc_and_last_pose_in_trajectory);
 
-    FeaturePosition predicted_location = transformLocation(location_at_birth_of_rb, predicted_pose);
-    return predicted_location;
+    Eigen::Vector3d predicted_location = predicted_pose * location_at_birth_of_rb.cast<double>();
+    return predicted_location.cast<float>();
 }
 
 FeaturePosition RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& feature, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
@@ -465,11 +459,11 @@ FeaturePosition RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& fea
                 index = trajectory.size() - 1;
             }
 
-            Eigen::Matrix4d transform_from_rb_birth_to_feat_birth = trajectory.at(index);
+            Displacement const& transform_from_rb_birth_to_feat_birth = trajectory.at(index);
 
             // This moves the feature from its initial location to where it would be when the rb was born
-            Eigen::Matrix4d inverse_transform_from_rb_birth_to_feat_birth = transform_from_rb_birth_to_feat_birth.inverse();
-            FeaturePosition location_at_birth = transformLocation(feat_traj.at(0), inverse_transform_from_rb_birth_to_feat_birth);
+            Displacement inverse_transform_from_rb_birth_to_feat_birth = transform_from_rb_birth_to_feat_birth.inverse();
+            FeaturePosition location_at_birth = (inverse_transform_from_rb_birth_to_feat_birth * feat_traj.at(0).cast<double>()).cast<float>();
             return location_at_birth;
         }
         catch (std::exception const& ex)

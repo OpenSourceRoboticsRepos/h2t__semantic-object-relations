@@ -11,9 +11,7 @@ RigidBodyEnvironmentEKF::RigidBodyEnvironmentEKF(RigidBodyEKFParameters const* p
     : RigidBodyEKF(Trajectory(), Twist::Zero(), params, featureDb)
 {
     id = 0;
-    pose = Eigen::Matrix4d::Identity();
-    pose_covariance.setZero();
-
+    pose = UncertainPose::Identity();
     velocity = UncertainVelocity::Zero();
 
     //this->_motion_constraint = NO_MOTION;
@@ -21,10 +19,10 @@ RigidBodyEnvironmentEKF::RigidBodyEnvironmentEKF(RigidBodyEKFParameters const* p
 
     // To avoid segmentation fault because the features are as old as the rigid body
     // Why?
-    trajectory.push_back(this->pose);
-    trajectory.push_back(this->pose);
-    trajectory.push_back(this->pose);
-    trajectory.push_back(this->pose);
+    trajectory.push_back(pose.mean);
+    trajectory.push_back(pose.mean);
+    trajectory.push_back(pose.mean);
+    trajectory.push_back(pose.mean);
 }
 
 void RigidBodyEnvironmentEKF::predictState(double timeDelta)
@@ -70,7 +68,7 @@ void RigidBodyEnvironmentEKF::correctState()
     static bool first_time = true;
     if(first_time)
     {
-        this->trajectory.push_back(this->pose);
+        trajectory.push_back(pose.mean);
         first_time = false;
         return;
     }
@@ -78,7 +76,7 @@ void RigidBodyEnvironmentEKF::correctState()
     // if(this->_motion_constraint == NO_MOTION)
     {
         velocity.mean = Twist::Zero();
-        trajectory.push_back(pose);
+        trajectory.push_back(pose.mean);
         return;
     }
 

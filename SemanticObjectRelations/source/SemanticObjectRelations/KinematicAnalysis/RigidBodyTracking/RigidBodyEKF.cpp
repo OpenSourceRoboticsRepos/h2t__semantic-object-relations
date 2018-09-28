@@ -8,9 +8,10 @@
 namespace kinrel
 {
 
+// FIXME: This ID should be kept inside the RigidBodyTracker object!
 static int g_RigidBodyEKF_id = 0;
 
-RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
+RigidBodyEKF::RigidBodyEKF(Trajectory const& initialTrajectory,
                            Twist initialVelocity,
                            RigidBodyEKFParameters const* params,
                            FeatureDatabase* featureDb)
@@ -18,19 +19,17 @@ RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
     , params(params)
     , featureDb(featureDb)
 {
-    Displacement pose_mean = Displacement::Identity();
-    if (trajectory.size() > 1)
+    Displacement poseMean = Displacement::Identity();
+    if (initialTrajectory.size() > 1)
     {
-        pose_mean = trajectory.back();
-        // FIXME: Improve the construction of FeaturePosition
-        Eigen::Vector3d initialTranslation = trajectory.front().translation();
-        initial_location_of_centroid = initialTranslation.cast<float>();
-        this->trajectory.assign(trajectory.begin() + 1, trajectory.end());
+        poseMean = initialTrajectory.back();
+
+        initial_location_of_centroid = initialTrajectory.front().translation();
+        trajectory.assign(initialTrajectory.begin() + 1, initialTrajectory.end());
     }
     else
     {
-        //throw std::runtime_error("Expected a non-zero length initial trajectory for the rigid body.");
-        // We have to ignore this error if this constructor is called from StaticEnvironmentFilter
+        // We have to ignore this error if this constructor is called from RigidBodyEnvironmentEKF
     }
 
     Covariance6D pose_covariance = Covariance6D::Zero();
@@ -40,7 +39,7 @@ RigidBodyEKF::RigidBodyEKF(Trajectory const& trajectory,
         pose_covariance(i, i) = params->prior_cov_pose;
         velocity_covariance(i, i) = params->prior_cov_vel;
     }
-    pose = UncertainPose{pose_mean, pose_covariance};
+    pose = UncertainPose{poseMean, pose_covariance};
     velocity = UncertainVelocity{initialVelocity, velocity_covariance};
 
     G_t_memory = Eigen::MatrixXd(6, 3*params->num_tracked_feats);
@@ -157,16 +156,14 @@ void RigidBodyEKF::correctState()
         {
             Feature const* supporting_feat_ptr = featureDb->get(supporting_feat_id);
 
-            FeaturePosition location_at_birth = FeaturePosition::Zero();
+            Eigen::Vector3d location_at_birth = Eigen::Vector3d::Zero();
             if (supporting_feat_ptr->age() > 1)
             {
                 location_at_birth = getLocationOfFeatureAtBirthOfRB(*supporting_feat_ptr, false);
             }
 
             Eigen::Vector3d current_location = supporting_feat_ptr->lastLocation().cast<double>();
-
-            Eigen::Vector3d location_at_birth_eig = location_at_birth.cast<double>();
-            Eigen::Vector3d predicted_location = predicted_pose * location_at_birth_eig;
+            Eigen::Vector3d predicted_location = predicted_pose * location_at_birth;
 
             Eigen::Vector3d feature_innovation = current_location - predicted_location;
 
@@ -377,13 +374,12 @@ RigidBodyState RigidBodyEKF::getState() const
         // In this way we can inform the next level of the initial pose of the rigid body
         if ((int)trajectory.size() < params->min_num_frames_for_new_rb)
         {
-            FeaturePosition loc = initial_location_of_centroid;
-            centroid = loc.cast<double>();
+            centroid = initial_location_of_centroid;
         }
         else
         {
-            Eigen::Vector3d temp_centroid = Eigen::Vector3d(0., 0., 0.);
-            int supporting_feats_ctr = 0;
+            Eigen::Vector3d temp_centroid = Eigen::Vector3d::Zero();
+            int countSupportingFeatures = 0;
             for (int feat_id : supporting_features_ids)
             {
                 Feature const* feature = featureDb->get(feat_id);
@@ -392,10 +388,10 @@ RigidBodyState RigidBodyEKF::getState() const
                     FeaturePosition loc = feature->lastLocation();
                     temp_centroid += loc.cast<double>();
 
-                    supporting_feats_ctr++;
+                    ++countSupportingFeatures;
                 }
             }
-            centroid = temp_centroid / (double)supporting_feats_ctr;
+            centroid = temp_centroid / (double)countSupportingFeatures;
         }
     }
     result.centroid = centroid;
@@ -421,13 +417,13 @@ FeaturePointCloud::Ptr RigidBodyEKF::getBestPredictedMeasurement() const
 FeaturePosition RigidBodyEKF::predictFeatureLocation(Feature const& feature,
                                                      Displacement const& predicted_pose, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
 {
-    FeaturePosition location_at_birth_of_rb = getLocationOfFeatureAtBirthOfRB(feature, contemporary_last_feat_loc_and_last_pose_in_trajectory);
+    Eigen::Vector3d location_at_birth_of_rb = getLocationOfFeatureAtBirthOfRB(feature, contemporary_last_feat_loc_and_last_pose_in_trajectory);
 
-    Eigen::Vector3d predicted_location = predicted_pose * location_at_birth_of_rb.cast<double>();
+    Eigen::Vector3d predicted_location = predicted_pose * location_at_birth_of_rb;
     return predicted_location.cast<float>();
 }
 
-FeaturePosition RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& feature, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
+Eigen::Vector3d RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& feature, bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const
 {
     FeatureTrajectory const& feat_traj = feature.trajectory;
 
@@ -463,7 +459,7 @@ FeaturePosition RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& fea
 
             // This moves the feature from its initial location to where it would be when the rb was born
             Displacement inverse_transform_from_rb_birth_to_feat_birth = transform_from_rb_birth_to_feat_birth.inverse();
-            FeaturePosition location_at_birth = (inverse_transform_from_rb_birth_to_feat_birth * feat_traj.at(0).cast<double>()).cast<float>();
+            Eigen::Vector3d location_at_birth = inverse_transform_from_rb_birth_to_feat_birth * feat_traj.at(0).cast<double>();
             return location_at_birth;
         }
         catch (std::exception const& ex)
@@ -473,12 +469,12 @@ FeaturePosition RigidBodyEKF::getLocationOfFeatureAtBirthOfRB(Feature const& fea
                     << " index = " << index << std::endl;
             std::cout << "Trajectory size: " << trajectory.size()
                       << " index: " << index;
-            return FeaturePosition::Zero();
+            return Eigen::Vector3d::Zero();
         }
     }
     else
     {
-        FeaturePosition location_at_birth = feat_traj.at(feature_age - (rigid_body_age + 1));
+        Eigen::Vector3d location_at_birth = feat_traj.at(feature_age - (rigid_body_age + 1)).cast<double>();
         // FIXME: Is this an exception for the static environment filter which is always assumend to be created first?
         if (id != 0)
         {

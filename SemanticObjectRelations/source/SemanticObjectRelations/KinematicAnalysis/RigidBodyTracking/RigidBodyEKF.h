@@ -65,7 +65,7 @@ class RigidBodyEKF
 public:
     typedef std::vector<Displacement> Trajectory;
 
-    RigidBodyEKF(Trajectory const& trajectory,
+    RigidBodyEKF(Trajectory const& initialTrajectory,
                  Twist initialVelocity,
                  RigidBodyEKFParameters const* params,
                  FeatureDatabase* featureDb);
@@ -106,12 +106,12 @@ public:
 
     int id = 0;
 
-    FeaturePosition initial_location_of_centroid;
+    Eigen::Vector3d initial_location_of_centroid;
     Trajectory trajectory;
 
 private:
 
-    FeaturePosition getLocationOfFeatureAtBirthOfRB(Feature const& feature,
+    Eigen::Vector3d getLocationOfFeatureAtBirthOfRB(Feature const& feature,
                                                     bool contemporary_last_feat_loc_and_last_pose_in_trajectory) const;
 
     // Uh, we need to make this protected, in order to implement the StaticEnvironmentFilter

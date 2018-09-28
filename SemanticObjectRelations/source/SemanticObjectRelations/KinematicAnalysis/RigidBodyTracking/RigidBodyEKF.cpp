@@ -30,15 +30,11 @@ RigidBodyEKF::RigidBodyEKF(int id,
         // We have to ignore this error if this constructor is called from RigidBodyEnvironmentEKF
     }
 
-    Covariance6D pose_covariance = Covariance6D::Zero();
-    Covariance6D velocity_covariance = Covariance6D::Zero();
-    for (int i = 0; i < 6; i++)
-    {
-        pose_covariance(i, i) = params->prior_cov_pose;
-        velocity_covariance(i, i) = params->prior_cov_vel;
-    }
-    pose = UncertainPose{poseMean, pose_covariance};
-    velocity = UncertainVelocity{initialVelocity, velocity_covariance};
+    Covariance6D poseCovariance = DiagonalMatrix<6>(params->prior_cov_pose);
+    pose = UncertainPose{poseMean, poseCovariance};
+
+    Covariance6D velocityCovariance = DiagonalMatrix<6>(params->prior_cov_vel);
+    velocity = UncertainVelocity{initialVelocity, velocityCovariance};
 
     G_t_memory = Eigen::MatrixXd(6, 3*params->num_tracked_feats);
     R_inv_times_innovation_memory = Eigen::VectorXd(3*params->num_tracked_feats);

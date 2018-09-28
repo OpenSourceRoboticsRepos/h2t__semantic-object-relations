@@ -455,4 +455,15 @@ inline double limitAngle(double value, double max, double tolerance)
     return value;
 }
 
+template <int N>
+inline Eigen::Matrix<double, N, N> DiagonalMatrix(double value)
+{
+    Eigen::Matrix<double, N, N> result = Eigen::Matrix<double, N, N>::Zero();
+    for (int i = 0; i < N; ++i)
+    {
+        result(i, i) = value;
+    }
+    return result;
+}
+
 }

@@ -58,29 +58,6 @@ public:
                     double joint_state,
                     double joint_velocity) override
     {
-
-        double deltaTime = params.loop_period;
-        StateCovariance sys_noise_COV;
-        sys_noise_COV.setZero();
-        double deltaTime3 = deltaTime * deltaTime * deltaTime / 3.0;
-        sys_noise_COV(0, 0) = params.rev_sigma_sys_noise_phi * deltaTime3; // PHI
-        sys_noise_COV(1, 1) = params.rev_sigma_sys_noise_theta * deltaTime3; // THETA
-        sys_noise_COV(2, 2) = params.rev_sigma_sys_noise_px * deltaTime3; // Px
-        sys_noise_COV(3, 3) = params.rev_sigma_sys_noise_py * deltaTime3; // Py
-        sys_noise_COV(4, 4) = params.rev_sigma_sys_noise_pz * deltaTime3; // Pz
-        sys_noise_COV(5, 5) = params.rev_sigma_sys_noise_rv * deltaTime3; // pv
-        sys_noise_COV(6, 6) = params.rev_sigma_sys_noise_rvd * deltaTime; // d(pv)/dt
-
-        // System noise is Q: Sigma' = A*Sigma*A^T + Q
-        //this->sigma = sys_noise_COV;
-
-        MeasurementCovariance meas_noise_COV;
-        meas_noise_COV.setZero();
-        for (unsigned int i = 0; i < MEAS_DIM; i++)
-            meas_noise_COV(i, i) = params.rev_sigma_meas_noise;
-
-        this->measurementCov = meas_noise_COV;
-
         // This is weird but happens when working with synthetic data
         // We don't want to divide by 0!
         if (joint_orientation.x() == 0.0)
@@ -96,11 +73,8 @@ public:
         mu(5) = joint_state;
         mu(6) = joint_velocity;
 
-        sigma.setZero();
-        for (int i = 0; i < REV_STATE_DIM; i++)
-        {
-            sigma(i, i) = params.rev_prior_cov_vel;
-        }
+        sigma = DiagonalMatrix<REV_STATE_DIM>(params.rev_prior_cov_vel);
+        measurementCov = DiagonalMatrix<MEAS_DIM>(params.rev_sigma_meas_noise);
     }
 
     void predictState(JointTrackerParameters const& params,
@@ -121,12 +95,7 @@ public:
 
         // Estimate the new updating matrix which also depends on the time elapsed between the previous and the current measurement
         // x(t+1) = x(t) + v(t) * delta_t
-        StateCovariance A;
-        A.setZero();
-        for (int i = 0; i < REV_STATE_DIM; i++)
-        {
-            A(i, i) = 1.0;
-        }
+        StateCovariance A = StateCovariance::Identity();
         // Adding the velocity (times the time) to the position of the joint variable
         A(5, 6) = deltaTime;
 

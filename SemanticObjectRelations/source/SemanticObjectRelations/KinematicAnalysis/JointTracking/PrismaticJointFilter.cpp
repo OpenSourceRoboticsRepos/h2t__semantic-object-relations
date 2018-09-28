@@ -54,15 +54,8 @@ public:
         mu(2) = joint_state;
         mu(3) = joint_velocity;
 
-        sigma.setZero();
-        for (int i = 0; i < PRISM_STATE_DIM; i++)
-        {
-            sigma(0, 0) = params.prism_prior_cov_vel;
-        }
-
-        measurementCov.setZero();
-        for (int i = 0; i < MEAS_DIM; i++)
-            measurementCov(i, i) = params.prism_sigma_meas_noise;
+        sigma = DiagonalMatrix<PRISM_STATE_DIM>(params.prism_prior_cov_vel);
+        measurementCov = DiagonalMatrix<MEAS_DIM>(params.prism_sigma_meas_noise);
     }
 
     void predictState(JointTrackerParameters const& params,

@@ -95,6 +95,12 @@ public:
             Eigen::Matrix4d sigma_new = F * sigma * F.transpose() + Q;
             makeSymmetric(sigma_new);
 
+            if (sigma_new(0, 0) < 0.0 || sigma_new(1,1) < 0.0
+                    || sigma_new(2,2) < 0.0 || sigma_new(3,3) < 0.0)
+            {
+                std::cerr << "Negative entry on main diagonal!" << std::endl;
+            }
+
             // set new state gaussian
             mu = mu_new;
             mu[0] = limitAngle(mu[0], 2 * M_PI, 0.2);
@@ -235,8 +241,8 @@ public:
 
 private:
     // Current state
-    Eigen::Vector4d mu;
-    Eigen::Matrix4d sigma;
+    Eigen::Vector4d mu = Eigen::Vector4d::Zero();
+    Eigen::Matrix4d sigma = Eigen::Matrix4d::Ones();
 
     MeasurementVector lastMeasurement;
     MeasurmentCovariance measurementCov;

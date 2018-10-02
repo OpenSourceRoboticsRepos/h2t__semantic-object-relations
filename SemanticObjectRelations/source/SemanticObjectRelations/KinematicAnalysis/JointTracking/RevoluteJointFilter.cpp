@@ -155,7 +155,8 @@ public:
 
     RevoluteFilterState correctState(JointTrackerParameters const& params,
                                      Twist deltaPose,
-                                     Covariance6D delta_pose_cov) override
+                                     Covariance6D delta_pose_cov,
+                                     int jointID) override
     {
         RevoluteFilterState result;
 
@@ -261,6 +262,11 @@ public:
             MeasurementVector innov = z - Z;
             StateVector delta_mu = K * innov;
             StateVector mu_new = x + delta_mu;
+            double innovNorm = innov.norm();
+            if (jointID == 1 && innovNorm > 0.1)
+            {
+                std::cerr << "Big innovation!\n";
+            }
 
             // Sigma = post - K * H * post
             StateCovariance deltaSigma = - K * H * sigma;
@@ -310,151 +316,116 @@ RevoluteJointFilter::RevoluteJointFilter()
 
 void RevoluteJointFilter::initialize()
 {
-    try
-    {
+    JointFilter::initialize();
 
-        JointFilter::initialize();
+    joint_orientation = current_delta_twist_in_rrbf.angular();
 
-        joint_orientation = current_delta_twist_in_rrbf.angular();
+    joint_state = joint_orientation.norm();
+    //this->_joint_velocity = this->_joint_state/(this->_loop_period_ns/1e9);
+    // Setting it to 0 is better.
+    // The best approximation would be to (this->_joint_state/num_steps_to_joint_state)/(this->_loop_period_ns/1e9)
+    // but we don't know how many steps passed since we estimated the first time the joint variable
+    joint_velocity = 0.0;
 
-        joint_state = joint_orientation.norm();
-        //this->_joint_velocity = this->_joint_state/(this->_loop_period_ns/1e9);
-        // Setting it to 0 is better.
-        // The best approximation would be to (this->_joint_state/num_steps_to_joint_state)/(this->_loop_period_ns/1e9)
-        // but we don't know how many steps passed since we estimated the first time the joint variable
-        joint_velocity = 0.0;
-
-        joint_states_all.push_back(joint_state);
+    joint_states_all.push_back(joint_state);
 
 #if 1
-        Eigen::Matrix4d ht = current_delta_pose_in_rrbf.mean.toHomogeneousMatrix();
-        joint_position = ht.block<3,1>(0,3) - ht.block<3,3>(0,0)*ht.block<3,1>(0,3);
-        //#else
-        linear_part = current_delta_twist_in_rrbf.linear();
+    Eigen::Matrix4d ht = current_delta_pose_in_rrbf.mean.toHomogeneousMatrix();
+    joint_position = ht.block<3,1>(0,3) - ht.block<3,3>(0,0)*ht.block<3,1>(0,3);
+    //#else
+    Eigen::Vector3d linear_part = current_delta_twist_in_rrbf.linear();
 
-        initial_joint_state = joint_state;
-        double joint_state2 = joint_state * joint_state;
-        ori_cross_linear = joint_orientation.cross(linear_part);
-        joint_position = (1.0 / joint_state2) * joint_orientation.cross(linear_part);
+    double joint_state2 = joint_state * joint_state;
+    Eigen::Vector3d ori_cross_linear = joint_orientation.cross(linear_part);
+    joint_position = (1.0 / joint_state2) * ori_cross_linear;
 #endif
-        initial_joint_orientation = joint_orientation;
-        joint_orientation.normalize();
+    joint_orientation.normalize();
 
-        impl->initialize(*params, joint_position, joint_orientation, joint_state, joint_velocity);
-
-    }
-    catch (std::exception const& ex)
-    {
-        std::cerr << "Error in RevoluteJointFilter::initialize()";
-        throw ex;
-    }
+    impl->initialize(*params, joint_position, joint_orientation, joint_state, joint_velocity);
 }
 
 void RevoluteJointFilter::predictState(double time_interval)
 {
-    try
-    {
-        impl->predictState(*params, time_interval);
-    }
-    catch (std::exception const& ex)
-    {
-        std::cerr << "Error in RevoluteJointFilter::predictState()";
-        throw ex;
-    }
+    impl->predictState(*params, time_interval);
 }
 
 void RevoluteJointFilter::predictMeasurement()
 {
-    try
-    {
-        this->predicted_delta_pose_in_rrbf = impl->predictMeasurement();
+    predicted_delta_pose_in_rrbf = impl->predictMeasurement();
 
-        Displacement predicted_delta = predicted_delta_pose_in_rrbf.exp();
-        Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf.mean;
-        Displacement T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
+    Displacement predicted_delta = predicted_delta_pose_in_rrbf.exp();
+    Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf.mean;
+    Displacement T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
-        srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
-    }
-    catch (std::exception const& ex)
-    {
-        std::cerr << "Error in RevoluteJointFilter::predictMeasurement()" << std::endl;
-        throw ex;
-    }
+    srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
 }
 
 void RevoluteJointFilter::correctState()
 {
-    try
+    // Update the uncertainty on the measurement
+    // The uncertainty on the measurement (the delta motion of the second rigid body wrt the reference rigid body) will be large if the measurement
+    // is small and small if the measurement is large
+    // Also at 2PI the uncertainty should be high (rotational periodicity of the exponential map)
+    Eigen::Vector3d angular_component = current_delta_twist_in_rrbf.angular();
+    double meas_uncertainty_factor = 1 / (1.0 - std::exp(
+                                              -std::sin(angular_component.norm()/2.0)
+                                              /params->sigma_delta_meas_uncertainty_angular));
+
+    // Truncate the factor
+    meas_uncertainty_factor = std::min(meas_uncertainty_factor, 1.0e6);
+    meas_uncertainty_factor = 1.0;
+
+    RevoluteFilterState state = impl->correctState(*params, current_delta_twist_in_rrbf,
+                                                   meas_uncertainty_factor * current_delta_pose_in_rrbf.covariance,
+                                                   joint_id);
+
+    joint_orientation(0) = std::sin(state.mean(1)) * std::cos(state.mean(0));
+    joint_orientation(1) = std::sin(state.mean(1)) * std::sin(state.mean(0));
+    joint_orientation(2) = std::cos(state.mean(1));
+
+    for (int i = 0; i < 3; i++)
     {
-        // Update the uncertainty on the measurement
-        // The uncertainty on the measurement (the delta motion of the second rigid body wrt the reference rigid body) will be large if the measurement
-        // is small and small if the measurement is large
-        // Also at 2PI the uncertainty should be high (rotational periodicity of the exponential map)
-        Eigen::Vector3d angular_component = current_delta_twist_in_rrbf.angular();
-        double meas_uncertainty_factor = 1 / (1.0 - std::exp(
-                                                  -std::sin(angular_component.norm()/2.0)
-                                                  /params->sigma_delta_meas_uncertainty_angular));
-
-        // Truncate the factor
-        meas_uncertainty_factor = std::min(meas_uncertainty_factor, 1.0e6);
-        meas_uncertainty_factor = 1.0;
-
-        RevoluteFilterState state = impl->correctState(*params, current_delta_twist_in_rrbf,
-                                                       meas_uncertainty_factor * current_delta_pose_in_rrbf.covariance);
-
-        joint_orientation(0) = std::sin(state.mean(1)) * std::cos(state.mean(0));
-        joint_orientation(1) = std::sin(state.mean(1)) * std::sin(state.mean(0));
-        joint_orientation(2) = std::cos(state.mean(1));
-
-        for (int i = 0; i < 3; i++)
+        joint_position(i) = state.mean(i + 2);
+        for (int j = 0; j < 3; j++)
         {
-            joint_position(i) = state.mean(i + 2);
-            for (int j = 0; j < 3; j++)
-            {
-                uncertainty_joint_position(i, j) = state.covariance(i + 2, j + 2);
-            }
+            uncertainty_joint_position(i, j) = state.covariance(i + 2, j + 2);
         }
-
-        double joint_state_before = joint_state;
-
-        // This jump should happen if we are close to 2PI or -2PI rotation
-        if (from_inverted_to_non_inverted)
-        {
-            accumulated_rotation = std::round(joint_state_before/(2*M_PI))*2*M_PI;
-        }
-
-        // This jump should happen if we are close to PI or -PI rotation
-        if (from_non_inverted_to_inverted)
-        {
-            accumulated_rotation = std::round(joint_state_before/(M_PI))*2*M_PI;
-        }
-
-        joint_state = state.mean(5);
-
-        // If we are inverting the twist is because we are in the interval (PI, 2PI) or (-PI, -2PI)
-        if (inverted_delta_srb_pose_in_rrbf)
-        {
-            joint_state = accumulated_rotation - joint_state;
-        }
-        else
-        {
-            joint_state = accumulated_rotation + joint_state;
-        }
-
-
-        uncertainty_joint_state = state.covariance(5, 5);
-        joint_velocity = state.mean(6);
-        uncertainty_joint_velocity = state.covariance(6, 6);
-
-        joint_orientation_phi = state.mean(0);
-        joint_orientation_theta = state.mean(1);
-        uncertainty_joint_orientation_phitheta = state.covariance.block<2, 2>(0, 0);
     }
-    catch (std::exception const& ex)
+
+    double joint_state_before = joint_state;
+
+    // This jump should happen if we are close to 2PI or -2PI rotation
+    if (from_inverted_to_non_inverted)
     {
-        std::cerr << "Error in RevoluteJointFilter::correctState()" << std::endl;
-        throw ex;
+        accumulated_rotation = std::round(joint_state_before/(2*M_PI))*2*M_PI;
     }
+
+    // This jump should happen if we are close to PI or -PI rotation
+    if (from_non_inverted_to_inverted)
+    {
+        accumulated_rotation = std::round(joint_state_before/(M_PI))*2*M_PI;
+    }
+
+    joint_state = state.mean(5);
+
+    // If we are inverting the twist is because we are in the interval (PI, 2PI) or (-PI, -2PI)
+    if (inverted_delta_srb_pose_in_rrbf)
+    {
+        joint_state = accumulated_rotation - joint_state;
+    }
+    else
+    {
+        joint_state = accumulated_rotation + joint_state;
+    }
+
+
+    uncertainty_joint_state = state.covariance(5, 5);
+    joint_velocity = state.mean(6);
+    uncertainty_joint_velocity = state.covariance(6, 6);
+
+    joint_orientation_phi = state.mean(0);
+    joint_orientation_theta = state.mean(1);
+    uncertainty_joint_orientation_phitheta = state.covariance.block<2, 2>(0, 0);
 }
 
 RigidBodyState RevoluteJointFilter::getPredictedStateInSensorFrame() const

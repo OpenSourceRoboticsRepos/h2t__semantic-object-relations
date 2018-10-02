@@ -34,7 +34,8 @@ public:
 
     virtual RevoluteFilterState correctState(JointTrackerParameters const& params,
                                              Twist deltaPose,
-                                             Covariance6D delta_pose_cov) = 0;
+                                             Covariance6D delta_pose_cov,
+                                             int jointID) = 0;
 
     virtual Covariance6D getMeasurementCovariance() = 0;
 
@@ -60,11 +61,6 @@ public:
 
     void estimateMeasurementHistoryLikelihood() override;
     void estimateUnnormalizedModelProbability() override;
-
-    Eigen::Vector3d initial_joint_orientation;
-    Eigen::Vector3d linear_part;
-    Eigen::Vector3d ori_cross_linear;
-    double initial_joint_state;
 
 private:
     std::unique_ptr<RevoluteFilterImpl> impl;

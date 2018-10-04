@@ -131,75 +131,63 @@ public:
     {
         PrismaticFilterState result;
 
-        MeasurementVector rb2_measured_delta_relative_pose_cv = deltaPose.vector();
-
         measurementCov = delta_pose_cov;
 
         // Measurement update
+        StateVector x = mu;
+        Twist z = deltaPose;
+        Twist Z = predictMeasurement();
+
+        Eigen::Matrix<double, 6, 4> H;
         {
-            StateVector x = mu;
-            MeasurementVector z = rb2_measured_delta_relative_pose_cv;
-            MeasurementVector Z;
-            //= ((AnalyticMeas*)measmodel)->PredictionGet(s,_x);
-            double phi = x(0);
-            double theta = x(1);
-            double pv = x(2);
-            {
-                // Measurement prediction based on x
+            double phi = mu(0);
+            double theta = mu(1);
+            double pv = mu(2);
+            double sin_phi = std::sin(phi);
+            double cos_phi = std::cos(phi);
+            double sin_theta = std::sin(theta);
+            double cos_theta = std::cos(theta);
 
-                MeasurementVector expected_pose;
-                expected_pose(0) = pv * cos(phi) * sin(theta);
-                expected_pose(1) = pv * sin(phi) * sin(theta);
-                expected_pose(2) = pv * cos(theta);
-                expected_pose(3) = 0.;
-                expected_pose(4) = 0.;
-                expected_pose(5) = 0.;
-
-                Z = expected_pose;
-            }
-            Eigen::Matrix<double, 6, 4> H;
-            {
-                // dh/dx, measurement model jacobian
-                H.setZero();
-                H(0, 0) = -pv*sin(theta)*sin(phi);
-                H(1, 0) = pv*sin(theta)*cos(phi);
-                H(0, 1) = pv*cos(theta)*cos(phi);
-                H(1, 1) = pv*cos(theta)*sin(phi);
-                H(2, 1) = -pv*sin(theta);
-                H(0, 2) = sin(theta)*cos(phi);
-                H(1, 2) = sin(theta)*sin(phi);
-                H(2, 2) = cos(theta);
-            }
-            MeasurmentCovariance R = measurementCov;
-
-            Eigen::Matrix<double, 4, 6> postHT = sigma * H.transpose();
-            MeasurmentCovariance S_Matrix =  H * postHT + R;
-
-            // K = covariance * H^T * S(-1)
-            Eigen::Matrix<double, 4, 6> K =  postHT * S_Matrix.inverse();
-
-            // calcutate new state gaussian
-            // Mu = expectedValue + K*(z-Z)
-            MeasurementVector innov = z - Z;
-            StateVector delta_mu = K * innov;
-            StateVector mu_new = x + delta_mu;
-
-            // Sigma = post - K * H * post
-            StateCovariance deltaSigma = - K * H * sigma;
-            StateCovariance sigma_new = sigma + deltaSigma;
-            if (sigma_new(0, 0) < 0.0 || sigma_new(1,1) < 0.0
-                    || sigma_new(2,2) < 0.0 || sigma_new(3,3) < 0.0)
-            {
-                std::cerr << "Negative entry on main diagonal!" << std::endl;
-            }
-            makeSymmetric(sigma_new);
-
-            // set new state gaussian
-            mu = mu_new;
-            mu[0] = limitAngle(mu[0], 2 * M_PI, 0.2);
-            mu[1] = limitAngle(mu[1], M_PI, 0.2);
-            sigma = sigma_new;
+            // dh/dx, measurement model jacobian
+            H.setZero();
+            H(0, 0) = -pv * sin_theta * sin_phi;
+            H(1, 0) = +pv * sin_theta * cos_phi;
+            H(0, 1) = +pv * cos_theta * cos_phi;
+            H(1, 1) = +pv * cos_theta * sin_phi;
+            H(2, 1) = -pv * sin_theta;
+            H(0, 2) = sin_theta * cos_phi;
+            H(1, 2) = sin_theta * sin_phi;
+            H(2, 2) = cos_theta;
         }
+        MeasurmentCovariance R = measurementCov;
+
+        Eigen::Matrix<double, 4, 6> postHT = sigma * H.transpose();
+        MeasurmentCovariance S_Matrix =  H * postHT + R;
+
+        // K = covariance * H^T * S(-1)
+        Eigen::Matrix<double, 4, 6> K =  postHT * S_Matrix.inverse();
+
+        // calcutate new state gaussian
+        // Mu = expectedValue + K*(z-Z)
+        MeasurementVector innov = z.vector() - Z.vector();
+        StateVector delta_mu = K * innov;
+        StateVector mu_new = x + delta_mu;
+
+        // Sigma = post - K * H * post
+        StateCovariance deltaSigma = - K * H * sigma;
+        StateCovariance sigma_new = sigma + deltaSigma;
+        if (sigma_new(0, 0) < 0.0 || sigma_new(1,1) < 0.0
+                || sigma_new(2,2) < 0.0 || sigma_new(3,3) < 0.0)
+        {
+            std::cerr << "Negative entry on main diagonal!" << std::endl;
+        }
+        makeSymmetric(sigma_new);
+
+        // set new state gaussian
+        mu = mu_new;
+        mu[0] = limitAngle(mu[0], 2 * M_PI, 0.2);
+        mu[1] = limitAngle(mu[1], M_PI, 0.2);
+        sigma = sigma_new;
 
         result.mean = mu;
         result.covariance = sigma;

@@ -148,13 +148,7 @@ public:
     {
         PrismaticFilterState result;
 
-        MeasurementVector rb2_measured_delta_relative_pose_cv;
-        rb2_measured_delta_relative_pose_cv(0) = deltaPose.linear().x();
-        rb2_measured_delta_relative_pose_cv(1) = deltaPose.linear().y();
-        rb2_measured_delta_relative_pose_cv(2) = deltaPose.linear().z();
-        rb2_measured_delta_relative_pose_cv(3) = deltaPose.angular().x();
-        rb2_measured_delta_relative_pose_cv(4) = deltaPose.angular().y();
-        rb2_measured_delta_relative_pose_cv(5) = deltaPose.angular().z();
+        MeasurementVector rb2_measured_delta_relative_pose_cv = deltaPose.vector();
 
         measurementCov = delta_pose_cov;
 

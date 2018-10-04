@@ -160,13 +160,7 @@ public:
     {
         RevoluteFilterState result;
 
-        MeasurementVector rb2_measured_delta_relative_pose_cv;
-        rb2_measured_delta_relative_pose_cv(0) = deltaPose.linear().x();
-        rb2_measured_delta_relative_pose_cv(1) = deltaPose.linear().y();
-        rb2_measured_delta_relative_pose_cv(2) = deltaPose.linear().z();
-        rb2_measured_delta_relative_pose_cv(3) = deltaPose.angular().x();
-        rb2_measured_delta_relative_pose_cv(4) = deltaPose.angular().y();
-        rb2_measured_delta_relative_pose_cv(5) = deltaPose.angular().z();
+        MeasurementVector rb2_measured_delta_relative_pose_cv = deltaPose.vector();
 
         measurementCov = delta_pose_cov;
 
@@ -178,13 +172,7 @@ public:
             {
                 // Measurement prediction based on x
                 Twist expected_twist = predictMeasurement();
-                MeasurementVector expected_pose;
-                expected_pose(0) = expected_twist.linear().x();
-                expected_pose(1) = expected_twist.linear().y();
-                expected_pose(2) = expected_twist.linear().z();
-                expected_pose(3) = expected_twist.angular().x();
-                expected_pose(4) = expected_twist.angular().y();
-                expected_pose(5) = expected_twist.angular().z();
+                MeasurementVector expected_pose = expected_twist.vector();
 
                 Z = expected_pose;
             }

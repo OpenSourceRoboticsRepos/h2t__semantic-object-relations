@@ -160,22 +160,17 @@ public:
     {
         RevoluteFilterState result;
 
-        MeasurementVector rb2_measured_delta_relative_pose_cv = deltaPose.vector();
+        Twist rb2_measured_delta_relative_pose_cv = deltaPose;
 
         measurementCov = delta_pose_cov;
 
         // Measurement update
         {
             StateVector x = mu;
-            MeasurementVector z = rb2_measured_delta_relative_pose_cv;
-            MeasurementVector Z;
-            {
-                // Measurement prediction based on x
-                Twist expected_twist = predictMeasurement();
-                MeasurementVector expected_pose = expected_twist.vector();
+            Twist z = rb2_measured_delta_relative_pose_cv;
+            // Measurement prediction based on x
+            Twist Z = predictMeasurement();
 
-                Z = expected_pose;
-            }
             Eigen::Matrix<double, MEAS_DIM, REV_STATE_DIM> H;
             {
                 // dh/dx, measurement model jacobian
@@ -247,7 +242,7 @@ public:
 
             // calcutate new state gaussian
             // Mu = expectedValue + K*(z-Z)
-            MeasurementVector innov = z - Z;
+            MeasurementVector innov = z.vector() - Z.vector();
             StateVector delta_mu = K * innov;
             StateVector mu_new = x + delta_mu;
             double innovNorm = innov.norm();

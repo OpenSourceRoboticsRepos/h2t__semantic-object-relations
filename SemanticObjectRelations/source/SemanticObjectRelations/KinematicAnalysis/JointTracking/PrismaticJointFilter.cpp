@@ -111,36 +111,19 @@ public:
 
     Twist predictMeasurement() override
     {
-        Eigen::Vector4d state_updated_state = mu;
+        // Measurement prediction
+        double phi = mu(0);
+        double theta = mu(1);
+        double pv = mu(2);
 
-        Eigen::Matrix<double, 6, 1> predicted_delta_pose_in_rrbf;
-        {
-            // Measurement prediction
-            Eigen::Vector4d state = state_updated_state;
+        Eigen::Vector3d linear(
+                    pv * std::cos(phi) * std::sin(theta),
+                    pv * std::sin(phi) * std::sin(theta),
+                    pv * std::cos(theta)
+                    );
+        Eigen::Vector3d angular = Eigen::Vector3d::Zero();
 
-            double phi = state(0);
-            double theta = state(1);
-            double pv = state(2);
-
-            Eigen::Matrix<double, 6, 1> expected_pose;
-            expected_pose(0) = pv * cos(phi) * sin(theta);
-            expected_pose(1) = pv * sin(phi) * sin(theta);
-            expected_pose(2) = pv * cos(theta);
-            expected_pose(3) = 0.0;
-            expected_pose(4) = 0.0;
-            expected_pose(5) = 0.0;
-
-            predicted_delta_pose_in_rrbf = expected_pose;
-        }
-
-        // Switcheroo between translation and orientation
-        return Twist(
-                    predicted_delta_pose_in_rrbf(3),
-                    predicted_delta_pose_in_rrbf(4),
-                    predicted_delta_pose_in_rrbf(5),
-                    predicted_delta_pose_in_rrbf(0),
-                    predicted_delta_pose_in_rrbf(1),
-                    predicted_delta_pose_in_rrbf(2));
+        return Twist(linear, angular);
     }
 
     PrismaticFilterState correctState(Twist deltaPose,

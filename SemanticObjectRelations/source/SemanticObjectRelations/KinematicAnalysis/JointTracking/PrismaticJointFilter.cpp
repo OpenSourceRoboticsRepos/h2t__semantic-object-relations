@@ -252,119 +252,83 @@ PrismaticJointFilter::PrismaticJointFilter()
 void PrismaticJointFilter::initialize()
 {
     JointFilter::initialize();
-    try
-    {
 
+    joint_orientation = current_delta_twist_in_rrbf.linear();
 
-        joint_orientation = current_delta_twist_in_rrbf.linear();
+    joint_state = joint_orientation.norm();
 
-        joint_state = joint_orientation.norm();
+    joint_states_all.push_back(joint_state);
+    //this->_joint_velocity = this->_joint_state/(this->_loop_period_ns/1e9);
+    // Setting it to 0 is better.
+    // The best approximation would be to (this->_rev_variable/num_steps_to_rev_variable)/(this->_loop_period_ns/1e9)
+    // but we don't know how many steps passed since we estimated the first time the joint variable
+    joint_velocity = 0.0;
+    joint_orientation.normalize();
 
-        joint_states_all.push_back(joint_state);
-        //this->_joint_velocity = this->_joint_state/(this->_loop_period_ns/1e9);
-        // Setting it to 0 is better.
-        // The best approximation would be to (this->_rev_variable/num_steps_to_rev_variable)/(this->_loop_period_ns/1e9)
-        // but we don't know how many steps passed since we estimated the first time the joint variable
-        joint_velocity = 0.0;
-        joint_orientation.normalize();
+    // The position of the prismatic joint is the centroid of the features that belong to the second rigid body (in RBF)
+    Displacement current_ref_pose_displ = rrb_current_pose_in_sf.mean;
+    Eigen::Affine3d current_ref_pose;
+    current_ref_pose.matrix() = current_ref_pose_displ.toHomogeneousMatrix();
+    joint_position = current_ref_pose.inverse() * srb_centroid_in_sf;
 
-        // The position of the prismatic joint is the centroid of the features that belong to the second rigid body (in RBF)
-        Displacement current_ref_pose_displ = rrb_current_pose_in_sf.mean;
-        Eigen::Affine3d current_ref_pose;
-        current_ref_pose.matrix() = current_ref_pose_displ.toHomogeneousMatrix();
-        joint_position = current_ref_pose.inverse() * srb_centroid_in_sf;
-
-        impl->initialize(*params, joint_orientation, joint_state, joint_velocity);
-    }
-    catch (std::exception const& ex)
-    {
-        std::cerr << "Error in PrismaticJointFilter::initialize()";
-        throw ex;
-    }
+    impl->initialize(*params, joint_orientation, joint_state, joint_velocity);
 }
 
 void PrismaticJointFilter::predictState(double time_interval)
 {
-    try
-    {
-        impl->predictState(*params, time_interval, joint_orientation_phi, joint_orientation_theta);
-    }
-    catch (std::exception const& ex)
-    {
-        std::cerr << "Error in PrismaticJointFilter::predictState()";
-        throw ex;
-    }
+    impl->predictState(*params, time_interval, joint_orientation_phi, joint_orientation_theta);
 }
 
 void PrismaticJointFilter::predictMeasurement()
 {
-    try
-    {
-        predicted_delta_pose_in_rrbf = impl->predictMeasurement();
+    predicted_delta_pose_in_rrbf = impl->predictMeasurement();
 
-        Displacement predicted_delta = predicted_delta_pose_in_rrbf.exp();
-        Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf.mean;
-        Displacement T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
+    Displacement predicted_delta = predicted_delta_pose_in_rrbf.exp();
+    Displacement T_rrbf_srbf_t0 = srb_initial_pose_in_rrbf.mean;
+    Displacement T_rrbf_srbf_t_next = predicted_delta * T_rrbf_srbf_t0;
 
-        srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
-
-    }
-    catch (std::exception const& ex)
-    {
-        std::cerr << "Error in PrismaticJointFilter::predictMeasurement()";
-        throw ex;
-    }
+    srb_predicted_pose_in_rrbf = T_rrbf_srbf_t_next;
 }
 
 void PrismaticJointFilter::correctState()
 {
-    try
-    {
+    // New 26.8.2016 -> There is small rotations in the reference frame that cause the prismatic joint to rotate
+    // We eliminate this: we search for the closest motion without rotation that resembles the relative motion
+    Displacement srb_current_pose_in_rrbf_no_rot = this->srb_current_pose_in_rrbf.mean;
+    // Then set the rotation to the identity
+    srb_current_pose_in_rrbf_no_rot.setRotation(Eigen::Quaterniond::Identity());
 
-        // New 26.8.2016 -> There is small rotations in the reference frame that cause the prismatic joint to rotate
-        // We eliminate this: we search for the closest motion without rotation that resembles the relative motion
-        Displacement srb_current_pose_in_rrbf_no_rot = this->srb_current_pose_in_rrbf.mean;
-        // Then set the rotation to the identity
-        srb_current_pose_in_rrbf_no_rot.setRotation(Eigen::Quaterniond::Identity());
+    Twist current_delta_pose_in_rrbf_no_rot =
+            (srb_current_pose_in_rrbf_no_rot * srb_initial_pose_in_rrbf.mean.inverse()).log();
 
-        Twist current_delta_pose_in_rrbf_no_rot =
-                (srb_current_pose_in_rrbf_no_rot * srb_initial_pose_in_rrbf.mean.inverse()).log();
+    // Update the uncertainty on the measurement
+    // NEW: The uncertainty on the measurement (the delta motion of the second rigid body wrt the reference rigid body) will be large if the measurement
+    // is small and small if the measurement is large
+    double meas_uncertainty_factor = 1.0 / (1.0 - std::exp(current_delta_twist_in_rrbf.norm()/params->sigma_delta_meas_uncertainty_linear));
+    // FIXME: The factor can get negative! This breaks the assumption of positive-definite covariance matrices
+    meas_uncertainty_factor = 1.0;
 
-        // Update the uncertainty on the measurement
-        // NEW: The uncertainty on the measurement (the delta motion of the second rigid body wrt the reference rigid body) will be large if the measurement
-        // is small and small if the measurement is large
-        double meas_uncertainty_factor = 1.0 / (1.0 - std::exp(current_delta_twist_in_rrbf.norm()/params->sigma_delta_meas_uncertainty_linear));
-        // FIXME: The factor can get negative! This breaks the assumption of positive-definite covariance matrices
-        meas_uncertainty_factor = 1.0;
+    // Truncate the factor
+    meas_uncertainty_factor = std::min(meas_uncertainty_factor, 1.0e6);
+    Covariance6D delta_pose_cov_in_rrbf = meas_uncertainty_factor * this->current_delta_pose_in_rrbf.covariance;
 
-        // Truncate the factor
-        meas_uncertainty_factor = std::min(meas_uncertainty_factor, 1.0e6);
-        Covariance6D delta_pose_cov_in_rrbf = meas_uncertainty_factor * this->current_delta_pose_in_rrbf.covariance;
+    PrismaticFilterState state = impl->correctState(current_delta_pose_in_rrbf_no_rot, delta_pose_cov_in_rrbf);
+    double phi = state.mean[0];
+    double theta = state.mean[1];
 
-        PrismaticFilterState state = impl->correctState(current_delta_pose_in_rrbf_no_rot, delta_pose_cov_in_rrbf);
-        double phi = state.mean[0];
-        double theta = state.mean[1];
+    // The joint is defined in the space of the relative motion
+    joint_orientation(0) = std::sin(theta) * std::cos(phi);
+    joint_orientation(1) = std::sin(theta) * std::sin(phi);
+    joint_orientation(2) = std::cos(theta);
 
-        // The joint is defined in the space of the relative motion
-        joint_orientation(0) = std::sin(theta) * std::cos(phi);
-        joint_orientation(1) = std::sin(theta) * std::sin(phi);
-        joint_orientation(2) = std::cos(theta);
+    joint_state = state.mean(2);
+    uncertainty_joint_state = state.covariance(2, 2);
+    joint_velocity = state.mean(3);
+    uncertainty_joint_velocity = state.covariance(3, 3);
 
-        joint_state = state.mean(2);
-        uncertainty_joint_state = state.covariance(2, 2);
-        joint_velocity = state.mean(3);
-        uncertainty_joint_velocity = state.covariance(3, 3);
-
-        joint_orientation_phi = phi;
-        joint_orientation_theta = theta;
-        uncertainty_joint_orientation_phitheta = state.covariance.block<2, 2>(0, 0);
-
-    }
-    catch (std::exception const& ex)
-    {
-        std::cerr << "Error in PrismaticJointFilter::predictMeasurement()";
-        throw ex;
-    }
+    joint_orientation_phi = phi;
+    joint_orientation_theta = theta;
+    uncertainty_joint_orientation_phitheta = state.covariance.block<2, 2>(0, 0);
 }
 
 RigidBodyState PrismaticJointFilter::getPredictedStateInSensorFrame() const

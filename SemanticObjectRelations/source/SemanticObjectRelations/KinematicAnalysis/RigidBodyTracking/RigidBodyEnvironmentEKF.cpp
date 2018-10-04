@@ -9,7 +9,7 @@ namespace kinrel
 
 static const int ENVIRONMENT_ID = 0;
 
-RigidBodyEnvironmentEKF::RigidBodyEnvironmentEKF(RigidBodyEKFParameters const* params, FeatureDatabase* featureDb)
+RigidBodyEnvironmentEKF::RigidBodyEnvironmentEKF(RigidBodyEKFParameters const& params, FeatureDatabase* featureDb)
     : RigidBodyEKF(ENVIRONMENT_ID, Trajectory(), Twist::Zero(), params, featureDb)
 {
     pose = UncertainPose::Identity();

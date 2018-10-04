@@ -11,7 +11,7 @@ namespace kinrel
 RigidBodyEKF::RigidBodyEKF(int id,
                            Trajectory const& initialTrajectory,
                            Twist initialVelocity,
-                           RigidBodyEKFParameters const* params,
+                           RigidBodyEKFParameters const& params,
                            FeatureDatabase* featureDb)
     : id(id)
     , params(params)
@@ -30,14 +30,14 @@ RigidBodyEKF::RigidBodyEKF(int id,
         // We have to ignore this error if this constructor is called from RigidBodyEnvironmentEKF
     }
 
-    Covariance6D poseCovariance = DiagonalMatrix<6>(params->prior_cov_pose);
+    Covariance6D poseCovariance = DiagonalMatrix<6>(params.prior_cov_pose);
     pose = UncertainPose{poseMean, poseCovariance};
 
-    Covariance6D velocityCovariance = DiagonalMatrix<6>(params->prior_cov_vel);
+    Covariance6D velocityCovariance = DiagonalMatrix<6>(params.prior_cov_vel);
     velocity = UncertainVelocity{initialVelocity, velocityCovariance};
 
-    G_t_memory = Eigen::MatrixXd(6, 3*params->num_tracked_feats);
-    R_inv_times_innovation_memory = Eigen::VectorXd(3*params->num_tracked_feats);
+    G_t_memory = Eigen::MatrixXd(6, 3*params.num_tracked_feats);
+    R_inv_times_innovation_memory = Eigen::VectorXd(3*params.num_tracked_feats);
 }
 
 void RigidBodyEKF::predictState(double timeDelta)
@@ -45,12 +45,12 @@ void RigidBodyEKF::predictState(double timeDelta)
     currentTimeDelta = timeDelta;
 
     Covariance6D sys_noise_COV = Covariance6D::Zero();
-    sys_noise_COV(0, 0) = params->cov_sys_acc_tx;
-    sys_noise_COV(1, 1) = params->cov_sys_acc_ty;
-    sys_noise_COV(2, 2) = params->cov_sys_acc_tz;
-    sys_noise_COV(3, 3) = params->cov_sys_acc_rx;
-    sys_noise_COV(4, 4) = params->cov_sys_acc_ry;
-    sys_noise_COV(5, 5) = params->cov_sys_acc_rz;
+    sys_noise_COV(0, 0) = params.cov_sys_acc_tx;
+    sys_noise_COV(1, 1) = params.cov_sys_acc_ty;
+    sys_noise_COV(2, 2) = params.cov_sys_acc_tz;
+    sys_noise_COV(3, 3) = params.cov_sys_acc_rx;
+    sys_noise_COV(4, 4) = params.cov_sys_acc_ry;
+    sys_noise_COV(5, 5) = params.cov_sys_acc_rz;
     // The system noise is proportional to the time elapsed between the previous and the current measurement
     sys_noise_COV = timeDelta * sys_noise_COV;
 
@@ -125,7 +125,7 @@ void RigidBodyEKF::correctState()
     RigidBodyPrediction const& bestPrediction = predictions[bestPredictionIndex];
     Displacement const& predicted_pose = bestPrediction.pose.mean;
     Covariance6D const& predicted_pose_covariance = bestPrediction.pose.covariance;
-    if (num_supporting_feats > params->min_num_supporting_feats_to_correct)
+    if (num_supporting_feats > params.min_num_supporting_feats_to_correct)
     {
         int meas_dimension = 3 * num_supporting_feats;
 
@@ -157,15 +157,15 @@ void RigidBodyEKF::correctState()
 
             double feature_depth = current_location.z();
 
-            double minCoord = feature_depth / params->meas_depth_factor;
-            R_seq(0, 0) =  std::max(params->min_cov_meas_x, minCoord);
-            R_seq(1, 1) =  std::max(params->min_cov_meas_y, minCoord);
-            R_seq(2, 2) =  std::max(params->min_cov_meas_z, minCoord);
+            double minCoord = feature_depth / params.meas_depth_factor;
+            R_seq(0, 0) =  std::max(params.min_cov_meas_x, minCoord);
+            R_seq(1, 1) =  std::max(params.min_cov_meas_y, minCoord);
+            R_seq(2, 2) =  std::max(params.min_cov_meas_z, minCoord);
 
             // TODO: This can be simplified, right? Just use the results from R_seq.
-            R_inv_times_innovation(3 * feat_idx + 0) = feature_innovation.x()/(std::max(params->min_cov_meas_x, minCoord));
-            R_inv_times_innovation(3 * feat_idx + 1) = feature_innovation.y()/(std::max(params->min_cov_meas_y, minCoord));
-            R_inv_times_innovation(3 * feat_idx + 2) = feature_innovation.z()/(std::max(params->min_cov_meas_z, minCoord));
+            R_inv_times_innovation(3 * feat_idx + 0) = feature_innovation.x()/(std::max(params.min_cov_meas_x, minCoord));
+            R_inv_times_innovation(3 * feat_idx + 1) = feature_innovation.y()/(std::max(params.min_cov_meas_y, minCoord));
+            R_inv_times_innovation(3 * feat_idx + 2) = feature_innovation.z()/(std::max(params.min_cov_meas_z, minCoord));
 
             // What is this?
             D_T_p0_circle(0, 4) = +predicted_location[2];
@@ -302,7 +302,7 @@ void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures()
             FeaturePosition predicted_location = prediction.measurement_map[supporting_feat_id];
             FeaturePosition positionDifference = last_location - predicted_location;
             double distanceError = positionDifference.norm();
-            if (distanceError < params->estimation_error_threshold)
+            if (distanceError < params.estimation_error_threshold)
             {
                 statistic->supporting_features.insert(supporting_feat_id);
                 statistic->error += distanceError;
@@ -349,7 +349,7 @@ RigidBodyState RigidBodyEKF::getState() const
     {
         // NEW: the first time we send as centroid the centroid we used for the trajectory estimation
         // In this way we can inform the next level of the initial pose of the rigid body
-        if ((int)trajectory.size() < params->min_num_frames_for_new_rb)
+        if ((int)trajectory.size() < params.min_num_frames_for_new_rb)
         {
             centroid = initial_location_of_centroid;
         }

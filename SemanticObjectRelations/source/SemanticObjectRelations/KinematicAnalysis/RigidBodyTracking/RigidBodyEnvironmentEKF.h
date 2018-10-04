@@ -22,7 +22,7 @@ class RigidBodyEnvironmentEKF : public RigidBodyEKF
 {
 public:
 
-    RigidBodyEnvironmentEKF(RigidBodyEKFParameters const* params,
+    RigidBodyEnvironmentEKF(RigidBodyEKFParameters const& params,
                             FeatureDatabase* featureDb);
 
     // RigidBodyEKF interface

@@ -15,7 +15,7 @@ RigidBodyTracker::RigidBodyTracker(RigidBodyTrackerParameters const& params)
     // The static environment exists always as initial hypothesis
     // We can track the static enviroment (visual odometry) using different computation methods: ICP or EKF
 
-    kalmanFilters.emplace_back(new RigidBodyEnvironmentEKF(&this->params.ekf, &featureDb));
+    kalmanFilters.emplace_back(new RigidBodyEnvironmentEKF(params.ekf, &featureDb));
 }
 
 RigidBodyTrackerResult RigidBodyTracker::process(FeatureTrackerState const& measurement, boost::optional<MultiRigidBodyState> const& prediction)
@@ -444,7 +444,7 @@ void RigidBodyTracker::createNewFilter(std::vector<Displacement> const& initialT
                                        std::vector<int> const& initialSupportingFeatures)
 {
     int newRigidBodyID = ++rigidBodyIDGenerator;
-    kalmanFilters.emplace_back(new RigidBodyEKF(newRigidBodyID, initialTrajectory, initialVelocity, &params.ekf, &featureDb));
+    kalmanFilters.emplace_back(new RigidBodyEKF(newRigidBodyID, initialTrajectory, initialVelocity, params.ekf, &featureDb));
 
     auto& newRigidBody = kalmanFilters.back();
     for (int supporting_feat_id : initialSupportingFeatures)

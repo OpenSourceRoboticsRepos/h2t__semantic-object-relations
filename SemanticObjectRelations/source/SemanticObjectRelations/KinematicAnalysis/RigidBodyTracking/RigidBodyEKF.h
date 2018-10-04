@@ -68,7 +68,7 @@ public:
     RigidBodyEKF(int id,
                  Trajectory const& initialTrajectory,
                  Twist initialVelocity,
-                 RigidBodyEKFParameters const* params,
+                 RigidBodyEKFParameters const& params,
                  FeatureDatabase* featureDb);
 
     virtual ~RigidBodyEKF() = default;
@@ -116,7 +116,7 @@ protected:
 
     RigidBodyPrediction predictions[RigidBodyPredictionStrategies::COUNT];
 
-    RigidBodyEKFParameters const* params;
+    RigidBodyEKFParameters params;
     FeatureDatabase const* featureDb;
 
 private:

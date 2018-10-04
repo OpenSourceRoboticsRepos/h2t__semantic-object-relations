@@ -15,7 +15,7 @@ RigidBodyTracker::RigidBodyTracker(RigidBodyTrackerParameters const& params)
     // The static environment exists always as initial hypothesis
     // We can track the static enviroment (visual odometry) using different computation methods: ICP or EKF
 
-    kalmanFilters.emplace_back(new RigidBodyEnvironmentEKF(params.ekf, &featureDb));
+    kalmanFilters.emplace_back(new RigidBodyEnvironmentEKF(params.ekf));
 }
 
 RigidBodyTrackerResult RigidBodyTracker::process(FeatureTrackerState const& measurement, boost::optional<MultiRigidBodyState> const& prediction)
@@ -64,7 +64,7 @@ void RigidBodyTracker::setMeasurement(FeaturePointCloud::Ptr const& measurement)
             if (newFeature)
             {
                 // Feature is new, so we add it to the environment first
-                staticEnvironmentFilter()->addSupportingFeature(featureID);
+                staticEnvironmentFilter()->addSupportingFeature(featureDb, featureID);
             }
         }
     }
@@ -85,7 +85,7 @@ FeaturePointCloud::Ptr RigidBodyTracker::predictMeasurement()
 
     for (auto& filter : kalmanFilters)
     {
-        filter->predictMeasurement();
+        filter->predictMeasurement(featureDb);
     }
 
     FeaturePointCloud::Ptr predicted_measurement(new FeaturePointCloud());
@@ -140,7 +140,7 @@ void RigidBodyTracker::correctState(double deltaTime)
     // 4: Correct the predicted state of each RBFilter using the last acquired Measurement
     for (auto& filter : kalmanFilters)
     {
-        filter->correctState();
+        filter->correctState(featureDb);
     }
 
     // 5: Try to create new filters for the "really free" features
@@ -175,7 +175,7 @@ std::vector<RigidBodyState> RigidBodyTracker::getState()
     std::vector<RigidBodyState> result;
     for (auto& filter : kalmanFilters)
     {
-        RigidBodyState state = filter->getState();
+        RigidBodyState state = filter->getState(featureDb);
         if (filter.get() == staticEnvironmentFilter())
         {
             state.centroid = Eigen::Vector3d::Zero();
@@ -237,7 +237,7 @@ std::set<int> RigidBodyTracker::reassignFreeFeatures(std::set<int> const& freeFe
 
         if (bestFilterIndex != -1)
         {
-            kalmanFilters[bestFilterIndex]->addSupportingFeature(freeFeatureID);
+            kalmanFilters[bestFilterIndex]->addSupportingFeature(featureDb, freeFeatureID);
             kalmanFilters[bestFilterIndex]->addPredictedFeatureLocation(bestPredictedLocation, preLastLocation, freeFeatureID);
             ++stats[bestFilterIndex];
         }
@@ -264,7 +264,7 @@ std::set<int> RigidBodyTracker::estimateBestPredictionsAndSupportingFeatures()
     for (auto iter = kalmanFilters.begin(); iter != kalmanFilters.end();)
     {
         auto& filter = *iter;
-        filter->estimateBestPredictionAndSupportingFeatures();
+        filter->estimateBestPredictionAndSupportingFeatures(featureDb);
         std::set<int> const& this_filter_supporting_features = filter->supporting_features_ids;
 
         // If there are no features supporting the EKF we delete it (no re-finding of RBs/EKFs possible)
@@ -444,12 +444,12 @@ void RigidBodyTracker::createNewFilter(std::vector<Displacement> const& initialT
                                        std::vector<int> const& initialSupportingFeatures)
 {
     int newRigidBodyID = ++rigidBodyIDGenerator;
-    kalmanFilters.emplace_back(new RigidBodyEKF(newRigidBodyID, initialTrajectory, initialVelocity, params.ekf, &featureDb));
+    kalmanFilters.emplace_back(new RigidBodyEKF(newRigidBodyID, initialTrajectory, initialVelocity, params.ekf));
 
     auto& newRigidBody = kalmanFilters.back();
-    for (int supporting_feat_id : initialSupportingFeatures)
+    for (int supportingFeatureID : initialSupportingFeatures)
     {
-        newRigidBody->addSupportingFeature(supporting_feat_id);
+        newRigidBody->addSupportingFeature(featureDb, supportingFeatureID);
     }
     std::cout << "Created new filter with " << initialSupportingFeatures.size()
               << " features" << std::endl;

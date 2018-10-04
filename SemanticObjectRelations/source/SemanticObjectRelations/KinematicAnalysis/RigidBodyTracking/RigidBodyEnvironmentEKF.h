@@ -22,13 +22,12 @@ class RigidBodyEnvironmentEKF : public RigidBodyEKF
 {
 public:
 
-    RigidBodyEnvironmentEKF(RigidBodyEKFParameters const& params,
-                            FeatureDatabase* featureDb);
+    RigidBodyEnvironmentEKF(RigidBodyEKFParameters const& params);
 
     // RigidBodyEKF interface
     void predictState(double timeDelta) override;
-    void correctState() override;
-    void addSupportingFeature(int supporting_feat_id) override;
+    void correctState(FeatureDatabase const& featureDb) override;
+    void addSupportingFeature(FeatureDatabase const& featureDb, int supporting_feat_id) override;
 
 private:
     int max_iterations = 100;

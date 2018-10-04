@@ -11,11 +11,9 @@ namespace kinrel
 RigidBodyEKF::RigidBodyEKF(int id,
                            Trajectory const& initialTrajectory,
                            Twist initialVelocity,
-                           RigidBodyEKFParameters const& params,
-                           FeatureDatabase* featureDb)
+                           RigidBodyEKFParameters const& params)
     : id(id)
     , params(params)
-    , featureDb(featureDb)
 {
     Displacement poseMean = Displacement::Identity();
     if (initialTrajectory.size() > 1)
@@ -80,7 +78,7 @@ void RigidBodyEKF::predictState(double timeDelta)
     prediction_brake.velocity.covariance = sys_noise_COV;
 }
 
-void RigidBodyEKF::predictMeasurement()
+void RigidBodyEKF::predictMeasurement(FeatureDatabase const& featureDb)
 {
     for (auto& prediction : predictions)
     {
@@ -99,7 +97,7 @@ void RigidBodyEKF::predictMeasurement()
     FeaturePointCloud predicted_location_pcl;
     for (int supporting_feat_id : supporting_features_ids)
     {
-        Feature const* supporting_feat_ptr = featureDb->get(supporting_feat_id);
+        Feature const* supporting_feat_ptr = featureDb.get(supporting_feat_id);
         if (supporting_feat_ptr)
         {
             for (int index = 0; index < endPredictionIndex; ++index)
@@ -117,7 +115,7 @@ void RigidBodyEKF::predictMeasurement()
     use_predicted_state_from_kh = false;
 }
 
-void RigidBodyEKF::correctState()
+void RigidBodyEKF::correctState(FeatureDatabase const& featureDb)
 {
     // Resize matrices
     int num_supporting_feats = (int)supporting_features_ids.size();
@@ -142,7 +140,7 @@ void RigidBodyEKF::correctState()
         D_T_p0_circle.block<3,3>(0, 3) = Eigen::Matrix3d::Zero();
         for (int supporting_feat_id : supporting_features_ids)
         {
-            Feature const* supporting_feat_ptr = featureDb->get(supporting_feat_id);
+            Feature const* supporting_feat_ptr = featureDb.get(supporting_feat_id);
 
             Eigen::Vector3d location_at_birth = Eigen::Vector3d::Zero();
             if (supporting_feat_ptr->age() > 1)
@@ -264,14 +262,14 @@ static bool isPredictionYBetterThanX(PredictionStrategyStatistics const& X, Pred
     return num_larger_x_covariance > 3;
 }
 
-void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures()
+void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures(FeatureDatabase const& featureDb)
 {
     // 1: Update the list of supporting features to only contain features that are still alive
     std::vector<int> aliveSupportingFeatureIDs;
     aliveSupportingFeatureIDs.reserve(supporting_features_ids.size());
     for (int featureID : supporting_features_ids)
     {
-        if (featureDb->get(featureID))
+        if (featureDb.get(featureID))
         {
             aliveSupportingFeatureIDs.push_back(featureID);
         }
@@ -298,7 +296,7 @@ void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures()
 
         for (int supporting_feat_id : aliveSupportingFeatureIDs)
         {
-            FeaturePosition last_location = featureDb->get(supporting_feat_id)->lastLocation();
+            FeaturePosition last_location = featureDb.get(supporting_feat_id)->lastLocation();
             FeaturePosition predicted_location = prediction.measurement_map[supporting_feat_id];
             FeaturePosition positionDifference = last_location - predicted_location;
             double distanceError = positionDifference.norm();
@@ -317,7 +315,7 @@ void RigidBodyEKF::estimateBestPredictionAndSupportingFeatures()
     bestPredictionIndex = std::distance(statistics, statisticsWithMaxSupportIter);
 }
 
-void RigidBodyEKF::addSupportingFeature(int supporting_feat_id)
+void RigidBodyEKF::addSupportingFeature(FeatureDatabase const& featureDb, int supporting_feat_id)
 {
     supporting_features_ids.insert(supporting_feat_id);
 }
@@ -336,7 +334,7 @@ void RigidBodyEKF::addPredictedFeatureLocation(FeaturePosition predicted_locatio
     prediction_brake.measurement_map[feature_id] = predicted_location_brake;
 }
 
-RigidBodyState RigidBodyEKF::getState() const
+RigidBodyState RigidBodyEKF::getState(FeatureDatabase const& featureDb) const
 {
     RigidBodyState result;
 
@@ -359,7 +357,7 @@ RigidBodyState RigidBodyEKF::getState() const
             int countSupportingFeatures = 0;
             for (int feat_id : supporting_features_ids)
             {
-                Feature const* feature = featureDb->get(feat_id);
+                Feature const* feature = featureDb.get(feat_id);
                 if (feature)
                 {
                     FeaturePosition loc = feature->lastLocation();
@@ -376,7 +374,7 @@ RigidBodyState RigidBodyEKF::getState() const
     return result;
 }
 
-void RigidBodyEKF::setPredictedState(const RigidBodyState &state)
+void RigidBodyEKF::setPredictedState(RigidBodyState const& state)
 {
     use_predicted_state_from_kh = true;
 

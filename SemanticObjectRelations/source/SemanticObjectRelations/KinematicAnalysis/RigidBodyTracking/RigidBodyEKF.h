@@ -68,20 +68,19 @@ public:
     RigidBodyEKF(int id,
                  Trajectory const& initialTrajectory,
                  Twist initialVelocity,
-                 RigidBodyEKFParameters const& params,
-                 FeatureDatabase* featureDb);
+                 RigidBodyEKFParameters const& params);
 
     virtual ~RigidBodyEKF() = default;
 
     virtual void predictState(double timeDelta);
 
-    void predictMeasurement();
+    void predictMeasurement(FeatureDatabase const& featureDb);
 
-    virtual void correctState();
+    virtual void correctState(FeatureDatabase const& featureDb);
 
-    void estimateBestPredictionAndSupportingFeatures();
+    void estimateBestPredictionAndSupportingFeatures(FeatureDatabase const& featureDb);
 
-    virtual void addSupportingFeature(int supporting_feat_id);
+    virtual void addSupportingFeature(FeatureDatabase const& featureDb, int supporting_feat_id);
 
     FeaturePosition predictFeatureLocation(Feature const& feature,
                                            Displacement const& predicted_pose,
@@ -89,7 +88,7 @@ public:
 
     void addPredictedFeatureLocation(FeaturePosition predicted_location_velocity, FeaturePosition predicted_location_brake, int feature_id);
 
-    RigidBodyState getState() const;
+    RigidBodyState getState(FeatureDatabase const& featureDb) const;
 
     void setPredictedState(RigidBodyState const& state);
 
@@ -117,7 +116,6 @@ protected:
     RigidBodyPrediction predictions[RigidBodyPredictionStrategies::COUNT];
 
     RigidBodyEKFParameters params;
-    FeatureDatabase const* featureDb;
 
 private:
     double currentTimeDelta = 0.0;

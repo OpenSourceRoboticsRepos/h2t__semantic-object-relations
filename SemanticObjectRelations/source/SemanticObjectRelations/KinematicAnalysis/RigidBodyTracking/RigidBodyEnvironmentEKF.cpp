@@ -9,8 +9,8 @@ namespace kinrel
 
 static const int ENVIRONMENT_ID = 0;
 
-RigidBodyEnvironmentEKF::RigidBodyEnvironmentEKF(RigidBodyEKFParameters const& params, FeatureDatabase* featureDb)
-    : RigidBodyEKF(ENVIRONMENT_ID, Trajectory(), Twist::Zero(), params, featureDb)
+RigidBodyEnvironmentEKF::RigidBodyEnvironmentEKF(RigidBodyEKFParameters const& params)
+    : RigidBodyEKF(ENVIRONMENT_ID, Trajectory(), Twist::Zero(), params)
 {
     pose = UncertainPose::Identity();
     velocity = UncertainVelocity::Zero();
@@ -62,7 +62,7 @@ void RigidBodyEnvironmentEKF::predictState(double timeDelta)
 #endif
 }
 
-void RigidBodyEnvironmentEKF::correctState()
+void RigidBodyEnvironmentEKF::correctState(FeatureDatabase const& featureDb)
 {
     // The problem is that the StaticEnvironmentFilter is created at the beggining when only one location per feature is available
     // There is no way to correct the state with only one location per feature
@@ -126,20 +126,20 @@ void RigidBodyEnvironmentEKF::correctState()
 #endif
 }
 
-void RigidBodyEnvironmentEKF::addSupportingFeature(int supporting_feat_id)
+void RigidBodyEnvironmentEKF::addSupportingFeature(FeatureDatabase const& featureDb, int supporting_feat_id)
 {
     this->supporting_features_ids.insert(supporting_feat_id);
 
     // Predict feature location based on velocity hypothesis
 
-    FeaturePosition predicted_location_velocity = this->featureDb->get(supporting_feat_id)->lastLocation();
+    FeaturePosition predicted_location_velocity = featureDb.get(supporting_feat_id)->lastLocation();
     pcl::PointXYZL predicted_feature_pcl = toPoint(predicted_location_velocity, supporting_feat_id);
     RigidBodyPrediction& prediction_velocity = predictions[RigidBodyPredictionStrategies::Velocity];
     prediction_velocity.measurement_pc->points.push_back(predicted_feature_pcl);
     prediction_velocity.measurement_map[supporting_feat_id] = predicted_location_velocity;
 
     // Predict feature location based on brake hypothesis (same as last)
-    FeaturePosition predicted_location_brake = this->featureDb->get(supporting_feat_id)->lastLocation();
+    FeaturePosition predicted_location_brake = featureDb.get(supporting_feat_id)->lastLocation();
     predicted_feature_pcl = toPoint(predicted_location_brake, supporting_feat_id);
     RigidBodyPrediction& prediction_brake = predictions[RigidBodyPredictionStrategies::Brake];
     prediction_brake.measurement_pc->points.push_back(predicted_feature_pcl);

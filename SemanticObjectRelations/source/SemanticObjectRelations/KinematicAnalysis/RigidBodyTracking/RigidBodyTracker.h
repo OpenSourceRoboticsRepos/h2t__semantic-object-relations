@@ -73,6 +73,8 @@ private:
     void setHigherLevelPrediction(MultiRigidBodyState const& allStates);
 
 private:
+    RigidBodyEKF* staticEnvironmentFilter();
+
     std::set<int> estimateFreeFeatures(std::set<int> const& featureIDs);
 
     std::set<int> reassignFreeFeatures(std::set<int> const& freeFeatureIDs);
@@ -88,7 +90,6 @@ private:
 private:
     RigidBodyTrackerParameters params;
 
-    RigidBodyEnvironmentEKF* staticEnvironmentFilter;
 
     FeatureDatabase featureDb;
 

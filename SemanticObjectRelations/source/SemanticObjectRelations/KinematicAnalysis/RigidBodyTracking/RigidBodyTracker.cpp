@@ -15,10 +15,7 @@ RigidBodyTracker::RigidBodyTracker(RigidBodyTrackerParameters const& params)
     // The static environment exists always as initial hypothesis
     // We can track the static enviroment (visual odometry) using different computation methods: ICP or EKF
 
-    // We need a permanent pointer to the parameters (do not use the parameter)
-    RigidBodyEKFParameters const* ekfParams = &this->params.ekf;
-    staticEnvironmentFilter = new RigidBodyEnvironmentEKF(ekfParams, &featureDb);
-    kalmanFilters.emplace_back(staticEnvironmentFilter);
+    kalmanFilters.emplace_back(new RigidBodyEnvironmentEKF(&this->params.ekf, &featureDb));
 }
 
 RigidBodyTrackerResult RigidBodyTracker::process(FeatureTrackerState const& measurement, boost::optional<MultiRigidBodyState> const& prediction)
@@ -67,7 +64,7 @@ void RigidBodyTracker::setMeasurement(FeaturePointCloud::Ptr const& measurement)
             if (newFeature)
             {
                 // Feature is new, so we add it to the environment first
-                staticEnvironmentFilter->addSupportingFeature(featureID);
+                staticEnvironmentFilter()->addSupportingFeature(featureID);
             }
         }
     }
@@ -99,7 +96,7 @@ FeaturePointCloud::Ptr RigidBodyTracker::predictMeasurement()
     for (auto& filter : kalmanFilters)
     {
         // We do not consider the static environment here
-        if (filter.get() == staticEnvironmentFilter)
+        if (filter.get() == staticEnvironmentFilter())
         {
             continue;
         }
@@ -168,13 +165,18 @@ void RigidBodyTracker::setHigherLevelPrediction(MultiRigidBodyState const& allSt
     }
 }
 
+RigidBodyEKF*RigidBodyTracker::staticEnvironmentFilter()
+{
+    return kalmanFilters[0].get();
+}
+
 std::vector<RigidBodyState> RigidBodyTracker::getState()
 {
     std::vector<RigidBodyState> result;
     for (auto& filter : kalmanFilters)
     {
         RigidBodyState state = filter->getState();
-        if (filter.get() == staticEnvironmentFilter)
+        if (filter.get() == staticEnvironmentFilter())
         {
             state.centroid = Eigen::Vector3d::Zero();
         }

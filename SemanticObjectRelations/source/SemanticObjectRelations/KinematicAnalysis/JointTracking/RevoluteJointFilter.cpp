@@ -158,119 +158,111 @@ public:
                                      Covariance6D delta_pose_cov,
                                      int jointID) override
     {
-        RevoluteFilterState result;
-
-        Twist rb2_measured_delta_relative_pose_cv = deltaPose;
-
         measurementCov = delta_pose_cov;
 
         // Measurement update
+        StateVector x = mu;
+        Twist z = deltaPose;
+        // Measurement prediction based on x
+        Twist Z = predictMeasurement();
+        MeasurementVector innov = z.vector() - Z.vector();
+
+        Eigen::Matrix<double, MEAS_DIM, REV_STATE_DIM> H;
         {
-            StateVector x = mu;
-            Twist z = rb2_measured_delta_relative_pose_cv;
-            // Measurement prediction based on x
-            Twist Z = predictMeasurement();
+            // dh/dx, measurement model jacobian
+            double phi = x[STATE_PHI];
+            double theta = x[STATE_THETA];
+            double sp = std::sin(phi);
+            double cp = std::cos(phi);
+            double st = std::sin(theta);
+            double ct = std::cos(theta);
 
-            Eigen::Matrix<double, MEAS_DIM, REV_STATE_DIM> H;
-            {
-                // dh/dx, measurement model jacobian
-                double phi = x[STATE_PHI];
-                double theta = x[STATE_THETA];
-                double sp = sin(phi);
-                double cp = cos(phi);
-                double st = sin(theta);
-                double ct = cos(theta);
+            double px = x[STATE_POS_X];
+            double py = x[STATE_POS_Y];
+            double pz = x[STATE_POS_Z];
+            double rv = x[STATE_Q];
 
-                double px = x[STATE_POS_X];
-                double py = x[STATE_POS_Y];
-                double pz = x[STATE_POS_Z];
-                double rv = x[STATE_Q];
+            H.setZero();
 
-                H.setZero();
+            // df/d(phi)
+            H(0, 0) = -rv * cp * st * pz; // CHECKED
+            H(1, 0) = -rv * sp * st * pz; // CHECKED
+            H(2, 0) = rv * st * (cp * px + sp * py); // CHECKED
+            H(3, 0) = -rv * sp * st; // CHECKED
+            H(4, 0) = rv * cp * st; // CHECKED
+            H(5, 0) = 0; // CHECKED
 
-                // df/d(phi)
-                H(0, 0) = -rv * cp * st * pz; // CHECKED
-                H(1, 0) = -rv * sp * st * pz; // CHECKED
-                H(2, 0) = rv * st * (cp * px + sp * py); // CHECKED
-                H(3, 0) = -rv * sp * st; // CHECKED
-                H(4, 0) = rv * cp * st; // CHECKED
-                H(5, 0) = 0; // CHECKED
+            // df/d(theta)
+            H(0, 1) = -rv * (st * py + sp * ct * pz);
+            H(1, 1) = rv * (cp * ct * pz + st * px);
+            H(2, 1) = rv * ct * (sp * px - cp * py);
+            H(3, 1) = rv * cp * ct;
+            H(4, 1) = rv * sp * ct;
+            H(5, 1) = -rv * st;
 
-                // df/d(theta)
-                H(0, 1) = -rv * (st * py + sp * ct * pz);
-                H(1, 1) = rv * (cp * ct * pz + st * px);
-                H(2, 1) = rv * ct * (sp * px - cp * py);
-                H(3, 1) = rv * cp * ct;
-                H(4, 1) = rv * sp * ct;
-                H(5, 1) = -rv * st;
+            // df/d(px)
+            H(1, 2) = -rv * ct;
+            H(2, 2) = rv * sp * st;
 
-                // df/d(px)
-                H(1, 2) = -rv * ct;
-                H(2, 2) = rv * sp * st;
+            // df/d(py)
+            H(0, 3) = rv * ct;
+            H(2, 3) = -rv * cp * st;
 
-                // df/d(py)
-                H(0, 3) = rv * ct;
-                H(2, 3) = -rv * cp * st;
+            // df/d(pz)
+            H(0, 4) = -rv * sp * st;
+            H(1, 4) = rv * cp * st;
 
-                // df/d(pz)
-                H(0, 4) = -rv * sp * st;
-                H(1, 4) = rv * cp * st;
+            // df/d(q)
+            H(0, 5) = ct * py - sp * st * pz;
+            H(1, 5) = cp * st * pz - ct * px;
+            H(2, 5) = st * (sp * px - cp * py);
+            H(3, 5) = cp * st;
+            H(4, 5) = sp * st;
+            H(5, 5) = ct;
 
-                // df/d(q)
-                H(0, 5) = ct * py - sp * st * pz;
-                H(1, 5) = cp * st * pz - ct * px;
-                H(2, 5) = st * (sp * px - cp * py);
-                H(3, 5) = cp * st;
-                H(4, 5) = sp * st;
-                H(5, 5) = ct;
+            // df/d(q_vel)
+            H(0, 6) = 0;
+            H(1, 6) = 0;
+            H(2, 6) = 0;
+            H(3, 6) = 0;
+            H(4, 6) = 0;
+            H(5, 6) = 0;
+        }
+        MeasurementCovariance R = measurementCov;
 
-                // df/d(q_vel)
-                H(0, 6) = 0;
-                H(1, 6) = 0;
-                H(2, 6) = 0;
-                H(3, 6) = 0;
-                H(4, 6) = 0;
-                H(5, 6) = 0;
-            }
-            MeasurementCovariance R = measurementCov;
+        Eigen::Matrix<double, REV_STATE_DIM, MEAS_DIM> postHT = sigma * H.transpose();
+        MeasurementCovariance S_Matrix =  H * postHT + R;
 
-            Eigen::Matrix<double, REV_STATE_DIM, MEAS_DIM> postHT = sigma * H.transpose();
-            MeasurementCovariance S_Matrix =  H * postHT + R;
+        // K = covariance * H^T * S(-1)
+        Eigen::Matrix<double, REV_STATE_DIM, MEAS_DIM> K =  postHT * S_Matrix.inverse();
 
-            // K = covariance * H^T * S(-1)
-            Eigen::Matrix<double, REV_STATE_DIM, MEAS_DIM> K =  postHT * S_Matrix.inverse();
-
-            // calcutate new state gaussian
-            // Mu = expectedValue + K*(z-Z)
-            MeasurementVector innov = z.vector() - Z.vector();
-            StateVector delta_mu = K * innov;
-            StateVector mu_new = x + delta_mu;
-            double innovNorm = innov.norm();
-            if (jointID == 1 && innovNorm > 0.1)
-            {
-                std::cerr << "Big innovation!\n";
-            }
-
-            // Sigma = post - K * H * post
-            StateCovariance deltaSigma = - K * H * sigma;
-            StateCovariance sigma_new = sigma + deltaSigma;
-            if (sigma_new(0, 0) < 0.0 || sigma_new(1,1) < 0.0
-                    || sigma_new(2,2) < 0.0 || sigma_new(3,3) < 0.0)
-            {
-                std::cerr << "Negative entry on main diagonal!" << std::endl;
-            }
-            makeSymmetric(sigma_new);
-
-            // set new state gaussian
-            mu = mu_new;
-            mu[STATE_PHI] = limitAngle(mu[STATE_PHI], 2 * M_PI, 0.2);
-            mu[STATE_THETA] = limitAngle(mu[STATE_THETA], M_PI, 0.2);
-            sigma = sigma_new;
+        // calcutate new state gaussian
+        // Mu = expectedValue + K*(z-Z)
+        StateVector delta_mu = K * innov;
+        StateVector mu_new = x + delta_mu;
+        double innovNorm = innov.norm();
+        if (jointID == 1 && innovNorm > 0.1)
+        {
+            std::cerr << "Big innovation!\n";
         }
 
-        result.mean = mu;
-        result.covariance = sigma;
+        // Sigma = post - K * H * post
+        StateCovariance deltaSigma = - K * H * sigma;
+        StateCovariance sigma_new = sigma + deltaSigma;
+        if (sigma_new(0, 0) < 0.0 || sigma_new(1,1) < 0.0
+                || sigma_new(2,2) < 0.0 || sigma_new(3,3) < 0.0)
+        {
+            std::cerr << "Negative entry on main diagonal!" << std::endl;
+        }
+        makeSymmetric(sigma_new);
 
+        // set new state gaussian
+        mu = mu_new;
+        mu[STATE_PHI] = limitAngle(mu[STATE_PHI], 2 * M_PI, 0.2);
+        mu[STATE_THETA] = limitAngle(mu[STATE_THETA], M_PI, 0.2);
+        sigma = sigma_new;
+
+        RevoluteFilterState result = { mu, sigma };
         return result;
     }
 

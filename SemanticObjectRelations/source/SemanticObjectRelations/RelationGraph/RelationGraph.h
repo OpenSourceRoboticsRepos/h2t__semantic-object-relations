@@ -26,9 +26,9 @@ struct ShapeVertex
 
 /// Base class for RelationGraph (bidirectional with std::vector as
 /// vertex container std::list as edge container).
-template <class VertexAttrib, class EdgeAttrib>
+template <class VertexAttrib, class EdgeAttrib, class GraphAttrib>
 using RelationGraphBoost = boost::adjacency_list<boost::listS, boost::vecS, boost::bidirectionalS,
-VertexAttrib, EdgeAttrib>;
+VertexAttrib, EdgeAttrib, GraphAttrib>;
 
 // boost::listS as vertex container does not work with boost::write_graphviz and
 // adds some other complications (may be caused by a bug in our boost version)
@@ -55,8 +55,10 @@ VertexAttrib, EdgeAttrib>;
  * @param VertexAttrib Vertex attributes (default: ShapeVertex)
  * @param EdgeAttrib Edge attributes (default: no attributes)
  */
-template <class VertexAttribT = ShapeVertex, class EdgeAttribT = NoAttrib>
-class RelationGraph : public RelationGraphBoost<VertexAttribT, EdgeAttribT>
+template <class VertexAttribT = ShapeVertex, 
+          class EdgeAttribT = NoAttrib,
+          class GraphAttribT = NoAttrib>
+class RelationGraph : public RelationGraphBoost<VertexAttribT, EdgeAttribT, GraphAttribT>
 {
 public:
 
@@ -64,7 +66,8 @@ public:
 
     using VertexAttrib = VertexAttribT;
     using EdgeAttrib = EdgeAttribT;
-    using Base = RelationGraphBoost<VertexAttrib, EdgeAttrib>; ///< Native boost type.
+    using GraphAttrib = GraphAttribT;
+    using Boost = RelationGraphBoost<VertexAttrib, EdgeAttrib, GraphAttrib>; ///< Native boost type.
     using Traits = boost::graph_traits<RelationGraph>;         ///< Graph traits.
 
     using ConstVertex = ConstVertexT<RelationGraph>; ///< Vertex (const).
@@ -87,13 +90,15 @@ public:
     using ConstVertRange = detail::Range<typename Traits::vertex_iterator, detail::DescriptorTo<ConstVertex>>;
 
     
+public:
+    
     // CONSTRUCTORS AND METHODS
 
-    /// Constructs an empty graph.
-    RelationGraph() = default;
+    /// Constructs an empty graph, optionally with given graph attributes.
+    RelationGraph(const GraphAttrib& attribs = GraphAttrib());
 
-    /// Constructs a graph with the given number of vertices.
-    explicit RelationGraph(const ShapeList& objects);
+    /// Constructs a graph with the given number of vertices, optionally with given graph attributes.
+    explicit RelationGraph(const ShapeList& objects, const GraphAttrib& attribs = GraphAttrib());
 
     /**
      * @brief Construct from raw boost graph.
@@ -104,25 +109,31 @@ public:
      * boost graph type). In that case, use asBoost() to get this graph
      * as raw boost object.
      */
-    explicit RelationGraph(RelationGraphBoost<VertexAttrib, EdgeAttrib> boost)
-        : Base(boost)
+    explicit RelationGraph(RelationGraphBoost<VertexAttrib, EdgeAttrib, GraphAttrib> boost)
+        : Boost(boost)
     { }
 
 
     /// Construction from number of elements without objects is not permitted.
     RelationGraph(std::size_t num) = delete;
 
-
-public:
-
+    
     /// Virtual destructor.
     virtual ~RelationGraph() {}
 
+    
+public:
 
     /// Return this graph as raw boost graph.
-    RelationGraphBoost<VertexAttrib, EdgeAttrib> asBoost() const { return *this; }
+    Boost asBoost() const { return *this; }
 
 
+    // GRAPH ATTRIBUTES
+    
+    GraphAttrib& attrib() { return Boost::operator[](boost::graph_bundle); }
+    const GraphAttrib& attrib() const { return const_cast<RelationGraph*>(this)->attrib(); }
+    
+    
     // VERTEX ACCESS
 
     /// Indicates whether there is a vertex with the given index.
@@ -268,25 +279,25 @@ public:
     virtual std::string str() const;
 
     /// Writes a full string representation of the graph to os. @see str()
-    template <class VA, class EA>
-    friend std::ostream& operator<<(std::ostream& os, const RelationGraph<VA, EA>& graph);
+    template <class VA, class EA, class GA>
+    friend std::ostream& operator<<(std::ostream& os, const RelationGraph<VA, EA, GA>& graph);
 
 
     // OVERLOADS OF OPERATOR[]
 
     /// Returns the vertex attributes of the given vertex.
-    VertexAttrib& operator [](VertexDescriptor v) { return this->Base::operator[](v); }
-    const VertexAttrib& operator [](VertexDescriptor v) const { return this->Base::operator[](v); }
+    VertexAttrib& operator [](VertexDescriptor v) { return this->Boost::operator[](v); }
+    const VertexAttrib& operator [](VertexDescriptor v) const { return this->Boost::operator[](v); }
     
-    VertexAttrib& operator [](Vertex v) { return this->Base::operator[](v.descriptor()); }
-    const VertexAttrib& operator [](Vertex v) const { return this->Base::operator[](v.descriptor()); }
+    VertexAttrib& operator [](Vertex v) { return this->Boost::operator[](v.descriptor()); }
+    const VertexAttrib& operator [](Vertex v) const { return this->Boost::operator[](v.descriptor()); }
 
     VertexAttrib& operator [](ShapeID id) { return (*this)[vertex(id).descriptor()]; }
     const VertexAttrib& operator [](ShapeID id) const { return (*this)[vertex(id).descriptor()]; }
 
     /// Returns the edge attributes of the given edge.
-    EdgeAttrib& operator [](EdgeDescriptor e) { return this->Base::operator[](e);  }
-    const EdgeAttrib& operator [](EdgeDescriptor e) const { return this->Base::operator[](e);  }
+    EdgeAttrib& operator [](EdgeDescriptor e) { return this->Boost::operator[](e);  }
+    const EdgeAttrib& operator [](EdgeDescriptor e) const { return this->Boost::operator[](e);  }
 
     // operator[] can only take one argument => no operator for vertex-vertex
 

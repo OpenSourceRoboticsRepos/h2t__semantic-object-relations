@@ -63,7 +63,7 @@ SupportGraph SupportAnalysis::performSupportAnalysis(
 
 SupportGraph SupportAnalysis::buildSupportGraph(const SupportGraph& act) const
 {
-    RelationGraphBoost<SupportVertex, SupportEdge> suppBoost;
+    SupportGraph::Boost suppBoost;
     boost::transpose_graph(act.asBoost(), suppBoost);
     SupportGraph supp(suppBoost);
     return supp;

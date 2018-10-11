@@ -44,7 +44,7 @@ public:
         lastMeasurement = MeasurementVector::Zero();
     }
 
-    void initialize(const JointTrackerParameters &params,
+    void initialize(JointTrackerParameters const& params,
                     Eigen::Vector3d joint_orientation,
                     double joint_velocity,
                     double joint_state) override
@@ -65,7 +65,7 @@ public:
     {
         // System model
         // Estimate the new cov matrix depending on the time elapsed between the previous and the current measurement
-        Eigen::Matrix4d sys_noise_COV = Eigen::Matrix4d::Zero();
+        StateCovariance sys_noise_COV = Eigen::Matrix4d::Zero();
 
         double deltaTime3 = deltaTime * deltaTime * deltaTime / 3.0;
         sys_noise_COV(0, 0) = params.prism_sigma_sys_noise_phi * deltaTime3;
@@ -75,7 +75,7 @@ public:
 
         // Estimate the new updating matrix which also depends on the time elapsed between the previous and the current measurement
         // x(t+1) = x(t) + v(t) * delta_t
-        Eigen::Matrix4d A = Eigen::Matrix4d::Zero();
+        StateCovariance A = Eigen::Matrix4d::Zero();
         for (unsigned int i = 0; i < PRISM_STATE_DIM; i++)
         {
             A(i, i) = 1.0;
@@ -85,14 +85,14 @@ public:
 
         // Do an EKF update
         {
-            Eigen::Vector4d x = mu;
-            Eigen::Vector4d mu_new = A * x;
+            StateVector x = mu;
+            StateVector mu_new = A * x;
             // Jacobian of f = A * x, df/dx = A
-            Eigen::Matrix4d F = A;
+            StateCovariance F = A;
 
-            Eigen::Matrix4d Q = sys_noise_COV;
+            StateCovariance Q = sys_noise_COV;
 
-            Eigen::Matrix4d sigma_new = F * sigma * F.transpose() + Q;
+            StateCovariance sigma_new = F * sigma * F.transpose() + Q;
             makeSymmetric(sigma_new);
 
             if (sigma_new(0, 0) < 0.0 || sigma_new(1,1) < 0.0
@@ -129,8 +129,6 @@ public:
     PrismaticFilterState correctState(Twist deltaPose,
                                       Covariance6D delta_pose_cov) override
     {
-        PrismaticFilterState result;
-
         measurementCov = delta_pose_cov;
 
         // Measurement update
@@ -138,7 +136,7 @@ public:
         Twist z = deltaPose;
         Twist Z = predictMeasurement();
 
-        Eigen::Matrix<double, 6, 4> H;
+        Eigen::Matrix<double, MEAS_DIM, PRISM_STATE_DIM> H;
         {
             double phi = mu(0);
             double theta = mu(1);
@@ -159,13 +157,13 @@ public:
             H(1, 2) = sin_theta * sin_phi;
             H(2, 2) = cos_theta;
         }
-        MeasurmentCovariance R = measurementCov;
+        MeasurmentCovariance R = delta_pose_cov;
 
-        Eigen::Matrix<double, 4, 6> postHT = sigma * H.transpose();
+        Eigen::Matrix<double, PRISM_STATE_DIM, MEAS_DIM> postHT = sigma * H.transpose();
         MeasurmentCovariance S_Matrix =  H * postHT + R;
 
         // K = covariance * H^T * S(-1)
-        Eigen::Matrix<double, 4, 6> K =  postHT * S_Matrix.inverse();
+        Eigen::Matrix<double, PRISM_STATE_DIM, MEAS_DIM> K =  postHT * S_Matrix.inverse();
 
         // calcutate new state gaussian
         // Mu = expectedValue + K*(z-Z)
@@ -189,8 +187,7 @@ public:
         mu[1] = limitAngle(mu[1], M_PI, 0.2);
         sigma = sigma_new;
 
-        result.mean = mu;
-        result.covariance = sigma;
+        PrismaticFilterState result = { mu, sigma };
         return result;
     }
 

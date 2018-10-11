@@ -162,10 +162,19 @@ public:
 
         // Measurement update
         StateVector x = mu;
-        Twist z = deltaPose;
+        Twist actualMeasurement = deltaPose;
         // Measurement prediction based on x
-        Twist Z = predictMeasurement();
-        MeasurementVector innov = z.vector() - Z.vector();
+        Twist predictedMeasurement = predictMeasurement();
+        MeasurementVector innov = actualMeasurement.vector() - predictedMeasurement.vector();
+        // Using innov2 did not improve the behaviour in the second run for ikea 01
+//        Twist deltaTwist = (predictedMeasurement.exp().inverse() * actualMeasurement.exp()).log();
+//        MeasurementVector innov2 = deltaTwist.vector();
+//        MeasurementVector deltaInnov = innov2 - innov;
+//        double deltaInnovNorm = deltaInnov.norm();
+//        if (jointID == 1 && deltaInnovNorm > 0.01)
+//        {
+//            std::cerr << "Big difference in innovation!\n";
+//        }
 
         Eigen::Matrix<double, MEAS_DIM, REV_STATE_DIM> H;
         {

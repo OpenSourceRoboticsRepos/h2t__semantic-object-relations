@@ -1,13 +1,24 @@
+#pragma once
+
 #include <SemanticObjectRelations/Visualization/SegmentColors.h>
+
+#include "RelationGraph.h" // just for auto-completion
+
 
 namespace semrel
 {
 
 // CONSTRUCTORS
 
-template <class VA, class EA>
-RelationGraph<VA,EA>::RelationGraph(const ShapeList &objects)
-    : Base(objects.size())
+template <class VA, class EA, class GA>
+RelationGraph<VA,EA,GA>::RelationGraph(const GraphAttrib& attribs) :
+    Boost(attribs)
+{
+}
+
+template <class VA, class EA, class GA>
+RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttrib& attribs) : 
+    Boost(objects.size(), attribs)
 {
     // assign objects
     auto si = objects.begin();
@@ -21,8 +32,8 @@ RelationGraph<VA,EA>::RelationGraph(const ShapeList &objects)
 
 // VERTEX ACCESS
 
-template <class VA, class EA>
-bool RelationGraph<VA,EA>::hasVertex(ShapeID id) const
+template <class VA, class EA, class GA>
+bool RelationGraph<VA,EA,GA>::hasVertex(ShapeID id) const
 {
     for (auto v : this->vertices())
     {
@@ -34,8 +45,8 @@ bool RelationGraph<VA,EA>::hasVertex(ShapeID id) const
     return false;
 }
 
-template <class VA, class EA>
-typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::vertex(std::size_t index)
+template <class VA, class EA, class GA>
+typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(std::size_t index)
 {
     if (index >= numVertices())
     {
@@ -46,8 +57,8 @@ typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::vertex(std::size_t i
     return Vertex(this, boost::vertex(index, *this));
 }
 
-template <class VA, class EA>
-typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::vertex(ShapeID id)
+template <class VA, class EA, class GA>
+typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(ShapeID id)
 {
     for (auto v : this->vertices())
     {
@@ -65,9 +76,9 @@ typename RelationGraph<VA,EA>::Vertex RelationGraph<VA,EA>::vertex(ShapeID id)
 
 // EDGE ACCESS
 
-template <class VA, class EA>
-typename RelationGraph<VA,EA>::EdgeDescriptor RelationGraph<VA,EA>::edgeDescriptor(
-        typename RelationGraph<VA,EA>::VertexDescriptor u, typename RelationGraph<VA,EA>::VertexDescriptor v) const
+template <class VA, class EA, class GA>
+typename RelationGraph<VA,EA,GA>::EdgeDescriptor RelationGraph<VA,EA,GA>::edgeDescriptor(
+        typename RelationGraph<VA,EA,GA>::VertexDescriptor u, typename RelationGraph<VA,EA,GA>::VertexDescriptor v) const
 {
     EdgeDescriptor e;
     bool exists;
@@ -84,23 +95,23 @@ typename RelationGraph<VA,EA>::EdgeDescriptor RelationGraph<VA,EA>::edgeDescript
 
 // VERTEX MODIFIERS
 
-template <class VA, class EA>
-auto RelationGraph<VA,EA>::addVertex(Shape& object, const VA& attr) -> Vertex
+template <class VA, class EA, class GA>
+auto RelationGraph<VA,EA,GA>::addVertex(Shape& object, const VA& attr) -> Vertex
 {
     VertexDescriptor v = boost::add_vertex(attr, *this);
     (*this)[v].object = &object;
     return vertex(v);
 }
 
-template <class VA, class EA>
-void RelationGraph<VA,EA>::removeVertex(typename RelationGraph<VA,EA>::VertexDescriptor v)
+template <class VA, class EA, class GA>
+void RelationGraph<VA,EA,GA>::removeVertex(typename RelationGraph<VA,EA,GA>::VertexDescriptor v)
 {
     boost::clear_vertex(v, *this);
     boost::remove_vertex(v, *this);
 }
 
-template <class VA, class EA>
-auto RelationGraph<VA,EA>::addEdge(VertexDescriptor u, VertexDescriptor v, const EA& attr) -> EdgeDescriptor
+template <class VA, class EA, class GA>
+auto RelationGraph<VA,EA,GA>::addEdge(VertexDescriptor u, VertexDescriptor v, const EA& attr) -> EdgeDescriptor
 {
     // if edge exists, do not add another
     return hasEdge(u, v) ? edgeDescriptor(u, v) : boost::add_edge(u, v, attr, *this).first;
@@ -109,16 +120,16 @@ auto RelationGraph<VA,EA>::addEdge(VertexDescriptor u, VertexDescriptor v, const
 
 // STRING OUTPUT
 
-template <class VA, class EA>
-std::string RelationGraph<VA,EA>::strVertex(ConstVertex v) const
+template <class VA, class EA, class GA>
+std::string RelationGraph<VA,EA,GA>::strVertex(ConstVertex v) const
 {
     std::stringstream ss;
     ss << v.descriptor() << " " << v.object().tag();
     return ss.str();
 }
 
-template <class VA, class EA>
-std::string RelationGraph<VA,EA>::strEdge(ConstEdge e) const
+template <class VA, class EA, class GA>
+std::string RelationGraph<VA,EA,GA>::strEdge(ConstEdge e) const
 {
     const Shape& sourceObject = e.source().object();
     const Shape& targetObject = e.target().object();
@@ -127,8 +138,8 @@ std::string RelationGraph<VA,EA>::strEdge(ConstEdge e) const
     return ss.str();
 }
 
-template <class VA, class EA>
-std::string RelationGraph<VA,EA>::str() const
+template <class VA, class EA, class GA>
+std::string RelationGraph<VA,EA,GA>::str() const
 {
     std::stringstream ss;
     ss << name() << " (" << numVertices() << " vertices, " << numEdges() << " edges)\n";
@@ -148,15 +159,15 @@ std::string RelationGraph<VA,EA>::str() const
     return ss.str();
 }
 
-template <class VA, class EA>
-GraphvizWriter<RelationGraph<VA,EA>> RelationGraph<VA,EA>::getGraphvizWriter()
+template <class VA, class EA, class GA>
+GraphvizWriter<RelationGraph<VA,EA,GA>> RelationGraph<VA,EA,GA>::getGraphvizWriter()
 {
     return GraphvizWriter<RelationGraph>(graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
 }
 
 
-template <class VA, class EA>
-void RelationGraph<VA,EA>::graphvizVertexWriter(
+template <class VA, class EA, class GA>
+void RelationGraph<VA,EA,GA>::graphvizVertexWriter(
         std::ostream& os, ConstVertex vertex)
 {
     const Shape& shape = vertex.object();
@@ -167,8 +178,8 @@ void RelationGraph<VA,EA>::graphvizVertexWriter(
        << "]";
 }
 
-template <class VA, class EA>
-void RelationGraph<VA,EA>::graphvizEdgeWriter(
+template <class VA, class EA, class GA>
+void RelationGraph<VA,EA,GA>::graphvizEdgeWriter(
         std::ostream& os, ConstEdge edge)
 {
     // all unused
@@ -176,9 +187,9 @@ void RelationGraph<VA,EA>::graphvizEdgeWriter(
     (void) edge;
 }
 
-template <class VA, class EA>
-void RelationGraph<VA,EA>::graphvizGraphWriter(
-        std::ostream& os, const RelationGraph<VA,EA>& g)
+template <class VA, class EA, class GA>
+void RelationGraph<VA,EA,GA>::graphvizGraphWriter(
+        std::ostream& os, const RelationGraph<VA,EA,GA>& g)
 {
     (void) g; //unused
     os << "graph [ ]" << std::endl;
@@ -186,10 +197,11 @@ void RelationGraph<VA,EA>::graphvizGraphWriter(
     os << "edge [ ]" << std::endl;
 }
 
+
 // OPERATORS
 
-template <class VA, class EA>
-std::ostream& operator<<(std::ostream& os, const RelationGraph<VA, EA>& graph)
+template <class VA, class EA, class GA>
+std::ostream& operator<<(std::ostream& os, const RelationGraph<VA,EA,GA>& graph)
 {
     os << graph.str();
     return os;

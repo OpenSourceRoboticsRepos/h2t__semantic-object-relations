@@ -40,18 +40,18 @@ function(add_boost_tests NAME TEST_SOURCE_FILES TEST_SOURCE_HEADERS)
         string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *\\).*" "\\1"
                SUITE_NAME "${FOUND_SUITE}")
 
-        string(REGEX MATCHALL "BOOST_AUTO_TEST_CASE\\( *([A-Za-z_0-9]+) *\\)"
+        string(REGEX MATCHALL "BOOST_(AUTO|FIXTURE)_TEST_CASE\\( *( *[A-Za-z_0-9]+ *,? *)* *\\)"
                FOUND_TESTS ${SOURCE_FILE_CONTENTS})
 
         foreach(HIT ${FOUND_TESTS})
-            string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *\\).*" "\\1"
+            string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *,?.*\\).*" "\\1"
                    TEST_NAME ${HIT})
-
-               add_test(
-                   NAME "${SUITE_NAME}.${TEST_NAME}"
-                   COMMAND ${TEST_EXECUTABLE_NAME}
-                   --run_test=${SUITE_NAME}/${TEST_NAME} --catch_system_error=yes
-               )
+               
+            add_test(
+                NAME "${SUITE_NAME}.${TEST_NAME}"
+                COMMAND ${TEST_EXECUTABLE_NAME}
+                --run_test=${SUITE_NAME}/${TEST_NAME} --catch_system_error=yes
+            )
         endforeach()
 
     endforeach()

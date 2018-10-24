@@ -2,7 +2,7 @@
 
 #include <SemanticObjectRelations/Visualization/SegmentColors.h>
 
-#include "RelationGraph.h" // just for auto-completion
+//#include "RelationGraph.h" // just for auto-completion
 
 
 namespace semrel

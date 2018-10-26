@@ -21,8 +21,9 @@ namespace semrel
 
 /// A shape's ID for arbitrary usage.
 BOOST_STRONG_TYPEDEF(long, ShapeID)
-
+/// Output stream operator for ShapeID.
 std::ostream& operator <<(std::ostream& os, const ShapeID& id);
+
 
 struct LineIntersectionResult
 {
@@ -121,11 +122,57 @@ private:
 };
 
 
-class ShapeList : public std::vector<std::unique_ptr<Shape>>
+/**
+ * @brief A list of Shapes.
+ * 
+ * A container class for Shape instances extended with some utility functions
+ * for searching by ShapeID and stream output. Technically, this is a 
+ * std::vector of std::unique_ptrs to Shape instances. It is designed to be 
+ * the single unique place where Shape instances are kept.
+ * 
+ * As publicly inheriting from std::vector (and other STL containers)
+ * is highly discouraged [1], this class privately inherits from std::vector
+ * and forwards most of std::vector's interface.
+ * 
+ * [1] https://stackoverflow.com/questions/4353203/thou-shalt-not-inherit-from-stdvector
+ */
+class ShapeList : private std::vector<std::unique_ptr<Shape>>
 {
+private:
+    
+    using vector = std::vector<std::unique_ptr<Shape>>;
+    
 public:
     
-    using std::vector<std::unique_ptr<Shape>>::vector;
+    // inherit constructor
+    using vector::vector;
+    
+    // forwarding of std::vector's interface
+    using vector::assign;
+    using vector::at;
+    using vector::back;
+    using vector::begin;
+    using vector::cbegin;
+    using vector::cend;
+    using vector::clear;
+    using vector::crbegin;
+    using vector::crend;
+    using vector::emplace;
+    using vector::emplace_back;
+    using vector::empty;
+    using vector::end;
+    using vector::erase;
+    using vector::front;
+    using vector::insert;
+    using vector::pop_back;
+    using vector::push_back;
+    using vector::rbegin;
+    using vector::rend;
+    using vector::reserve;
+    using vector::resize;
+    using vector::shrink_to_fit;
+    using vector::size;
+    using vector::operator[];
     
     /// Indicates whether the shape list containts a shape with the fiven ID.
     bool containsShapeID(ShapeID id) const;

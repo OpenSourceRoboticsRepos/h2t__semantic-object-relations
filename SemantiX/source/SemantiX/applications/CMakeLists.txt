@@ -1,3 +1,5 @@
 add_subdirectory(SegmentFilter)
 add_subdirectory(ShapeExtractor)
 add_subdirectory(SupportAnalyzer)
+
+add_subdirectory(KinematicAnalyzer)

@@ -31,6 +31,7 @@ set(COMPONENT_LIBS
 
     ${PCL_LIBRARIES}
     ${Simox_LIBRARIES}
+    ${IVT_LIBRARIES}
 
     SemantiXInterfaces
 )

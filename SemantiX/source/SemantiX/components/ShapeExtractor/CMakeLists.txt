@@ -29,6 +29,7 @@ set(COMPONENT_LIBS
     
     ${PCL_LIBRARIES}
     ${SemanticObjectRelations_LIBRARIES}
+    ${IVT_LIBRARIES}
     
     SemanticObjectRelationsHooks
     SemantiXVariants

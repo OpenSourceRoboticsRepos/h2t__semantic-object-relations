@@ -36,7 +36,7 @@ endif()
 set(LIBS
 	ArmarXCoreInterfaces ArmarXCore
     RobotAPICore
-    ShapeVariants
+    SemantiXVariants
     ${Simox_LIBRARIES}
     ${SemanticObjectRelations_LIBRARIES}
 )

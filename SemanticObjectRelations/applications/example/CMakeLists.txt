@@ -9,10 +9,9 @@ if (Boost_FOUND)
     include_directories(${Boost_INCLUDE_DIR})
 endif()
 
-find_package(PCL 1.8 QUIET REQUIRED COMPONENTS common io)
-if(PCL_FOUND)
-    include_directories(${PCL_INCLUDE_DIRS})
-endif()
+find_package(PCL 1.8 REQUIRED COMPONENTS io sample_consensus)
+include_directories(${PCL_INCLUDE_DIRS})
+link_directories(${PCL_LIBRARY_DIRS})
 
 find_package(Bullet REQUIRED)
 if(BULLET_FOUND)
@@ -28,7 +27,8 @@ endif()
 
 
 set(LIBRARIES
-    ${PCL_LIBRARIES}
+    ${PCL_IO_LIBRARY}
+    ${PCL_SAMPLE_CONSENSUS_LIBRARY}
     ${SemanticObjectRelations_LIBRARIES}
 )
 

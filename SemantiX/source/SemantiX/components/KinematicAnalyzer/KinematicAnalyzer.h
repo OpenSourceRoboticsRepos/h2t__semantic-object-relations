@@ -25,8 +25,17 @@
 
 #include <ArmarXCore/core/Component.h>
 
-#include <VisionX/interface/components/RGBDImageProvider.h>
+#include <VisionX/interface/core/PointCloudProcessorInterface.h>
 #include <VisionX/core/ImageProcessor.h>
+#include <VisionX/components/pointcloud_core/PointCloudAndImageProcessor.h>
+
+#include <SemanticObjectRelations/KinematicAnalysis/FeatureTracking/FeatureTracker.h>
+#include <SemanticObjectRelations/KinematicAnalysis/RigidBodyTracking/RigidBodyTracker.h>
+#include <SemanticObjectRelations/KinematicAnalysis/JointTracking/MultiJointTracker.h>
+
+#include <opencv2/core/core.hpp>
+#include <pcl/point_cloud.h>
+#include <pcl/point_types.h>
 
 namespace armarx
 {
@@ -44,6 +53,9 @@ namespace armarx
         {
             //defineRequiredProperty<std::string>("PropertyName", "Description");
             defineOptionalProperty<std::string>("ImageProviderName", "RBODatasetProvider", "Image[0]: RGB image, Image[1]: Depth image");
+
+            defineOptionalProperty<std::string>("DebugDrawerTopicName", "DebugDrawerUpdates", "The name of the debug drawer topic.");
+            defineOptionalProperty<std::string>("DebugObserverName", "DebugObserver", "Name of the topic the DebugObserver listens on");
         }
     };
 
@@ -59,8 +71,7 @@ namespace armarx
      * Detailed description of class KinematicAnalyzer.
      */
     class KinematicAnalyzer :
-            virtual public visionx::RGBDImageProcessorInterface,
-            virtual public visionx::ImageProcessor
+            public visionx::PointCloudAndImageProcessor
     {
     public:
         /**
@@ -78,22 +89,24 @@ namespace armarx
          */
         armarx::PropertyDefinitionsPtr createPropertyDefinitions() override;
 
-        // ReferenceFrameInterface interface
-    public:
-        std::string getReferenceFrame(const Ice::Current&) override;
-
-        // StereoCalibrationInterface interface
-    public:
-        visionx::StereoCalibration getStereoCalibration(const Ice::Current&) override;
-        bool getImagesAreUndistorted(const Ice::Current&) override;
-
-        // ImageProcessor interface
+        // PointCloudAndImageProcessor interface
     protected:
-        void onInitImageProcessor() override;
-        void onConnectImageProcessor() override;
-        void onExitImageProcessor() override;
+        void onInitPointCloudAndImageProcessor() override;
+        void onConnectPointCloudAndImageProcessor() override;
+        void onExitPointCloudAndImageProcessor() override { }
+
         void process() override;
 
+    private:
+        void onNextFrame(cv::Mat color, cv::Mat depthInMeters,
+                         pcl::PointCloud<pcl::PointXYZRGBA>::Ptr const& pointCloud,
+                         double timestamp);
+
+        void visualizeState(kinrel::FeatureTrackerState const& featureTrackerState,
+                            kinrel::RigidBodyTrackerResult const& rigidBodyResult,
+                            kinrel::MultiJointTrackerResult const& jointResult);
+
+        // VisionX stuff
     private:
         std::string imageProviderName;
 
@@ -106,5 +119,23 @@ namespace armarx
         CByteImage* inputImages[INPUT_IMAGE_COUNT];
 
         MetaInfoSizeBasePtr resultMetaInfo;
+
+        pcl::PointCloud<pcl::PointXYZRGBA>::Ptr pointCloud;
+
+        // ArmarX stuff
+    private:
+        DebugDrawerInterfacePrx debugDrawer;
+        DebugObserverInterfacePrx debugObserver;
+
+        // The relevant stuff
+    private:
+        kinrel::FeatureTrackingParameters featureTrackerParams;
+        kinrel::FeatureTracker featureTracker;
+        kinrel::RigidBodyTrackerParameters rigidBodyParams;
+        kinrel::RigidBodyTracker rigidBodyTracker;
+        kinrel::MultiJointTracker jointTracker;
+
+        boost::optional<kinrel::FeatureTrackerState> rigidBodyPrediction;
+        boost::optional<kinrel::MultiRigidBodyState> kinematicPrediction;
     };
 }

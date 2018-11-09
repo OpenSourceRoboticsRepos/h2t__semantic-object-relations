@@ -37,7 +37,7 @@ struct FeatureTrackingParameters
 
     float minFeatureQuality = 0.01f;
 
-    float maxInterframeJump = 0.04f;
+    float maxInterframeJump = 0.06f;
     int trackingWindowSize = 21;
 };
 

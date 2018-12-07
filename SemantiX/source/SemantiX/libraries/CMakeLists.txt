@@ -1,3 +1,2 @@
-
-add_subdirectory(SemanticObjectRelationsHooks)
 add_subdirectory(SemantiXVariants)
+add_subdirectory(SemanticObjectRelationsHooks)

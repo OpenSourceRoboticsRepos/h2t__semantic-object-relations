@@ -102,6 +102,11 @@ TriMesh::Triangle::Triangle(int v0, int v1, int v2, int n0, int n1, int n2) :
 {
 }
 
+TriMesh::Triangle::Triangle(const Eigen::Vector3i vs, Eigen::Vector3i ns) :
+    TriMesh::Triangle(vs(0), vs(1), vs(2), ns(0), ns(1), ns(2))
+{
+}
+
 bool TriMesh::Triangle::operator==(const TriMesh::Triangle& rhs)
 {
     return v0 == rhs.v0 && v1 == rhs.v1 && v2 == rhs.v2

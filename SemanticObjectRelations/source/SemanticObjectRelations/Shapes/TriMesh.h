@@ -26,6 +26,8 @@ public:
     public:
         /// Constructor.
         explicit Triangle(int v0 = 0, int v1 = 0, int v2 = 0, int n0 = 0, int n1 = 0, int n2 = 0);
+        /// Construct from indices in Eigen::Vector3i.
+        explicit Triangle(const Eigen::Vector3i vs, Eigen::Vector3i ns = Eigen::Vector3i::Zero());
         
         static Triangle singleNormal(int v0, int v1, int v2, int n)
         {

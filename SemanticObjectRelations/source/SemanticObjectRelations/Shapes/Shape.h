@@ -122,6 +122,9 @@ private:
 };
 
 
+using ShapePtr = std::unique_ptr<Shape>;
+
+
 /**
  * @brief A list of Shapes.
  * 

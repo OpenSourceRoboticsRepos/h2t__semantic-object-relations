@@ -63,19 +63,19 @@ public:
     
     // Box interface
     
-    /// Returns the local axes as column vectors in a 3x3 matrix (or rotation matrix).
+    /// Get the local axes as column vectors in a 3x3 matrix (or rotation matrix).
     Eigen::Matrix3f getAxes() const;
-    /// Sets the orientation according to the given axes (or rotation matrix).
+    /// Set the orientation according to the given axes (or rotation matrix).
     void setAxes(const Eigen::Matrix3f& axes);
     
-    /// Returns the extents.
+    /// Get the extents.
     Eigen::Vector3f getExtents() const;
-    /// Sets the extents.
+    /// Set the extents.
     void setExtents(const Eigen::Vector3f& extents);
     
     
     /**
-     * @brief Returns the six faces of the box.
+     * @brief Get the six faces of the box.
      * Every face's normal points towards the outside of the box.
      *
      * The order is as follows: [ n1+ n1- n2+ n2- n3+ n3- ]
@@ -85,7 +85,7 @@ public:
     std::vector<Hyperplane3f> getFaces() const;
     
     /**
-     * @brief Returns the eight corners of the box.
+     * @brief Get the eight corners of the box.
      * The order of the vectors is as follows (w.r.t. local axes):
      *
      *        7_________________ 3

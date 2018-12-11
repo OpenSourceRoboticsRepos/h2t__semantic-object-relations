@@ -42,9 +42,9 @@ public:
     
     // Sphere interface
 
-    /// Returns the radius.
+    /// Get the radius.
     float getRadius() const;
-    /// Sets the radius.
+    /// Set the radius.
     void setRadius(float radius);
 
 

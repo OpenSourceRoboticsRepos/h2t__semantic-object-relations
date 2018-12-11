@@ -54,27 +54,33 @@ public:
     virtual ~Shape() = default;
 
 
-    /// Returns the ID.
+    /// Get the ID.
     ShapeID getID() const;
-    /// Sets the ID.
+    /// Set the ID.
     void setID(ShapeID id);
 
-    /// Returns the position.
+    
+    // POSE
+    
+    /// Get the position.
     virtual Eigen::Vector3f getPosition() const = 0;
-    /// Sets the position.
+    /// Set the position.
     virtual void setPosition(const Eigen::Vector3f& position) = 0;
-    /// Returns the orientation.
+    /// Get the orientation.
     virtual Eigen::Quaternionf getOrientation() const = 0;
-    /// Sets the orientation.
+    /// Set the orientation.
     virtual void setOrientation(const Eigen::Quaternionf& orientation) = 0;
 
+    
+    // TRIANGLE MESH
+    
     /**
-     * @brief Returns a triangle mesh in the local coordinate system (centered
+     * @brief Get a triangle mesh in the local coordinate system (centered
      * around the origin).
      */
     virtual TriMesh getTriMeshLocal() const = 0;
     /**
-     * @brief Returns a triangle mesh in the global coordinate system.
+     * @brief Get a triangle mesh in the global coordinate system.
      *
      * This is the result of applying the transformation specificed by getPosition()
      * and getOrientation() to the local triangle mesh (getTriMeshLocal()).
@@ -87,12 +93,12 @@ public:
 
 
     /**
-     * @brief Returns a short string "[type]_[id]"
+     * @brief Get a short string "[type]_[id]"
      * Uses the first three letters of Shape::name().
      */
     std::string tag() const;
 
-    /// Returns a human readable string representation of this Shape.
+    /// Get a human readable string representation of this Shape.
     virtual std::string str() const;
 
     /**
@@ -177,14 +183,14 @@ public:
     using vector::size;
     using vector::operator[];
     
-    /// Indicates whether the shape list containts a shape with the fiven ID.
+    /// Indicate whether the shape list containts a shape with the fiven ID.
     bool containsShapeID(ShapeID id) const;
-    /// Searches the list for a shape with the givden ID and returns a pointer to it.
-    /// Returns nullptr if there is no shape with the given ID.
+    /// Search the list for a shape with the given ID and return a pointer to it.
+    /// Get nullptr if there is no shape with the given ID.
     Shape* findShapeByID(ShapeID id);
     const Shape* findShapeByID(ShapeID id) const;
     
-    /// Writes a human readable string representation of this Shape to os.
+    /// Write a human readable string representation of this ShapeList to os.
     friend std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList);
 };
 

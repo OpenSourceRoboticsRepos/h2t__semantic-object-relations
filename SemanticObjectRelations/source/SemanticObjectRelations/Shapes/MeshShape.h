@@ -46,7 +46,7 @@ public:
     
     // MeshShape interface
     
-    /// Returns a reference to the triangle mesh.
+    /// Get a reference to the triangle mesh.
     TriMesh& mesh();
     const TriMesh& mesh() const;
     

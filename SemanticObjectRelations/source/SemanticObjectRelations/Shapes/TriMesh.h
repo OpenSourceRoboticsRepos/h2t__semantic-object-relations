@@ -59,39 +59,39 @@ public:
     /// Add a triangle.
     void addTriangle(const Triangle& triangle);
     
-    /// Returns a reference to the vertex at given index.
+    /// Get a reference to the vertex at given index.
     Eigen::Vector3f& getVertex(int index);
-    /// Returns a the vertex at given index.
+    /// Get a the vertex at given index.
     const Eigen::Vector3f& getVertex(int index) const;
     
-    /// Returns a reference to the normal at given index.
+    /// Get a reference to the normal at given index.
     Eigen::Vector3f& getNormal(int index);
-    /// Returns a the normal at given index.
+    /// Get a the normal at given index.
     const Eigen::Vector3f& getNormal(int index) const;
     
-    /// Returns the vertex vector.
+    /// Get the vertex vector.
     std::vector<Eigen::Vector3f>& getVertices();
-    /// Returns the vertex vector (const).
+    /// Get the vertex vector (const).
     const std::vector<Eigen::Vector3f>& getVertices() const;
     
-    /// Returns the normal vector.
+    /// Get the normal vector.
     std::vector<Eigen::Vector3f>& getNormals();
-    /// Returns the normal vector (const).
+    /// Get the normal vector (const).
     const std::vector<Eigen::Vector3f>& getNormals() const;
     
-    /// Returns the triangles.
+    /// Get the triangles.
     std::vector<Triangle>& getTriangles();
-    /// Returns the triangles (const).
+    /// Get the triangles (const).
     const std::vector<Triangle>& getTriangles() const;
     
-    /// Returns a human readable string representation of this TriMesh.
+    /// Get a human readable string representation of this TriMesh.
     std::string str() const;
     
-    /// Returns the number of vertices.
+    /// Get the number of vertices.
     std::size_t numVertices() const;
-    /// Returns the number of normals.
+    /// Get the number of normals.
     std::size_t numNormals() const;
-    /// Returns the number of triangles.
+    /// Get the number of triangles.
     std::size_t numTriangles() const;
     
     

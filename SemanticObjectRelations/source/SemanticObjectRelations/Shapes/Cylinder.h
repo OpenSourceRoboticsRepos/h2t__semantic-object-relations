@@ -38,15 +38,15 @@ public:
     virtual Eigen::Vector3f getPosition() const override;
     virtual void setPosition(const Eigen::Vector3f& position) override;
     
-    /// Returns the orientation (w.r.t. a central axis aligned with the Y-axis).
+    /// Get the orientation (w.r.t. a central axis aligned with the Y-axis).
     virtual Eigen::Quaternionf getOrientation() const override;
-    /// Sets the orientation (w.r.t. a central axis aligned with the Y-axis).
+    /// Set the orientation (w.r.t. a central axis aligned with the Y-axis).
     virtual void setOrientation(const Eigen::Quaternionf& orientation) override;
     
     virtual TriMesh getTriMeshLocal() const override;
     
-    virtual std::string name() const override;
     
+    virtual std::string name() const override;
     virtual std::string str() const override;
     
     virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;
@@ -58,7 +58,7 @@ public:
     
     /// Return the axis direction (normalized).
     Eigen::Vector3f getAxisDirection() const;
-    /// Sets the axis direction. (Given direction is normalized.)
+    /// Set the axis direction. (Given direction is normalized.)
     void setAxisDirection(const Eigen::Vector3f& direction);
     
     /// Return the central axis as parametrized line.
@@ -68,27 +68,27 @@ public:
     /// Set the central axis by position and direction.
     void setAxis(const Eigen::Vector3f& position, Eigen::Vector3f& direction);
     
-    /// Returns the radius.
+    /// Get the radius.
     float getRadius() const;
-    /// Sets the radius.
+    /// Set the radius.
     void setRadius(float value);
     
-    /// Returns the height.
+    /// Get the height.
     float getHeight() const;
-    /// Sets the height.
+    /// Set the height.
     void setHeight(float value);
     
     /// Indicates whether this cylinder's height is set (i.e. is not zero).
     bool hasHeight() const;
     
-    /// Returns the top point of the cylinder (center of top circle).
+    /// Get the top point of the cylinder (center of top circle).
     Eigen::Vector3f getTop() const;
-    /// Returns the bottom point of the cylidner (center of bottom circle).
+    /// Get the bottom point of the cylidner (center of bottom circle).
     Eigen::Vector3f getBottom() const;
     
-    /// Returns the plane of the top circle, with the normal pointing outwards.
+    /// Get the plane of the top circle, with the normal pointing outwards.
     Hyperplane3f getTopPlane() const;
-    /// Returns the plane of the bottom circle, with the normal pointing outwards.
+    /// Get the plane of the bottom circle, with the normal pointing outwards.
     Hyperplane3f getBottomPlane() const;
     
     

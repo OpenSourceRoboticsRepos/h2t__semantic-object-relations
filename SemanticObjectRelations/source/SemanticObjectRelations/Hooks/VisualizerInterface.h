@@ -115,6 +115,10 @@ public:
     virtual void drawPointCloud(semrel::VisuMetaInfo id, const std::vector<Eigen::Vector3f>& cloud, float pointSize, semrel::DrawColor color);
     
     
+    float metricScaling = 1.f;
+    float textScaling = 1.f;
+    
+    
 private:
     
     /// The implementation.

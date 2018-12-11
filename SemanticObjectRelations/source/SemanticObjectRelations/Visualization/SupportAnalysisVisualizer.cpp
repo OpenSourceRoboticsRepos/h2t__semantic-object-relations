@@ -119,21 +119,24 @@ void SupportAnalysisVisualizer::drawGraph(
         ShapeID idA = a.object().getID();
         ShapeID idB = b.object().getID();
         
-        Eigen::Vector3f posA = a.object().getPosition() + vertexOffset;
-        Eigen::Vector3f posB = b.object().getPosition() - vertexOffset;
+        Eigen::Vector3f posA = a.object().getPosition() + vertexOffset * impl().metricScaling;
+        Eigen::Vector3f posB = b.object().getPosition() - vertexOffset * impl().metricScaling;
         
         float dist = (posA - posB).norm();
-        float length = dist - 5;
+        float length = dist - 5 * impl().metricScaling;
+        float arrowWidth = 2.f * impl().metricScaling;
         
         std::stringstream ss;
         ss << namePrefix << "_arrow_" << idA << "_" << idB;
         impl().drawArrow(visuID(ss.str()), posA, (posB - posA) / dist,
-                         length, 2.0, color);
+                         length, arrowWidth, color);
         
+        float labelSize = 10.f * impl().textScaling;
         if (!label.empty())
         {
             ss << "_label";
-            impl().drawText(visuID(ss.str()), label, 0.5 * (posA+posB), 10, DrawColor());
+            impl().drawText(visuID(ss.str()), label, 0.5 * (posA+posB), labelSize, 
+                            DrawColor());
         }
     }
 }

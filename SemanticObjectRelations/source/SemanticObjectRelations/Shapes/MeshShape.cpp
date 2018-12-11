@@ -8,25 +8,31 @@ namespace semrel
 
 MeshShape::MeshShape(ShapeID id) : 
     Shape(id)
-{
-}
+{}
 
 MeshShape::MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
                      ShapeID id) :
     Shape(id), position(position), orientation(orientation)
-{
-}
+{}
 
-MeshShape::MeshShape(const TriMesh& mesh, ShapeID id) : 
-    Shape(id), mesh_(mesh)
-{
-}
+MeshShape::MeshShape(const TriMesh& mesh, ShapeID id) :
+    Shape(id), _mesh(new TriMesh(mesh))
+{}
 
-MeshShape::MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
+MeshShape::MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
                      const TriMesh& mesh, ShapeID id) : 
-    Shape(id), position(position), orientation(orientation), mesh_(mesh)
-{
-}
+    Shape(id), position(position), orientation(orientation), _mesh(new TriMesh(mesh))
+{}
+
+MeshShape::MeshShape(const MeshShape& other) : 
+    Shape(other.getID()),
+    position(other.position), orientation(other.orientation), _mesh(new TriMesh(*other._mesh))
+{}
+
+MeshShape::MeshShape(MeshShape&& other) : 
+    Shape(other.getID()),
+    position(other.position), orientation(other.orientation), _mesh(std::move(other._mesh))
+{}
 
 Eigen::Vector3f MeshShape::getPosition() const
 {
@@ -50,17 +56,39 @@ void MeshShape::setOrientation(const Eigen::Quaternionf& orientation)
 
 TriMesh& MeshShape::mesh()
 {
-    return mesh_;
+    return *_mesh;
 }
 
 const TriMesh& MeshShape::mesh() const
 {
-    return mesh_;
+    return *_mesh;
+}
+
+MeshShape& MeshShape::operator=(const MeshShape& other)
+{
+    if (this != &other)
+    {
+        this->position = other.position;
+        this->orientation = other.orientation;
+        this->_mesh.reset(new TriMesh(*other._mesh));
+    }
+    return *this;
+}
+
+MeshShape& MeshShape::operator=(MeshShape&& other)
+{
+    if (this != &other)
+    {
+        this->position = other.position;
+        this->orientation = other.orientation;
+        this->_mesh = std::move(other._mesh);
+    }
+    return *this;
 }
 
 TriMesh MeshShape::getTriMeshLocal() const
 {
-    return mesh_;
+    return *_mesh;
 }
 
 std::string MeshShape::name() const
@@ -75,7 +103,7 @@ std::string MeshShape::str() const
        << "pos: (" << position(0) << " " << position(1) << " " << position(2) << ")"
        << ", ori: (" << orientation.w() << " | " << " " << orientation.x() << " "
        << orientation.y() << " " << orientation.z() << ")"
-       << ", " << mesh_
+       << ", " << *_mesh
        << ", " << this->Shape::str()
        << "]";
     return ss.str();
@@ -190,7 +218,7 @@ std::unique_ptr<btCollisionShape> MeshShape::getBulletCollisionShape(float margi
 void MeshShape::addMargin(float margin)
 {
     // add margin to all vertices
-    for (Eigen::Vector3f& vertex : mesh_.getVertices())
+    for (Eigen::Vector3f& vertex : _mesh->getVertices())
     {
         vertex += margin * vertex.normalized();
     }

@@ -26,6 +26,11 @@ public:
     MeshShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
               const TriMesh& mesh, ShapeID id = ShapeID(0));
     
+    /// Copy constructor. Copies the internal TriMesh.
+    MeshShape(const MeshShape& other);
+    /// Move constructor. Moves the internal TriMesh.
+    MeshShape(MeshShape&& other);
+    
     
     // Shape interface
     virtual Eigen::Vector3f getPosition() const override;
@@ -50,6 +55,11 @@ public:
     TriMesh& mesh();
     const TriMesh& mesh() const;
     
+    /// Copy assignment operator. Copies the internal TriMesh.
+    MeshShape& operator=(const MeshShape& other);
+    /// Move assignment operator. Moves the internal TriMesh.
+    MeshShape& operator=(MeshShape&& other);
+    
     
 private:
     
@@ -58,7 +68,7 @@ private:
     /// The orientation.
     Eigen::Quaternionf orientation = Eigen::Quaternionf::Identity();
     /// The triangle mesh (in local frame).
-    TriMesh mesh_;
+    std::unique_ptr<TriMesh> _mesh { new TriMesh{} };
     
 };
 

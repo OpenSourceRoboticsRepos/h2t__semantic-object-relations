@@ -32,6 +32,18 @@ Box::Box(const Eigen::Matrix<float, 3, 2>& aabb, const Eigen::Vector3f& position
     Box(position, orientation, aabb.col(1) - aabb.col(0), id)
 {}
 
+Box Box::fromAABBLocal(const Shape& shape)
+{
+    return Box(shape.getAABBLocal(), shape.getPosition(), shape.getOrientation(), 
+               shape.getID());
+}
+
+Box Box::fromAABB(const Shape& shape)
+{
+    return Box(shape.getAABB(), shape.getPosition(), shape.getOrientation(), 
+               shape.getID());
+}
+
 Eigen::Vector3f Box::getPosition() const
 {
     return position;

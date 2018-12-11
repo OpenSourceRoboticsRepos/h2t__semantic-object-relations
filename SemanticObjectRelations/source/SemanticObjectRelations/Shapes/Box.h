@@ -49,6 +49,11 @@ public:
     Box(const Eigen::Matrix<float, 3, 2>& aabb, const Eigen::Vector3f& position,
         const Eigen::Quaternionf& orientation, ShapeID id = ShapeID{0});
 
+    /// Get a Box from the local AABB of the given Shape.
+    static Box fromAABBLocal(const Shape& shape);
+    /// Get a Box from the global AABB of the given Shape.
+    static Box fromAABB(const Shape& shape);
+    
     
     // Shape interface
     

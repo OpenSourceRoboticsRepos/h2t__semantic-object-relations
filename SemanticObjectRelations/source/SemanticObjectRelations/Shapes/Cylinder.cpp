@@ -195,7 +195,7 @@ TriMesh Cylinder::getTriMeshLocal() const
      */
     
     // vertices i and i+8 have same normal => add 8 normals
-    int n0 = mesh.getNormals().size();
+    int n0 = static_cast<int>(mesh.getNormals().size());
     for (int i = 0; i < 8; ++i)
     {
         Eigen::Vector3f n = mesh.getVertex(i);
@@ -317,7 +317,9 @@ std::unique_ptr<btCollisionShape> Cylinder::getBulletCollisionShape(float margin
     float radius = this->radius + margin;
     float halfHeight = 0.5f * this->height + margin;
     return std::unique_ptr<btCollisionShape>(
-                new btCylinderShape(btVector3(radius, halfHeight, radius)));
+                new btCylinderShape(btVector3(static_cast<btScalar>(radius), 
+                                              static_cast<btScalar>(halfHeight), 
+                                              static_cast<btScalar>(radius))));
 }
 
 void Cylinder::addMargin(float margin)

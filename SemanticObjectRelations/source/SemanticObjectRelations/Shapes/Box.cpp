@@ -207,7 +207,7 @@ LineIntersectionResult Box::intersectWithLine(const ParametrizedLine3f& line, bo
     {
         Hyperplane3f const& face = faces[i];
         
-        int axisNum = i / 2; // 0,1 -> 0 | 2,3 -> 2 | 4,5 -> 3
+        int axisNum = static_cast<int>(i) / 2; // 0,1 -> 0 | 2,3 -> 2 | 4,5 -> 3
         std::set<int> otherAxes = {0, 1, 2};
         otherAxes.erase(axisNum);
         

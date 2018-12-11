@@ -93,7 +93,7 @@ TriMesh MeshShape::getTriMeshLocal() const
 
 std::string MeshShape::name() const
 {
-    return "TriMesh";
+    return "MeshShape";
 }
 
 std::string MeshShape::str() const

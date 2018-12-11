@@ -173,7 +173,8 @@ std::unique_ptr<btCollisionShape> MeshShape::getBulletCollisionShape(float margi
     
     auto eigenToBullet = [](const Eigen::Vector3f& v)
     {
-        return btVector3(v(0), v(1), v(2));
+        auto vc = v.cast<btScalar>();
+        return btVector3(vc(0), vc(1), vc(2));
     };
     
     for (const TriMesh::Triangle& tri : trimesh.getTriangles())

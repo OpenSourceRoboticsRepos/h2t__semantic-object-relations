@@ -32,6 +32,10 @@ public:
 
     virtual TriMesh getTriMeshLocal() const override;
 
+    // Provide optimized implementations of Shape::getAABB*() for spheres.
+    virtual Eigen::Matrix<float, 3, 2> getAABBLocal() const override;
+    virtual Eigen::Matrix<float, 3, 2> getAABB() const override;
+
     virtual std::string name() const override;
     virtual std::string str() const override;
 

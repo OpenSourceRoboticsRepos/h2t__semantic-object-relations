@@ -155,6 +155,14 @@ TriMesh Box::getTriMeshLocal() const
     return mesh;
 }
 
+Eigen::Matrix<float, 3, 2> Box::getAABBLocal() const
+{
+    Eigen::Matrix<float, 3, 2> aabb;
+    aabb.col(0) = -extents/2;
+    aabb.col(1) =  extents/2;
+    return aabb;
+}
+
 std::string Box::name() const
 {
     return "Box";

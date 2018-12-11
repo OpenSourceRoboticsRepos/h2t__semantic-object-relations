@@ -165,6 +165,22 @@ TriMesh Sphere::getTriMeshLocal() const
     return mesh;
 }
 
+Eigen::Matrix<float, 3, 2> Sphere::getAABBLocal() const
+{
+    Eigen::Matrix<float, 3, 2> aabb;
+    aabb.col(0) = -radius * Eigen::Vector3f::Ones();
+    aabb.col(1) =  radius * Eigen::Vector3f::Ones();
+    return aabb;
+}
+
+Eigen::Matrix<float, 3, 2> Sphere::getAABB() const
+{
+    Eigen::Matrix<float, 3, 2> aabb = getAABBLocal();
+    aabb.col(0) += position;
+    aabb.col(1) += position;
+    return aabb;
+}
+
 std::string Sphere::name() const
 {
     return "Sphere";
@@ -217,7 +233,8 @@ LineIntersectionResult semrel::Sphere::intersectWithLine(const ParametrizedLine3
 
 std::unique_ptr<btCollisionShape> Sphere::getBulletCollisionShape(float margin) const
 {
-    return std::unique_ptr<btCollisionShape>(new btSphereShape(radius + margin));
+    return std::unique_ptr<btCollisionShape>(
+                new btSphereShape(static_cast<btScalar>(radius + margin)));
 }
 
 void Sphere::addMargin(float margin)

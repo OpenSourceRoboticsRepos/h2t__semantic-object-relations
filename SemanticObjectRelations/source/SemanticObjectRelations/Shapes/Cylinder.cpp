@@ -219,6 +219,15 @@ TriMesh Cylinder::getTriMeshLocal() const
     return mesh;
 }
 
+Eigen::Matrix<float, 3, 2> Cylinder::getAABBLocal() const
+{
+    Eigen::Matrix<float, 3, 2> aabb;
+    Eigen::Vector3f halfExtent(radius, height/2, radius);
+    aabb.col(0) = -halfExtent;
+    aabb.col(1) =  halfExtent;
+    return aabb;
+}
+
 std::string Cylinder::name() const
 {
     return "Cylinder";

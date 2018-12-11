@@ -52,6 +52,9 @@ public:
     
     virtual TriMesh getTriMeshLocal() const override;
     
+    // Provide optimized implementations of Shape::getAABB*() for boxes.
+    Eigen::Matrix<float, 3, 2> getAABBLocal() const override;
+
     
     virtual std::string name() const override;
     virtual std::string str() const override;

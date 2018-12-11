@@ -97,6 +97,28 @@ std::size_t TriMesh::numTriangles() const
     return triangles.size();
 }
 
+Eigen::Matrix<float, 3, 2> TriMesh::getAxisAlignedBoundingBox() const
+{
+    Eigen::Array3f min = vertices.front();
+    Eigen::Array3f max = vertices.front();
+    
+    for (auto&& v : vertices)
+    {
+        min = min.min(v.array());
+        max = max.max(v.array());
+    }
+    
+    Eigen::Matrix<float, 3, 2> aabb;
+    aabb.col(0) = min.matrix();
+    aabb.col(1) = max.matrix();
+    return aabb;
+}
+
+Eigen::Matrix<float, 3, 2> TriMesh::getAABB() const
+{
+    return getAxisAlignedBoundingBox();
+}
+
 TriMesh::Triangle::Triangle(int v0, int v1, int v2, int n0, int n1, int n2) :
     v0(v0), v1(v1), v2(v2), n0(n0), n1(n1), n2(n2)
 {

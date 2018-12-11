@@ -94,6 +94,19 @@ public:
     /// Get the number of triangles.
     std::size_t numTriangles() const;
     
+    /**
+     * @brief Get the axis aligned bounding box (AABB) of this mesh.
+     * 
+     * The returned matrix is structured as follows:
+     *    min    max
+     * [ min_x  max_x ]  <- x
+     * [ min_y  max_y ]  <- y
+     * [ min_z  max_z ]  <- z
+     */
+    Eigen::Matrix<float, 3, 2> getAxisAlignedBoundingBox() const;
+    /// Alias for getAxisAlignedBoundingBox().
+    Eigen::Matrix<float, 3, 2> getAABB() const;
+    
     
 private:
     

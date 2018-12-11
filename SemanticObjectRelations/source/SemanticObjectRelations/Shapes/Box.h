@@ -41,6 +41,14 @@ public:
     Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes,
         const Eigen::Vector3f& extents, ShapeID id = ShapeID{0});
     
+    // Construct from axis aligned bounding box (AABB).
+    /// Construct a box from the given axis aligned bounding box.
+    Box(const Eigen::Matrix<float, 3, 2>& aabb, ShapeID id = ShapeID{0});
+
+    /// Construct a box from the given (local) axis aligned bounding box and pose.
+    Box(const Eigen::Matrix<float, 3, 2>& aabb, const Eigen::Vector3f& position,
+        const Eigen::Quaternionf& orientation, ShapeID id = ShapeID{0});
+
     
     // Shape interface
     

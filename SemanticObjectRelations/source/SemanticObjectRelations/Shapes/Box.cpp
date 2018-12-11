@@ -11,20 +11,26 @@ namespace semrel
 {
 
 Box::Box(ShapeID id) : Shape(id)
-{
-}
+{}
 
 Box::Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
          const Eigen::Vector3f& extents, ShapeID id) :
     Shape(id), position(position), orientation(orientation), extents(extents)
-{
-}
+{}
 
 Box::Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes, 
          const Eigen::Vector3f& extents, ShapeID id) :
     Shape(id), position(position), orientation(axes), extents(extents)
-{
-}
+{}
+
+Box::Box(const Eigen::Matrix<float, 3, 2>& aabb, ShapeID id) : 
+    Box(aabb, Eigen::Vector3f::Zero(), Eigen::Quaternionf::Identity(), id)
+{}
+
+Box::Box(const Eigen::Matrix<float, 3, 2>& aabb, const Eigen::Vector3f& position, 
+         const Eigen::Quaternionf& orientation, ShapeID id) :
+    Box(position, orientation, aabb.col(1) - aabb.col(0), id)
+{}
 
 Eigen::Vector3f Box::getPosition() const
 {

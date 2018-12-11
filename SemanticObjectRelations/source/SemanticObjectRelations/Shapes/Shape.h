@@ -88,6 +88,25 @@ public:
     TriMesh getTriMesh() const;
 
 
+    // BOUNDING BOX
+
+    /**
+     * @brief Get the axis aligned bounding box (AABB) in the local coordinate system.
+     *
+     * The returned matrix is structured as follows:
+     *    min    max
+     * [ min_x  max_x ]  <- x
+     * [ min_y  max_y ]  <- y
+     * [ min_z  max_z ]  <- z
+     */
+    virtual Eigen::Matrix<float, 3, 2> getAABBLocal() const;
+    /// Get the axis aligned bounding box (AABB) in the global coordinate system.
+    /// @return a matrix structured as by getAABBLocal().
+    virtual Eigen::Matrix<float, 3, 2> getAABB() const;
+
+
+    // MISC
+
     /// Return the name of the shape type.
     virtual std::string name() const;
 

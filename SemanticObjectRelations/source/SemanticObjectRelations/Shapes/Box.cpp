@@ -265,7 +265,7 @@ LineIntersectionResult Box::intersectWithLine(const ParametrizedLine3f& line, bo
 std::unique_ptr<btCollisionShape> Box::getBulletCollisionShape(float margin) const
 {
     // btBoxShape uses half extents
-    Eigen::Vector3f btExtents = 0.5 * extents + margin * Eigen::Vector3f(1, 1, 1);
+    auto btExtents = (0.5 * extents + margin * Eigen::Vector3f(1, 1, 1)).cast<btScalar>();
     return std::unique_ptr<btBoxShape>(
                 new btBoxShape(btVector3(btExtents(0), btExtents(1), btExtents(2))));
 }

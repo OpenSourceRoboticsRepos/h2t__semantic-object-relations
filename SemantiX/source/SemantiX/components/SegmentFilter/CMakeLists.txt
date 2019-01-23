@@ -9,10 +9,13 @@ armarx_component_set_name("SegmentFilter")
 #    include_directories(${MyLib_INCLUDE_DIRS})
 #endif()
 
+find_package(IVT QUIET)
+find_package(VTK QUIET)
+
 find_package(PCL 1.8 QUIET)
 armarx_build_if(PCL_FOUND "PCL not available")
 if(PCL_FOUND)
-    include_directories(${PCL_INCLUDE_DIRS})
+    include_directories(SYSTEM ${PCL_INCLUDE_DIRS})
     link_directories(${PCL_LIBRARY_DIRS})
 endif()
 
@@ -31,6 +34,9 @@ set(COMPONENT_LIBS
 
     ${PCL_LIBRARIES}
     ${Simox_LIBRARIES}
+
+    ivt
+    ivtopencv
 
     SemantiXInterfaces
 )

@@ -2,16 +2,16 @@
 set(TARGET_NAME ${PROJECT_NAME})
 
 find_package(Eigen3 REQUIRED)
-include_directories(System ${Eigen3_INCLUDE_DIR})
+include_directories(SYSTEM ${Eigen3_INCLUDE_DIR})
 
 find_package(Boost)
 if (Boost_FOUND)
-    include_directories(${Boost_INCLUDE_DIR})
+    include_directories(SYSTEM ${Boost_INCLUDE_DIR})
 endif()
 
 find_package(PCL 1.8 QUIET REQUIRED COMPONENTS common features io sample_consensus)
 if(PCL_FOUND)
-    include_directories(${PCL_INCLUDE_DIRS})
+    include_directories(SYSTEM ${PCL_INCLUDE_DIRS})
 endif()
 
 find_package(Bullet REQUIRED)

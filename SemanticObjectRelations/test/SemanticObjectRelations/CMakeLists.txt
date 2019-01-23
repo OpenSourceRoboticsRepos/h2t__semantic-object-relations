@@ -1,13 +1,13 @@
 
 find_package(Eigen3 REQUIRED)
-include_directories(System ${Eigen3_INCLUDE_DIR})
+include_directories(SYSTEM ${Eigen3_INCLUDE_DIR})
 
 find_package(Boost COMPONENTS unit_test_framework REQUIRED)
 add_definitions(-DBOOST_TEST_DYN_LINK)
 
 find_package(PCL 1.8 QUIET REQUIRED)
 if(PCL_FOUND)
-    include_directories(${PCL_INCLUDE_DIRS})
+    include_directories(SYSTEM ${PCL_INCLUDE_DIRS})
     #link_directories(${PCL_LIBRARY_DIRS})
 endif()
 

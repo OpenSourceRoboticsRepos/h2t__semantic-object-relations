@@ -74,21 +74,21 @@ void Visualizer::drawText(VisuLevel level, const std::string& name, const std::s
 
 void Visualizer::drawShape(VisuLevel level, const Shape& shape, DrawColor color)
 {
-    if (static_cast<const Box*>(&shape) != nullptr)
+    if (auto* box = dynamic_cast<const Box*>(&shape))
     {
-        drawBox(level, *static_cast<const Box*>(&shape), color);
+        drawBox(level, *box, color);
     }
-    else if (static_cast<const Cylinder*>(&shape) != nullptr)
+    else if (auto* cylinder = dynamic_cast<const Cylinder*>(&shape))
     {
-        drawCylinder(level, *static_cast<const Cylinder*>(&shape), color);
+        drawCylinder(level, *cylinder, color);
     }
-    else if (static_cast<const Sphere*>(&shape) != nullptr)
+    else if (auto* sphere = dynamic_cast<const Sphere*>(&shape))
     {
-        drawSphere(level, *static_cast<const Sphere*>(&shape), color);
+        drawSphere(level, *sphere, color);
     }
-    else if (static_cast<const MeshShape*>(&shape) != nullptr)
+    else if (auto* mesh = dynamic_cast<const MeshShape*>(&shape))
     {
-        drawMeshShape(level, *static_cast<const MeshShape*>(&shape), color);
+        drawMeshShape(level, *mesh, color);
     }
 }
 

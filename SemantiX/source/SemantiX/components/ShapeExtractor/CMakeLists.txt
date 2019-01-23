@@ -9,6 +9,8 @@ armarx_component_set_name("ShapeExtractor")
 #    include_directories(${MyLib_INCLUDE_DIRS})
 #endif()
 
+find_package(IVT COMPONENTS ivt ivtopencv QUIET)
+
 find_package(PCL 1.8 QUIET)
 armarx_build_if(PCL_FOUND "PCL not available")
 if(PCL_FOUND)
@@ -29,6 +31,9 @@ set(COMPONENT_LIBS
     
     ${PCL_LIBRARIES}
     ${SemanticObjectRelations_LIBRARIES}
+
+    ivt
+    ivtopencv
     
     SemanticObjectRelationsHooks
     SemantiXVariants

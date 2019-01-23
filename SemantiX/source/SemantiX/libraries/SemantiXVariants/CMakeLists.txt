@@ -13,6 +13,9 @@ armarx_set_target("Library: ${LIB_NAME}")
 #    include_directories(${MyLib_INCLUDE_DIRS})
 #endif()
 
+find_package(IVT QUIET)
+find_package(VTK QUIET)
+
 find_package(Eigen3 QUIET)
 armarx_build_if(Eigen3_FOUND "Eigen3 not available")
 if(Eigen3_FOUND)

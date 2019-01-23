@@ -13,7 +13,7 @@ namespace armarx
         class ShapePrimitivesFactories : public FactoryCollectionBase
         {
         public:
-            ObjectFactoryMap getFactories()
+            ObjectFactoryMap getFactories() override
             {
                 ObjectFactoryMap map;
                 

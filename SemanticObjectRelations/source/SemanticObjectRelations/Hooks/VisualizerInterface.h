@@ -14,7 +14,8 @@ enum class VisuLevel
     LIVE_VISU,  ///< Live visualization ("animated", i.e. with sleeps).
     VERBOSE,    ///< Verbose visualization (some internals)
     RESULT,     ///< Result visualization (extracted shapes and support graph).
-    DISABLED    ///< No visualization.
+    USER,       ///< User visualization (not used by library).
+    DISABLED,   ///< No visualization.
 };
 
 /**

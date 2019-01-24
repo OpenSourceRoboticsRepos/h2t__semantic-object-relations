@@ -18,7 +18,7 @@ static ContactDetectionVisualizer& visu = ContactDetectionVisualizer::get();
 
 Eigen::Vector3f bullet2Eigen(const btVector3& v)
 {
-    return Eigen::Vector3f(v.x(), v.y(), v.z());
+    return Eigen::Matrix<btScalar, 3, 1>(v.x(), v.y(), v.z()).cast<float>();
 }
 
 struct ContactTestCallback : public btCollisionWorld::ContactResultCallback

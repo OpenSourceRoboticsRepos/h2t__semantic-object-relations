@@ -169,7 +169,7 @@ public:
     /// Indicates whether the graph contains an edge from u to v.
     bool hasEdge(VertexDescriptor u, VertexDescriptor v) const { return boost::edge(u, v, *this).second; }
     /// Indicates whether the graph contains an edge from u to v.
-    bool hasEdge(Vertex u, Vertex v) const { return hasEdge(u.descriptor(), v.descriptor()); }
+    bool hasEdge(ConstVertex u, ConstVertex v) const { return hasEdge(u.descriptor(), v.descriptor()); }
     /**
      * @brief Indicates whether the graph contains an edge from vertex(id1) to vertex(id2).
      * @throw std::out_of_range if there is no vertex with id1 or id2.
@@ -217,12 +217,11 @@ public:
     /// Adds a new vertex with the given attributes (object in attribute is set to point to the given object).
     Vertex addVertex(Shape& obj, const VertexAttrib& attr = VertexAttrib());
 
-    /**
-     * @brief Remove the given vertex (and all edges from or to v).
-     * This invalidates all vertex and edge descriptors and as well as iterators.
-     */
+    /// @brief Remove the given vertex (and all edges from or to v).
+    /// This invalidates all vertex and edge descriptors and as well as iterators.
     void removeVertex(VertexDescriptor v);
-    
+    /// @brief Remove the given vertex (and all edges from or to v).
+    /// This invalidates all vertex and edge descriptors and as well as iterators.
     void removeVertex(Vertex v) { removeVertex(v.descriptor()); }
 
     
@@ -234,6 +233,8 @@ public:
      */
     EdgeDescriptor addEdge(VertexDescriptor u, VertexDescriptor v, const EdgeAttrib& attr = EdgeAttrib());
 
+    Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = EdgeAttrib()) { return Edge(this, addEdge(v1.descriptor(), v2.descriptor(), attr)); }
+    
     /**
      * @brief Add an edge vertex(id1) to vertex(id2) with given attributes. If the edge already
      * exists, nothing is added, no attributes are changed, and the existing edge is returned.
@@ -247,12 +248,11 @@ public:
      */
     Edge addEdge(const Shape& obj1, const Shape& obj2, const EdgeAttrib& attr = EdgeAttrib()) { return addEdge(vertex(obj1), vertex(obj2), attr); }
 
-    Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = EdgeAttrib()) { return Edge(this, addEdge(v1.descriptor(), v2.descriptor(), attr)); }
 
 
     /// Removes the edge e. This invalidates edge iterators.
     void removeEdge(EdgeDescriptor e) { boost::remove_edge(e, *this); }
-
+    /// Removes the edge e. This invalidates edge iterators.
     void removeEdge(Edge e) { removeEdge(e.descriptor()); }
 
     

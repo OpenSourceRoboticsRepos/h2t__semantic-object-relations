@@ -91,6 +91,18 @@ TriMesh MeshShape::getTriMeshLocal() const
     return *_mesh;
 }
 
+float MeshShape::getBoundingSphereRadius() const
+{
+    float radiusSquared = 0;
+    
+    for (const auto& v : _mesh->getVertices())
+    {
+        radiusSquared = std::max(radiusSquared, v.squaredNorm());
+    }
+    
+    return std::sqrt(radiusSquared);
+}
+
 std::string MeshShape::name() const
 {
     return "MeshShape";

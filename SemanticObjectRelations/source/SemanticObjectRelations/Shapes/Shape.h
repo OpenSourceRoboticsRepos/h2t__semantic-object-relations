@@ -25,6 +25,9 @@ BOOST_STRONG_TYPEDEF(long, ShapeID)
 std::ostream& operator <<(std::ostream& os, const ShapeID& id);
 
 
+class Sphere;
+
+
 struct LineIntersectionResult
 {
     /// True if an intersection has been found, false otherwise.
@@ -47,6 +50,7 @@ class Shape
 {
 
 public:
+    
     /// Construct Shape with given ID.
     explicit Shape(ShapeID id = ShapeID(0));
 
@@ -104,7 +108,20 @@ public:
     /// @return a matrix structured as by getAABBLocal().
     virtual Eigen::Matrix<float, 3, 2> getAABB() const;
 
+    /**
+     * @brief Get the radius of the bounding sphere.
+     * That is, the radius of the smallest sphere centered at the origin of 
+     * the local coordinate system that encompasses the whole shape).
+     */
+    virtual float getBoundingSphereRadius() const = 0;
+    /// Get the bounding sphere in the local coordinate system (with position = 0).
+    /// The returned Sphere's ID is the ID of this.
+    virtual Sphere getBoundingSphereLocal() const;
+    /// Get the bounding sphere in the global coordinate system (with position = this->getPosition()).
+    /// The returned Sphere's ID is the ID of this.
+    virtual Sphere getBoundingSphere() const;
 
+    
     // MISC
 
     /// Return the name of the shape type.

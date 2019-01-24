@@ -41,6 +41,9 @@ public:
     
     virtual TriMesh getTriMeshLocal() const override;
     
+    float getBoundingSphereRadius() const override;
+    
+    
     virtual std::string name() const override;
     virtual std::string str() const override;
     

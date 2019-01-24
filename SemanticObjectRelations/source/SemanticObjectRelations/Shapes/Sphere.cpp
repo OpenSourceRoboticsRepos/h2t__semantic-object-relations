@@ -181,6 +181,11 @@ Eigen::Matrix<float, 3, 2> Sphere::getAABB() const
     return aabb;
 }
 
+float Sphere::getBoundingSphereRadius() const
+{
+    return radius;
+}
+
 std::string Sphere::name() const
 {
     return "Sphere";

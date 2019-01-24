@@ -48,6 +48,9 @@ public:
     // Provides an optimized implementation of Shape::getAABBLocal() for cylinders.
     virtual Eigen::Matrix<float, 3, 2> getAABBLocal() const override;
     
+    // Optimized implementation for cylinders.
+    virtual float getBoundingSphereRadius() const override;
+    
     virtual std::string name() const override;
     virtual std::string str() const override;
     

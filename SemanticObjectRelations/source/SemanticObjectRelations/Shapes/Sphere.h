@@ -35,14 +35,17 @@ public:
     // Provide optimized implementations of Shape::getAABB*() for spheres.
     virtual Eigen::Matrix<float, 3, 2> getAABBLocal() const override;
     virtual Eigen::Matrix<float, 3, 2> getAABB() const override;
-
+    
+    // Optimized implementation for spheres.
+    virtual float getBoundingSphereRadius() const override;
+    
     virtual std::string name() const override;
     virtual std::string str() const override;
 
     virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;
     virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
     virtual void addMargin(float margin) override;
-
+    
     
     // Sphere interface
 
@@ -60,6 +63,7 @@ private:
     float radius = 0;
 
     // A sphere does not have a meaningful orientation.
+    
     
 };
 

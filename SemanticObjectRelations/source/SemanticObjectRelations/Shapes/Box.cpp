@@ -6,6 +6,8 @@
 
 #include <SemanticObjectRelations/Shapes/utils/LineIntersection.h>
 
+#include "Sphere.h"
+
 
 namespace semrel
 {
@@ -24,7 +26,7 @@ Box::Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes,
 {}
 
 Box::Box(const Eigen::Matrix<float, 3, 2>& aabb, ShapeID id) : 
-    Box(aabb, Eigen::Vector3f::Zero(), Eigen::Quaternionf::Identity(), id)
+    Box(aabb, 0.5 * (aabb.col(0) + aabb.col(1)), Eigen::Quaternionf::Identity(), id)
 {}
 
 Box::Box(const Eigen::Matrix<float, 3, 2>& aabb, const Eigen::Vector3f& position, 
@@ -179,6 +181,11 @@ Eigen::Matrix<float, 3, 2> Box::getAABBLocal() const
     aabb.col(0) = -extents/2;
     aabb.col(1) =  extents/2;
     return aabb;
+}
+
+float Box::getBoundingSphereRadius() const
+{
+    return (extents / 2).norm();
 }
 
 std::string Box::name() const

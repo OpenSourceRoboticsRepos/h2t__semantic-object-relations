@@ -1,5 +1,8 @@
 #include "Shape.h"
 
+#include "Sphere.h"
+
+
 using namespace semrel;
 
 Shape::Shape(ShapeID id) : id(id)
@@ -63,6 +66,16 @@ Eigen::Matrix<float, 3, 2> Shape::getAABBLocal() const
 Eigen::Matrix<float, 3, 2> Shape::getAABB() const
 {
     return getTriMesh().getAABB();
+}
+
+Sphere Shape::getBoundingSphereLocal() const
+{
+    return Sphere({0, 0, 0}, getBoundingSphereRadius(), id);
+}
+
+Sphere Shape::getBoundingSphere() const
+{
+    return Sphere(getPosition(), getBoundingSphereRadius(), id);
 }
 
 

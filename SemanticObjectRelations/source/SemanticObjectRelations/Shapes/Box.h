@@ -68,6 +68,8 @@ public:
     // Provide optimized implementations of Shape::getAABB*() for boxes.
     Eigen::Matrix<float, 3, 2> getAABBLocal() const override;
 
+    // Optimized implementation for boxes.
+    virtual float getBoundingSphereRadius() const override;
     
     virtual std::string name() const override;
     virtual std::string str() const override;

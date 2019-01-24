@@ -228,6 +228,12 @@ Eigen::Matrix<float, 3, 2> Cylinder::getAABBLocal() const
     return aabb;
 }
 
+float Cylinder::getBoundingSphereRadius() const
+{
+    /// (r_s)^2 = (h/2)^2 + (r_c)^2
+    return std::sqrt(height*height/4 + radius*radius);
+}
+
 std::string Cylinder::name() const
 {
     return "Cylinder";

@@ -38,13 +38,14 @@ public:
     using MultiPolygon2D = boost::geometry::model::multi_polygon<Polygon2D>;
 
     void drawSupportPolygon(const SupportPolygon& supportPolygon, const Shape& object);
-
+    
+    
+    // Customizable graph drawing.
+    void drawSupportGraph(VisuLevel level, const std::string& namePrefix,
+                          const SupportGraph& graph, 
+                          DrawColor edgeColorBase, DrawColor edgeColorVert, DrawColor edgeColorUD);
     
 private:
-    
-    void drawGraph(const std::string& namePrefix, const SupportGraph& graph, DrawColor edgeColorBase, 
-                   DrawColor edgeColorVert, DrawColor edgeColorUD, 
-                   const Eigen::Vector3f& vertexOffset = Eigen::Vector3f(0, 0, 5));
     
     void drawProjectionPolygon(VisuMetaInfo id, const Polygon2D& polygon,
                                const Eigen::Vector3f& basisA, const Eigen::Vector3f& basisB,

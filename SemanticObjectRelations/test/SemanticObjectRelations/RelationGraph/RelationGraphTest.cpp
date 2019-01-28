@@ -29,11 +29,20 @@ struct ShapeListFixture
     ShapeListFixture() : shapeList(test::makeShapeList(5))
     {}
     
+    ShapeID getID(const std::size_t i) { return shapeList.at(i)->getID(); }
+    
+    template <typename GraphT>
+    void addEdge(GraphT& graph, std::size_t u, std::size_t v)
+    {
+        graph.addEdge(getID(u), getID(v));
+    }
+    
+    
     ShapeList shapeList;
 };
 
 
-BOOST_AUTO_TEST_SUITE(RelationGraphTest)
+BOOST_FIXTURE_TEST_SUITE(RelationGraphTest, ShapeListFixture)
 
 
 BOOST_AUTO_TEST_CASE(TestDefaultConstructors)
@@ -48,7 +57,7 @@ BOOST_AUTO_TEST_CASE(TestDefaultConstructors)
     BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
 }
 
-BOOST_FIXTURE_TEST_CASE(TestShapeListConstructor, ShapeListFixture)
+BOOST_AUTO_TEST_CASE(TestShapeListConstructor)
 {   
     GA ga {42};
     
@@ -70,7 +79,7 @@ BOOST_FIXTURE_TEST_CASE(TestShapeListConstructor, ShapeListFixture)
     BOOST_CHECK(!graph.hasEdge(v1, v2)); \
     BOOST_CHECK_THROW(graph.edge(v1, v2), std::invalid_argument);
 
-BOOST_FIXTURE_TEST_CASE(TestEdgeOperations, ShapeListFixture)
+BOOST_AUTO_TEST_CASE(TestEdgeOperations)
 {
     using Graph = RelationGraph<VA>;
     using Vertex = Graph::Vertex;
@@ -146,7 +155,7 @@ BOOST_AUTO_TEST_CASE(TestGraphAttribs)
 }
 
 
-BOOST_FIXTURE_TEST_CASE(TestVertexAttribs, ShapeListFixture)
+BOOST_AUTO_TEST_CASE(TestVertexAttribs)
 {
     using Graph = RelationGraph<VA>;
     using Vertex = Graph::Vertex;
@@ -175,7 +184,7 @@ BOOST_FIXTURE_TEST_CASE(TestVertexAttribs, ShapeListFixture)
 
 
 
-BOOST_FIXTURE_TEST_CASE(TestVertexAttribAccess, ShapeListFixture)
+BOOST_AUTO_TEST_CASE(TestVertexAttribAccess)
 {
     using Graph = RelationGraph<ShapeVertex>;
     
@@ -230,7 +239,7 @@ BOOST_FIXTURE_TEST_CASE(TestVertexAttribAccess, ShapeListFixture)
     
 }
 
-BOOST_FIXTURE_TEST_CASE(TestEdgeAttrib, ShapeListFixture)
+BOOST_AUTO_TEST_CASE(TestEdgeAttrib)
 {
     using Graph = RelationGraph<ShapeVertex, EA>;
     
@@ -256,6 +265,92 @@ BOOST_FIXTURE_TEST_CASE(TestEdgeAttrib, ShapeListFixture)
     
     BOOST_CHECK_EQUAL(graph.edge(v1, v2).attrib().edgeData, 12);
     BOOST_CHECK_EQUAL(graph.edge(v2, v1).attrib().edgeData, 21);
+}
+
+
+BOOST_AUTO_TEST_CASE(test_hasPath)
+{
+    using Graph = RelationGraph<ShapeVertex, EA>;
+    
+    /* Graph: (vertices 0 - 4)
+     * 
+     * 0 -> 1 -> 2 -> 3
+     *      +--> 4 -->|
+     */
+    
+    Graph graph(shapeList);
+    
+    addEdge(graph, 0, 1);
+    addEdge(graph, 1, 2);
+    addEdge(graph, 1, 4);
+    addEdge(graph, 2, 3);
+    addEdge(graph, 4, 3);
+    
+    // direct path 0 -> 1
+    BOOST_CHECK( graph.hasPath(getID(0), getID(1)));
+    BOOST_CHECK(!graph.hasPath(getID(1), getID(0)));
+    
+    // distant path 0 -> ... -> 3
+    BOOST_CHECK( graph.hasPath(getID(0), getID(3)));
+    BOOST_CHECK(!graph.hasPath(getID(3), getID(0)));
+    
+    // 2 -> 3, but not 2 -> 4
+    BOOST_CHECK( graph.hasPath(getID(2), getID(3)));
+    BOOST_CHECK(!graph.hasPath(getID(2), getID(4)));
+    
+    // 4 -> 3, but not 4 -> 2
+    BOOST_CHECK( graph.hasPath(getID(4), getID(3)));
+    BOOST_CHECK(!graph.hasPath(getID(4), getID(2)));
+}
+
+
+BOOST_AUTO_TEST_CASE(test_findPath)
+{
+    using Graph = RelationGraph<ShapeVertex, EA>;
+    
+    /* Graph: (vertices 0 - 4)
+     * 
+     * 0 -> 1 -> 2 -> 3
+     * +--> 4 ------->|
+     */
+    
+    Graph graph(shapeList);
+    
+    addEdge(graph, 0, 1);
+    addEdge(graph, 1, 2);
+    addEdge(graph, 2, 3);
+    addEdge(graph, 0, 4);
+    addEdge(graph, 4, 3);
+
+    
+    std::vector<Graph::ConstVertex> path;
+    std::vector<Graph::ConstVertex> correct;
+    
+    // 0 -> 1
+    path = graph.findPath(getID(0), getID(1));
+    correct = { graph.vertex(getID(0)), graph.vertex(getID(1)) };
+    
+    BOOST_CHECK_EQUAL_COLLECTIONS(path.begin(), path.end(),
+                                  correct.begin(), correct.end());
+    
+    // 0 -> 1 -> 2
+    path = graph.findPath(getID(0), getID(2));
+    correct = { graph.vertex(getID(0)), graph.vertex(getID(1)), graph.vertex(getID(2)) };
+    
+    BOOST_CHECK_EQUAL_COLLECTIONS(path.begin(), path.end(),
+                                  correct.begin(), correct.end());
+    
+    // 0 -> 4 -> 3  (shorter than 0 -> 1 -> 2 -> 3)
+    path = graph.findPath(getID(0), getID(3));
+    correct = { graph.vertex(getID(0)), graph.vertex(getID(4)), graph.vertex(getID(3)) };
+    
+    BOOST_CHECK_EQUAL_COLLECTIONS(path.begin(), path.end(),
+                                  correct.begin(), correct.end());
+    
+    // no paths
+    BOOST_CHECK(graph.findPath(getID(1), getID(0)).empty());
+    BOOST_CHECK(graph.findPath(getID(2), getID(0)).empty());
+    BOOST_CHECK(graph.findPath(getID(2), getID(1)).empty());
 }
 
 

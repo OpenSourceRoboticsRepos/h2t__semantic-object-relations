@@ -1,8 +1,11 @@
 #pragma once
 
+#include <boost/graph/breadth_first_search.hpp>
+#include <boost/graph/visitors.hpp>
+
 #include <SemanticObjectRelations/Visualization/SegmentColors.h>
 
-//#include "RelationGraph.h" // just for auto-completion
+#include "RelationGraph.h" // just for auto-completion
 
 
 namespace semrel
@@ -17,7 +20,7 @@ RelationGraph<VA,EA,GA>::RelationGraph(const GraphAttrib& attribs) :
 }
 
 template <class VA, class EA, class GA>
-RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttrib& attribs) : 
+RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttrib& attribs) :
     Boost(objects.size(), attribs)
 {
     // assign objects
@@ -91,6 +94,85 @@ typename RelationGraph<VA,EA,GA>::EdgeDescriptor RelationGraph<VA,EA,GA>::edgeDe
     }
     return e;
 }
+
+
+/**
+ * Boost BFS visitor to store whether the given target vertex was found.
+ * Visitors are passed by value (not reference), so we need to reference an
+ * extern bool (cannot use a member variable).
+ */
+template <typename Vertex>
+class FindPathBfsVisitor : public boost::default_bfs_visitor
+{
+public:
+    
+    FindPathBfsVisitor(Vertex target, bool& pathFound) :
+        target(target), pathFound(pathFound)
+    {}
+    
+    template <typename _Vertex, typename Graph>
+    void discover_vertex(_Vertex u, const Graph&) const
+    {
+        if (target == u)  pathFound = true;
+    }
+    
+    Vertex target;  ///< The target vertex.
+    bool& pathFound;  /// Result boolean.
+};
+
+
+template <class VA, class EA, class GA>
+bool RelationGraph<VA,EA,GA>::hasPath(VertexDescriptor u, VertexDescriptor v) const
+{
+    bool pathFound = false;
+    FindPathBfsVisitor<VertexDescriptor> visitor(v, pathFound);
+    
+    boost::breadth_first_search(*this, u, boost::visitor(visitor));
+    
+    return pathFound;
+}
+
+
+template <class VA, class EA, class GA>
+auto RelationGraph<VA,EA,GA>::findPath(VertexDescriptor u, VertexDescriptor v) const
+-> std::vector<ConstVertex>
+{
+    // container for predecessors
+    // entries == numVertices() correspond to "no parent"
+    std::vector<VertexDescriptor> predecessors(numVertices(), numVertices());
+    
+    predecessors[u] = u; // map u to itself
+    
+    boost::breadth_first_search(
+                *this, u, boost::visitor(boost::make_bfs_visitor(
+                                             boost::record_predecessors(predecessors.data(),
+                                                                        boost::on_tree_edge()))));
+    if (predecessors[v] == numVertices())
+    {
+        return {}; // no path
+    }
+    
+    
+    // collect the path
+    std::vector<ConstVertex> revPath { vertex(v) };  // start with v
+    
+    VertexDescriptor current = v;
+
+    do
+    {
+        current = predecessors[current];  // move current
+        
+        // push current (first is predecessor of v, last is u)
+        revPath.push_back(vertex(current));
+    }
+    while (predecessors[current] != current);  // stop when current == u
+    
+    // reverse the path
+    std::reverse(revPath.begin(), revPath.end());
+    
+    return revPath;
+}
+
 
 
 // VERTEX MODIFIERS

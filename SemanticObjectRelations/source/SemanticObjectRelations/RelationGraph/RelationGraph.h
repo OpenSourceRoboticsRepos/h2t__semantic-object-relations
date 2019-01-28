@@ -195,6 +195,27 @@ public:
     Edge edge(Vertex u, Vertex v) { return Edge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
 
     
+    // FURTHER EDGE INFORMATION
+    
+    /// Indicate whether there is a path from u to v.
+    bool hasPath(VertexDescriptor u, VertexDescriptor v) const;
+    /// Indicate whether there is a path from u to v.
+    bool hasPath(ConstVertex u, ConstVertex v) const         { return hasPath(u.descriptor(), v.descriptor()); }
+    /// Indicate whether there is a path from vertex(id1) to vertex(id2).
+    bool hasPath(ShapeID id1, ShapeID id2) const             { return hasPath(vertex(id1),  vertex(id2)); }
+    /// Indicate whether there is a path from vertex(obj1) to vertex(obj2).
+    bool hasPath(const Shape& obj1, const Shape& obj2) const { return hasPath(vertex(obj1), vertex(obj2)); }
+    
+    /// Find a path from u to v. If there is no path, the result is empty.
+    std::vector<ConstVertex> findPath(VertexDescriptor u, VertexDescriptor v) const;
+    /// Indicate whether there is a path from u to v. If there is no path, the result is empty.
+    std::vector<ConstVertex> findPath(ConstVertex u, ConstVertex v) const         { return findPath(u.descriptor(), v.descriptor()); }
+    /// Indicate whether there is a path from vertex(id1) to vertex(id2). If there is no path, the result is empty.
+    std::vector<ConstVertex> findPath(ShapeID id1, ShapeID id2) const             { return findPath(vertex(id1),  vertex(id2)); }
+    /// Indicate whether there is a path from vertex(obj1) to vertex(obj2). If there is no path, the result is empty.
+    std::vector<ConstVertex> findPath(const Shape& obj1, const Shape& obj2) const { return findPath(vertex(obj1), vertex(obj2)); }
+    
+    
     // ITERATORATION RANGES
 
     /// Returns the number of vertices in the graph.

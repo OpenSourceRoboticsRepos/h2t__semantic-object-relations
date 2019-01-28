@@ -124,6 +124,8 @@ struct ConstEdgeT
     
     /// Equality operator (defined in terms of descriptor equality).
     bool operator ==(const ConstEdgeT<RelationGraph>& e) const { return this->_descriptor== e._descriptor; }
+    /// Inequality operator (inverse of equality).
+    bool operator !=(const ConstEdgeT<RelationGraph>& e) const { return !(*this == e); }
     
     
 protected:
@@ -201,6 +203,8 @@ struct ConstVertexT
     
     /// Equality operator (defined in terms of descriptor equality).
     bool operator ==(const ConstVertexT<RelationGraph>& v) const { return this->_descriptor== v._descriptor; }
+    /// Inequality operator (inverse of equality operator).
+    bool operator !=(const ConstVertexT<RelationGraph>& v) const { return !(*this == v); }
     
     
 protected:

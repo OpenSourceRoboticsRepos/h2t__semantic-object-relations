@@ -422,15 +422,6 @@ MeshShapeVariant::MeshShapeVariant(const semrel::MeshShape& meshShape) :
         mesh.vertices.push_back(DebugDrawerVertex {v(0), v(1), v(2)});
     }
 
-    /*
-    // add normals
-    int normalIndexOffset = int(mesh.vertices.size());
-    for (const Eigen::Vector3f& n : triMesh.getNormals())
-    {
-        mesh.vertices.push_back(DebugDrawerVertex {n(0), n(1), n(2)});
-    }
-    */
-
     // add normals
     for (auto tri : triMesh.getTriangles())
     {
@@ -443,9 +434,9 @@ MeshShapeVariant::MeshShapeVariant(const semrel::MeshShape& meshShape) :
 
         mesh.faces.push_back(DebugDrawerFace
         {
-            DebugDrawerVertexID { tri.v0, 0, 0}, //tri.n0 + normalIndexOffset, 0 },
-            DebugDrawerVertexID { tri.v1, 0, 0}, //tri.n1 + normalIndexOffset, 0 },
-            DebugDrawerVertexID { tri.v2, 0, 0}, //tri.n2 + normalIndexOffset, 0 },
+            DebugDrawerVertexID { tri.v0, 0, 0},
+            DebugDrawerVertexID { tri.v1, 0, 0},
+            DebugDrawerVertexID { tri.v2, 0, 0},
             DebugDrawerNormal { n(0), n(1), n(2) }
         });
     }
@@ -474,6 +465,17 @@ Eigen::Vector3f toEigen(DebugDrawerVertex v)
     return Eigen::Vector3f(v.x, v.y, v.z);
 }
 
+static void insertAt(std::vector<Eigen::Vector3f>& container, int index, Eigen::Vector3f const& value)
+{
+    if (index >= 0 && container.size() <= std::size_t(index))
+    {
+        container.resize(index + 1);
+    }
+    container[index] = value;
+    // vertices may be written more than once, but I guess it is still
+    // faster than tracking which vertices have been written so far
+}
+
 semrel::MeshShape MeshShapeVariant::toMeshShape() const
 {
     // build TriMesh
@@ -481,17 +483,6 @@ semrel::MeshShape MeshShapeVariant::toMeshShape() const
 
     std::vector<Eigen::Vector3f>& vertices = triMesh.getVertices();
     std::vector<Eigen::Vector3f>& normals = triMesh.getNormals();
-
-    // first, find highest vertex ID (normal indices must be offset)
-    int maxVertexID = 0;
-    for (const DebugDrawerFace& face : mesh.faces)
-    {
-        maxVertexID = std::max(maxVertexID,
-                               std::max(face.vertex1.vertexID,
-                                        std::max(face.vertex2.vertexID, face.vertex3.vertexID)));
-    }
-
-    int normalOffset = maxVertexID + 1;
 
     auto insert = [this](std::vector<Eigen::Vector3f>& container, int vertexID, int offset)
     {
@@ -503,32 +494,28 @@ semrel::MeshShape MeshShapeVariant::toMeshShape() const
             throw std::logic_error(ss.str());
         }
 
-        if (newID >= 0 && container.size() <= std::size_t(newID))
-        {
-            container.resize(newID + 1);
-        }
-        container[newID] = toEigen(mesh.vertices.at(vertexID));
-        // vertices may be written more than once, but I guess it is still
-        // faster than tracking which vertices have been written so far
+        insertAt(container, newID, toEigen(mesh.vertices.at(vertexID)));
     };
 
+    std::size_t normalID = 0;
     for (const DebugDrawerFace& face : mesh.faces)
     {
         insert(vertices, face.vertex1.vertexID, 0);
         insert(vertices, face.vertex2.vertexID, 0);
         insert(vertices, face.vertex3.vertexID, 0);
 
-        insert(normals, face.vertex1.normalID, normalOffset);
-        insert(normals, face.vertex2.normalID, normalOffset);
-        insert(normals, face.vertex3.normalID, normalOffset);
+        Eigen::Vector3f normal(face.normal.x, face.normal.y, face.normal.z);
+        // Insert the normal three times (once per vertex)
+        normals.push_back(normal);
 
         triMesh.addTriangle(semrel::TriMesh::Triangle(
                                 face.vertex1.vertexID,
                                 face.vertex2.vertexID,
                                 face.vertex3.vertexID,
-                                face.vertex1.normalID - normalOffset,
-                                face.vertex2.normalID - normalOffset,
-                                face.vertex3.normalID - normalOffset));
+                                normalID,
+                                normalID,
+                                normalID));
+        normalID += 1;
     }
 
     semrel::MeshShape meshShape(toEigen(position), toEigen(orientation), triMesh);

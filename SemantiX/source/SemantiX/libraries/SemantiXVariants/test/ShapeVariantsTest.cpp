@@ -231,21 +231,20 @@ BOOST_FIXTURE_TEST_CASE(testSphereVariantSerialization, SphereFixture)
 }
 
 
+// Cannot check normals, since the MeshShapeVariant only stores one normal per face
+// Therefore the triangles can only be checked on the vertex level
 #define CHECK_EQUAL_MESHSHAPE(m1, m2) do { \
         BOOST_CHECK_EQUAL(m1.getID(), m2.getID()); \
         BOOST_CHECK_EQUAL(m1.getPosition(), m2.getPosition()); \
         BOOST_CHECK_EQUAL(m1.getOrientation(), m2.getOrientation()); \
         BOOST_CHECK_EQUAL_COLLECTIONS(m1.mesh().getVertices().begin(), m1.mesh().getVertices().end(), \
                                       m2.mesh().getVertices().begin(), m2.mesh().getVertices().end()); \
-        BOOST_CHECK_EQUAL_COLLECTIONS(m1.mesh().getNormals().begin(), m1.mesh().getNormals().end(), \
-                                      m2.mesh().getNormals().begin(), m2.mesh().getNormals().end()); \
-        BOOST_CHECK_EQUAL_COLLECTIONS(m1.mesh().getTriangles().begin(), m1.mesh().getTriangles().end(), \
-                                      m2.mesh().getTriangles().begin(), m2.mesh().getTriangles().end()); \
+        BOOST_CHECK_EQUAL(m1.mesh().getTriangles().size(), m2.mesh().getTriangles().size()); \
     } while (false)
 
 
 #define CHECK_EQUAL_MESHSHAPEVARIANT(m, mv) do { \
-        BOOST_CHECK_EQUAL(m.mesh().numVertices() + m.mesh().numNormals(), mv.mesh.vertices.size()); \
+        BOOST_CHECK_EQUAL(m.mesh().numVertices(), mv.mesh.vertices.size()); \
         BOOST_CHECK_EQUAL(m.mesh().numTriangles(), mv.mesh.faces.size()); \
         BOOST_CHECK_GE(mv.mesh.colors.size(), 1); \
     } while (false)

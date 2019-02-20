@@ -30,7 +30,7 @@ function(add_boost_tests NAME TEST_SOURCE_FILES TEST_SOURCE_HEADERS)
 
     add_executable(${TEST_EXECUTABLE_NAME}
         ${TEST_SOURCE_FILES} ${NON_TEST_SOURCES} ${TEST_SOURCE_HEADERS})
-    target_link_libraries(${TEST_EXECUTABLE_NAME} "${LIBS}")
+    target_link_libraries(${TEST_EXECUTABLE_NAME} PRIVATE "${LIBS}")
 
     foreach(TEST_SOURCE_FILE ${TEST_SOURCE_FILES})
         file(READ "${TEST_SOURCE_FILE}" SOURCE_FILE_CONTENTS)

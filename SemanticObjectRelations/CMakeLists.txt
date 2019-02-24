@@ -25,16 +25,13 @@ endforeach()
 # Compile flags
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror -Wall -Wextra -Wpedantic -Wno-long-long -Wno-unused-parameter -Wno-maybe-uninitialized -Wno-deprecated-declarations -std=c++11 ")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,defs ")
-add_definitions(-D_REENTRANT)
+
 
 include(cmake/BulletCheckPrecision.cmake)
 
 
 # Set source directory
 set(PROJECT_SOURCE_DIR "${PROJECT_SOURCE_DIR}/source")
-
-# Set up include directories
-include_directories("${PROJECT_SOURCE_DIR}" "${PROJECT_BINARY_DIR}")
 
 # Add custom path for find scripts
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}")

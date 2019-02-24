@@ -5,18 +5,6 @@ include_directories(SYSTEM ${Eigen3_INCLUDE_DIR})
 find_package(Boost COMPONENTS unit_test_framework REQUIRED)
 add_definitions(-DBOOST_TEST_DYN_LINK)
 
-find_package(PCL 1.8 QUIET REQUIRED)
-if(PCL_FOUND)
-    include_directories(SYSTEM ${PCL_INCLUDE_DIRS})
-    #link_directories(${PCL_LIBRARY_DIRS})
-endif()
-
-find_package(Bullet REQUIRED)
-if(BULLET_FOUND)
-    include_directories(SYSTEM ${BULLET_INCLUDE_DIR})
-    BulletCheckPrecision()
-endif()
-
 set(LIBS
     ${PROJECT_NAME}
     ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY}

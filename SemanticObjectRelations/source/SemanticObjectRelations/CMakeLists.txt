@@ -2,21 +2,11 @@
 set(TARGET_NAME ${PROJECT_NAME})
 
 find_package(Eigen3 REQUIRED)
-include_directories(SYSTEM ${Eigen3_INCLUDE_DIR})
-
 find_package(Boost)
-if (Boost_FOUND)
-    include_directories(SYSTEM ${Boost_INCLUDE_DIR})
-endif()
-
 find_package(PCL 1.8 QUIET REQUIRED COMPONENTS common features io sample_consensus)
-if(PCL_FOUND)
-    include_directories(SYSTEM ${PCL_INCLUDE_DIRS})
-endif()
 
 find_package(Bullet REQUIRED)
 if(BULLET_FOUND)
-    include_directories(SYSTEM ${BULLET_INCLUDE_DIR})
     BulletCheckPrecision()
 endif()
 
@@ -163,6 +153,21 @@ add_library(${TARGET_NAME} SHARED ${SOURCES} ${HEADERS})
 target_link_libraries(${TARGET_NAME} PUBLIC ${LIBRARIES})
 set_target_properties(${TARGET_NAME} PROPERTIES PUBLIC_HEADER "${PUBLIC_HEADERS}")
 
+target_compile_definitions(${TARGET_NAME} PUBLIC -D_REENTRANT)
+target_include_directories(${TARGET_NAME} PUBLIC $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>)
+target_include_directories(${TARGET_NAME} PUBLIC $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}>)
+
+
+target_include_directories(${TARGET_NAME} SYSTEM PUBLIC ${Eigen3_INCLUDE_DIR})
+if (Boost_FOUND)
+    target_include_directories(${TARGET_NAME} SYSTEM PUBLIC ${Boost_INCLUDE_DIR})
+endif()
+if(PCL_FOUND)
+    target_include_directories(${TARGET_NAME} SYSTEM PUBLIC ${PCL_INCLUDE_DIRS})
+endif()
+if(BULLET_FOUND)
+    target_include_directories(${TARGET_NAME} SYSTEM PUBLIC ${BULLET_INCLUDE_DIR})
+endif()
 
 install(TARGETS ${TARGET_NAME}
     EXPORT ${TARGET_NAME}Targets

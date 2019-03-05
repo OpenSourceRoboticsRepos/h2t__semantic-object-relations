@@ -1,29 +1,10 @@
 #include "SegmentColors.h"
 
-using namespace semrel;
+#include <pcl/point_types.h>  // for pcl::RGB
+#include <pcl/common/colors.h>
 
-std::vector<std::string> SegmentColors::colorCodes = {
-    "4DAF4A",
-    "E41A1C",
-    "377EB8",
-    "984EA3",
-    "FF7F00",
-    "FFFF33",
-    "A65628",
-    "F781BF",
-    "999999",
-    "0000FF",
-    "FF00FF",
-    "00FFF8",
-    "00FF00",
-    "0065FF",
-    "FFFFB4",
-    "344401",
-    "000044",
-    "600029",
-    "9E9300",
-    "7400B9"
-};
+
+using namespace semrel;
 
 
 SegmentColors::SegmentColors()
@@ -32,31 +13,20 @@ SegmentColors::SegmentColors()
 
 DrawColor SegmentColors::getColor(ShapeID id, float alpha)
 {
-    DrawColor color = fromHex(getColorCode(id), alpha);
+    pcl::RGB rgb = pcl::GlasbeyLUT::at(static_cast<unsigned int>(id) % pcl::GlasbeyLUT::size());
     
-    long idl = long(id);
-    
-    if (idl >= long(colorCodes.size()))
-    {
-        // handle wrapping
-        
-        long mult = idl / long(colorCodes.size());
-        int dir = mult % 2 == 0 ? +1 : -1; // brighten or darken
-        float step = 0.3f;
-        
-        float factor = 1.f + dir * step * (mult + 1)/2; // e.g 0.7 or 1.1
-        
-        color.r = std::max(0.f, std::min(1.f, color.r * factor));
-        color.g = std::max(0.f, std::min(1.f, color.g * factor));
-        color.b = std::max(0.f, std::min(1.f, color.b * factor));
-    }
-    
-    return color;
+    float scale = 1 / 255.f;
+    return { rgb.r * scale, rgb.g * scale, rgb.b * scale, alpha };
 }
 
-const std::string& SegmentColors::getColorCode(ShapeID id)
+std::string SegmentColors::getColorCode(ShapeID id)
 {
-    return colorCodes.at(std::size_t(id) % colorCodes.size());
+    const DrawColor color = getColor(id);
+    std::stringstream ss;
+    ss << std::uppercase << ss.hex << static_cast<int>(color.r * 255);
+    ss << std::uppercase << ss.hex << static_cast<int>(color.g * 255);
+    ss << std::uppercase << ss.hex << static_cast<int>(color.b * 255);
+    return ss.str();
 }
 
 DrawColor SegmentColors::fromHex(const std::string& hexColor, float alpha)

@@ -35,14 +35,14 @@ namespace armarx
         
         // VariantDataClass interface
         virtual Ice::ObjectPtr ice_clone() const override;
-        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
-        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
-        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
-        virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual std::string output(const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual Ice::Int getType(const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual bool validate(const Ice::Current& = Ice::emptyCurrent) override;
         
         // Serializable interface
-        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
-        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = Ice::emptyCurrent) override;
     };
 
     using SupportVertexVariantPtr = IceInternal::Handle<SupportVertexVariant>;
@@ -62,14 +62,14 @@ namespace armarx
         
         // VariantDataClass interface
         virtual Ice::ObjectPtr ice_clone() const override;
-        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
-        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
-        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
-        virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual std::string output(const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual Ice::Int getType(const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual bool validate(const Ice::Current& = Ice::emptyCurrent) override;
         
         // Serializable interface
-        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
-        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = Ice::emptyCurrent) override;
     };
 
     using SupportEdgeVariantPtr = IceInternal::Handle<SupportEdgeVariant>;
@@ -94,15 +94,15 @@ namespace armarx
         
         // VariantDataClass interface
         virtual Ice::ObjectPtr ice_clone() const override;
-        virtual VariantDataClassPtr clone(const Ice::Current& = ::Ice::Current()) const override;
-        virtual std::string output(const Ice::Current& = ::Ice::Current()) const override;
-        virtual Ice::Int getType(const Ice::Current& = ::Ice::Current()) const override;
-        virtual bool validate(const Ice::Current& = ::Ice::Current()) override;
+        virtual VariantDataClassPtr clone(const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual std::string output(const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual Ice::Int getType(const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual bool validate(const Ice::Current& = Ice::emptyCurrent) override;
         
         
         // Serializable interface
-        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) const override;
-        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = ::Ice::Current()) override;
+        virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = Ice::emptyCurrent) const override;
+        virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = Ice::emptyCurrent) override;
         
     };
     

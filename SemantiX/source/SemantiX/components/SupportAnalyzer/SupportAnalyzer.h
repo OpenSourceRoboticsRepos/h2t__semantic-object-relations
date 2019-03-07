@@ -143,7 +143,7 @@ namespace armarx
         virtual SupportGraphBasePtr extractSupportGraph(
                 const ShapeBaseListPtr& objects, 
                 const ShapeIdList& safeObjectIDs,
-                const Ice::Current& = Ice::Current()) override;
+                const Ice::Current& = Ice::emptyCurrent) override;
 
         
     protected:

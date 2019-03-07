@@ -4,6 +4,7 @@
 #include <boost/geometry.hpp>
 #include <boost/geometry/multi/geometries/multi_point.hpp>
 #include <boost/geometry/multi/geometries/multi_polygon.hpp>
+#include <boost/geometry/geometries/polygon.hpp>
 
 #include <SemanticObjectRelations/Shapes/Shapes.h>
 

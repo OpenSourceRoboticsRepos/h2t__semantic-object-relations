@@ -25,12 +25,16 @@ function(add_boost_tests NAME TEST_SOURCE_FILES TEST_SOURCE_HEADERS)
 
         string(REGEX MATCH "BOOST_AUTO_TEST_SUITE\\( *([A-Za-z_0-9]+) *\\)"
                FOUND_SUITE ${SOURCE_FILE_CONTENTS})
-        if (NOT FOUND_SUITE)
+        if (FOUND_SUITE)
+            string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *\\).*" "\\1"
+                   SUITE_NAME "${FOUND_SUITE}")
+        else()
             string(REGEX MATCH "BOOST_FIXTURE_TEST_SUITE\\( *([A-Za-z_0-9]+) *, [A-Za-z_0-9]+\\)"
                    FOUND_SUITE ${SOURCE_FILE_CONTENTS})
+           string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *, [A-Za-z_0-9]+\\).*" "\\1"
+                  SUITE_NAME "${FOUND_SUITE}")
         endif()
-        string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *\\).*" "\\1"
-               SUITE_NAME "${FOUND_SUITE}")
+
 
         string(REGEX MATCHALL "BOOST_(AUTO|FIXTURE)_TEST_CASE\\( *( *[A-Za-z_0-9]+ *,? *)* *\\)"
                FOUND_TESTS ${SOURCE_FILE_CONTENTS})

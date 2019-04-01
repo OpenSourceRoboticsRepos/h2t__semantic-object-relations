@@ -1,9 +1,10 @@
 #pragma once
 
+#include <SemanticObjectRelations/ContactDetection/ContactDetection.h>
+
 #include "ActReasoning.h"
 #include "SupportGraph.h"
 
-#include <SemanticObjectRelations/ContactDetection/ContactDetection.h>
 
 namespace semrel
 {

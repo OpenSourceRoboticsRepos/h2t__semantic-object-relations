@@ -244,34 +244,28 @@ GraphvizWriter<RelationGraph<VA,EA,GA>> RelationGraph<VA,EA,GA>::getGraphvizWrit
 
 
 template <class VA, class EA, class GA>
-void RelationGraph<VA,EA,GA>::graphvizVertexWriter(
-        std::ostream& os, ConstVertex vertex)
+GraphvizAttributes RelationGraph<VA,EA,GA>::graphvizVertexWriter(ConstVertex vertex)
 {
     const Shape& shape = vertex.object();
-    os << "[ "
-       << "label=\"" << shape.tag() << "\" "
-       << "color=\"#" << SegmentColors::getColorCode(shape.getID()) << "\" "
-       << "style=\"filled\" "
-       << "]";
+    return {
+        { "label", shape.tag() },
+        { "color", "#" + SegmentColors::getColorCode(shape.getID()) },
+        { "style", "filled" },
+    };
 }
 
 template <class VA, class EA, class GA>
-void RelationGraph<VA,EA,GA>::graphvizEdgeWriter(
-        std::ostream& os, ConstEdge edge)
+GraphvizAttributes RelationGraph<VA,EA,GA>::graphvizEdgeWriter(ConstEdge edge)
 {
-    // all unused
-    (void) os;
-    (void) edge;
+    (void) edge; // unused
+    return {};
 }
 
 template <class VA, class EA, class GA>
-void RelationGraph<VA,EA,GA>::graphvizGraphWriter(
-        std::ostream& os, const RelationGraph<VA,EA,GA>& g)
+GraphvizAttributes RelationGraph<VA,EA,GA>::graphvizGraphWriter(const RelationGraph<VA,EA,GA>& g)
 {
     (void) g; //unused
-    os << "graph [ ]" << std::endl;
-    os << "node [ ]" << std::endl;
-    os << "edge [ ]" << std::endl;
+    return {};
 }
 
 

@@ -1,5 +1,7 @@
 #include "SupportGraph.h"
 
+#include <boost/algorithm/string/join.hpp>
+
 namespace semrel
 {
 
@@ -46,30 +48,33 @@ GraphvizWriter<SupportGraph> SupportGraph::getGraphvizWriter()
                 graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
 }
 
-void SupportGraph::graphvizEdgeWriter(std::ostream& os, ConstEdge edge)
+GraphvizAttributes SupportGraph::graphvizEdgeWriter(ConstEdge edge)
 {
     const SupportEdge& se = edge.attrib();
-    os << "[ label=\"";
-    if (se.verticalSeparatingPlane)
+    GraphvizAttributes attribs;
+    
     {
-        os << "V\n";
+        std::vector<std::string> labels;
+        if (se.verticalSeparatingPlane)
+        {
+            labels.push_back("V");
+        }
+        if (se.fromUncertaintyDetection)
+        {
+            labels.push_back("UD");
+        }
+        attribs["label"] = boost::algorithm::join(labels, "\n");
     }
-    if (se.fromUncertaintyDetection)
-    {
-        os << "UD";
-    }
-    os << "\" ";
     
     if (se.verticalSeparatingPlane)
     {
-        os << "color=blue fontcolor=blue";
+        attribs["color"] = attribs["fontcolor"] = "blue";
     }
     if (se.fromUncertaintyDetection)
     {
-        os << "color=red fontcolor=red";
+        attribs["color"] = attribs["fontcolor"] = "red";
     }
-    
-    os << "]";
+    return attribs;
 }
 
 }

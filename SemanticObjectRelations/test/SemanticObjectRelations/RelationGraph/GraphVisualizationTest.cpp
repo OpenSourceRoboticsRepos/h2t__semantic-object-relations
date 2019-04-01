@@ -18,7 +18,7 @@ struct VertexAttrib : public ShapeVertex
 };
 struct EdgeAttrib 
 {
-    int weight;
+    std::size_t weight;
 };
 
 using GraphVA = RelationGraph<VertexAttrib, EdgeAttrib>;
@@ -34,7 +34,7 @@ GraphVA buildGraph(ShapeList const& objects)
         v.attrib().name = ("ABCDEFGHIJKLMNOPQRSTUVWQXYZ")[i];
     }
     
-    for (int i = 0; i < 8; ++i)
+    for (std::size_t i = 0; i < 8; ++i)
     {
         g.addEdge(g.vertex(i), g.vertex(i+2), EdgeAttrib { i*(i+2) });
     }
@@ -74,13 +74,13 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     std::cout << g.str() << std::endl;
     
     
-    auto vertexWriter = [](std::ostream& os, GraphVA::ConstVertex v)
+    auto vertexWriter = [](GraphVA::ConstVertex v)
     {
-        os << "[label=\"" << v.attrib().name << "\"]";
+        return GraphvizAttributes{{ "label", v.attrib().name }};
     };
-    auto edgeWriter = [](std::ostream& os, GraphVA::ConstEdge e)
+    auto edgeWriter = [](GraphVA::ConstEdge e)
     {
-        os << "[label=\"" << e.attrib().weight << "\"]";
+        return GraphvizAttributes{{ "label", std::to_string(e.attrib().weight) }};
     };
     
     GraphvizWriter<GraphVA> writer(vertexWriter, edgeWriter);
@@ -106,7 +106,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     std::cout << "Test default behaviour" << std::endl;
     
     // default behaviour: generate both
-    writer.write(g, filenameBase);
+    BOOST_CHECK(writer.write(g, filenameBase));
     checkFileExistsAndNotEmpty(filenameDot);
     checkFileExistsAndNotEmpty(filenameImg);
     
@@ -116,7 +116,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     std::cout << "Test DOT_PNG" << std::endl;
     
     writer.setMode(GraphvizWriterMode::DOT_PNG);
-    writer.write(g, filenameBase);
+    BOOST_CHECK(writer.write(g, filenameBase));
     checkFileExistsAndNotEmpty(filenameDot);
     checkFileExistsAndNotEmpty(filenameImg);
     
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     std::cout << "Test PNG" << std::endl;
     
     writer.setMode(GraphvizWriterMode::PNG);
-    writer.write(g, filenameBase);
+    BOOST_CHECK(writer.write(g, filenameBase));
     checkFileNotExists(filenameDot);
     checkFileExistsAndNotEmpty(filenameImg);
     
@@ -136,7 +136,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     std::cout << "Test DOT" << std::endl;
     
     writer.setMode(GraphvizWriterMode::DOT);
-    writer.write(g, filenameBase);
+    BOOST_CHECK(writer.write(g, filenameBase));
     checkFileExistsAndNotEmpty(filenameDot);
     checkFileNotExists(filenameImg);
     

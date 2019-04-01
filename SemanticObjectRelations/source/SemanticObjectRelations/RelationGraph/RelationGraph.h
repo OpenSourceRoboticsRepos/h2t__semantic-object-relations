@@ -329,17 +329,18 @@ public:
 
     // operator[] can only take one argument => no operator for vertex-vertex
     
+    /// Get the default graphviz writer.
     static GraphvizWriter<RelationGraph> getGraphvizWriter();
 
 
 protected:
 
     /// Default graphviz vertex writer. Labels a vertex by its object's tag.
-    static void graphvizVertexWriter(std::ostream& os, ConstVertex vertex);
+    static GraphvizAttributes graphvizVertexWriter(ConstVertex vertex);
     /// Default graphviz edge writer (no-op).
-    static void graphvizEdgeWriter(std::ostream& os, ConstEdge edge);
+    static GraphvizAttributes graphvizEdgeWriter(ConstEdge edge);
     /// Default graphviz graph writer.
-    static void graphvizGraphWriter(std::ostream& os, const RelationGraph& graph);
+    static GraphvizAttributes graphvizGraphWriter(const RelationGraph& graph);
     
 };
 

@@ -28,6 +28,10 @@ GraphvizWriterMode operator&(GraphvizWriterMode lhs, GraphvizWriterMode rhs);
 bool hasFlag(GraphvizWriterMode mode, GraphvizWriterMode flag);
 
 
+/// Name-value pair, e.g. ("label", "node1"), ("fillcolor", "red").
+using GraphvizAttributes = std::map<std::string, std::string>;
+
+
 /**
  * @brief Class to write a graph visualization as GraphViz dot and/or png
  * format.
@@ -93,19 +97,18 @@ class GraphvizWriter
 {
 
 public:
-    typedef typename RelationGraphT::VertexDescriptor VertexDescriptor;
-    typedef typename RelationGraphT::EdgeDescriptor EdgeDescriptor;
-    typedef typename RelationGraphT::ConstVertex ConstVertex;
-    typedef typename RelationGraphT::ConstEdge ConstEdge;
+    using VertexDescriptor = typename RelationGraphT::VertexDescriptor;
+    using EdgeDescriptor = typename RelationGraphT::EdgeDescriptor;
+    using ConstVertex = typename RelationGraphT::ConstVertex;
+    using ConstEdge = typename RelationGraphT::ConstEdge;
 
-
-
+    
     /// Graphviz vertex writer. Takes ostream, graph and vertex descriptor.
-    using VizVertexWriter = typename std::function<void(std::ostream&, ConstVertex)>;
+    using VizVertexWriter = typename std::function<GraphvizAttributes(ConstVertex)>;
     /// Graphviz edge writer. Takes ostream, graph and edge descriptor.
-    using VizEdgeWriter = typename std::function<void(std::ostream&, ConstEdge)>;
+    using VizEdgeWriter = typename std::function<GraphvizAttributes(ConstEdge)>;
     /// Graphviz graph writer. Takes ostream and graph.
-    using VizGraphWriter = typename std::function<void(std::ostream&, const RelationGraphT&)>;
+    using VizGraphWriter = typename std::function<GraphvizAttributes(const RelationGraphT&)>;
 
 
 public:
@@ -143,7 +146,8 @@ public:
 
 
     /// Write visualization file(s) of the given graph.
-    void write(const RelationGraphT& graph, const std::string& filename) const;
+    /// @return true if successful, false otherwise (no exceptions are thrown).
+    bool write(const RelationGraphT& graph, const std::string& filename) const;
 
 
     /// Set the vertex writer.
@@ -157,20 +161,24 @@ public:
 
 
 private:
+    
+    /// Write graphviz attributes to os.
+    static void writeAttributes(std::ostream& os, const GraphvizAttributes& attribs); 
+    
     /// The vertex writer. No-op by default.
-    VizVertexWriter vertexWriter = [](std::ostream&, ConstVertex) {};
+    VizVertexWriter vertexWriter = [](ConstVertex) { return GraphvizAttributes(); };
     /// The edge writer. No-op by default.
-    VizEdgeWriter edgeWriter = [](std::ostream&, ConstEdge) {};
+    VizEdgeWriter edgeWriter = [](ConstEdge) { return GraphvizAttributes(); };
     /// The graph writer. No-op by default.
-    VizGraphWriter graphWriter = [](std::ostream&, const RelationGraphT&) { };
+    VizGraphWriter graphWriter = [](const RelationGraphT&) { return GraphvizAttributes(); };
+    
     /// The mode.
     GraphvizWriterMode mode = GraphvizWriterMode::DOT_PNG;
-
+    
 };
 
-
 template <class RelationGraphT>
-void GraphvizWriter<RelationGraphT>::write(
+bool GraphvizWriter<RelationGraphT>::write(
         const RelationGraphT& graph, const std::string& filename) const
 {
     // try to split filename on a .
@@ -198,22 +206,25 @@ void GraphvizWriter<RelationGraphT>::write(
         if (dotStream.is_open())
         {
             // bind stored writers to given graph instance
-            // signature as expected by write_graphviz: vw(std::ostream&, const Vertex&)
-
-            auto boundVertexWriter = [&](std::ostream& out, VertexDescriptor descriptor)
+            // signature as expected by write_graphviz: vw(std::ostream&, const VertexDescriptor&)
+            
+            auto boundVertexWriter = [this, &graph](std::ostream& os, VertexDescriptor descriptor)
             {
-                return vertexWriter(out, ConstVertex(&graph, descriptor));
+                writeAttributes(os, vertexWriter(ConstVertex(&graph, descriptor)));
             };
-            auto boundEdgeWriter = [&](std::ostream& out, EdgeDescriptor descriptor)
+            auto boundEdgeWriter = [this, &graph](std::ostream& os, EdgeDescriptor descriptor)
             {
-                return edgeWriter(out, ConstEdge(&graph, descriptor));
+                writeAttributes(os, edgeWriter(ConstEdge(&graph, descriptor)));
             };
-            auto boundGraphWriter = [&](std::ostream& out)
+            auto boundGraphWriter = [this, &graph](std::ostream& os)
             {
-                return graphWriter(out, graph);
+                os << "graph ";
+                writeAttributes(os, graphWriter(graph));
+                os << "\n";
             };
-            boost::write_graphviz(dotStream, graph,
-                                  boundVertexWriter, boundEdgeWriter, boundGraphWriter);
+            
+            boost::write_graphviz(dotStream, graph, boundVertexWriter, boundEdgeWriter,
+                                  boundGraphWriter);
         }
         else
         {
@@ -254,6 +265,21 @@ void GraphvizWriter<RelationGraphT>::write(
 
     // for now, be silent on errors.
     // TODO: throw custom exception on error?
+    return !error;
 }
+
+
+template <class RelationGraphT>
+void GraphvizWriter<RelationGraphT>::writeAttributes(
+        std::ostream& os, const GraphvizAttributes& attribs)
+{
+    os << "[ ";
+    for (const auto& item : attribs)
+    {
+        os << item.first << "=\"" << item.second << "\" ";
+    }
+    os << "]";
+}
+
 
 }

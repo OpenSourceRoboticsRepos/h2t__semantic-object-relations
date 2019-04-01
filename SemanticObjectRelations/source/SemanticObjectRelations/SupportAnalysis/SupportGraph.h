@@ -57,7 +57,7 @@ public:
 protected:
 
     /// Labels edges according to their attributes.
-    static void graphvizEdgeWriter(std::ostream& os, ConstEdge edge);
+    static GraphvizAttributes graphvizEdgeWriter(ConstEdge edge);
 
 };
 

@@ -195,9 +195,9 @@ std::string Sphere::str() const
 {
     std::stringstream ss;
     ss << "Sphere [ "
-       << "pos: (" << position(0) << " " << position(1) << " " << position(2) << ")"
+       << "pos: " << toString(position)
        << ", radius: " << radius
-       << ", " << this->Shape::str()
+       << ", " << Shape::str()
        << "]";
     return ss.str();
 }

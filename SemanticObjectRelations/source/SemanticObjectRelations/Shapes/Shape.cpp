@@ -5,6 +5,7 @@
 
 using namespace semrel;
 
+
 Shape::Shape(ShapeID id) : id(id)
 {
 }
@@ -25,17 +26,33 @@ std::string Shape::name() const
     return "Shape";
 }
 
+std::string Shape::tagPrefix() const
+{
+    return name().substr(0, 3);
+}
+
 std::string Shape::tag() const
 {
-    std::stringstream ss;
-    ss << name().substr(0, 3) << "_" << id;
-    return ss.str();
+    return tagPrefix() + "_" + std::to_string(id);
 }
 
 std::string Shape::str() const
 {
+    return "ID: " + std::to_string(id);
+}
+
+std::string Shape::toString(const Eigen::Vector3f& vector)
+{
+    static const Eigen::IOFormat iof(5, 0, " ", " ", "", "", "(", ")");
     std::stringstream ss;
-    ss << "ID: " << id;
+    ss << vector.format(iof);
+    return ss.str();
+}
+
+std::string Shape::toString(const Eigen::Quaternionf& quat)
+{
+    std::stringstream ss;
+    ss << "(" << quat.w() << " | " << " " << quat.x() << " " << quat.y() << " " << quat.z() << ")";
     return ss.str();
 }
 

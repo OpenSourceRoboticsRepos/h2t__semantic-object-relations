@@ -30,6 +30,7 @@ set(PUBLIC_HEADERS
     Hooks/Log.h
  
     # RelationGraph
+    RelationGraph/exceptions.h
     RelationGraph/GraphvizWriter.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
@@ -105,6 +106,7 @@ set(SOURCES
     Hooks/VisualizerInterface.cpp
     
     # RelationGraph
+    RelationGraph/exceptions.cpp
     RelationGraph/GraphvizWriter.cpp
     RelationGraph/RelationGraph.cpp
     RelationGraph/VertexEdge.cpp

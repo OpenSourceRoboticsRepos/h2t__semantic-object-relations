@@ -35,6 +35,8 @@ set(PUBLIC_HEADERS
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
     RelationGraph/VertexEdge.h
+    RelationGraph/graphviz/attributes.h
+    RelationGraph/graphviz/formats.h
   
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.h
@@ -110,6 +112,8 @@ set(SOURCES
     RelationGraph/GraphvizWriter.cpp
     RelationGraph/RelationGraph.cpp
     RelationGraph/VertexEdge.cpp
+    RelationGraph/graphviz/attributes.cpp
+    RelationGraph/graphviz/formats.cpp
     
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.cpp

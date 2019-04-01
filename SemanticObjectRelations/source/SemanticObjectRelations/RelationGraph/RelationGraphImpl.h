@@ -5,7 +5,8 @@
 
 #include <SemanticObjectRelations/Visualization/SegmentColors.h>
 
-#include "RelationGraph.h" // just for auto-completion
+#include "exceptions.h"
+//#include "RelationGraph.h" // just for auto-completion
 
 
 namespace semrel
@@ -53,9 +54,7 @@ typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(std::si
 {
     if (index >= numVertices())
     {
-        std::stringstream ss;
-        ss << "No vertex at index " << index << " (number of vertices: " << numVertices() << ")";
-        throw std::out_of_range(ss.str());
+        throw error::NoVertexAtIndex(index, numVertices());
     }
     return Vertex(this, boost::vertex(index, *this));
 }
@@ -71,9 +70,7 @@ typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(ShapeID
             return v;
         }
     }
-    std::stringstream ss;
-    ss << "No vertex with object ID " << id << " found in " << this->str();
-    throw std::out_of_range(ss.str());
+    throw error::NoVertexWithID(id, this->str());
 }
 
 
@@ -88,9 +85,7 @@ typename RelationGraph<VA,EA,GA>::EdgeDescriptor RelationGraph<VA,EA,GA>::edgeDe
     boost::tie(e, exists) = boost::edge(u, v, *this);
     if (!exists)
     {
-        std::stringstream ss;
-        ss << "Edge from " << u << " to " << v << " does not exist.\n" << *this;
-        throw std::invalid_argument(ss.str());
+        throw error::NoEdgeBetween(u, v, this->str());
     }
     return e;
 }

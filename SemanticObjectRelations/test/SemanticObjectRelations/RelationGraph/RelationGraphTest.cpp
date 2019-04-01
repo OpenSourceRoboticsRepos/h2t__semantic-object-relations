@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_CASE(TestShapeListConstructor)
 
 #define CHECK_NO_EDGE(graph, v1, v2) \
     BOOST_CHECK(!graph.hasEdge(v1, v2)); \
-    BOOST_CHECK_THROW(graph.edge(v1, v2), std::invalid_argument);
+    BOOST_CHECK_THROW(graph.edge(v1, v2), error::NoEdgeBetween);
 
 BOOST_AUTO_TEST_CASE(TestEdgeOperations)
 {
@@ -130,7 +130,7 @@ BOOST_AUTO_TEST_CASE(TestEdgeOperations)
     
     // removing non-existing edge fails
     CHECK_NO_EDGE(graph, v0, v1);
-    BOOST_CHECK_THROW(graph.removeEdge(graph.edge(v0, v1)), std::invalid_argument);
+    BOOST_CHECK_THROW(graph.removeEdge(graph.edge(v0, v1)), error::NoEdgeBetween);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
     
     // removing existing edge succeeds

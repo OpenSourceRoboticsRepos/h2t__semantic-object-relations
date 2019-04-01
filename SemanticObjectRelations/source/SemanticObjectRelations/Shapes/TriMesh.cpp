@@ -3,8 +3,7 @@
 using namespace semrel;
 
 TriMesh::TriMesh()
-{
-}
+{}
 
 void TriMesh::addVertex(const Eigen::Vector3f& vertex)
 {
@@ -23,22 +22,22 @@ void TriMesh::addTriangle(const TriMesh::Triangle& triangle)
 
 Eigen::Vector3f& TriMesh::getVertex(int index)
 {
-    return vertices.at(index);
+    return vertices.at(static_cast<std::size_t>(index));
 }
 
 const Eigen::Vector3f& TriMesh::getVertex(int index) const
 {
-    return vertices.at(index);
+    return vertices.at(static_cast<std::size_t>(index));
 }
 
 Eigen::Vector3f& TriMesh::getNormal(int index)
 {
-    return normals.at(index);
+    return normals.at(static_cast<std::size_t>(index));
 }
 
 const Eigen::Vector3f& TriMesh::getNormal(int index) const
 {
-    return normals.at(index);
+    return normals.at(static_cast<std::size_t>(index));
 }
 
 std::vector<Eigen::Vector3f>& TriMesh::getVertices()
@@ -82,19 +81,19 @@ std::string TriMesh::str() const
     return ss.str();
 }
 
-std::size_t TriMesh::numVertices() const
+int TriMesh::numVertices() const
 {
-    return vertices.size();
+    return static_cast<int>(vertices.size());
 }
 
-std::size_t TriMesh::numNormals() const
+int TriMesh::numNormals() const
 {
-    return normals.size();
+    return static_cast<int>(normals.size());
 }
 
-std::size_t TriMesh::numTriangles() const
+int TriMesh::numTriangles() const
 {
-    return triangles.size();
+    return static_cast<int>(triangles.size());
 }
 
 Eigen::Matrix<float, 3, 2> TriMesh::getAxisAlignedBoundingBox() const
@@ -121,13 +120,11 @@ Eigen::Matrix<float, 3, 2> TriMesh::getAABB() const
 
 TriMesh::Triangle::Triangle(int v0, int v1, int v2, int n0, int n1, int n2) :
     v0(v0), v1(v1), v2(v2), n0(n0), n1(n1), n2(n2)
-{
-}
+{}
 
-TriMesh::Triangle::Triangle(const Eigen::Vector3i vs, Eigen::Vector3i ns) :
+TriMesh::Triangle::Triangle(const Eigen::Vector3i vs, const Eigen::Vector3i& ns) :
     TriMesh::Triangle(vs(0), vs(1), vs(2), ns(0), ns(1), ns(2))
-{
-}
+{}
 
 bool TriMesh::Triangle::operator==(const TriMesh::Triangle& rhs)
 {

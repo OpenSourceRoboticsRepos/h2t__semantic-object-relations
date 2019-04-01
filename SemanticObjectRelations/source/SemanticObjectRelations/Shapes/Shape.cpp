@@ -62,12 +62,12 @@ TriMesh Shape::getTriMesh() const
     Eigen::Affine3f transform = Eigen::Translation3f(getPosition()) * getOrientation();
     Eigen::Matrix3f normalTransform = transform.linear().inverse().transpose();
 
-    for (std::size_t i = 0; i < mesh.getVertices().size(); ++i)
+    for (int i = 0; i < mesh.numVertices(); ++i)
     {
         mesh.getVertex(i) = transform * mesh.getVertex(i);
     }
 
-    for (std::size_t i = 0; i < mesh.getNormals().size(); ++i)
+    for (int i = 0; i < mesh.numNormals(); ++i)
     {
         mesh.getNormal(i) = (normalTransform * mesh.getNormal(i)).normalized();
     }

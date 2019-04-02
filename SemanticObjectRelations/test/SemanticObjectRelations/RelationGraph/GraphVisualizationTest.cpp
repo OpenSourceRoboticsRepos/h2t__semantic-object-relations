@@ -1,6 +1,7 @@
 #include <fstream>
 #include <iostream>
 
+#include <boost/filesystem/operations.hpp>
 #include <boost/graph/graphviz.hpp>
 
 #include <boost/test/unit_test.hpp>
@@ -13,7 +14,7 @@
 
 
 using namespace semrel;
-
+namespace fs = boost::filesystem;
 
 struct VertexAttrib : public ShapeVertex 
 {
@@ -47,25 +48,23 @@ GraphVA buildGraph(ShapeList const& objects)
 
 void checkFileExists(const std::string& filename)
 {
-    std::ifstream ifs(filename);
-    BOOST_CHECK_MESSAGE(ifs.good(), "File '" << filename 
-                        << "' should exist, but does not.");
+    BOOST_CHECK_MESSAGE(fs::is_regular_file(filename),
+                        "File '" << filename << "' should exist, but does not.");
 }
 void checkFileExistsAndNotEmpty(const std::string& filename)
 {
+    BOOST_CHECK_MESSAGE(fs::is_regular_file(filename),
+                        "File '" << filename << "' should exist, but does not.");
     std::ifstream ifs(filename);
-    BOOST_CHECK_MESSAGE(ifs.good(), "File '" << filename 
-                        << "' should exist, but does not.");
-    bool empty = ifs.peek() == std::ifstream::traits_type::eof();
-    BOOST_CHECK_MESSAGE(!empty, "File '" << filename 
-                        << "' should not be empty, but is empty.");
+    const bool empty = ifs.peek() == std::ifstream::traits_type::eof();
+    BOOST_CHECK_MESSAGE(!empty,
+                        "File '" << filename << "' should not be empty, but is empty.");
 }
 
 void checkFileNotExists(const std::string& filename)
 {
-    std::ifstream ifs(filename);
-    BOOST_CHECK_MESSAGE(!ifs.good(), "File '" << filename 
-                        << "' should not exist, but does.");
+    BOOST_CHECK_MESSAGE(!fs::is_regular_file(filename),
+                        "File '" << filename << "' should not exist, but does.");
 }
 
 BOOST_AUTO_TEST_SUITE(GraphVisualizationTest)
@@ -74,7 +73,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
 {
     ShapeList objects = test::makeShapeList(10);
     GraphVA g = buildGraph(objects);
-    std::cout << g.str() << std::endl;
+    BOOST_TEST_MESSAGE(g.str());
     
     
     auto vertexWriter = [](GraphVA::ConstVertex v)
@@ -91,13 +90,13 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     
     // clean up expected files
     
-    std::string filenameBase = "test_graph";
-    std::string filenameDot = "test_graph.dot";
-    std::string filenameImg = "test_graph.png";
+    static const std::string filenameBase = "test_graph";
+    static const std::string filenameDot = "test_graph.dot";
+    static const std::string filenameImg = "test_graph.png";
     
-    auto cleanup = [&filenameDot,&filenameImg]() {
-        ::remove(filenameDot.c_str());
-        ::remove(filenameImg.c_str());
+    auto cleanup = []() {
+        fs::remove(filenameDot);
+        fs::remove(filenameImg);
     };
 
     cleanup();
@@ -105,8 +104,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     checkFileNotExists(filenameDot);
     checkFileNotExists(filenameImg);
     
-    
-    std::cout << "Test default behaviour" << std::endl;
+    BOOST_TEST_MESSAGE("Test default behaviour");
     
     // default behaviour: generate both
     BOOST_CHECK(writer.write(g, filenameBase));
@@ -116,7 +114,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     cleanup();
 
     
-    std::cout << "Test DOT_PNG" << std::endl;
+    BOOST_TEST_MESSAGE("Test DOT_PNG");
     
     writer.setMode(graphviz::WriterMode::DOT_PNG);
     BOOST_CHECK(writer.write(g, filenameBase));
@@ -126,7 +124,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     cleanup();
     
     
-    std::cout << "Test PNG" << std::endl;
+    BOOST_TEST_MESSAGE("Test PNG");
     
     writer.setMode(graphviz::WriterMode::PNG);
     BOOST_CHECK(writer.write(g, filenameBase));
@@ -136,7 +134,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     cleanup();
     
     
-    std::cout << "Test DOT" << std::endl;
+    BOOST_TEST_MESSAGE("Test DOT");
     
     writer.setMode(graphviz::WriterMode::DOT);
     BOOST_CHECK(writer.write(g, filenameBase));

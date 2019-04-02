@@ -34,6 +34,7 @@ set(PUBLIC_HEADERS
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
     RelationGraph/VertexEdge.h
+    RelationGraph/graphviz.h
     RelationGraph/graphviz/attributes.h
     RelationGraph/graphviz/formats.h
     RelationGraph/graphviz/Writer.h

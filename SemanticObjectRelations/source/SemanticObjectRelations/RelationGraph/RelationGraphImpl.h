@@ -90,6 +90,9 @@ typename RelationGraph<VA,EA,GA>::EdgeDescriptor RelationGraph<VA,EA,GA>::edgeDe
 }
 
 
+namespace  // anonymous namespace
+{
+
 /**
  * Boost BFS visitor to store whether the given target vertex was found.
  * Visitors are passed by value (not reference), so we need to reference an
@@ -113,6 +116,8 @@ public:
     Vertex target;  ///< The target vertex.
     bool& pathFound;  /// Result boolean.
 };
+
+}
 
 
 template <class VA, class EA, class GA>

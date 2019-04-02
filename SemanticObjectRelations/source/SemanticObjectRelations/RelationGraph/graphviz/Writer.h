@@ -194,10 +194,10 @@ namespace semrel { namespace graphviz
         fs::path filenameDot = filename;
         filenameDot.replace_extension(".dot");
     
-        fs::path filenameImg;
+        fs::path filenameImg = filename;
         if (!filenameImg.has_extension())
         {
-            filenameImg.replace_extension(".png");
+            filenameImg = filenameImg.string() + ".png";
         }
     
         bool error = false;

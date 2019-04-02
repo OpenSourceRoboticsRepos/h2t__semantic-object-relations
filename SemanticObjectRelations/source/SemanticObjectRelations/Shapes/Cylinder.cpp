@@ -243,11 +243,11 @@ std::string Cylinder::str() const
 {
     std::stringstream ss;
     ss << "Cylinder ["
-       << "axis: (" << axis.origin()(0) << " " << axis.origin()(1) << " " << axis.origin()(2)
-       << ") -> (" << axis.direction()(0) << " " << axis.direction()(1) << " " << axis.direction()(2)
+       << "axis: " << toString(axis.origin())
+       << " -> " << toString(axis.direction())
        << "), radius: " << radius
        << ", height: " << height
-       << ", " << this->Shape::str()
+       << ", " << Shape::str()
        << "]";
     return ss.str();
 }

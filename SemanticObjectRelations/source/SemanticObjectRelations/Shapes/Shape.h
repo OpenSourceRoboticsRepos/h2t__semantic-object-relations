@@ -124,14 +124,15 @@ public:
     
     // MISC
 
-    /// Return the name of the shape type.
+    /// Get the name of the shape type.
     virtual std::string name() const;
 
-
-    /**
-     * @brief Get a short string "[type]_[id]"
-     * Uses the first three letters of Shape::name().
-     */
+    /// @brief Get a short prefix for the tag.
+    /// By default, uses the first three letters of `name()`.
+    virtual std::string tagPrefix() const;
+    
+    /// Get a short string "[type]_[id]"
+    /// Calls `tagPrefix()` for [type] (by default, the first three letters of `name()`).
     std::string tag() const;
 
     /// Get a human readable string representation of this Shape.
@@ -154,6 +155,14 @@ public:
 
     /// Increase the shape size by the given margin.
     virtual void addMargin(float margin) = 0;
+    
+    
+protected:
+    
+    /// Print the vector to a string (helper for str() in derived classes).
+    static std::string toString(const Eigen::Vector3f& vector);
+    /// Print the quaternion to a string (helper for str() in derived classes).
+    static std::string toString(const Eigen::Quaternionf& quaternion);
     
     
 private:
@@ -183,16 +192,15 @@ using ShapePtr = std::unique_ptr<Shape>;
  */
 class ShapeList : private std::vector<std::unique_ptr<Shape>>
 {
-private:
-    
-    using vector = std::vector<std::unique_ptr<Shape>>;
-    
 public:
     
-    // inherit constructor
+    // Inherit constructor.
     using vector::vector;
+    // Inherit operator=().
+    using vector::operator=;
     
-    // forwarding of std::vector's interface
+    
+    // Forwarding of std::vector's interface.
     using vector::assign;
     using vector::at;
     using vector::back;
@@ -219,10 +227,12 @@ public:
     using vector::size;
     using vector::operator[];
     
-    /// Indicate whether the shape list containts a shape with the fiven ID.
+    
+    /// Indicate whether the shape list contains a shape with the given ID.
     bool containsShapeID(ShapeID id) const;
+    
     /// Search the list for a shape with the given ID and return a pointer to it.
-    /// Get nullptr if there is no shape with the given ID.
+    /// Returns nullptr if there is no shape with the given ID.
     Shape* findShapeByID(ShapeID id);
     const Shape* findShapeByID(ShapeID id) const;
     

@@ -8,7 +8,7 @@
 namespace armarx 
 {
 
-class ArmarXLog: public semrel::LogInterface, public Logging
+class ArmarXLog : public semrel::LogInterface, public Logging
 {
     
 public:

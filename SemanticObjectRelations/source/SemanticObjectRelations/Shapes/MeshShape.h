@@ -45,6 +45,7 @@ public:
     
     
     virtual std::string name() const override;
+    virtual std::string tagPrefix() const override;  ///< Returns "Msh".
     virtual std::string str() const override;
     
     virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;

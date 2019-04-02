@@ -1,5 +1,7 @@
 #include "SupportGraph.h"
 
+#include <boost/algorithm/string/join.hpp>
+
 namespace semrel
 {
 
@@ -40,36 +42,38 @@ std::string SupportGraph::strEdge(ConstEdge e) const
     return ss.str();
 }
 
-GraphvizWriter<SupportGraph> SupportGraph::getGraphvizWriter()
+graphviz::Writer<SupportGraph> SupportGraph::getGraphvizWriter()
 {
-    return GraphvizWriter<SupportGraph>(
-                graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
+    return { graphvizVertexFormat, graphvizEdgeFormat, graphvizGraphFormat };
 }
 
-void SupportGraph::graphvizEdgeWriter(std::ostream& os, ConstEdge edge)
+graphviz::Attributes SupportGraph::graphvizEdgeFormat(ConstEdge edge)
 {
     const SupportEdge& se = edge.attrib();
-    os << "[ label=\"";
-    if (se.verticalSeparatingPlane)
+    graphviz::Attributes attribs;
+    
     {
-        os << "V\n";
+        std::vector<std::string> labels;
+        if (se.verticalSeparatingPlane)
+        {
+            labels.push_back("V");
+        }
+        if (se.fromUncertaintyDetection)
+        {
+            labels.push_back("UD");
+        }
+        attribs["label"] = boost::algorithm::join(labels, "\n");
     }
-    if (se.fromUncertaintyDetection)
-    {
-        os << "UD";
-    }
-    os << "\" ";
     
     if (se.verticalSeparatingPlane)
     {
-        os << "color=blue fontcolor=blue";
+        attribs["color"] = attribs["fontcolor"] = "blue";
     }
     if (se.fromUncertaintyDetection)
     {
-        os << "color=red fontcolor=red";
+        attribs["color"] = attribs["fontcolor"] = "red";
     }
-    
-    os << "]";
+    return attribs;
 }
 
 }

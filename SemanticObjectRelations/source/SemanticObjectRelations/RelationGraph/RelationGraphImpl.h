@@ -5,6 +5,7 @@
 
 #include <SemanticObjectRelations/Visualization/SegmentColors.h>
 
+#include "exceptions.h"
 #include "RelationGraph.h" // just for auto-completion
 
 
@@ -16,8 +17,7 @@ namespace semrel
 template <class VA, class EA, class GA>
 RelationGraph<VA,EA,GA>::RelationGraph(const GraphAttrib& attribs) :
     Boost(attribs)
-{
-}
+{}
 
 template <class VA, class EA, class GA>
 RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttrib& attribs) :
@@ -53,9 +53,7 @@ typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(std::si
 {
     if (index >= numVertices())
     {
-        std::stringstream ss;
-        ss << "No vertex at index " << index << " (number of vertices: " << numVertices() << ")";
-        throw std::out_of_range(ss.str());
+        throw error::NoVertexAtIndex(index, numVertices());
     }
     return Vertex(this, boost::vertex(index, *this));
 }
@@ -71,9 +69,7 @@ typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(ShapeID
             return v;
         }
     }
-    std::stringstream ss;
-    ss << "No vertex with object ID " << id << " found in " << this->str();
-    throw std::out_of_range(ss.str());
+    throw error::NoVertexWithID(id, this->str());
 }
 
 
@@ -88,13 +84,14 @@ typename RelationGraph<VA,EA,GA>::EdgeDescriptor RelationGraph<VA,EA,GA>::edgeDe
     boost::tie(e, exists) = boost::edge(u, v, *this);
     if (!exists)
     {
-        std::stringstream ss;
-        ss << "Edge from " << u << " to " << v << " does not exist.\n" << *this;
-        throw std::invalid_argument(ss.str());
+        throw error::NoEdgeBetween(u, v, this->str());
     }
     return e;
 }
 
+
+namespace  // anonymous namespace
+{
 
 /**
  * Boost BFS visitor to store whether the given target vertex was found.
@@ -119,6 +116,8 @@ public:
     Vertex target;  ///< The target vertex.
     bool& pathFound;  /// Result boolean.
 };
+
+}
 
 
 template <class VA, class EA, class GA>
@@ -230,7 +229,7 @@ std::string RelationGraph<VA,EA,GA>::str() const
     {
         ss << " | " << strVertex(v) << "\n";
     }
-    ss << " == Edges =====\n";
+    ss << " === Edges ====\n";
     for (auto v : vertices())
     {
         for (auto e : v.outEdges())
@@ -242,41 +241,33 @@ std::string RelationGraph<VA,EA,GA>::str() const
 }
 
 template <class VA, class EA, class GA>
-GraphvizWriter<RelationGraph<VA,EA,GA>> RelationGraph<VA,EA,GA>::getGraphvizWriter()
+graphviz::Writer<RelationGraph<VA,EA,GA>> RelationGraph<VA,EA,GA>::getGraphvizWriter()
 {
-    return GraphvizWriter<RelationGraph>(graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
+    return { graphvizVertexFormat, graphvizEdgeFormat, graphvizGraphFormat };
 }
 
 
 template <class VA, class EA, class GA>
-void RelationGraph<VA,EA,GA>::graphvizVertexWriter(
-        std::ostream& os, ConstVertex vertex)
+graphviz::Attributes RelationGraph<VA,EA,GA>::graphvizVertexFormat(ConstVertex vertex)
 {
     const Shape& shape = vertex.object();
-    os << "[ "
-       << "label=\"" << shape.tag() << "\" "
-       << "color=\"#" << SegmentColors::getColorCode(shape.getID()) << "\" "
-       << "style=\"filled\" "
-       << "]";
+    return {
+        { "label", shape.tag() },
+        { "color", "#" + SegmentColors::getColorCode(shape.getID()) },
+        { "style", "filled" },
+    };
 }
 
 template <class VA, class EA, class GA>
-void RelationGraph<VA,EA,GA>::graphvizEdgeWriter(
-        std::ostream& os, ConstEdge edge)
+graphviz::Attributes RelationGraph<VA,EA,GA>::graphvizEdgeFormat(ConstEdge)
 {
-    // all unused
-    (void) os;
-    (void) edge;
+    return {};
 }
 
 template <class VA, class EA, class GA>
-void RelationGraph<VA,EA,GA>::graphvizGraphWriter(
-        std::ostream& os, const RelationGraph<VA,EA,GA>& g)
+graphviz::GraphAttributes RelationGraph<VA,EA,GA>::graphvizGraphFormat(const RelationGraph<VA,EA,GA>&)
 {
-    (void) g; //unused
-    os << "graph [ ]" << std::endl;
-    os << "node [ ]" << std::endl;
-    os << "edge [ ]" << std::endl;
+    return {};
 }
 
 

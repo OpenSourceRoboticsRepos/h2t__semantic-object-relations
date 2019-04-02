@@ -108,15 +108,19 @@ std::string MeshShape::name() const
     return "MeshShape";
 }
 
+std::string MeshShape::tagPrefix() const
+{
+    return "Msh";
+}
+
 std::string MeshShape::str() const
 {
     std::stringstream ss;
     ss << name() << " ["
-       << "pos: (" << position(0) << " " << position(1) << " " << position(2) << ")"
-       << ", ori: (" << orientation.w() << " | " << " " << orientation.x() << " "
-       << orientation.y() << " " << orientation.z() << ")"
+       << "pos: " << toString(position)
+       << ", ori: " << toString(orientation)
        << ", " << *_mesh
-       << ", " << this->Shape::str()
+       << ", " << Shape::str()
        << "]";
     return ss.str();
 }

@@ -30,10 +30,14 @@ set(PUBLIC_HEADERS
     Hooks/Log.h
  
     # RelationGraph
-    RelationGraph/GraphvizWriter.h
+    RelationGraph/exceptions.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
     RelationGraph/VertexEdge.h
+    RelationGraph/graphviz.h
+    RelationGraph/graphviz/attributes.h
+    RelationGraph/graphviz/formats.h
+    RelationGraph/graphviz/Writer.h
   
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.h
@@ -105,9 +109,12 @@ set(SOURCES
     Hooks/VisualizerInterface.cpp
     
     # RelationGraph
-    RelationGraph/GraphvizWriter.cpp
+    RelationGraph/exceptions.cpp
     RelationGraph/RelationGraph.cpp
     RelationGraph/VertexEdge.cpp
+    RelationGraph/graphviz/attributes.cpp
+    RelationGraph/graphviz/formats.cpp
+    RelationGraph/graphviz/Writer.cpp
     
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.cpp

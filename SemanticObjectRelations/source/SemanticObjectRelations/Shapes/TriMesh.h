@@ -1,8 +1,10 @@
 #pragma once
 
-#include <Eigen/Core>
 #include <iosfwd>
 #include <vector>
+
+#include <Eigen/Core>
+
 
 namespace semrel
 {
@@ -27,7 +29,7 @@ public:
         /// Constructor.
         explicit Triangle(int v0 = 0, int v1 = 0, int v2 = 0, int n0 = 0, int n1 = 0, int n2 = 0);
         /// Construct from indices in Eigen::Vector3i.
-        explicit Triangle(const Eigen::Vector3i vs, Eigen::Vector3i ns = Eigen::Vector3i::Zero());
+        explicit Triangle(const Eigen::Vector3i vs, const Eigen::Vector3i& ns = Eigen::Vector3i::Zero());
         
         static Triangle singleNormal(int v0, int v1, int v2, int n)
         {
@@ -84,15 +86,12 @@ public:
     /// Get the triangles (const).
     const std::vector<Triangle>& getTriangles() const;
     
-    /// Get a human readable string representation of this TriMesh.
-    std::string str() const;
-    
     /// Get the number of vertices.
-    std::size_t numVertices() const;
+    int numVertices() const;
     /// Get the number of normals.
-    std::size_t numNormals() const;
+    int numNormals() const;
     /// Get the number of triangles.
-    std::size_t numTriangles() const;
+    int numTriangles() const;
     
     /**
      * @brief Get the axis aligned bounding box (AABB) of this mesh.
@@ -107,6 +106,13 @@ public:
     /// Alias for getAxisAlignedBoundingBox().
     Eigen::Matrix<float, 3, 2> getAABB() const;
     
+
+    /// Get a human readable string representation of this TriMesh.
+    std::string str() const;
+    
+    /// Writes a human readable summary of this TriMesh to os.
+    friend std::ostream& operator<<(std::ostream& os, const TriMesh& m);
+    
     
 private:
     
@@ -118,9 +124,6 @@ private:
     std::vector<Triangle> triangles;
     
 };
-
-/// Writes a human readable summary of this TriMesh to os.
-std::ostream& operator<<(std::ostream& os, const TriMesh& m);
 
 }
 

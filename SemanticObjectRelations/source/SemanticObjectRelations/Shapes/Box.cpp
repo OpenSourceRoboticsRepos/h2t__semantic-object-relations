@@ -203,11 +203,10 @@ std::string Box::str() const
 {
     std::stringstream ss;
     ss << name() << " ["
-       << "pos: (" << position(0) << " " << position(1) << " " << position(2) << ")"
-       << ", ori: (" << orientation.w() << " | " << " " << orientation.x() << " "
-       << orientation.y() << " " << orientation.z() << ")"
-       << ", extents: (" << extents(0) << " " << extents(1) << " " << extents(2) << ")"
-       << ", " << this->Shape::str()
+       << "pos: " << toString(position)
+       << ", ori: " << toString(orientation)
+       << ", extents: " << toString(extents)
+       << ", " << Shape::str()
        << "]";
     return ss.str();
 }

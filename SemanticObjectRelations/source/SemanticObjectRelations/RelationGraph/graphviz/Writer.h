@@ -258,7 +258,7 @@ namespace semrel { namespace graphviz
             const std::string& imgFilename, const std::string& dotFilename) const
     {
         // check whether 'dot' command is available (https://stackoverflow.com/a/40182574)
-        if (system("which dot > /dev/null 2>&1") == 0)
+        if (system("which dot > /dev/null 2>&1") != 0)
         {
             // dot not available
             return false;

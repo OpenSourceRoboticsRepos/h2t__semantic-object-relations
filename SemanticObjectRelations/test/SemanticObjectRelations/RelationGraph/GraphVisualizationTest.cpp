@@ -1,16 +1,19 @@
-#include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
-#include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
-#include "../ShapeSetFactory.h"
+#include <fstream>
+#include <iostream>
+
+#include <boost/graph/graphviz.hpp>
 
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
 
-#include <boost/graph/graphviz.hpp>
 
-#include <iostream>
-#include <fstream>
+#include <SemanticObjectRelations/RelationGraph/graphviz.h>
+#include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
+#include "../ShapeSetFactory.h"
+
 
 using namespace semrel;
+
 
 struct VertexAttrib : public ShapeVertex 
 {
@@ -76,14 +79,14 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     
     auto vertexWriter = [](GraphVA::ConstVertex v)
     {
-        return GraphvizAttributes{{ "label", v.attrib().name }};
+        return graphviz::Attributes{{ "label", v.attrib().name }};
     };
     auto edgeWriter = [](GraphVA::ConstEdge e)
     {
-        return GraphvizAttributes{{ "label", std::to_string(e.attrib().weight) }};
+        return graphviz::Attributes{{ "label", std::to_string(e.attrib().weight) }};
     };
     
-    GraphvizWriter<GraphVA> writer(vertexWriter, edgeWriter);
+    graphviz::Writer<GraphVA> writer(vertexWriter, edgeWriter);
     
     
     // clean up expected files
@@ -115,7 +118,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     
     std::cout << "Test DOT_PNG" << std::endl;
     
-    writer.setMode(GraphvizWriterMode::DOT_PNG);
+    writer.setMode(graphviz::WriterMode::DOT_PNG);
     BOOST_CHECK(writer.write(g, filenameBase));
     checkFileExistsAndNotEmpty(filenameDot);
     checkFileExistsAndNotEmpty(filenameImg);
@@ -125,7 +128,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     
     std::cout << "Test PNG" << std::endl;
     
-    writer.setMode(GraphvizWriterMode::PNG);
+    writer.setMode(graphviz::WriterMode::PNG);
     BOOST_CHECK(writer.write(g, filenameBase));
     checkFileNotExists(filenameDot);
     checkFileExistsAndNotEmpty(filenameImg);
@@ -135,7 +138,7 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     
     std::cout << "Test DOT" << std::endl;
     
-    writer.setMode(GraphvizWriterMode::DOT);
+    writer.setMode(graphviz::WriterMode::DOT);
     BOOST_CHECK(writer.write(g, filenameBase));
     checkFileExistsAndNotEmpty(filenameDot);
     checkFileNotExists(filenameImg);

@@ -6,7 +6,7 @@
 #include <boost/graph/graphviz.hpp>
 
 #include <SemanticObjectRelations/RelationGraph/VertexEdge.h>
-#include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
+#include <SemanticObjectRelations/RelationGraph/graphviz.h>
 #include <SemanticObjectRelations/Shapes/Shape.h>
 
 
@@ -330,17 +330,17 @@ public:
     // operator[] can only take one argument => no operator for vertex-vertex
     
     /// Get the default graphviz writer.
-    static GraphvizWriter<RelationGraph> getGraphvizWriter();
+    static graphviz::Writer<RelationGraph> getGraphvizWriter();
 
 
 protected:
 
-    /// Default graphviz vertex writer. Labels a vertex by its object's tag.
-    static GraphvizAttributes graphvizVertexWriter(ConstVertex vertex);
-    /// Default graphviz edge writer (no-op).
-    static GraphvizAttributes graphvizEdgeWriter(ConstEdge edge);
-    /// Default graphviz graph writer.
-    static GraphvizAttributes graphvizGraphWriter(const RelationGraph& graph);
+    /// Default graphviz vertex format. Labels a vertex by its object's tag.
+    static graphviz::Attributes graphvizVertexFormat(ConstVertex vertex);
+    /// Default graphviz edge format (no-op).
+    static graphviz::Attributes graphvizEdgeFormat(ConstEdge edge);
+    /// Default graphviz graph format.
+    static graphviz::GraphAttributes graphvizGraphFormat(const RelationGraph& graph);
     
 };
 

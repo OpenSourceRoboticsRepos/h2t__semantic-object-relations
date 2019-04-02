@@ -6,7 +6,7 @@
 #include <SemanticObjectRelations/Visualization/SegmentColors.h>
 
 #include "exceptions.h"
-//#include "RelationGraph.h" // just for auto-completion
+#include "RelationGraph.h" // just for auto-completion
 
 
 namespace semrel
@@ -17,8 +17,7 @@ namespace semrel
 template <class VA, class EA, class GA>
 RelationGraph<VA,EA,GA>::RelationGraph(const GraphAttrib& attribs) :
     Boost(attribs)
-{
-}
+{}
 
 template <class VA, class EA, class GA>
 RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttrib& attribs) :
@@ -225,7 +224,7 @@ std::string RelationGraph<VA,EA,GA>::str() const
     {
         ss << " | " << strVertex(v) << "\n";
     }
-    ss << " == Edges =====\n";
+    ss << " === Edges ====\n";
     for (auto v : vertices())
     {
         for (auto e : v.outEdges())
@@ -237,14 +236,14 @@ std::string RelationGraph<VA,EA,GA>::str() const
 }
 
 template <class VA, class EA, class GA>
-GraphvizWriter<RelationGraph<VA,EA,GA>> RelationGraph<VA,EA,GA>::getGraphvizWriter()
+graphviz::Writer<RelationGraph<VA,EA,GA>> RelationGraph<VA,EA,GA>::getGraphvizWriter()
 {
-    return GraphvizWriter<RelationGraph>(graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
+    return { graphvizVertexFormat, graphvizEdgeFormat, graphvizGraphFormat };
 }
 
 
 template <class VA, class EA, class GA>
-GraphvizAttributes RelationGraph<VA,EA,GA>::graphvizVertexWriter(ConstVertex vertex)
+graphviz::Attributes RelationGraph<VA,EA,GA>::graphvizVertexFormat(ConstVertex vertex)
 {
     const Shape& shape = vertex.object();
     return {
@@ -255,16 +254,14 @@ GraphvizAttributes RelationGraph<VA,EA,GA>::graphvizVertexWriter(ConstVertex ver
 }
 
 template <class VA, class EA, class GA>
-GraphvizAttributes RelationGraph<VA,EA,GA>::graphvizEdgeWriter(ConstEdge edge)
+graphviz::Attributes RelationGraph<VA,EA,GA>::graphvizEdgeFormat(ConstEdge)
 {
-    (void) edge; // unused
     return {};
 }
 
 template <class VA, class EA, class GA>
-GraphvizAttributes RelationGraph<VA,EA,GA>::graphvizGraphWriter(const RelationGraph<VA,EA,GA>& g)
+graphviz::GraphAttributes RelationGraph<VA,EA,GA>::graphvizGraphFormat(const RelationGraph<VA,EA,GA>&)
 {
-    (void) g; //unused
     return {};
 }
 

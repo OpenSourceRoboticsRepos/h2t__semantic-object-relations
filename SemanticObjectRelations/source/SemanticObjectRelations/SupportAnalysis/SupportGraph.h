@@ -1,6 +1,6 @@
 #pragma once
 
-#include <SemanticObjectRelations/RelationGraph/GraphvizWriter.h>
+#include <SemanticObjectRelations/RelationGraph/graphviz.h>
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
 
 #include <SemanticObjectRelations/Shapes/Shapes.h>
@@ -51,13 +51,13 @@ public:
 
 
     /// Get a GraphvizWriter for visualization.
-    static GraphvizWriter<SupportGraph> getGraphvizWriter();
+    static graphviz::Writer<SupportGraph> getGraphvizWriter();
 
 
 protected:
 
     /// Labels edges according to their attributes.
-    static GraphvizAttributes graphvizEdgeWriter(ConstEdge edge);
+    static graphviz::Attributes graphvizEdgeFormat(ConstEdge edge);
 
 };
 

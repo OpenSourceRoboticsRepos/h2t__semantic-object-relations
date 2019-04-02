@@ -42,16 +42,15 @@ std::string SupportGraph::strEdge(ConstEdge e) const
     return ss.str();
 }
 
-GraphvizWriter<SupportGraph> SupportGraph::getGraphvizWriter()
+graphviz::Writer<SupportGraph> SupportGraph::getGraphvizWriter()
 {
-    return GraphvizWriter<SupportGraph>(
-                graphvizVertexWriter, graphvizEdgeWriter, graphvizGraphWriter);
+    return { graphvizVertexFormat, graphvizEdgeFormat, graphvizGraphFormat };
 }
 
-GraphvizAttributes SupportGraph::graphvizEdgeWriter(ConstEdge edge)
+graphviz::Attributes SupportGraph::graphvizEdgeFormat(ConstEdge edge)
 {
     const SupportEdge& se = edge.attrib();
-    GraphvizAttributes attribs;
+    graphviz::Attributes attribs;
     
     {
         std::vector<std::string> labels;

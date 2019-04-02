@@ -45,9 +45,9 @@ public:
     // inherit contructors
     using RelationGraph<SupportVertex, SupportEdge>::RelationGraph;
 
-    std::string name() const override;
-    std::string strVertex(ConstVertex v) const override;
-    std::string strEdge(ConstEdge e) const override;
+    virtual std::string name() const override;
+    virtual std::string strVertex(ConstVertex v) const override;
+    virtual std::string strEdge(ConstEdge e) const override;
 
 
     /// Get a GraphvizWriter for visualization.

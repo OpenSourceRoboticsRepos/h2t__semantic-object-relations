@@ -4,10 +4,9 @@
 #include <fstream>
 #include <ostream>
 
-#include <boost/algorithm/string/classification.hpp>
-#include <boost/algorithm/string/split.hpp>
+#include <boost/filesystem/operations.hpp>
+#include <boost/filesystem/path.hpp>
 #include <boost/graph/graphviz.hpp>
-
 
 #include "formats.h"
 
@@ -178,35 +177,28 @@ namespace semrel { namespace graphviz
     };
     
     template <class RelationGraphT>
-    bool Writer<RelationGraphT>::write(
-            const RelationGraphT& graph, const std::string& filename) const
+    bool Writer<RelationGraphT>::write(const RelationGraphT& graph, const std::string& _filename) const
     {
-        // try to split filename on a .
-        std::vector<std::string> filenameSplit;
-        boost::split(filenameSplit, filename, boost::is_any_of("."));
-        std::string filenameBase = filenameSplit.at(0); // works on any value of filename
+        namespace fs = boost::filesystem;
+        const fs::path filename = _filename;
+        
+        fs::path filenameDot = filename;
+        filenameDot.replace_extension(".dot");
     
-        std::stringstream filenameDot;
-        filenameDot << filenameBase << ".dot";
-    
-        std::stringstream filenameImg;
-        if (filenameSplit.size() == 1) // no extension given
+        fs::path filenameImg;
+        if (!filenameImg.has_extension())
         {
-            filenameImg << filenameBase << ".png";
-        }
-        else // extension given => use given filename
-        {
-            filenameImg << filename;
+            filenameImg.replace_extension(".png");
         }
     
         bool error = false;
         // write graph to dot file
         {
-            std::ofstream dotStream(filenameDot.str());
+            std::ofstream dotStream(filenameDot.string());
             if (dotStream.is_open())
             {
                 // bind stored formats to given graph instance
-                // signature as expected by write_graphviz: vw(std::ostream&, const VertexDescriptor&)
+                // signature as expected by write_graphviz: vw(std::ostream&, VertexDescriptor)
                 
                 auto boundVertexFormat = [this, &graph](std::ostream& os, VertexDescriptor descriptor)
                 {
@@ -239,7 +231,7 @@ namespace semrel { namespace graphviz
             {
                 // dot available
                 std::stringstream dotCommand;
-                dotCommand << "dot -Tpng " << filenameDot.str() << " -o " << filenameImg.str();
+                dotCommand << "dot -Tpng " << filenameDot << " -o " << filenameImg;
     
                 // run command
                 int r = system(dotCommand.str().c_str());
@@ -258,7 +250,7 @@ namespace semrel { namespace graphviz
         if (!hasFlag(mode, WriterMode::DOT))
         {
             // remove dot file (ignore possible error)
-            ::remove(filenameDot.str().c_str());
+            fs::remove(filenameDot);
         }
     
         // for now, be silent on errors.

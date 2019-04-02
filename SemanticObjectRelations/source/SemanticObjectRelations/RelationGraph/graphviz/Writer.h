@@ -170,8 +170,9 @@ namespace semrel { namespace graphviz
     
     private:
         
-        /// Write graphviz attributes to os.
-        static void writeAttributes(std::ostream& os, const Attributes& attribs); 
+        
+        bool writeDot(const std::string& dotFilename, const RelationGraphT& graph) const;
+        bool writeImage(const std::string& imgFilename, const std::string& dotFilename) const;
         
         /// The vertex format. No-op by default.
         VertexFormat vertexFormat = [](ConstVertex) { return Attributes(); };
@@ -200,60 +201,13 @@ namespace semrel { namespace graphviz
             filenameImg = filenameImg.string() + ".png";
         }
     
-        bool error = false;
-        // write graph to dot file
-        {
-            std::ofstream dotStream(filenameDot.string());
-            if (dotStream.is_open())
-            {
-                // bind stored formats to given graph instance
-                // signature as expected by write_graphviz: vw(std::ostream&, VertexDescriptor)
-                
-                auto boundVertexFormat = [this, &graph](std::ostream& os, VertexDescriptor descriptor)
-                {
-                    os << vertexFormat(ConstVertex(&graph, descriptor));
-                };
-                auto boundEdgeFormat = [this, &graph](std::ostream& os, EdgeDescriptor descriptor)
-                {
-                    os << edgeFormat(ConstEdge(&graph, descriptor));
-                };
-                auto boundGraphFormat = [this, &graph](std::ostream& os)
-                {
-                    os << graphFormat(graph);
-                };
-                
-                boost::write_graphviz(dotStream, graph, boundVertexFormat, boundEdgeFormat,
-                                      boundGraphFormat);
-            }
-            else
-            {
-                error = true;
-            }
-            // stream is closed on end of block
-        }
+        bool success = true;
+        success &= writeDot(filenameDot.string(), graph);
     
         // generate image (skip if dot file could not be written)
-        if (hasFlag(mode, WriterMode::PNG) && !error)
+        if (success && hasFlag(mode, WriterMode::PNG))
         {
-            // check whether 'dot' command is available (https://stackoverflow.com/a/40182574)
-            if (system("which dot > /dev/null 2>&1") == 0)
-            {
-                // dot available
-                std::stringstream dotCommand;
-                dotCommand << "dot -Tpng " << filenameDot << " -o " << filenameImg;
-    
-                // run command
-                int r = system(dotCommand.str().c_str());
-                if (r != 0)
-                {
-                    error = true;
-                }
-            }
-            else
-            {
-                // dot not available
-                error = true;
-            }
+            success &= writeImage(filenameImg.string(), filenameDot.string());
         }
     
         if (!hasFlag(mode, WriterMode::DOT))
@@ -264,7 +218,59 @@ namespace semrel { namespace graphviz
     
         // for now, be silent on errors.
         // TODO: throw custom exception on error?
-        return !error;
+        return success;
+    }
+    
+    template <class RelationGraphT>
+    bool Writer<RelationGraphT>::writeDot(
+            const std::string& dotFilename, const RelationGraphT& graph) const
+    {
+        std::ofstream dotStream(dotFilename);
+        
+        if (!dotStream.is_open())
+        {
+            return false;
+        }
+        
+        // bind stored formats to given graph instance
+        // signature as expected by write_graphviz: vw(std::ostream&, VertexDescriptor)
+        
+        auto boundVertexFormat = [this, &graph](std::ostream& os, VertexDescriptor descriptor)
+        {
+            os << vertexFormat(ConstVertex(&graph, descriptor));
+        };
+        auto boundEdgeFormat = [this, &graph](std::ostream& os, EdgeDescriptor descriptor)
+        {
+            os << edgeFormat(ConstEdge(&graph, descriptor));
+        };
+        auto boundGraphFormat = [this, &graph](std::ostream& os)
+        {
+            os << graphFormat(graph);
+        };
+        
+        boost::write_graphviz(dotStream, graph, boundVertexFormat, boundEdgeFormat,
+                              boundGraphFormat);
+        return true;
+    }
+    
+    template <class RelationGraphT>
+    bool Writer<RelationGraphT>::writeImage(
+            const std::string& imgFilename, const std::string& dotFilename) const
+    {
+        // check whether 'dot' command is available (https://stackoverflow.com/a/40182574)
+        if (system("which dot > /dev/null 2>&1") == 0)
+        {
+            // dot not available
+            return false;
+        }
+        
+        // dot available
+        std::stringstream dotCommand;
+        dotCommand << "dot -Tpng " << dotFilename << " -o " << imgFilename;
+
+        // run command
+        int r = system(dotCommand.str().c_str());
+        return r == 0;
     }
     
 }}

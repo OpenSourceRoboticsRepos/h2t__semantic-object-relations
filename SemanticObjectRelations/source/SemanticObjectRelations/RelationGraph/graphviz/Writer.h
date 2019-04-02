@@ -38,40 +38,49 @@ namespace semrel { namespace graphviz
      * the dot file. A mode specifies which files shall be created. If it
      * specifies that no dot file shall be created, the generated dot file
      * will be removed after creating the image file.
-     * @see FormatMode
+     * @see WriterMode
      *
-     * Vertex and edge formats can be used to customize the generated dot
-     * file. As specified by `boost::write_graphviz`, a vertex or edge format
-     * is a functor which takes a std::ostream&, a graph instance and a
-     * vertex/edge descriptor, and writes dot vertex/edge attributes to the
-     * stream. They are most easily created as lambdas.
-     * For example, to use a vertex attribute `name` as vertex labels and an
-     * edge attribute `weight` to label edges (in the dot language):
-     *
+     * Vertex, edge and graph formats can be used to customize the generated
+     * dot file. A vertex, edge or graph format is a function which takes a 
+     * vertex, edge or graph, respectively, and returns its graphviz
+     * attributes. The graphviz attributes for vertices and edges are a 
+     * collection of name-value-pairs (i.e. a map of string to string).
+     * Graph attributes (i.e. `graphviz::GraphAttributes`) contain attributes
+     * for the whole graph, as well as default attributes for vertices and
+     * edges.
+     * @see `graphviz::Attributes`
+     * @see `graphviz::GraphAttributes`
+     * 
+     * For example, to use a vertex attribute `name` as vertex label, and an
+     * edge attribute `weight` as edge label, specify the following formats:
+     * 
      * @code
+     * using namespace semrel;
+     * 
      * // type definitions
      * struct VertexAttrib { std::string name; }
      * struct EdgeAttrib { int weight; }
      * using Graph = RelationGraph<VertexAttrib, EdgeAttrib>;
      *
-     * // build Format
-     * auto vertexFormat = [](std::ostream& os, const Graph& g, const Graph::Vertex& v)
+     * // make formats
+     * auto vertexFormat = [](Graph::ConstVertex v)
      * {
-     *     os << "[label=\"" << g.attrib(v).name << "\"]
+     *     return graphviz::Attributes{{ "label", v.attrib().name }};
      * };
-     * auto edgeFormat = [](std::ostream& os, const Graph& g, const Graph::Edge& e)
+     * auto edgeFormat = [](Graph::ConstEdge e)
      * {
-     *     os << "[label=\"" << g.attrib(e).weight << "\"]
+     *     return graphviz::Attributes{{ "label", std::to_string(e.attrib().weight) }};
      * };
      *
-     * Format<Graph> format(vertexFormat, edgeFormat);
+     * // build writer
+     * graphviz::Writer<Graph> format(vertexFormat, edgeFormat);
      *
      * // ...
      *
-     * Graph g;
+     * Graph graph;
      * // build graph ...
      *
-     * format.write(g, "graph"); // write graph to "graph.dot" and "graph.png"
+     * writer.write(graph, "graph"); // write graph to "graph.dot" and "graph.png"
      * @endcode
      *
      * `filename` can be
@@ -79,10 +88,10 @@ namespace semrel { namespace graphviz
      *     case, the dot file will be called "my_graph.dot", and the image
      *     file will be called "my_graph.png".
      * (2) a full name with arbitrary extension, e.g. `"my_graph.png"`. In
-     *     this case, the dot file will be named using the base of
-     *     `filename` (e.g. `"my_graph.dot"`). The image file will be
-     *      named exactly `filename`, independent of its extension. Note
-     *      that `dot` will always be called with the `-Tpng` option.
+     *     this case, the dot file will be named using the stem of `filename`
+     *     (e.g. `"my_graph.dot"`). The image file will be named exactly 
+     *     `filename`, independent of its extension. Note that `dot` will 
+     *     always be called with the `-Tpng` option.
      *
      * @see https://www.boost.org/doc/libs/1_67_0/libs/graph/doc/write-graphviz.html
      * @see https://graphviz.gitlab.io/_pages/pdf/dotguide.pdf

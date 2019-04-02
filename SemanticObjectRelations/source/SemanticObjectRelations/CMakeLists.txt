@@ -31,12 +31,12 @@ set(PUBLIC_HEADERS
  
     # RelationGraph
     RelationGraph/exceptions.h
-    RelationGraph/GraphvizWriter.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
     RelationGraph/VertexEdge.h
     RelationGraph/graphviz/attributes.h
     RelationGraph/graphviz/formats.h
+    RelationGraph/graphviz/Writer.h
   
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.h
@@ -109,11 +109,11 @@ set(SOURCES
     
     # RelationGraph
     RelationGraph/exceptions.cpp
-    RelationGraph/GraphvizWriter.cpp
     RelationGraph/RelationGraph.cpp
     RelationGraph/VertexEdge.cpp
     RelationGraph/graphviz/attributes.cpp
     RelationGraph/graphviz/formats.cpp
+    RelationGraph/graphviz/Writer.cpp
     
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.cpp

@@ -61,7 +61,6 @@ set(TEST_SOURCES
     RelationGraph/GraphVisualizationTest.cpp
     RelationGraph/RelationGraphTest.cpp
     ShapeExtraction/ShapeErrorTest.cpp
-    Shapes/LineIntersectionTest.cpp
     Shapes/ShapeSetTest.cpp
     Shapes/ShapeTypeOverloadingTest.cpp
     SupportAnalysis/SupportGraphTest.cpp

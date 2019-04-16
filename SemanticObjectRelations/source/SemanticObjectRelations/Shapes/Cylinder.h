@@ -54,8 +54,7 @@ public:
     virtual std::string name() const override;
     virtual std::string str() const override;
     
-    virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay) const override;
-    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
+    virtual std::shared_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
     virtual void addMargin(float margin) override;
     
     

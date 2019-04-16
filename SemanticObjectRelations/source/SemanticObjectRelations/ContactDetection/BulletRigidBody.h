@@ -41,7 +41,7 @@ public:
 
 private:
 
-    std::unique_ptr<btCollisionShape> bulletShape;
+    std::shared_ptr<btCollisionShape> bulletShape;
     std::unique_ptr<btMotionState> bulletMotionState;
     std::unique_ptr<btRigidBody> bulletRigidBody;
     const Shape* shape;

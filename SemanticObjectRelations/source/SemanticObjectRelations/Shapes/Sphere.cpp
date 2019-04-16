@@ -202,44 +202,9 @@ std::string Sphere::str() const
     return ss.str();
 }
 
-LineIntersectionResult semrel::Sphere::intersectWithLine(const ParametrizedLine3f& line, bool asRay) const
+std::shared_ptr<btCollisionShape> Sphere::getBulletCollisionShape(float margin) const
 {
-    Eigen::Vector3f originRel = line.origin() - getPosition();
-    Eigen::Vector3f dir = line.direction();
-    float radius = getRadius();
-
-    /* Solve equation system:
-     * Sphere: x^2 + y^2 + z^2 = r^2
-     * Line:   (x y z) = o + t * d
-     *
-     * t^2 * a + t * b + c = 0 with:
-     *
-     * a = dx^2 + dy^2 + dz^2 = d.squaredNorm()
-     * b = 2 * (ox*dx + oy*dy + oz*dz) = o.dot(d)
-     * c = ox^2 + oy^2 + oz^2 - r^2 = o.squaredNorm() - r^2
-     */
-
-    float a = dir.squaredNorm();
-    float b = originRel.dot(dir);
-    float c = originRel.squaredNorm() - radius * radius;
-
-    std::vector<float> intersections;
-    intersections.reserve(2);
-    solveQuadratic(a, b, c, asRay, &intersections);
-
-    LineIntersectionResult result;
-    result.found = (intersections.size() > 0);
-    if (result.found)
-    {
-        storeNearestIntersection(intersections, line, &result);
-    }
-    return result;
-}
-
-std::unique_ptr<btCollisionShape> Sphere::getBulletCollisionShape(float margin) const
-{
-    return std::unique_ptr<btCollisionShape>(
-                new btSphereShape(static_cast<btScalar>(radius + margin)));
+    return std::make_shared<btSphereShape>(static_cast<btScalar>(radius + margin));
 }
 
 void Sphere::addMargin(float margin)

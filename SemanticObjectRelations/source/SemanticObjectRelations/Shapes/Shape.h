@@ -138,20 +138,9 @@ public:
     /// Get a human readable string representation of this Shape.
     virtual std::string str() const;
 
-    /**
-     * @brief Computes the intersection between this shape and a line or ray.
-     *
-     * This method computes the point of intersection between a parametrized line and a
-     * shape object which is closest to the line's origin.
-     * If asRay is true (default), only intersections in the positive direction of the
-     * line are considered. If asRay is false, the point of intersection with the smallest
-     * absolute distance to the line's origin is kept.
-     */
-    virtual LineIntersectionResult intersectWithLine(const ParametrizedLine3f& line, bool asRay = true) const = 0;
-
     
     /// Return a bullet BtCollisionShape of this shape.
-    virtual std::unique_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const = 0;
+    virtual std::shared_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const = 0;
 
     /// Increase the shape size by the given margin.
     virtual void addMargin(float margin) = 0;

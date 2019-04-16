@@ -211,69 +211,11 @@ std::string Box::str() const
     return ss.str();
 }
 
-LineIntersectionResult Box::intersectWithLine(const ParametrizedLine3f& line, bool asRay) const
-{
-    // intersect with the six planes
-    std::vector<float> intersections;
-    intersections.reserve(6);
-    
-    std::vector<Hyperplane3f> faces = getFaces();
-    Eigen::Vector3f dimensions = getExtents();
-    Eigen::Matrix3f axes = getAxes();
-    
-    for (std::size_t i = 0; i < faces.size(); ++i)
-    {
-        Hyperplane3f const& face = faces[i];
-        
-        int axisNum = static_cast<int>(i) / 2; // 0,1 -> 0 | 2,3 -> 2 | 4,5 -> 3
-        std::set<int> otherAxes = {0, 1, 2};
-        otherAxes.erase(axisNum);
-        
-        // intersect
-        float t = line.intersectionParameter(face);
-        if (asRay && t < 0)
-        {
-            continue; // ingore negative values
-        }
-        
-        // check whether the intersection is inside the face
-        Eigen::Vector3f point = line.pointAt(t);
-        Eigen::Vector3f pointRel = point - getPosition();
-        
-        // project point onto other axes and check for boundaries
-        bool inside = true;
-        for (int axisIndex : otherAxes)
-        {
-            Eigen::Vector3f axis = axes.col(axisIndex);
-            float onAxis = axis.dot(pointRel);
-            if (std::abs(onAxis) > dimensions(axisIndex))
-            {
-                inside = false;
-                break;
-            }
-        }
-        
-        if (inside)
-        {
-            intersections.push_back(t);
-        }
-    }
-    
-    LineIntersectionResult result;
-    result.found = (intersections.size() > 0);
-    if (result.found)
-    {
-        storeNearestIntersection(intersections, line, &result);
-    }
-    return result;
-}
-
-std::unique_ptr<btCollisionShape> Box::getBulletCollisionShape(float margin) const
+std::shared_ptr<btCollisionShape> Box::getBulletCollisionShape(float margin) const
 {
     // btBoxShape uses half extents
     Eigen::Matrix<btScalar, 3, 1> btExtents = (0.5 * extents + margin * Eigen::Vector3f(1, 1, 1)).cast<btScalar>();
-    return std::unique_ptr<btBoxShape>(
-                new btBoxShape(btVector3(btExtents(0), btExtents(1), btExtents(2))));
+    return std::make_shared<btBoxShape>(btVector3(btExtents(0), btExtents(1), btExtents(2)));
 }
 
 void Box::addMargin(float margin)

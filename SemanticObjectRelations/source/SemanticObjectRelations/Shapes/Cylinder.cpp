@@ -252,80 +252,14 @@ std::string Cylinder::str() const
     return ss.str();
 }
 
-LineIntersectionResult Cylinder::intersectWithLine(const ParametrizedLine3f& line, bool asRay) const
-{
-    std::vector<float> intersections;
-    intersections.reserve(4);
-    
-    float radius = getRadius();
-    
-    auto intersectTopBot = [&](Hyperplane3f plane, Vector3f center)
-    {
-        float t = line.intersectionParameter(plane);
-        if ((line.pointAt(t) - center).squaredNorm() <= radius * radius)
-        {
-            intersections.push_back(t);
-        }
-    };
-    
-    intersectTopBot(getTopPlane(), getTop());
-    intersectTopBot(getBottomPlane(), getBottom());
-    
-    
-    // intersect with mantle
-    
-    // rotate line to space where cylinder axis is aligned with y axis and solve quadratic equation
-    // (rotation keeps length)
-    
-    Quaternionf orientation = getOrientation(); // rotates y axis to cylinder axis
-    Quaternionf toYAligned = orientation.inverse();
-    
-    Vector3f origin = toYAligned * line.origin();
-    Vector3f dir = toYAligned * line.direction();
-    
-    /* Solve equation system for t:
-     * Line: p = origin + t * dir
-     * Cyl:  x^2 + z^2 = r^2
-     *
-     * (p = (x,y,z), origin=(ox,oy,oz), dir=(dx,dy,dz))
-     *
-     * Results in the quadratic equation t^2 * a + t * b + c = 0:
-     *
-     * t^2 * (dx^2 + dz^2) + t * (2 ox dx + 2 oz dz) + (ox^2 + oz^2 - r^2) = 0
-     *
-     * Solve with abc-formula:
-     *
-     * t1/2 = (-b +- sqrt(b^2 - 4ac)) / 2a
-     */
-    
-    float ox = origin(0), oz = origin(2);
-    float dx = dir(0), dz = dir(2);
-    
-    float a = dx * dx + dz * dz;
-    float b = 2 * (ox * dx + oz * dz);
-    float c = ox * ox + oz * oz - radius * radius;
-    
-    solveQuadratic(a, b, c, asRay, &intersections);
-    
-    LineIntersectionResult result;
-    result.found = (intersections.size() > 0);
-    if (result.found)
-    {
-        storeNearestIntersection(intersections, line, &result);
-    }
-    return result;
-}
-
-
-std::unique_ptr<btCollisionShape> Cylinder::getBulletCollisionShape(float margin) const
+std::shared_ptr<btCollisionShape> Cylinder::getBulletCollisionShape(float margin) const
 {
     // btCylinderShape is Y-aligned => half extents x and z = radius, half extent y = height/2
     float radius = this->radius + margin;
     float halfHeight = 0.5f * this->height + margin;
-    return std::unique_ptr<btCollisionShape>(
-                new btCylinderShape(btVector3(static_cast<btScalar>(radius), 
-                                              static_cast<btScalar>(halfHeight), 
-                                              static_cast<btScalar>(radius))));
+    return std::make_shared<btCylinderShape>(btVector3(static_cast<btScalar>(radius),
+                                                       static_cast<btScalar>(halfHeight),
+                                                       static_cast<btScalar>(radius)));
 }
 
 void Cylinder::addMargin(float margin)

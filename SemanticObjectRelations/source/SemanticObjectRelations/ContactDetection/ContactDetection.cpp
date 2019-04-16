@@ -100,6 +100,25 @@ ContactPointList runContactTests(std::vector<BulletRigidBody>& rigidBodies, Bull
     return contactList;
 }
 
+/// Fill the rigid body container.
+std::vector<BulletRigidBody> buildRigidBodies(const ShapeList &objects, float margin)
+{
+    std::vector<BulletRigidBody> rigidBodies;
+    rigidBodies.reserve(objects.size());
+
+    for (const auto& object : objects)
+    {
+        SR_LOG_VERBOSE << "... " << object->str();
+
+        rigidBodies.emplace_back(*object, margin);
+        visu.drawShapeMargin(*object, margin);
+    }
+
+    return rigidBodies;
+}
+
+}
+
 /// Construct the contact graph from the contact points.
 ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects)
 {
@@ -139,25 +158,6 @@ ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList&
     SR_LOG_DEBUG << graph;
 
     return graph;
-}
-
-/// Fill the rigid body container.
-std::vector<BulletRigidBody> buildRigidBodies(const ShapeList &objects, float margin)
-{
-    std::vector<BulletRigidBody> rigidBodies;
-    rigidBodies.reserve(objects.size());
-
-    for (const auto& object : objects)
-    {
-        SR_LOG_VERBOSE << "... " << object->str();
-
-        rigidBodies.emplace_back(*object, margin);
-        visu.drawShapeMargin(*object, margin);
-    }
-
-    return rigidBodies;
-}
-
 }
 
 ContactDetection::ContactDetection(float margin) : margin(margin)

@@ -45,7 +45,8 @@ public:
      * @return the support graph
      */
     SupportGraph performSupportAnalysis(const ShapeList& objects,
-                                        std::set<ShapeID> safeObjectIDs = {}) const;
+                                        std::set<ShapeID> safeObjectIDs = {},
+                                        const ContactGraph* contactGraph = nullptr) const;
 
 
     // PARAMETERS

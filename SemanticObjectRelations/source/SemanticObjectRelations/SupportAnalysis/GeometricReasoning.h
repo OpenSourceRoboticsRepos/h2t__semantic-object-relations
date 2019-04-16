@@ -28,7 +28,8 @@ public:
 
 
     /// Compute contacts and act relation.
-    SupportGraph performGeometricReasoning(const ShapeList& objects) const;
+    SupportGraph performGeometricReasoning(const ShapeList& objects,
+                                           const ContactGraph* contactGraph = nullptr) const;
 
 
     /// Set whether or not to add edges for vertical separating planes.

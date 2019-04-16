@@ -30,18 +30,18 @@ SupportAnalysis::SupportAnalysis(bool enableUncertaintyDetection) :
 
 static SupportAnalysisVisualizer& visu = SupportAnalysisVisualizer::get();
 
-
-SupportGraph SupportAnalysis::performSupportAnalysis(
-        const ShapeList& objects, std::set<ShapeID> safeObjectIDs) const
+SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeList& objects,
+                                                     std::set<ShapeID> safeObjectIDs,
+                                                     const ContactGraph* contactGraph) const
 {
     SR_LOG_INFO << "=== STARTING SUPPORT ANALYSIS ===";
-    
+
     SR_LOG_INFO << "-- Determining act relation --";
-    SupportGraph actGraph = geometricReasoning.performGeometricReasoning(objects);
+    SupportGraph actGraph = geometricReasoning.performGeometricReasoning(objects, contactGraph);
 
     SR_LOG_INFO << "-- Building support graph from act graph --";
     SupportGraph supportGraph = buildSupportGraph(actGraph);
-    
+
     if (uncertaintyDetectionEnabled)
     {
         SR_LOG_INFO << "-- Uncertainty Detection --";
@@ -50,13 +50,13 @@ SupportGraph SupportAnalysis::performSupportAnalysis(
             insertUnsupportedObjects(supportGraph, safeObjectIDs);
         }
         SR_LOG_INFO << "-- (Safe object IDs: " << safeObjectIDs << ")";
-        
+
         supportGraph = uncertaintyDetection.performUncertaintyDetection(
                     supportGraph, safeObjectIDs);
     }
 
     visu.drawSupportGraph(supportGraph);
-    
+
     SR_LOG_INFO << "=== SUPPORT ANALYSIS FINISHED ===";
     return supportGraph;
 }

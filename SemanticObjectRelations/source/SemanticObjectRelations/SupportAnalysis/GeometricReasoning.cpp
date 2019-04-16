@@ -14,16 +14,15 @@ GeometricReasoning::GeometricReasoning(bool verticalSeparatingPlaneAssumeSupport
 {
 }
 
-SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeList &objects) const
+SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeList& objects, const ContactGraph* contactGraph) const
 {
-    SR_LOG_VERBOSE << "Computing contacts";
-    ContactGraph contactGraph = contactDetection.computeContacts(objects);
+    const ContactGraph& usedContactGraph = contactGraph ? *contactGraph : contactDetection.computeContacts(objects);
 
     SR_LOG_VERBOSE << "Building Act Graph";
-    SupportGraph actGraph = buildActGraph(contactGraph, objects);
+    SupportGraph actGraph = buildActGraph(*contactGraph, objects);
 
     SR_LOG_VERBOSE << "Act Graph: " << actGraph;
-    
+
     return actGraph;
 }
 

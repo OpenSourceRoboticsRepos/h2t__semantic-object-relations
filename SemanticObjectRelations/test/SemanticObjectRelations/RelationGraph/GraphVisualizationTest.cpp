@@ -1,7 +1,7 @@
 #include <fstream>
 #include <iostream>
 
-#include <boost/filesystem/operations.hpp>
+#include <filesystem>
 #include <boost/graph/graphviz.hpp>
 
 #include <boost/test/unit_test.hpp>
@@ -14,13 +14,13 @@
 
 
 using namespace semrel;
-namespace fs = boost::filesystem;
+namespace fs = std::filesystem;
 
-struct VertexAttrib : public ShapeVertex 
+struct VertexAttrib : public ShapeVertex
 {
     std::string name;
 };
-struct EdgeAttrib 
+struct EdgeAttrib
 {
     std::size_t weight;
 };
@@ -30,19 +30,19 @@ using GraphVA = RelationGraph<VertexAttrib, EdgeAttrib>;
 GraphVA buildGraph(ShapeList const& objects)
 {
     GraphVA g(objects);
-    
-    
+
+
     for (std::size_t i = 0; i < g.numVertices(); ++i)
     {
         GraphVA::Vertex v = g.vertex(i);
         v.attrib().name = ("ABCDEFGHIJKLMNOPQRSTUVWQXYZ")[i];
     }
-    
+
     for (std::size_t i = 0; i < 8; ++i)
     {
-        g.addEdge(g.vertex(i), g.vertex(i+2), EdgeAttrib { i*(i+2) });
+        g.addEdge(g.vertex(i), g.vertex(i + 2), EdgeAttrib { i * (i + 2) });
     }
-    
+
     return g;
 }
 
@@ -74,8 +74,8 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     ShapeList objects = test::makeShapeList(10);
     GraphVA g = buildGraph(objects);
     BOOST_TEST_MESSAGE(g.str());
-    
-    
+
+
     auto vertexWriter = [](GraphVA::ConstVertex v)
     {
         return graphviz::Attributes{{ "label", v.attrib().name }};
@@ -84,65 +84,66 @@ BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
     {
         return graphviz::Attributes{{ "label", std::to_string(e.attrib().weight) }};
     };
-    
+
     graphviz::Writer<GraphVA> writer(vertexWriter, edgeWriter);
-    
-    
+
+
     // clean up expected files
-    
+
     static const std::string filenameBase = "test_graph";
     static const std::string filenameDot = "test_graph.dot";
     static const std::string filenameImg = "test_graph.png";
-    
-    auto cleanup = []() {
+
+    auto cleanup = []()
+    {
         fs::remove(filenameDot);
         fs::remove(filenameImg);
     };
 
     cleanup();
-    
+
     checkFileNotExists(filenameDot);
     checkFileNotExists(filenameImg);
-    
+
     BOOST_TEST_MESSAGE("Test default behaviour");
-    
+
     // default behaviour: generate both
     BOOST_CHECK(writer.write(g, filenameBase));
     checkFileExistsAndNotEmpty(filenameDot);
     checkFileExistsAndNotEmpty(filenameImg);
-    
+
     cleanup();
 
-    
+
     BOOST_TEST_MESSAGE("Test DOT_PNG");
-    
+
     writer.setMode(graphviz::WriterMode::DOT_PNG);
     BOOST_CHECK(writer.write(g, filenameBase));
     checkFileExistsAndNotEmpty(filenameDot);
     checkFileExistsAndNotEmpty(filenameImg);
-    
+
     cleanup();
-    
-    
+
+
     BOOST_TEST_MESSAGE("Test PNG");
-    
+
     writer.setMode(graphviz::WriterMode::PNG);
     BOOST_CHECK(writer.write(g, filenameBase));
     checkFileNotExists(filenameDot);
     checkFileExistsAndNotEmpty(filenameImg);
-    
+
     cleanup();
-    
-    
+
+
     BOOST_TEST_MESSAGE("Test DOT");
-    
+
     writer.setMode(graphviz::WriterMode::DOT);
     BOOST_CHECK(writer.write(g, filenameBase));
     checkFileExistsAndNotEmpty(filenameDot);
     checkFileNotExists(filenameImg);
-    
+
     cleanup();
-    
+
 }
 
 BOOST_AUTO_TEST_SUITE_END()

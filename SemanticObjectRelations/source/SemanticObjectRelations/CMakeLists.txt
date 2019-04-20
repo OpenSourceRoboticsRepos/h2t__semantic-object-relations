@@ -14,6 +14,7 @@ endif()
 set(LIBRARIES
     ${BULLET_LIBRARIES}
     ${PCL_LIBRARIES}
+    stdc++fs
 )
 
 # These headers make up the public interface of the library

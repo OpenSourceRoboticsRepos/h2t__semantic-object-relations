@@ -22,8 +22,12 @@ foreach(p LIB BIN INCLUDE CMAKE)
   endif()
 endforeach()
 
+# cmake 3.10 does not understand c++2a, so we tell it we will handle the standard flag
+set(CMAKE_CXX_STANDARD_DEFAULT)
+add_definitions(-std=c++2a)
+
 # Compile flags
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror -Wall -Wextra -Wpedantic -Wno-long-long -Wno-unused-parameter -Wno-maybe-uninitialized -Wno-deprecated-declarations -std=c++11 ")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror -Wall -Wextra -Wpedantic -Wno-long-long -Wno-unused-parameter -Wno-maybe-uninitialized -Wno-deprecated-declarations ")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,defs ")
 
 

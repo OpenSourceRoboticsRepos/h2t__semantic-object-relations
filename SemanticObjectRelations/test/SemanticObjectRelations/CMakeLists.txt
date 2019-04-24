@@ -63,6 +63,7 @@ set(TEST_SOURCES
     ShapeExtraction/ShapeErrorTest.cpp
     Shapes/ShapeSetTest.cpp
     Shapes/ShapeTypeOverloadingTest.cpp
+    Shapes/LineIntersectionTest.cpp
     SupportAnalysis/SupportGraphTest.cpp
 )
 

@@ -2,7 +2,18 @@
 
 #include <SemanticObjectRelations/Shapes/Shapes.h>
 
+
 namespace semrel
+{
+    struct LineIntersectionResult
+    {
+        /// True if an intersection has been found, false otherwise.
+        bool found;
+        /// The intersection line parameter if found.
+        float parameter;
+        /// The intersection point if found.
+        Eigen::Vector3f point;
+    };
 {
     /**
      * @brief Solves a quadratic equation of the form a * t^2 + b * t + c = 0

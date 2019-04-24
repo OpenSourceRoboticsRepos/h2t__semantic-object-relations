@@ -28,17 +28,6 @@ std::ostream& operator <<(std::ostream& os, const ShapeID& id);
 class Sphere;
 
 
-struct LineIntersectionResult
-{
-    /// True if an intersection has been found, false otherwise.
-    bool found;
-    /// The intersection line parameter if found.
-    float parameter;
-    /// The intersection point if found.
-    Eigen::Vector3f point;
-};
-
-
 /**
  * @brief A geometric shape in 3D space.
  *

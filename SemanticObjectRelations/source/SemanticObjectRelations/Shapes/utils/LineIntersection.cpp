@@ -59,7 +59,7 @@ void storeNearestIntersection(const std::vector<float>& intersections,
 }
 
 
-LineIntersectionResult intersectWithLine(const Shape &shape, const ParametrizedLine3f &line, bool asRay)
+LineIntersectionResult intersectWithLine(const Shape& shape, const ParametrizedLine3f& line, bool asRay)
 {
     if (dynamic_cast<const Box*>(&shape))
     {
@@ -81,7 +81,7 @@ LineIntersectionResult intersectWithLine(const Shape &shape, const ParametrizedL
 }
 
 
-LineIntersectionResult intersectWithLine(const Box &box, const ParametrizedLine3f &line, bool asRay)
+LineIntersectionResult intersectWithLine(const Box& box, const ParametrizedLine3f& line, bool asRay)
 {
     // intersect with the six planes
     std::vector<float> intersections;
@@ -133,22 +133,81 @@ LineIntersectionResult intersectWithLine(const Box &box, const ParametrizedLine3
     result.found = (intersections.size() > 0);
     if (result.found)
     {
+        detail::storeNearestIntersection(intersections, line,& result);
+    }
+    return result;
+}
+
+LineIntersectionResult intersectWithLine(const Cylinder& cylinder, const ParametrizedLine3f& line, bool asRay)
+{
+    std::vector<float> intersections;
+    intersections.reserve(4);
+
+    const float radius = cylinder.getRadius();
+
+    auto intersectTopBot = [&](Hyperplane3f plane, Eigen::Vector3f center)
+    {
+        float t = line.intersectionParameter(plane);
+        if ((line.pointAt(t) - center).squaredNorm() <= radius * radius)
+        {
+            intersections.push_back(t);
+        }
+    };
+
+    intersectTopBot(cylinder.getTopPlane(), cylinder.getTop());
+    intersectTopBot(cylinder.getBottomPlane(), cylinder.getBottom());
+
+
+    // intersect with mantle
+
+    // rotate line to space where cylinder axis is aligned with y axis and solve quadratic equation
+    // (rotation keeps length)
+
+    const Eigen::Quaternionf orientation = cylinder.getOrientation(); // rotates y axis to cylinder axis
+    const Eigen::Quaternionf toYAligned = orientation.inverse();
+
+    const Eigen::Vector3f origin = toYAligned * line.origin();
+    const Eigen::Vector3f dir = toYAligned * line.direction();
+
+    /* Solve equation system for t:
+     * Line: p = origin + t * dir
+     * Cyl:  x^2 + z^2 = r^2
+     *
+     * (p = (x,y,z), origin=(ox,oy,oz), dir=(dx,dy,dz))
+     *
+     * Results in the quadratic equation t^2 * a + t * b + c = 0:
+     *
+     * t^2 * (dx^2 + dz^2) + t * (2 ox dx + 2 oz dz) + (ox^2 + oz^2 - r^2) = 0
+     *
+     * Solve with abc-formula:
+     *
+     * t1/2 = (-b +- sqrt(b^2 - 4ac)) / 2a
+     */
+
+    const float ox = origin(0), oz = origin(2);
+    const float dx = dir(0), dz = dir(2);
+
+    const float a = dx * dx + dz * dz;
+    const float b = 2 * (ox * dx + oz * dz);
+    const float c = ox * ox + oz * oz - radius * radius;
+
+    detail::solveQuadratic(a, b, c, asRay, &intersections);
+
+    LineIntersectionResult result;
+    result.found = (intersections.size() > 0);
+    if (result.found)
+    {
         detail::storeNearestIntersection(intersections, line, &result);
     }
     return result;
 }
 
-LineIntersectionResult intersectWithLine(const Cylinder &box, const ParametrizedLine3f &line, bool asRay)
+LineIntersectionResult intersectWithLine(const MeshShape& mesh, const ParametrizedLine3f& line, bool asRay)
 {
 
 }
 
-LineIntersectionResult intersectWithLine(const MeshShape &box, const ParametrizedLine3f &line, bool asRay)
-{
-
-}
-
-LineIntersectionResult intersectWithLine(const Sphere &box, const ParametrizedLine3f &line, bool asRay)
+LineIntersectionResult intersectWithLine(const Sphere& sphere, const ParametrizedLine3f& line, bool asRay)
 {
 
 }

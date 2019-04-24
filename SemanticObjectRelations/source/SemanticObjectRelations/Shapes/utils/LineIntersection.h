@@ -41,9 +41,9 @@ namespace detail
     LineIntersectionResult intersectWithLine(const Shape& shape, const ParametrizedLine3f& line, bool asRay);
 
     LineIntersectionResult intersectWithLine(const Box& box, const ParametrizedLine3f& line, bool asRay);
-    LineIntersectionResult intersectWithLine(const Cylinder& box, const ParametrizedLine3f& line, bool asRay);
-    LineIntersectionResult intersectWithLine(const MeshShape& box, const ParametrizedLine3f& line, bool asRay);
-    LineIntersectionResult intersectWithLine(const Sphere& box, const ParametrizedLine3f& line, bool asRay);
+    LineIntersectionResult intersectWithLine(const Cylinder& cylinder, const ParametrizedLine3f& line, bool asRay);
+    LineIntersectionResult intersectWithLine(const MeshShape& mesh, const ParametrizedLine3f& line, bool asRay);
+    LineIntersectionResult intersectWithLine(const Sphere& sphere, const ParametrizedLine3f& line, bool asRay);
 
 
 }

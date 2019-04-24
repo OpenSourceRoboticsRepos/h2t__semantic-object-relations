@@ -14,6 +14,9 @@ namespace semrel
         /// The intersection point if found.
         Eigen::Vector3f point;
     };
+
+
+namespace detail
 {
     /**
      * @brief Solves a quadratic equation of the form a * t^2 + b * t + c = 0
@@ -21,6 +24,7 @@ namespace semrel
      * @param asRay if true, only positive solutions are stored
      */
     void solveQuadratic(float a, float b, float c, bool asRay, std::vector<float> *intersections);
+
 
     /**
      * @brief Stores the nearest intersection in a line intersection result.
@@ -31,5 +35,15 @@ namespace semrel
     void storeNearestIntersection(const std::vector<float>& intersections,
                                   const ParametrizedLine3f& line,
                                   LineIntersectionResult* result);
+}
+
+
+    LineIntersectionResult intersectWithLine(const Shape& shape, const ParametrizedLine3f& line, bool asRay);
+
+    LineIntersectionResult intersectWithLine(const Box& box, const ParametrizedLine3f& line, bool asRay);
+    LineIntersectionResult intersectWithLine(const Cylinder& box, const ParametrizedLine3f& line, bool asRay);
+    LineIntersectionResult intersectWithLine(const MeshShape& box, const ParametrizedLine3f& line, bool asRay);
+    LineIntersectionResult intersectWithLine(const Sphere& box, const ParametrizedLine3f& line, bool asRay);
+
 
 }

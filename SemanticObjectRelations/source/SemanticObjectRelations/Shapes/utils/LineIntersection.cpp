@@ -83,6 +83,59 @@ LineIntersectionResult intersectWithLine(const Shape &shape, const ParametrizedL
 
 LineIntersectionResult intersectWithLine(const Box &box, const ParametrizedLine3f &line, bool asRay)
 {
+    // intersect with the six planes
+    std::vector<float> intersections;
+    intersections.reserve(6);
+
+    const std::vector<Hyperplane3f> faces = box.getFaces();
+    const Eigen::Vector3f dimensions = box.getExtents();
+    const Eigen::Matrix3f axes = box.getAxes();
+
+    for (std::size_t i = 0; i < faces.size(); ++i)
+    {
+        const Hyperplane3f& face = faces[i];
+
+        const int axisNum = static_cast<int>(i) / 2; // 0,1 -> 0 | 2,3 -> 2 | 4,5 -> 3
+        std::set<int> otherAxes = {0, 1, 2};
+        otherAxes.erase(axisNum);
+
+        // intersect
+        float t = line.intersectionParameter(face);
+        if (asRay && t < 0)
+        {
+            continue; // ingore negative values
+        }
+
+        // check whether the intersection is inside the face
+        const Eigen::Vector3f point = line.pointAt(t);
+        const Eigen::Vector3f pointRel = point - box.getPosition();
+
+        // project point onto other axes and check for boundaries
+        bool inside = true;
+        for (int axisIndex : otherAxes)
+        {
+            const Eigen::Vector3f axis = axes.col(axisIndex);
+            float onAxis = axis.dot(pointRel);
+            if (std::abs(onAxis) > dimensions(axisIndex))
+            {
+                inside = false;
+                break;
+            }
+        }
+
+        if (inside)
+        {
+            intersections.push_back(t);
+        }
+    }
+
+    LineIntersectionResult result;
+    result.found = (intersections.size() > 0);
+    if (result.found)
+    {
+        detail::storeNearestIntersection(intersections, line, &result);
+    }
+    return result;
 }
 
 LineIntersectionResult intersectWithLine(const Cylinder &box, const ParametrizedLine3f &line, bool asRay)

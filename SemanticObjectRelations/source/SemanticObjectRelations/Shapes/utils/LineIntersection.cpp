@@ -25,7 +25,7 @@ LineIntersectionResult intersectWithLine(const Shape& shape, const ParametrizedL
     {
         return intersectWithLine(*dynamic_cast<const Sphere*>(&shape), line, asRay);
     }
-    throw std::logic_error("Shape of unexpected type: " + shape.str());
+    throw std::logic_error("Shape of unexpected type: \n" + shape.str());
 }
 
 
@@ -81,7 +81,7 @@ LineIntersectionResult intersectWithLine(const Box& box, const ParametrizedLine3
     result.found = (intersections.size() > 0);
     if (result.found)
     {
-        detail::storeNearestIntersection(intersections, line,& result);
+        detail::storeNearestIntersection(intersections, line, result);
     }
     return result;
 }
@@ -140,13 +140,13 @@ LineIntersectionResult intersectWithLine(const Cylinder& cylinder, const Paramet
     const float b = 2 * (ox * dx + oz * dz);
     const float c = ox * ox + oz * oz - radius * radius;
 
-    detail::solveQuadratic(a, b, c, asRay, &intersections);
+    detail::solveQuadratic(a, b, c, asRay, intersections);
 
     LineIntersectionResult result;
     result.found = (intersections.size() > 0);
     if (result.found)
     {
-        detail::storeNearestIntersection(intersections, line, &result);
+        detail::storeNearestIntersection(intersections, line, result);
     }
     return result;
 }
@@ -255,13 +255,13 @@ LineIntersectionResult intersectWithLine(const Sphere& sphere, const Parametrize
 
     std::vector<float> intersections;
     intersections.reserve(2);
-    detail::solveQuadratic(a, b, c, asRay, &intersections);
+    detail::solveQuadratic(a, b, c, asRay, intersections);
 
     LineIntersectionResult result;
     result.found = (intersections.size() > 0);
     if (result.found)
     {
-        detail::storeNearestIntersection(intersections, line, &result);
+        detail::storeNearestIntersection(intersections, line, result);
     }
     return result;
 }
@@ -270,7 +270,7 @@ LineIntersectionResult intersectWithLine(const Sphere& sphere, const Parametrize
 namespace detail
 {
 
-void solveQuadratic(float a, float b, float c, bool asRay, std::vector<float>* intersections)
+void solveQuadratic(float a, float b, float c, bool asRay, std::vector<float>& intersections)
 {
     float discriminant = b * b - 4 * a * c;
     if (discriminant < 0)
@@ -282,7 +282,7 @@ void solveQuadratic(float a, float b, float c, bool asRay, std::vector<float>* i
         float t = -b / 2 * a;
         if (!asRay || t >= 0)
         {
-            intersections->push_back(-b / 2 * a);
+            intersections.push_back(-b / 2 * a);
         }
     }
     else
@@ -292,11 +292,11 @@ void solveQuadratic(float a, float b, float c, bool asRay, std::vector<float>* i
 
         if (!asRay || t1 >= 0)
         {
-            intersections->push_back(t1);
+            intersections.push_back(t1);
         }
         if (!asRay || t2 >= 0)
         {
-            intersections->push_back(t2);
+            intersections.push_back(t2);
         }
     }
 }
@@ -304,7 +304,7 @@ void solveQuadratic(float a, float b, float c, bool asRay, std::vector<float>* i
 
 void storeNearestIntersection(const std::vector<float>& intersections,
                               const ParametrizedLine3f& line,
-                              LineIntersectionResult* result)
+                              LineIntersectionResult& result)
 {
     // find intersection nearest line origin
     auto absComp = [](float t, float s)
@@ -312,8 +312,8 @@ void storeNearestIntersection(const std::vector<float>& intersections,
         return std::abs(t) < std::abs(s);
     };
     float parameter = *std::min_element(intersections.begin(), intersections.end(), absComp);
-    result->parameter = parameter;
-    result->point = line.pointAt(parameter);
+    result.parameter = parameter;
+    result.point = line.pointAt(parameter);
 }
 
 }

@@ -19,7 +19,7 @@ SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeList& obje
     const ContactGraph& usedContactGraph = contactGraph ? *contactGraph : contactDetection.computeContacts(objects);
 
     SR_LOG_VERBOSE << "Building Act Graph";
-    SupportGraph actGraph = buildActGraph(*contactGraph, objects);
+    SupportGraph actGraph = buildActGraph(usedContactGraph, objects);
 
     SR_LOG_VERBOSE << "Act Graph: " << actGraph;
 

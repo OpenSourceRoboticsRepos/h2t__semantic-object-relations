@@ -9,8 +9,6 @@ namespace semrel
 namespace intersect
 {
 
-
-
 void solveQuadratic(float a, float b, float c, bool asRay, std::vector<float>* intersections)
 {
     float discriminant = b * b - 4 * a * c;
@@ -138,6 +136,7 @@ LineIntersectionResult intersectWithLine(const Box& box, const ParametrizedLine3
     return result;
 }
 
+
 LineIntersectionResult intersectWithLine(const Cylinder& cylinder, const ParametrizedLine3f& line, bool asRay)
 {
     std::vector<float> intersections;
@@ -202,9 +201,84 @@ LineIntersectionResult intersectWithLine(const Cylinder& cylinder, const Paramet
     return result;
 }
 
-LineIntersectionResult intersectWithLine(const MeshShape& mesh, const ParametrizedLine3f& line, bool asRay)
-{
 
+LineIntersectionResult intersectWithLine(const MeshShape& meshShape, const ParametrizedLine3f& line, bool asRay)
+{
+    const TriMesh& mesh = meshShape.mesh();
+
+    const Eigen::Vector3f& origin = line.origin();
+    const Eigen::Vector3f& dir = line.direction();
+
+    bool hit = false;
+
+    float tMin = std::numeric_limits<float>::max();
+
+    for (const TriMesh::Triangle& triangle : mesh.getTriangles())
+    {
+        // from: http://fileadmin.cs.lth.se/cs/Personal/Tomas_Akenine-Moller/raytri/
+
+        const Eigen::Vector3f& v0 = mesh.getVertex(triangle.v0);
+        const Eigen::Vector3f& v1 = mesh.getVertex(triangle.v1);
+        const Eigen::Vector3f& v2 = mesh.getVertex(triangle.v2);
+
+        const Eigen::Vector3f edge2 = v2 - v0;
+        const Eigen::Vector3f edge1 = v1 - v0;
+
+        const Eigen::Vector3f pvec = dir.cross(edge2);
+
+        const float det = edge1.dot(pvec);
+
+        // if determinant is near zero, the ray lies in plane of triangle
+        if (std::abs(det) < 1e-6f)
+        {
+            continue;
+        }
+
+        const float detInv = 1.f / det;
+
+        // calculate distance from v0 to origin
+        const Eigen::Vector3f tvec = origin - v0;
+
+        // calculate U parameter and test bounds
+        const float u = tvec.dot(pvec) * detInv;
+        if (u < 0.f || u > 1.f)
+        {
+            continue;
+        }
+
+        // prepare to test V parameter
+        const Eigen::Vector3f qvec = tvec.cross(edge1);
+
+        // calculate V parameter and test bounds
+        const float v = dir.dot(qvec) * detInv;
+        if (v < 0.f || u + v > 1.f)
+        {
+            continue;
+        }
+
+        // calculate t, ray intersects triangle
+        const float t = edge2.dot(qvec) * detInv;
+
+        if (t < 0 && asRay)
+        {
+            continue;
+        }
+
+        hit = true;
+        if (std::abs(t) < std::abs(tMin))
+        {
+            tMin = t;
+        }
+    }
+
+    LineIntersectionResult result;
+    result.found = hit;
+    if (result.found)
+    {
+        result.parameter = tMin;
+        result.point = line.pointAt(tMin);
+    }
+    return result;
 }
 
 LineIntersectionResult intersectWithLine(const Sphere& sphere, const ParametrizedLine3f& line, bool asRay)

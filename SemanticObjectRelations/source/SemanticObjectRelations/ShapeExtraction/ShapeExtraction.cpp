@@ -94,9 +94,9 @@ ShapeExtractionResult ShapeExtraction::extract(
             }
         };
         
-        keepBestResult(std::get<0>(ransacResults));
-        keepBestResult(std::get<1>(ransacResults));
-        keepBestResult(std::get<2>(ransacResults));
+        if (enabledBoxExtraction) keepBestResult(std::get<0>(ransacResults));
+        if (enabledCylinderExtraction) keepBestResult(std::get<1>(ransacResults));
+        if (enabledSphereExtraction) keepBestResult(std::get<2>(ransacResults));
         
         if (finalResult.info.error >= maxModelError)
         {

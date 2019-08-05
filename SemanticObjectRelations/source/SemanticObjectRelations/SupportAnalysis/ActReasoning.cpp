@@ -10,8 +10,10 @@ namespace semrel
 {
 
 ActReasoning::ActReasoning(const Eigen::Vector3f& gravity,
-                           float verticalPlaneAngleMax) :
-    vertSepPlaneAngleMax(verticalPlaneAngleMax)
+                           float verticalPlaneAngleMax,
+                           bool useNormalsForVerticalPlane)
+    : vertSepPlaneAngleMax(verticalPlaneAngleMax)
+    , useNormalsForVerticalPlane(useNormalsForVerticalPlane)
 {
     setGravityVector(gravity);
 }
@@ -54,52 +56,71 @@ ActReasoning::Result ActReasoning::decideAct(const Shape &objectA, const Shape &
     // decide whether A or B is up
     float signedDistA = sepPlane.signedDistance(objectA.getPosition());
     float signedDistB = sepPlane.signedDistance(objectB.getPosition());
-    if (signedDistA > 0 && signedDistB < 0)
-    {
-        return A_ACTS;
-    }
-    else if (signedDistA < 0 && signedDistB > 0)
-    {
-        return B_ACTS;
-    }
-    else
-    {
-        // both objects centers are on the same side of the plane
-        // this can happen due to the contact margin
-        // if the objects touch at a point far away of the center
 
-        // in these cases, just use the contact normals
-        // I think the normals always align
-
-        int votesA = 0;
-        int votesB = 0;
-        for (const ContactPoint& cp : contactPoints)
-        {
-            Eigen::Vector3f normalOnB = cp.getNormalOnB();
-
-            // check wether normal is aligned with plane normal (points upwards)
-            if (normalOnB.dot(sepPlane.normal()) > 0)
-            {
-                // aligned => normalOnB points to upper side => A is up
-                votesA++;
-            }
-            else
-            {
-                votesB++;
-            }
-        }
-        if (votesA > votesB)
+    if (useNormalsForVerticalPlane)
+    {
+        if (signedDistA > 0 && signedDistB < 0)
         {
             return A_ACTS;
         }
-        else if (votesA < votesB)
+        else if (signedDistA < 0 && signedDistB > 0)
         {
             return B_ACTS;
         }
         else
         {
-            // same votes => vertical sep plane
-            // although I dont think this occurs because the normals are usually aligned
+            // both objects centers are on the same side of the plane
+            // this can happen due to the contact margin
+            // if the objects touch at a point far away of the center
+
+            // in these cases, just use the contact normals
+            // I think the normals always align
+
+            int votesA = 0;
+            int votesB = 0;
+            for (const ContactPoint& cp : contactPoints)
+            {
+                Eigen::Vector3f normalOnB = cp.getNormalOnB();
+
+                // check wether normal is aligned with plane normal (points upwards)
+                if (normalOnB.dot(sepPlane.normal()) > 0)
+                {
+                    // aligned => normalOnB points to upper side => A is up
+                    votesA++;
+                }
+                else
+                {
+                    votesB++;
+                }
+            }
+            if (votesA > votesB)
+            {
+                return A_ACTS;
+            }
+            else if (votesA < votesB)
+            {
+                return B_ACTS;
+            }
+            else
+            {
+                // same votes => vertical sep plane
+                // although I dont think this occurs because the normals are usually aligned
+                return VERT_SEP_PLANE;
+            }
+        }
+    }
+    else
+    {
+        if (signedDistA > signedDistB)
+        {
+            return A_ACTS;
+        }
+        else if (signedDistA < signedDistB)
+        {
+            return B_ACTS;
+        }
+        else
+        {
             return VERT_SEP_PLANE;
         }
     }

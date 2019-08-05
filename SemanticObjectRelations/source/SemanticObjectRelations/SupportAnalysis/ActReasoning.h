@@ -34,7 +34,8 @@ public:
 
     /// Constructor.
     ActReasoning(const Eigen::Vector3f& gravity = - Eigen::Vector3f::UnitZ(),
-                 float vertSepPlaneAngleMax = 10.0);
+                 float vertSepPlaneAngleMax = 10.0,
+                 bool useNormalsForVerticalPlane = true);
 
     /// Determine act relation between the given objects.
     Result decideAct(const Shape& objectA, const Shape& objectB,
@@ -56,6 +57,8 @@ private:
     Eigen::Vector3f up;
     /// Angle max for vertical separating plane.
     float vertSepPlaneAngleMax;
+    /// true: Use normals for vertical plane detection; false: only use signed distance
+    bool useNormalsForVerticalPlane = false;
 
 
 };

@@ -240,6 +240,7 @@ public:
 
     /// Add a new vertex with the given attributes (object in attribute is set to point to the given object).
     Vertex addVertex(Shape& obj, const VertexAttrib& attr = {});
+    Vertex addVertex(Shape* obj, const VertexAttrib& attr = {});
 
     /// @brief Remove the given vertex (and all edges from or to v).
     /// This invalidates all vertex and edge descriptors and as well as iterators.

@@ -5,7 +5,7 @@
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
 #include <SemanticObjectRelations/Shapes/Shapes.h>
 
-#include "../ShapeSetFactory.h"
+#include "../ShapeListFactory.h"
 
 
 using namespace semrel;

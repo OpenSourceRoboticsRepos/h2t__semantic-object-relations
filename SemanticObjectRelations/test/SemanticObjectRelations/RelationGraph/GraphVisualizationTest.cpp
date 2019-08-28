@@ -1,7 +1,8 @@
+
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 
-#include <filesystem>
 #include <boost/graph/graphviz.hpp>
 
 #include <boost/test/unit_test.hpp>
@@ -10,7 +11,8 @@
 
 #include <SemanticObjectRelations/RelationGraph/graphviz.h>
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
-#include "../ShapeSetFactory.h"
+
+#include "../ShapeListFactory.h"
 
 
 using namespace semrel;

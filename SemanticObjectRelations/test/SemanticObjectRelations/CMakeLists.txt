@@ -8,7 +8,7 @@ add_definitions(-DBOOST_TEST_DYN_LINK)
 set(LIBS
     ${PROJECT_NAME}
     ${Boost_UNIT_TEST_FRAMEWORK_LIBRARY}
-    #${PCL_LIBRARIES}    
+    #${PCL_LIBRARIES}
 )
 
 # Maybe we should execute all boost tests in a suite in a single CTest
@@ -42,7 +42,7 @@ function(add_boost_tests NAME TEST_SOURCE_FILES TEST_SOURCE_HEADERS)
         foreach(HIT ${FOUND_TESTS})
             string(REGEX REPLACE ".*\\( *([A-Za-z_0-9]+) *,?.*\\).*" "\\1"
                    TEST_NAME ${HIT})
-               
+
             add_test(
                 NAME "${SUITE_NAME}.${TEST_NAME}"
                 COMMAND ${TEST_EXECUTABLE_NAME}
@@ -56,19 +56,22 @@ endfunction()
 
 set(TEST_SOURCES
     main.cpp
-    ShapeSetFactory.cpp
+    ShapeListFactory.cpp
 
     RelationGraph/GraphVisualizationTest.cpp
     RelationGraph/RelationGraphTest.cpp
+
     ShapeExtraction/ShapeErrorTest.cpp
-    Shapes/ShapeSetTest.cpp
-    Shapes/ShapeTypeOverloadingTest.cpp
+
     Shapes/LineIntersectionTest.cpp
+    Shapes/ShapeListTest.cpp
+    Shapes/ShapeTypeOverloadingTest.cpp
+
     SupportAnalysis/SupportGraphTest.cpp
 )
 
 set(TEST_HEADERS
-    ShapeSetFactory.h
+    ShapeListFactory.h
 )
 
 add_boost_tests(SemanticObjectRelationsTest

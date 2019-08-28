@@ -42,7 +42,7 @@ VertexAttrib, EdgeAttrib, GraphAttrib>;
  * specified for custom vertex, edge and graph attributes.
  *
  * Vertex attributes must derive from `ShapeVertex` (which is also the
- * default). Therefore, they contain at least one object (more specifically, 
+ * default). Therefore, they contain at least one object (more specifically,
  * a pointer to it). Edge and graph attributes can be chosen freely (with no
  * attributes being the default).
  *
@@ -57,7 +57,7 @@ VertexAttrib, EdgeAttrib, GraphAttrib>;
  * @param EdgeAttrib Edge attributes (default: no attributes)
  * @param GraphAttrib Edge attributes (default: no attributes)
  */
-template <class VertexAttribT = ShapeVertex, 
+template <class VertexAttribT = ShapeVertex,
           class EdgeAttribT = NoAttrib,
           class GraphAttribT = NoAttrib>
 class RelationGraph : public RelationGraphBoost<VertexAttribT, EdgeAttribT, GraphAttribT>
@@ -69,7 +69,7 @@ public:
     using VertexAttrib = VertexAttribT;  /// The vertex attributes.
     using EdgeAttrib = EdgeAttribT;      /// The edge attributes.
     using GraphAttrib = GraphAttribT;    /// The graph attributes.
-    
+
     using Boost = RelationGraphBoost<VertexAttrib, EdgeAttrib, GraphAttrib>; ///< Native boost type.
     using Traits = boost::graph_traits<RelationGraph>;         ///< Graph traits.
 
@@ -92,9 +92,9 @@ public:
     /// Constant vertex range.
     using ConstVertRange = detail::Range<typename Traits::vertex_iterator, detail::DescriptorTo<ConstVertex>>;
 
-    
+
 public:
-    
+
     // CONSTRUCTORS AND METHODS
 
     /// Constructs an empty graph, optionally with given graph attributes.
@@ -120,11 +120,11 @@ public:
     /// Construction from number of elements without objects is not permitted.
     RelationGraph(std::size_t num) = delete;
 
-    
+
     /// Virtual destructor.
     virtual ~RelationGraph() {}
 
-    
+
 public:
 
     /// Get this graph as raw boost graph.
@@ -132,12 +132,12 @@ public:
 
 
     // GRAPH ATTRIBUTES
-    
+
     /// Get the graph attributes.
     GraphAttrib& attrib() { return Boost::operator[](boost::graph_bundle); }
     const GraphAttrib& attrib() const { return const_cast<RelationGraph*>(this)->attrib(); }
-    
-    
+
+
     // VERTEX ACCESS
 
     /// Indicate whether there is a vertex with the given index.
@@ -166,7 +166,7 @@ public:
     Vertex vertex(const Shape& object) { return vertex(object.getID()); }
     ConstVertex vertex(const Shape& object) const { return const_cast<RelationGraph*>(this)->vertex(object); }
 
-    
+
     // EDGE ACCESS
 
     /// Indicate whether the graph contains an edge from u to v.
@@ -197,9 +197,9 @@ public:
     ConstEdge edge(Vertex u, Vertex v) const { return ConstEdge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
     Edge edge(Vertex u, Vertex v) { return Edge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
 
-    
+
     // FURTHER EDGE INFORMATION
-    
+
     /// Indicate whether there is a path from u to v.
     bool hasPath(VertexDescriptor u, VertexDescriptor v) const;
     /// Indicate whether there is a path from u to v.
@@ -208,7 +208,7 @@ public:
     bool hasPath(ShapeID id1, ShapeID id2) const             { return hasPath(vertex(id1),  vertex(id2)); }
     /// Indicate whether there is a path from vertex(obj1) to vertex(obj2).
     bool hasPath(const Shape& obj1, const Shape& obj2) const { return hasPath(vertex(obj1), vertex(obj2)); }
-    
+
     /// Find a path from u to v. If there is no path, the result is empty.
     std::vector<ConstVertex> findPath(VertexDescriptor u, VertexDescriptor v) const;
     /// Indicate whether there is a path from u to v. If there is no path, the result is empty.
@@ -217,8 +217,8 @@ public:
     std::vector<ConstVertex> findPath(ShapeID id1, ShapeID id2) const             { return findPath(vertex(id1),  vertex(id2)); }
     /// Indicate whether there is a path from vertex(obj1) to vertex(obj2). If there is no path, the result is empty.
     std::vector<ConstVertex> findPath(const Shape& obj1, const Shape& obj2) const { return findPath(vertex(obj1), vertex(obj2)); }
-    
-    
+
+
     // ITERATORATION RANGES
 
     /// Get the number of vertices in the graph.
@@ -235,7 +235,7 @@ public:
     ConstEdgeRange edges() const { return ConstEdgeRange(this, boost::edges(*this)); }
     EdgeRange edges() { return EdgeRange(this, boost::edges(*this)); }
 
-    
+
     // VERTEX MODIFIERS
 
     /// Add a new vertex with the given attributes (object in attribute is set to point to the given object).
@@ -249,9 +249,9 @@ public:
     /// This invalidates all vertex and edge descriptors and as well as iterators.
     void removeVertex(Vertex v) { removeVertex(v.descriptor()); }
 
-    
+
     // EDGE MODIFIERS
-    
+
     /**
      * @brief Add an edge from u to v with given attributes. If the edge already exists,
      * nothing is added, no attributes are changed, and the existing edge is returned.
@@ -259,7 +259,7 @@ public:
     EdgeDescriptor addEdge(VertexDescriptor u, VertexDescriptor v, const EdgeAttrib& attr = {});
 
     Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = {}) { return Edge(this, addEdge(v1.descriptor(), v2.descriptor(), attr)); }
-    
+
     /**
      * @brief Add an edge vertex(id1) to vertex(id2) with given attributes. If the edge already
      * exists, nothing is added, no attributes are changed, and the existing edge is returned.
@@ -280,7 +280,7 @@ public:
     /// Remove the edge e. This invalidates edge iterators.
     void removeEdge(Edge e) { removeEdge(e.descriptor()); }
 
-    
+
     // STRING OUTPUT
 
     /// Get a name of this graph (type) for use by operator<<() and str().
@@ -314,7 +314,7 @@ public:
     /// Get the vertex attributes of the given vertex.
     VertexAttrib& operator [](VertexDescriptor v) { return this->Boost::operator[](v); }
     const VertexAttrib& operator [](VertexDescriptor v) const { return this->Boost::operator[](v); }
-    
+
     /// Get the vertex attributes of the given vertex.
     VertexAttrib& operator [](Vertex v) { return this->Boost::operator[](v.descriptor()); }
     const VertexAttrib& operator [](Vertex v) const { return this->Boost::operator[](v.descriptor()); }
@@ -329,7 +329,7 @@ public:
     const EdgeAttrib& operator [](EdgeDescriptor e) const { return this->Boost::operator[](e);  }
 
     // operator[] can only take one argument => no operator for vertex-vertex
-    
+
     /// Get the default graphviz writer.
     static graphviz::Writer<RelationGraph> getGraphvizWriter();
 
@@ -342,7 +342,7 @@ protected:
     static graphviz::Attributes graphvizEdgeFormat(ConstEdge edge);
     /// Default graphviz graph format.
     static graphviz::GraphAttributes graphvizGraphFormat(const RelationGraph& graph);
-    
+
 };
 
 }

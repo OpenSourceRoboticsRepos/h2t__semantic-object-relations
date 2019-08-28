@@ -16,9 +16,11 @@ namespace armarx
  */
 class ArmarXVisualizer : public semrel::VisualizerInterface
 {
-    
 public:
-    
+
+    static void setAsImplementation(DebugDrawerInterfacePrx debugDrawer);
+
+
     ArmarXVisualizer(DebugDrawerInterfacePrx debugDrawer);
 
     virtual void clearAll() override;
@@ -33,12 +35,12 @@ public:
     virtual void drawTriMesh(semrel::VisuMetaInfo id, const semrel::TriMesh& mesh, semrel::DrawColor color) override;
     virtual void drawText(semrel::VisuMetaInfo id, const std::string& text, const Eigen::Vector3f& position, float size, semrel::DrawColor color) override;
     virtual void drawPointCloud(semrel::VisuMetaInfo id, const std::vector<Eigen::Vector3f>& cloud, float pointSize, semrel::DrawColor color) override;
-    
-    
+
+
 private:
-    
+
     DebugDrawerInterfacePrx drawer;
-    
+
 };
 
 }

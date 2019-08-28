@@ -179,7 +179,7 @@ auto RelationGraph<VA,EA,GA>::findPath(VertexDescriptor u, VertexDescriptor v) c
 template <class VA, class EA, class GA>
 auto RelationGraph<VA,EA,GA>::addVertex(Shape& object, const VA& attr) -> Vertex
 {
-    addVertex(&object, attr);
+    return addVertex(&object, attr);
 }
 
 template <class VA, class EA, class GA>

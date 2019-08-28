@@ -27,6 +27,13 @@ static armarx::DrawColor toArmarx(const semrel::DrawColor& color)
     return DrawColor { color.r, color.g, color.b, color.a };
 }
 
+
+void ArmarXVisualizer::setAsImplementation(DebugDrawerInterfacePrx debugDrawer)
+{
+    semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
+}
+
+
 ArmarXVisualizer::ArmarXVisualizer(DebugDrawerInterfacePrx debugDrawer) :
     drawer(debugDrawer)
 {

@@ -18,7 +18,10 @@ class ArmarXVisualizer : public semrel::VisualizerInterface
 {
     
 public:
-    
+
+    static void setAsImplementation(DebugDrawerInterfacePrx debugDrawer);
+
+
     ArmarXVisualizer(DebugDrawerInterfacePrx debugDrawer);
 
     virtual void clearAll() override;

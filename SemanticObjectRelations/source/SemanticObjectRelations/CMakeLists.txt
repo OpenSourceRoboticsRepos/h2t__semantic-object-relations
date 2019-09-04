@@ -25,21 +25,22 @@ set(PUBLIC_HEADERS
     ContactDetection/ContactDetection.h
     ContactDetection/ContactGraph.h
     ContactDetection/ContactPoint.h
- 
+
     # Hooks
     Hooks/VisualizerInterface.h
     Hooks/Log.h
- 
+
     # RelationGraph
     RelationGraph/exceptions.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
+    RelationGraph/RelationScene.h
     RelationGraph/VertexEdge.h
     RelationGraph/graphviz.h
     RelationGraph/graphviz/attributes.h
     RelationGraph/graphviz/formats.h
     RelationGraph/graphviz/Writer.h
-  
+
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.h
     ShapeExtraction/PointCloudSegments.h
@@ -53,7 +54,7 @@ set(PUBLIC_HEADERS
     ShapeExtraction/ransac/RansacBase.h
     ShapeExtraction/ransac/ShapeErrorFunction.h
     ShapeExtraction/util/PlaneIntersection.h
- 
+
     # Shapes
     Shapes/Box.h
     Shapes/Cylinder.h
@@ -63,14 +64,14 @@ set(PUBLIC_HEADERS
     Shapes/Shapes.h
     Shapes/Sphere.h
     Shapes/TriMesh.h
-   
+
     # SupportAnalysis
     SupportAnalysis/ActReasoning.h
     SupportAnalysis/GeometricReasoning.h
     SupportAnalysis/SupportAnalysis.h
-    SupportAnalysis/SupportGraph.h    
+    SupportAnalysis/SupportGraph.h
     SupportAnalysis/UncertaintyDetection.h
-    
+
     # Visualization
     Visualization/Visualizer.h
     Visualization/ContactDetectionVisualizer.h
@@ -83,14 +84,14 @@ set(HEADERS
     # ContactDetection
     ContactDetection/BulletRigidBody.h
     ContactDetection/BulletWorld.h
-    
+
     # ShapeExtraction
     ShapeExtraction/util/Histogram.h
     ShapeExtraction/util/SoftMinMax.h
-    
+
     # Shapes
     Shapes/utils/LineIntersection.h
-   
+
     # SupportAnalysis
     SupportAnalysis/SupportPolygon.h
 
@@ -104,19 +105,20 @@ set(SOURCES
     ContactDetection/ContactDetection.cpp
     ContactDetection/ContactGraph.cpp
     ContactDetection/ContactPoint.cpp
-    
+
     # Hooks
     Hooks/Log.cpp
     Hooks/VisualizerInterface.cpp
-    
+
     # RelationGraph
     RelationGraph/exceptions.cpp
     RelationGraph/RelationGraph.cpp
+    RelationGraph/RelationScene.cpp
     RelationGraph/VertexEdge.cpp
     RelationGraph/graphviz/attributes.cpp
     RelationGraph/graphviz/formats.cpp
     RelationGraph/graphviz/Writer.cpp
-    
+
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.cpp
     ShapeExtraction/PointCloudSegments.cpp
@@ -130,7 +132,7 @@ set(SOURCES
     ShapeExtraction/util/Histogram.cpp
     ShapeExtraction/util/PlaneIntersection.cpp
     ShapeExtraction/util/SoftMinMax.cpp
-    
+
     # Shapes
     Shapes/Box.cpp
     Shapes/Cylinder.cpp
@@ -139,7 +141,7 @@ set(SOURCES
     Shapes/Sphere.cpp
     Shapes/TriMesh.cpp
     Shapes/utils/LineIntersection.cpp
-    
+
     # SupportAnalysis
     SupportAnalysis/ActReasoning.cpp
     SupportAnalysis/GeometricReasoning.cpp
@@ -147,14 +149,14 @@ set(SOURCES
     SupportAnalysis/SupportGraph.cpp
     SupportAnalysis/SupportPolygon.cpp
     SupportAnalysis/UncertaintyDetection.cpp
-    
+
     # Visualization
     Visualization/Visualizer.cpp
     Visualization/ContactDetectionVisualizer.cpp
     Visualization/BoxRansacVisualizer.cpp
     Visualization/SegmentColors.cpp
     Visualization/SupportAnalysisVisualizer.cpp
-    
+
 )
 
 add_library(${TARGET_NAME} SHARED ${SOURCES} ${HEADERS})

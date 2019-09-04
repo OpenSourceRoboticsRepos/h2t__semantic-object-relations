@@ -86,7 +86,7 @@ struct BoxFixture
 struct CylinderFixture
 {
     CylinderFixture() :
-        cyl(Vector3f(1.2, 2.3, 3.1), Vector3f(-1.2, 2.3, 3.1), 2.5, 3.5, ShapeID { -45}),
+        cyl(Vector3f(1.2f, 2.3f, 3.1f), Vector3f(-1.2f, 2.3f, 3.1f), 2.5, 3.5, ShapeID { -45}),
         cv(cyl)
     {}
 
@@ -97,7 +97,7 @@ struct CylinderFixture
 struct SphereFixture
 {
     SphereFixture() :
-        sph(Vector3f(2.0, 2.5, 3.7), 4.5, ShapeID {41}), sv(sph)
+        sph(Vector3f(2.0, 2.5, 3.7f), 4.5, ShapeID {41}), sv(sph)
     {}
 
     Sphere sph;
@@ -107,7 +107,7 @@ struct SphereFixture
 struct MeshShapeFixture
 {
     MeshShapeFixture() :
-        msh(Vector3f(1.2, -2.0, -13.0), Quaternionf(AngleAxisf(30, Vector3f(1.0, 1.0, 1.0))),
+        msh(Vector3f(1.2f, -2.0, -13.0), Quaternionf(AngleAxisf(30, Vector3f(1.0, 1.0, 1.0))),
             CylinderFixture().cyl.getTriMeshLocal(),
             ShapeID { -42 }),
                 mv(msh)

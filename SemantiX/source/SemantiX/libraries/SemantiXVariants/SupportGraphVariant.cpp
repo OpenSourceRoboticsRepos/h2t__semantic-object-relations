@@ -202,35 +202,39 @@ semrel::SupportGraph SupportGraphVariant::toSupportGraph(semrel::ShapeList& obje
 
     for (auto v : vertices)
     {
-        if (!SupportVertexVariantPtr::dynamicCast(v))
-        {
-            throw std::invalid_argument("Vertex is not a SupportVertexVariant.");
-        }
-        SupportVertexVariantPtr var = SupportVertexVariantPtr::dynamicCast(v);
-        semrel::Shape* object = objects.findShapeByID(semrel::ShapeID{var->shapeID});
+        semrel::Shape* object = objects.findShapeByID(semrel::ShapeID(v->shapeID));
         if (object == nullptr)
         {
             std::stringstream msg;
-            msg << "No object with ID " << var->shapeID << " in shape list " << objects;
+            msg << "No object with ID " << v->shapeID << " in shape list " << objects;
             throw std::invalid_argument(msg.str());
         }
-
-        // Object pointer is set by addVertex.
-        graph.addVertex(object, var->toVertexAttrib());
+        addVertexFromVariant(graph, v, object);
     }
 
     for (auto e : edges)
     {
-        if (!SupportEdgeVariantPtr::dynamicCast(e))
-        {
-            throw std::invalid_argument("Edge is not a SupportVertexEdge.");
-        }
-        SupportEdgeVariantPtr var = SupportEdgeVariantPtr::dynamicCast(e);
-        graph.addEdge(semrel::ShapeID{var->sourceID}, semrel::ShapeID{var->targetID},
-                      var->toEdgeAttrib());
+        addEdgeFromVariant(graph, e);
     }
 
     return graph;
+}
+
+
+semrel::SupportScene SupportGraphVariant::toSupportScene() const
+{
+    semrel::SupportScene scene;
+    for (auto v : vertices)
+    {
+        // Add dummy shapes.
+        scene.objects().push_back(std::make_unique<semrel::Sphere>(semrel::ShapeID(v->shapeID)));
+        addVertexFromVariant(scene.graph(), v, scene.objects().back().get());
+    }
+    for (auto e : edges)
+    {
+        addEdgeFromVariant(scene.graph(), e);
+    }
+    return scene;
 }
 
 
@@ -286,6 +290,28 @@ void SupportGraphVariant::deserialize(const ObjectSerializerBasePtr& serializer,
     edges.clear();
     deserializeVariantList<SupportVertexBasePtr>(vertices, "vertices", serializer, VariantPtrDeserializer<SupportVertexVariant>);
     deserializeVariantList<SupportEdgeBasePtr>(edges, "edges", serializer, VariantPtrDeserializer<SupportEdgeVariant>);
+}
+
+void SupportGraphVariant::addVertexFromVariant(semrel::SupportGraph& graph, const SupportVertexBasePtr& vertex, semrel::Shape* object)
+{
+    if (!SupportVertexVariantPtr::dynamicCast(vertex))
+    {
+        throw std::invalid_argument("Vertex is not a SupportVertexVariant.");
+    }
+    SupportVertexVariantPtr var = SupportVertexVariantPtr::dynamicCast(vertex);
+    // Object pointer is set by addVertex.
+    graph.addVertex(object, var->toVertexAttrib());
+}
+
+void SupportGraphVariant::addEdgeFromVariant(semrel::SupportGraph& graph, const SupportEdgeBasePtr& edge)
+{
+    if (!SupportEdgeVariantPtr::dynamicCast(edge))
+    {
+        throw std::invalid_argument("Edge is not a SupportVertexEdge.");
+    }
+    SupportEdgeVariantPtr var = SupportEdgeVariantPtr::dynamicCast(edge);
+    graph.addEdge(semrel::ShapeID{var->sourceID}, semrel::ShapeID(var->targetID),
+                  var->toEdgeAttrib());
 }
 
 

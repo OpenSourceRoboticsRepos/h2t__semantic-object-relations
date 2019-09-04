@@ -6,6 +6,8 @@
 
 #include <SemantiX/interface/SupportGraph.h>
 
+
+
 namespace armarx
 {
 
@@ -86,12 +88,17 @@ namespace armarx
         explicit SupportGraphVariant(const semrel::SupportGraph& supportGraph);
 
         /**
-         * @brief toSupportGraph
-         * @param objects
-         * @return
+         * @brief Get `this` as `semrel::SupportGraph` with pointers into given `objects`.
+         * @param objects The objects.
+         * @return The support graph.
          */
         semrel::SupportGraph toSupportGraph(semrel::ShapeList& objects) const;
-        std::pair<semrel::ShapeList, semrel::SupportGraph> toSupportGraph() const;
+        /**
+         * @brief Get `this` as `semrel::SupportGraph` in a `semrel::SupportScene` with dummy
+         * objects having the correct ID.
+         * @return The support scene with dummy objects and the support graph.
+         */
+        semrel::SupportScene toSupportScene() const;
 
         // VariantDataClass interface
         virtual Ice::ObjectPtr ice_clone() const override;
@@ -104,6 +111,20 @@ namespace armarx
         // Serializable interface
         virtual void serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = Ice::emptyCurrent) const override;
         virtual void deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current& = Ice::emptyCurrent) override;
+
+    private:
+
+        /**
+         * @brief Add a vertex to `graph` from `vertex` and the given object.
+         * @throw std::invalid_argument If `vertex` cannot be cast to `SupportVertexVariant`.
+         */
+        static void addVertexFromVariant(semrel::SupportGraph& graph,
+                                         const SupportVertexBasePtr& vertex, semrel::Shape* object);
+        /**
+         * @brief Add an edge to `graph` from `edge`.
+         * @throw std::invalid_argument If `edge` cannot be cast to `SupportEdgeVariant`.
+         */
+        static void addEdgeFromVariant(semrel::SupportGraph& graph, const SupportEdgeBasePtr& edge);
 
     };
 

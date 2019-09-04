@@ -91,7 +91,8 @@ namespace armarx
          * @return
          */
         semrel::SupportGraph toSupportGraph(semrel::ShapeList& objects) const;
-        
+        std::pair<semrel::ShapeList, semrel::SupportGraph> toSupportGraph() const;
+
         // VariantDataClass interface
         virtual Ice::ObjectPtr ice_clone() const override;
         virtual VariantDataClassPtr clone(const Ice::Current& = Ice::emptyCurrent) const override;

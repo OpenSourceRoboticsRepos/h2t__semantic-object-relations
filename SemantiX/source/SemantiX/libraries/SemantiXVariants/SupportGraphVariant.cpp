@@ -202,17 +202,31 @@ semrel::SupportGraph SupportGraphVariant::toSupportGraph(semrel::ShapeList& obje
 
     for (auto v : vertices)
     {
+        if (!SupportVertexVariantPtr::dynamicCast(v))
+        {
+            throw std::invalid_argument("Vertex is not a SupportVertexVariant.");
+        }
         SupportVertexVariantPtr var = SupportVertexVariantPtr::dynamicCast(v);
         semrel::Shape* object = objects.findShapeByID(semrel::ShapeID{var->shapeID});
-        
-        // object pointer is set by addVertex
-        graph.addVertex(*object, var->toVertexAttrib());
+        if (object == nullptr)
+        {
+            std::stringstream msg;
+            msg << "No object with ID " << var->shapeID << " in shape list " << objects;
+            throw std::invalid_argument(msg.str());
+        }
+
+        // Object pointer is set by addVertex.
+        graph.addVertex(object, var->toVertexAttrib());
     }
-    
+
     for (auto e : edges)
     {
+        if (!SupportEdgeVariantPtr::dynamicCast(e))
+        {
+            throw std::invalid_argument("Edge is not a SupportVertexEdge.");
+        }
         SupportEdgeVariantPtr var = SupportEdgeVariantPtr::dynamicCast(e);
-        graph.addEdge(semrel::ShapeID{var->sourceID}, semrel::ShapeID{var->targetID}, 
+        graph.addEdge(semrel::ShapeID{var->sourceID}, semrel::ShapeID{var->targetID},
                       var->toEdgeAttrib());
     }
 

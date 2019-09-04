@@ -2,6 +2,8 @@
 
 #include <ArmarXCore/observers/AbstractObjectSerializer.h>
 
+#include "VariantListSerialization.h"
+
 
 using namespace armarx;
 
@@ -16,9 +18,9 @@ SupportVertexVariant::SupportVertexVariant(long shapeID, bool udEnabled, float u
 
 SupportVertexVariant::SupportVertexVariant(const semrel::SupportGraph::ConstVertex& vertex) :
     SupportVertexVariant(
-        long(vertex.object().getID()), 
-        vertex.attrib().ud.enabled, 
-        vertex.attrib().ud.supportAreaRatio, 
+        long(vertex.object().getID()),
+        vertex.attrib().ud.enabled,
+        vertex.attrib().ud.supportAreaRatio,
         vertex.attrib().ud.safe)
 {
 }
@@ -26,12 +28,12 @@ SupportVertexVariant::SupportVertexVariant(const semrel::SupportGraph::ConstVert
 semrel::SupportVertex SupportVertexVariant::toVertexAttrib() const
 {
     semrel::SupportVertex sv;
-    
+
     sv.object = nullptr;
     sv.ud.enabled = udEnabled;
     sv.ud.supportAreaRatio = udSupportAreaRatio;
     sv.ud.safe = udSafe;
-    
+
     return sv;
 }
 
@@ -50,7 +52,7 @@ std::string SupportVertexVariant::output(const Ice::Current&) const
     const std::string falseTrue[] = { "false", "true" };
     std::stringstream ss;
     ss << "SupportVertexVariant [ "
-       << "ShapeID: " << shapeID 
+       << "ShapeID: " << shapeID
        << "| UD: enabled: " << falseTrue[udEnabled] << ", "
        << "supp. area ratio: " << udSupportAreaRatio << ", "
        << "safe: " << falseTrue[udSafe]
@@ -71,7 +73,7 @@ bool SupportVertexVariant::validate(const Ice::Current&)
 void SupportVertexVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&) const
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
-    
+
     obj->setInt("shapeID", int(shapeID));
     obj->setBool("ud_enabled", udEnabled);
     obj->setFloat("ud_supportAreaRatio", udSupportAreaRatio);
@@ -81,7 +83,7 @@ void SupportVertexVariant::serialize(const ObjectSerializerBasePtr& serializer, 
 void SupportVertexVariant::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&)
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
-    
+
     shapeID = long(obj->getInt("shapeID"));
     udEnabled = obj->getBool("ud_enabled");
     udSupportAreaRatio = obj->getFloat("ud_supportAreaRatio");
@@ -148,7 +150,7 @@ bool SupportEdgeVariant::validate(const Ice::Current&)
 void SupportEdgeVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&) const
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
-    
+
     obj->setInt("sourceID", int(sourceID));
     obj->setInt("targetID", int(targetID));
     obj->setBool("verticalSeparatingPlane", verticalSeparatingPlane);
@@ -158,7 +160,7 @@ void SupportEdgeVariant::serialize(const ObjectSerializerBasePtr& serializer, co
 void SupportEdgeVariant::deserialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&)
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
-    
+
     sourceID = long(obj->getInt("sourceID"));
     targetID = long(obj->getInt("targetID"));
     verticalSeparatingPlane = obj->getBool("verticalSeparatingPlane");
@@ -169,8 +171,9 @@ void SupportEdgeVariant::deserialize(const ObjectSerializerBasePtr& serializer, 
 
 SupportGraphVariant::SupportGraphVariant() : SupportGraphBase()
 {
-    
+
 }
+
 
 SupportGraphVariant::SupportGraphVariant(
         const SupportVertexBaseList& vertices, const SupportEdgeBaseList& edges) :
@@ -178,23 +181,25 @@ SupportGraphVariant::SupportGraphVariant(
 {
 }
 
+
 SupportGraphVariant::SupportGraphVariant(const semrel::SupportGraph& supportGraph)
 {
     for (auto v : supportGraph.vertices())
     {
         vertices.push_back(new SupportVertexVariant(v));
     }
-    
+
     for (auto e : supportGraph.edges())
     {
         edges.push_back(new SupportEdgeVariant(e));
     }
 }
 
+
 semrel::SupportGraph SupportGraphVariant::toSupportGraph(semrel::ShapeList& objects) const
 {
     semrel::SupportGraph graph;
-    
+
     for (auto v : vertices)
     {
         SupportVertexVariantPtr var = SupportVertexVariantPtr::dynamicCast(v);
@@ -210,9 +215,10 @@ semrel::SupportGraph SupportGraphVariant::toSupportGraph(semrel::ShapeList& obje
         graph.addEdge(semrel::ShapeID{var->sourceID}, semrel::ShapeID{var->targetID}, 
                       var->toEdgeAttrib());
     }
-    
+
     return graph;
 }
+
 
 Ice::ObjectPtr SupportGraphVariant::ice_clone() const
 {
@@ -229,7 +235,7 @@ std::string SupportGraphVariant::output(const Ice::Current&) const
     std::stringstream ss;
     ss << "+ SupportGraphVariant\n"
        << "+== Vertices ==\n";
-    
+
     for (auto v : vertices)
     {
         ss << "| " << v->output() << "\n";
@@ -239,7 +245,7 @@ std::string SupportGraphVariant::output(const Ice::Current&) const
     {
         ss << "| " << e->output() << "\n";
     }
-    
+
     return ss.str();
 }
 
@@ -252,7 +258,8 @@ bool SupportGraphVariant::validate(const Ice::Current&)
 {
     return true;
 }
-#include "VariantListSerialization.h"
+
+
 void SupportGraphVariant::serialize(const ObjectSerializerBasePtr& serializer, const Ice::Current&) const
 {
     serializeVariantList<SupportVertexBasePtr>(vertices, "vertices", serializer, VariantPtrSerializer<SupportVertexBasePtr>);

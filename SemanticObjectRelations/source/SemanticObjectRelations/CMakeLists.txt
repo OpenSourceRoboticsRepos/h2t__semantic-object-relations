@@ -15,6 +15,7 @@ set(LIBRARIES
     ${BULLET_LIBRARIES}
     ${PCL_LIBRARIES}
     stdc++fs
+    pthread
 )
 
 # These headers make up the public interface of the library

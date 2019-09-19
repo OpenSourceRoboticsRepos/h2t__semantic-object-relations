@@ -33,16 +33,8 @@ using namespace armarx;
 
 
 ShapeExtractorPropertyDefinitions::ShapeExtractorPropertyDefinitions(std::string prefix) :
-    armarx::ComponentPropertyDefinitions(prefix)
+    visionx::PointCloudProcessorPropertyDefinitions(prefix)
 {
-
-    // POINT CLOUDS
-
-    defineOptionalProperty<std::string>(
-                "LabeledPointCloudName", "SegmentFilterResult",
-                "Name of the labeled input point cloud.");
-
-
     // TOPICS
 
     defineOptionalProperty<std::string>(
@@ -102,26 +94,18 @@ ShapeExtractorPropertyDefinitions::ShapeExtractorPropertyDefinitions(std::string
 
     defineOptionalProperty<bool>(
                 "EnableLiveVisualization", false,
-                "True to enable visualization of the extraction process, false to disable.")
-            .map("true", true).map("false", false);
-
-
+                "True to enable visualization of the extraction process, false to disable.");
 }
 
 
 
 void ShapeExtractor::onInitPointCloudProcessor()
 {
-    getProperty(providerName, "LabeledPointCloudName");
-
     getProperty(enableLiveVisualization, "EnableLiveVisualization");
 
     // published topics
     debugDrawer.offeringTopic(*this);
     offeringTopicFromProperty("ExtractedShapesTopicName");
-
-    // register to the provider
-    usingPointCloudProvider(providerName);
 
 
     semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
@@ -160,7 +144,6 @@ void ShapeExtractor::onConnectPointCloudProcessor()
 {
     // Topic proxies
     debugDrawer.getTopic(*this);
-
     getTopicFromProperty(shapeListener, "ExtractedShapesTopicName");
 
     // set visualizer hook
@@ -181,22 +164,22 @@ void ShapeExtractor::onExitPointCloudProcessor()
 
 void ShapeExtractor::process()
 {
-    if (!waitForPointClouds(providerName, 10000))
+    if (!waitForPointClouds(10000))
     {
         ARMARX_WARNING << "Timeout or error in wait for pointclouds";
         return;
     }
 
-    // retrieve pointclouds
+    // Retrieve pointcloud
 
     pcl::PointCloud<pcl::PointXYZRGBL>::Ptr receivedPointCloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
-    if (!getPointClouds<pcl::PointXYZRGBL>(providerName, receivedPointCloud))
+    if (!getPointClouds<pcl::PointXYZRGBL>(receivedPointCloud))
     {
         ARMARX_WARNING << "Unable to get point cloud data.";
         return;
     }
 
-    // store new point cloud
+    // Store new point cloud
     {
         std::lock_guard<std::mutex> lock(inputPointCloudMutex);
         inputPointCloud = receivedPointCloud;

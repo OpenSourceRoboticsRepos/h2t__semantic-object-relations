@@ -37,7 +37,7 @@ namespace armarx
 {
     /// @class ShapeExtractorPropertyDefinitions
     class ShapeExtractorPropertyDefinitions :
-        public armarx::ComponentPropertyDefinitions
+        public visionx::PointCloudProcessorPropertyDefinitions
     {
     public:
         ShapeExtractorPropertyDefinitions(std::string prefix);
@@ -123,9 +123,6 @@ namespace armarx
         // ICE
 
         // INPUT / OUTPUT
-
-        /// The name of the point cloud provider.
-        std::string providerName;
 
         /// The debug drawer proxy.
         DebugDrawerTopic debugDrawer;

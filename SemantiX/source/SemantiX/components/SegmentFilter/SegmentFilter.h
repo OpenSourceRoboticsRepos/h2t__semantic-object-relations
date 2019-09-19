@@ -68,16 +68,16 @@ namespace armarx
 
 
         // SegmentFilterInterface interface
-        virtual void setNumSegments(Ice::Int numSegments, const Ice::Current&) override;
+        void setNumSegments(Ice::Int numSegments, const Ice::Current&) override;
 
 
     protected:
 
         // PointCloudProcessor interface
-        virtual void onInitPointCloudProcessor() override;
-        virtual void onConnectPointCloudProcessor() override;
-        virtual void onExitPointCloudProcessor() override;
-        virtual void process() override;
+        void onInitPointCloudProcessor() override;
+        void onConnectPointCloudProcessor() override;
+        void onExitPointCloudProcessor() override;
+        void process() override;
 
         /**
          * @see PropertyUser::createPropertyDefinitions()

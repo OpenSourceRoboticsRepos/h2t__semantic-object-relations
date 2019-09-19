@@ -22,14 +22,13 @@
 
 #pragma once
 
+#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
 
 #include <ArmarXCore/core/Component.h>
 #include <VisionX/components/pointcloud_core/PointCloudProcessor.h>
 
 #include <SemantiX/interface/ShapeExtractor.h>
 #include <SemantiX/libraries/SemantiXVariants/ShapeVariants.h>
-
-#include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
 
 
 namespace armarx
@@ -66,17 +65,17 @@ namespace armarx
 
 
         // ShapeExtractorInterface interface
-        virtual ShapeBaseListPtr extractShapes(const Ice::Current&) override;
-        virtual ShapeBaseListPtr getExtractedShapes(const Ice::Current&) override;
+        ShapeBaseListPtr extractShapes(const Ice::Current&) override;
+        ShapeBaseListPtr getExtractedShapes(const Ice::Current&) override;
 
 
     protected:
 
-        virtual void onInitPointCloudProcessor() override;
-        virtual void onConnectPointCloudProcessor() override;
-        virtual void onExitPointCloudProcessor() override;
+        void onInitPointCloudProcessor() override;
+        void onConnectPointCloudProcessor() override;
+        void onExitPointCloudProcessor() override;
 
-        virtual void process() override;
+        void process() override;
 
 
         /// @see PropertyUser::createPropertyDefinitions()

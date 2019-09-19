@@ -22,12 +22,13 @@
 
 #pragma once
 
+#include <SemanticObjectRelations/SupportAnalysis/SupportAnalysis.h>
+
 #include <RobotAPI/libraries/core/remoterobot/RemoteRobot.h>
 
 #include <ArmarXCore/core/Component.h>
 #include <RobotAPI/interface/core/RobotState.h>
 
-#include <SemanticObjectRelations/SupportAnalysis/SupportAnalysis.h>
 
 #include <SemantiX/interface/SupportAnalyzer.h>
 
@@ -66,7 +67,7 @@ namespace armarx
 
 
         // SupportAnalyzerInterface
-        virtual SupportGraphBasePtr extractSupportGraph(
+        SupportGraphBasePtr extractSupportGraph(
                 const ShapeBaseListPtr& objects,
                 const ShapeIdList& safeObjectIDs,
                 const Ice::Current& = Ice::emptyCurrent) override;

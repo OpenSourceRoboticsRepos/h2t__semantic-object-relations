@@ -25,10 +25,12 @@
 #include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
 
 #include <ArmarXCore/core/Component.h>
+#include <RobotAPI/libraries/core/visualization/DebugDrawerTopic.h>
 #include <VisionX/components/pointcloud_core/PointCloudProcessor.h>
 
 #include <SemantiX/interface/ShapeExtractor.h>
 #include <SemantiX/libraries/SemantiXVariants/ShapeVariants.h>
+
 
 
 namespace armarx
@@ -126,7 +128,7 @@ namespace armarx
         std::string providerName;
 
         /// The debug drawer proxy.
-        DebugDrawerInterfacePrx debugDrawer;
+        DebugDrawerTopic debugDrawer;
 
         /// The shape listener proxy.
         ShapeExtractorListenerPrx shapeListener;

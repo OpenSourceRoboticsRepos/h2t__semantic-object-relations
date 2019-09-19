@@ -26,36 +26,31 @@
 
 #include <pcl/common/transforms.h>
 
+#include <VisionX/components/pointcloud_core/PointCloudConversions.h>
+
 
 using namespace armarx;
 
 
 SegmentFilterPropertyDefinitions::SegmentFilterPropertyDefinitions(std::string prefix) :
-    armarx::ComponentPropertyDefinitions(prefix)
+    visionx::PointCloudProcessorPropertyDefinitions(prefix)
 {
-    //defineRequiredProperty<std::string>("PropertyName", "Description");
-    //defineOptionalProperty<std::string>("PropertyName", "DefaultValue", "Description");
-
-
     // ENABLING
     defineOptionalProperty<bool>(
                 "Enable", true,
-                "If false, does not register as point cloud processor and does not provide any point clouds.")
-            .map("true", true).map("false", false).setCaseInsensitive(true);
+                "If false, does not register as point cloud processor and does not provide any point clouds.");
 
 
     // TOPICS
 
     defineOptionalProperty<std::string>(
-                "ResultTopicName", "FilteredSegmentsUpdates",
-                "Name of topic where filtered segments (point cloud) are published.");
+                "ResultTopicName", "SegmentFilterUpdates",
+                "Name of topic where filtered segments (point cloud) are published.\n"
+                "Leave empty to disable.");
 
 
     // POINT CLOUDS
 
-    defineOptionalProperty<std::string>(
-                "InputPointCloudProvierName", "PointCloudFilterResult",
-                "Name of the input segmented point cloud.");
     defineOptionalProperty<std::string>(
                 "ResultCloudName", "SegmentFilterResult",
                 "Name of the output point cloud with filtered segments cloud.");
@@ -65,11 +60,8 @@ SegmentFilterPropertyDefinitions::SegmentFilterPropertyDefinitions(std::string p
 
 
     defineOptionalProperty<std::string>(
-                "SourceFrameName", "Platform",
-                "Frame where the input point cloud is oriented.");
-    defineOptionalProperty<std::string>(
                 "TargetFrameName", "Global",
-                "Frame to which the point cloud shall be transformed. "
+                "Frame to which the point cloud shall be transformed.\n"
                 "Leave empty to disable.");
 
     defineOptionalProperty<std::string>(
@@ -79,8 +71,7 @@ SegmentFilterPropertyDefinitions::SegmentFilterPropertyDefinitions(std::string p
 
     defineOptionalProperty<bool>(
                 "EnableFiltering", true,
-                "If false, no points will be discarded.")
-            .map("true", true).map("false", false);
+                "If false, no points will be discarded.");
 
     defineOptionalProperty<long>(
                 "KeepBiggestSegmentsNum", 0,
@@ -94,7 +85,7 @@ SegmentFilterPropertyDefinitions::SegmentFilterPropertyDefinitions(std::string p
 
     defineOptionalProperty<int>(
                 "PickSegmentLabel", -1,
-                "If >= 0, pick the segment with the given ID. "
+                "If >= 0, pick the segment with the given ID.\n"
                 "To disable, set to -1. (Used for testing.)");
 
 }
@@ -108,35 +99,30 @@ std::string SegmentFilter::getDefaultName() const
 
 void SegmentFilter::onInitPointCloudProcessor()
 {
-    enabled = getProperty<bool>("Enable").getValue();
-
+    getProperty(enabled, "Enable");
     if (!enabled)
     {
         return;
     }
 
-    // input + output
-    providerName = getProperty<std::string>("InputPointCloudProvierName").getValue();
-    resultPointCloudName = getProperty<std::string>("ResultCloudName").getValue();
-    offeredTopicName = getProperty<std::string>("ResultTopicName").getValue();
+    // Input + Output
+    getProperty(resultPointCloudName, "ResultCloudName");
+    getProperty(offeredTopicName, "ResultTopicName");
 
-    sourceFrame = getProperty<std::string>("SourceFrameName").getValue();
-    targetFrame = getProperty<std::string>("TargetFrameName").getValue();
+    getProperty(targetFrame, "TargetFrameName");
 
-    enableFiltering = getProperty<bool>("EnableFiltering").getValue();
-    keepBiggestSegmentsNum = getProperty<long>("KeepBiggestSegmentsNum").getValue();
-    segmentSizeThreshold = getProperty<long>("SegmentSizeThreshold").getValue();
-    pickSegmentLabel = getProperty<int>("PickSegmentLabel").getValue();
+    getProperty(enableFiltering, "EnableFiltering");
+    keepBiggestSegmentsNum = static_cast<std::size_t>(getProperty<long>("KeepBiggestSegmentsNum"));
+    segmentSizeThreshold = static_cast<std::size_t>(getProperty<long>("SegmentSizeThreshold"));
+    getProperty(pickSegmentLabel, "PickSegmentLabel");
 
+    // Registering
 
-
-    // registering
-
-    usingPointCloudProvider(providerName);
-
-    usingProxy(getProperty<std::string>("RobotStateComponentName").getValue());
-
-    offeringTopic(offeredTopicName);
+    usingProxyFromProperty("RobotStateComponentName");
+    if (offeredTopicName.empty())
+    {
+        offeringTopic(offeredTopicName);
+    }
 }
 
 void SegmentFilter::onConnectPointCloudProcessor()
@@ -148,10 +134,13 @@ void SegmentFilter::onConnectPointCloudProcessor()
 
     enableResultPointClouds<pcl::PointXYZRGBL>(resultPointCloudName);
 
-    robotStateComponent = getProxy<RobotStateComponentInterfacePrx>(getProperty<std::string>("RobotStateComponentName").getValue());
-    robot = RemoteRobot::createLocalClone(robotStateComponent->getSynchronizedRobot());
+    getProxyFromProperty(robotStateComponent, "RobotStateComponentName");
+    robot = RemoteRobot::createLocalClone(robotStateComponent);
 
-    segmentFilterListenerPrx = getTopic<armarx::SegmentFilterListenerPrx>(offeredTopicName);
+    getTopic(segmentFilterListenerPrx, offeredTopicName);
+
+    sourceFrame = PointCloudProcessor::getPointCloudFrame(getPointCloudProviderNames().front());
+    ARMARX_INFO << "Point cloud source frame: " << sourceFrame;
 }
 
 void SegmentFilter::onExitPointCloudProcessor()
@@ -166,33 +155,33 @@ void SegmentFilter::process()
         return;
     }
 
-    if (!waitForPointClouds(providerName, 10000))
+    if (!waitForPointClouds(10000))
     {
         ARMARX_WARNING << "Timeout or error in wait for pointclouds";
         return;
     }
 
-    // retrieve pointclouds
+    // Retrieve pointclouds
 
     pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointCloudPtr(new pcl::PointCloud<pcl::PointXYZRGBL>());
-    if (!getPointClouds<pcl::PointXYZRGBL>(providerName, pointCloudPtr))
+    if (!getPointClouds<pcl::PointXYZRGBL>(pointCloudPtr))
     {
         ARMARX_WARNING << "Unable to get point cloud data.";
         return;
     }
 
-    ARMARX_INFO << deactivateSpam(5)
-                << "Received point cloud with " << pointCloudPtr->size() << " points.";
+    ARMARX_VERBOSE << deactivateSpam(5)
+                   << "Received point cloud with " << pointCloudPtr->size() << " points.";
 
 
     // PROCESS
 
-    // filter
+    // Filter
     LabeledPointCloudPtr outputPointCloud = filterSegments(pointCloudPtr);
     outputPointCloud = pickSegment(outputPointCloud);
 
-    // transform
-    transformPointCloud(outputPointCloud);
+    // Transform
+    transformPointCloud(*outputPointCloud);
 
     // PROCESS END
 
@@ -202,13 +191,16 @@ void SegmentFilter::process()
                 << outputPointCloud->size() << " points)";
 
     provideResultPointClouds<pcl::PointXYZRGBL>(outputPointCloud, resultPointCloudName);
-
     publishOutputPointCloud(outputPointCloud);
-
 }
 
-void SegmentFilter::publishOutputPointCloud(LabeledPointCloudPtr pointCloud)
+void SegmentFilter::publishOutputPointCloud(const LabeledPointCloudPtr& pointCloud)
 {
+    if (offeredTopicName.empty())
+    {
+        return;
+    }
+
     visionx::ColoredLabeledPointCloud cloud;
     cloud.reserve(pointCloud->size());
 
@@ -218,7 +210,7 @@ void SegmentFilter::publishOutputPointCloud(LabeledPointCloudPtr pointCloud)
         {
             visionx::Point3D { p.x, p.y, p.z },
             visionx::RGBA { p.r, p.g, p.b, p.a },
-            (int) p.label
+            static_cast<int>(p.label)
         };
     };
 
@@ -359,9 +351,9 @@ LabeledPointCloudPtr SegmentFilter::pickSegment(LabeledPointCloudPtr pointCloud)
         for (std::size_t i = 0; i < pointCloud->size(); ++i)
         {
             pcl::PointXYZRGBL p = pointCloud->at(i);
-            if ((long) p.label == pickSegmentLabel)
+            if (static_cast<long>(p.label) == pickSegmentLabel)
             {
-                indices.push_back(i);
+                indices.push_back(static_cast<int>(i));
             }
         }
 
@@ -374,7 +366,7 @@ LabeledPointCloudPtr SegmentFilter::pickSegment(LabeledPointCloudPtr pointCloud)
     }
 }
 
-void SegmentFilter::transformPointCloud(LabeledPointCloudPtr pointCloud)
+void SegmentFilter::transformPointCloud(LabeledPointCloud& pointCloud)
 {
     if (targetFrame == "" || sourceFrame == "" || targetFrame == sourceFrame)
     {
@@ -421,7 +413,7 @@ void SegmentFilter::transformPointCloud(LabeledPointCloudPtr pointCloud)
 
     ARMARX_VERBOSE << "Transformation matrix (source -> root -> target): \n" << sourceToTarget;
 
-    pcl::transformPointCloud(*pointCloud, *pointCloud, sourceToTarget);
+    pcl::transformPointCloud(pointCloud, pointCloud, sourceToTarget);
 }
 
 
@@ -439,7 +431,7 @@ std::vector<std::vector<int>> SegmentFilter::getSegmentIndices(const LabeledPoin
             segmentIndices.resize(segment + 1);
         }
 
-        segmentIndices[segment].push_back((int) i);
+        segmentIndices[segment].push_back(static_cast<int>(i));
     }
 
     return segmentIndices;
@@ -447,7 +439,7 @@ std::vector<std::vector<int>> SegmentFilter::getSegmentIndices(const LabeledPoin
 
 void SegmentFilter::setNumSegments(Ice::Int numSegments, const Ice::Current&)
 {
-    keepBiggestSegmentsNum = numSegments >= 0 ? numSegments : 0;
+    keepBiggestSegmentsNum = numSegments >= 0 ? static_cast<std::size_t>(numSegments) : 0;
 }
 
 

@@ -48,9 +48,6 @@ ShapeExtractorPropertyDefinitions::ShapeExtractorPropertyDefinitions(std::string
     defineOptionalProperty<std::string>(
                 "ExtractedShapesTopicName", "ExtractedShapesUpdates",
                 "Name of the topic where extracted shapes are published.");
-    defineOptionalProperty<std::string>(
-                "DebugDrawerTopicName", "DebugDrawerUpdates",
-                "Name of DebugDrawer topic");
 
 
     // EXTRACTION
@@ -115,18 +112,13 @@ ShapeExtractorPropertyDefinitions::ShapeExtractorPropertyDefinitions(std::string
 
 void ShapeExtractor::onInitPointCloudProcessor()
 {
-    auto getFloatParam = [this](const std::string & name) -> float
-    {
-        return getProperty<float>(name).getValue();
-    };
+    getProperty(providerName, "LabeledPointCloudName");
 
-    providerName = getProperty<std::string>("LabeledPointCloudName").getValue();
-
-    enableLiveVisualization = getProperty<bool>("EnableLiveVisualization").getValue();
+    getProperty(enableLiveVisualization, "EnableLiveVisualization");
 
     // published topics
-    offeringTopic(getProperty<std::string>("DebugDrawerTopicName").getValue());
-    offeringTopic(getProperty<std::string>("ExtractedShapesTopicName").getValue());
+    debugDrawer.offeringTopic(*this);
+    offeringTopicFromProperty("ExtractedShapesTopicName");
 
     // register to the provider
     usingPointCloudProvider(providerName);
@@ -137,22 +129,22 @@ void ShapeExtractor::onInitPointCloudProcessor()
     semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::DEBUG);
 
     // initialize shapeExtraction with parameters
-    shapeExtraction.setMaxModelError(getFloatParam("ransac.maxModelError"));
-    shapeExtraction.setMaxIterations(getProperty<int>("ransac.maxIterations").getValue());
+    shapeExtraction.setMaxModelError(getProperty<float>("ransac.maxModelError"));
+    shapeExtraction.setMaxIterations(getProperty<int>("ransac.maxIterations"));
 
-    shapeExtraction.setDistanceThresholdBox(getFloatParam("ransac.distanceThresholdBox"));
-    shapeExtraction.setDistanceThresholdPCL(getFloatParam("ransac.distanceThresholdPCL"));
+    shapeExtraction.setDistanceThresholdBox(getProperty<float>("ransac.distanceThresholdBox"));
+    shapeExtraction.setDistanceThresholdPCL(getProperty<float>("ransac.distanceThresholdPCL"));
 
-    shapeExtraction.setOutlierRate(getFloatParam("ransac.outlierRate"));
+    shapeExtraction.setOutlierRate(getProperty<float>("ransac.outlierRate"));
 
-    shapeExtraction.setMinInlierRate(getFloatParam("ransac.minInlierRate"));
+    shapeExtraction.setMinInlierRate(getProperty<float>("ransac.minInlierRate"));
 
-    shapeExtraction.setSizePenaltyFactor(getFloatParam("ransac.sizePenaltyFactor"));
-    shapeExtraction.setSizePenaltyExponent(getFloatParam("ransac.sizePenaltyExponent"));
+    shapeExtraction.setSizePenaltyFactor(getProperty<float>("ransac.sizePenaltyFactor"));
+    shapeExtraction.setSizePenaltyExponent(getProperty<float>("ransac.sizePenaltyExponent"));
 
     // target shapes
 
-    std::string targetShapes = getProperty<std::string>("TargetShapes").getValue();
+    std::string targetShapes = getProperty<std::string>("TargetShapes");
 
     // make targetShapes all lowercase
     std::transform(targetShapes.begin(), targetShapes.end(), targetShapes.begin(), ::tolower);
@@ -167,11 +159,9 @@ void ShapeExtractor::onInitPointCloudProcessor()
 void ShapeExtractor::onConnectPointCloudProcessor()
 {
     // Topic proxies
-    debugDrawer = getTopic<DebugDrawerInterfacePrx>(
-                         getProperty<std::string>("DebugDrawerTopicName").getValue());
+    debugDrawer.getTopic(*this);
 
-    shapeListener = getTopic<ShapeExtractorListenerPrx>(
-                        getProperty<std::string>("ExtractedShapesTopicName").getValue());
+    getTopicFromProperty(shapeListener, "ExtractedShapesTopicName");
 
     // set visualizer hook
     semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
@@ -237,7 +227,7 @@ ShapeBaseListPtr ShapeExtractor::extractShapes(const Ice::Current&)
 
     std::lock_guard<std::mutex> lockInputPointCloud(inputPointCloudMutex);
 
-    ARMARX_IMPORTANT << "Running shape extraction (" << inputPointCloud->size() << " points) ...";
+    ARMARX_INFO << "Running shape extraction (" << inputPointCloud->size() << " points) ...";
 
     semrel::ShapeExtractionResult extractionResult = shapeExtraction.extract(*inputPointCloud);
 
@@ -251,10 +241,10 @@ ShapeBaseListPtr ShapeExtractor::extractShapes(const Ice::Current&)
         extractedShapes = std::move(extractionResult.objects);
         extractedShapesVariant = new ShapeVariantList(extractedShapes);
 
-        ARMARX_IMPORTANT << "Extracted " << extractedShapes.size() << " shapes. \n"
+        ARMARX_INFO << "Extracted " << extractedShapes.size() << " shapes. \n"
                          << extractedShapes;
 
-        ARMARX_INFO << "Publishing shape collection ... ";
+        ARMARX_VERBOSE << "Publishing shape collection ... ";
         shapeListener->reportExtractedShapes(extractedShapesVariant);
 
         // unlock extraction mutex
@@ -273,6 +263,5 @@ ShapeBaseListPtr ShapeExtractor::getExtractedShapes(const Ice::Current&)
 
 armarx::PropertyDefinitionsPtr ShapeExtractor::createPropertyDefinitions()
 {
-    return armarx::PropertyDefinitionsPtr(new ShapeExtractorPropertyDefinitions(
-                                              getConfigIdentifier()));
+    return armarx::PropertyDefinitionsPtr(new ShapeExtractorPropertyDefinitions(getConfigIdentifier()));
 }

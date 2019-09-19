@@ -39,7 +39,7 @@ namespace armarx
 {
     /// @class SegmentFilterPropertyDefinitions
     class SegmentFilterPropertyDefinitions :
-        public armarx::ComponentPropertyDefinitions
+        public visionx::PointCloudProcessorPropertyDefinitions
     {
     public:
         SegmentFilterPropertyDefinitions(std::string prefix);
@@ -79,9 +79,7 @@ namespace armarx
         void onExitPointCloudProcessor() override;
         void process() override;
 
-        /**
-         * @see PropertyUser::createPropertyDefinitions()
-         */
+        /// @see PropertyUser::createPropertyDefinitions()
         armarx::PropertyDefinitionsPtr createPropertyDefinitions() override;
 
 
@@ -95,16 +93,16 @@ namespace armarx
          * from source frame to target frame.
          * @param pointCloud the point cloud
          */
-        void transformPointCloud(LabeledPointCloudPtr pointCloud);
+        void transformPointCloud(LabeledPointCloud& pointCloud);
 
-        void publishOutputPointCloud(LabeledPointCloudPtr pointCloud);
+        void publishOutputPointCloud(const LabeledPointCloudPtr& pointCloud);
 
-        std::vector<std::vector<int> > getSegmentIndices(const LabeledPointCloud& pc);
+        std::vector<std::vector<int>> getSegmentIndices(const LabeledPointCloud& pc);
+
+
+    private:
 
         bool enabled = true;
-
-        /// Name of the point cloud provider.
-        std::string providerName;
 
         /// Name of result point cloud.
         std::string resultPointCloudName;

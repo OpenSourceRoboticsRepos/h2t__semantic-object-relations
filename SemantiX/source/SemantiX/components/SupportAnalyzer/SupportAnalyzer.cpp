@@ -80,9 +80,6 @@ SupportAnalyzerPropertyDefinitions::SupportAnalyzerPropertyDefinitions(std::stri
     // OFFERING
 
     defineOptionalProperty<std::string>(
-                "DebugDrawerTopicName", "DebugDrawerUpdates", "Name of DebugDrawer topic.");
-
-    defineOptionalProperty<std::string>(
                 "SupportGraphTopicName", "SupportGraphUpdates",
                 "Name of the topic where the support graph shall be published.");
 
@@ -103,55 +100,33 @@ std::string SupportAnalyzer::getDefaultName() const
 
 void SupportAnalyzer::onInitComponent()
 {
-    auto getFloatParam = [this](const std::string & name) -> float
-    {
-        return getProperty<float>(name).getValue();
-    };
-    auto getBoolParam = [this](const std::string & name) -> bool
-    {
-        return getProperty<bool>(name).getValue();
-    };
-    auto getStringParam = [this](const std::string & name) -> std::string
-    {
-        return getProperty<std::string>(name).getValue();
-    };
+    offeringTopicFromProperty("SupportGraphTopicName");
+    debugDrawer.offeringTopic(*this);
 
+    usingProxyFromProperty("RobotStateComponentName");
 
-    offeringTopic(getStringParam("SupportGraphTopicName"));
-    offeringTopic(getStringParam("DebugDrawerTopicName"));
-
-    usingProxy(getStringParam("RobotStateComponentName"));
-
-    pointCloudFrameName = getStringParam("PointCloudFrameName");
+    getProperty(pointCloudFrameName, "PointCloudFrameName");
 
     semrel::LogInterface::setImplementation(std::make_shared<ArmarXLog>(getName()));
     // set log level to debug, ArmarXLog will filter to component's log level
     semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::DEBUG);
 
-    supportAnalysis.setContactMargin(getFloatParam("GR.ContactMargin"));
-    supportAnalysis.setVertSepPlaneAngleMax(getFloatParam("GR.VerticalSepPlaneAngleMax"));
-    supportAnalysis.setVertSepPlaneAssumeSupport(getBoolParam("GR.VerticalSepPlaneAssumeSupport"));
+    supportAnalysis.setContactMargin(getProperty<float>("GR.ContactMargin"));
+    supportAnalysis.setVertSepPlaneAngleMax(getProperty<float>("GR.VerticalSepPlaneAngleMax"));
+    supportAnalysis.setVertSepPlaneAssumeSupport(getProperty<bool>("GR.VerticalSepPlaneAssumeSupport"));
 
-    supportAnalysis.setUncertaintyDetectionEnabled(getBoolParam("UD.enabled"));
-    supportAnalysis.setSupportAreaRatioMin(getFloatParam("UD.SupportAreaRatioMin"));
+    supportAnalysis.setUncertaintyDetectionEnabled(getProperty<bool>("UD.enabled"));
+    supportAnalysis.setSupportAreaRatioMin(getProperty<float>("UD.SupportAreaRatioMin"));
 
-    verboseVisualization = getProperty<bool>("VerboseVisualization").getValue();
-
+    getProperty(verboseVisualization, "VerboseVisualization");
 }
 
 
 void SupportAnalyzer::onConnectComponent()
 {
-    auto getStringParam = [this](const std::string & name) -> std::string
-    {
-        return getProperty<std::string>(name).getValue();
-    };
-
-    robotStateComponent = getProxy<RobotStateComponentInterfacePrx>(getStringParam("RobotStateComponentName"));
-
-    supportGraphListener = getTopic<SupportGraphListenerPrx>(getStringParam("SupportGraphTopicName"));
-    debugDrawer = getTopic<DebugDrawerInterfacePrx>(getStringParam("DebugDrawerTopicName"));
-
+    getProxyFromProperty(robotStateComponent, "RobotStateComponentName");
+    getTopicFromProperty(supportGraphListener, "SupportGraphTopicName");
+    debugDrawer.getTopic(*this);
 
     // set visualizer hook
     semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
@@ -161,7 +136,6 @@ void SupportAnalyzer::onConnectComponent()
             : semrel::VisuLevel::RESULT;
 
     semrel::VisualizerInterface::setMinimumVisuLevel(visuLevel);
-
 }
 
 
@@ -191,7 +165,7 @@ SupportGraphBasePtr SupportAnalyzer::extractSupportGraph(
     }
 
     // update gravity vector
-    supportAnalysis.setGravityVector(getGravity());
+    supportAnalysis.setGravityVector(getGravityFromRobotStateComponent());
 
     semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(objects, safeObjectIDs);
     ARMARX_INFO << "Support Graph: " << supportGraph.str();
@@ -202,23 +176,21 @@ SupportGraphBasePtr SupportAnalyzer::extractSupportGraph(
 }
 
 
-Eigen::Vector3f SupportAnalyzer::getGravity()
+Eigen::Vector3f SupportAnalyzer::getGravityFromRobotStateComponent()
 {
-    Eigen::Vector3f gravityInGlobal = - Eigen::Vector3f::UnitZ();
+    const Eigen::Vector3f gravityInGlobal = - Eigen::Vector3f::UnitZ();
 
-    if (pointCloudFrameName == GlobalFrame)
+    if (pointCloudFrameName == armarx::GlobalFrame)
     {
         return gravityInGlobal;
     }
     else
     {
-        // define gravity in global
-        FramedDirection dir(gravityInGlobal, GlobalFrame, "");
+        VirtualRobot::RobotPtr robot = RemoteRobot::createLocalClone(robotStateComponent);
 
-        VirtualRobot::RobotPtr robot(new RemoteRobot(robotStateComponent->getSynchronizedRobot()));
-
+        // Define gravity in global
+        FramedDirection dir(gravityInGlobal, armarx::GlobalFrame, "");
         dir.changeFrame(robot, pointCloudFrameName);
-
         return dir.toEigen();
     }
 }

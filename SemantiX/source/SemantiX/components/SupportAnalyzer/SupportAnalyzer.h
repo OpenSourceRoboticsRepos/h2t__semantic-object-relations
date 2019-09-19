@@ -22,12 +22,13 @@
 
 #pragma once
 
-#include <SemanticObjectRelations/SupportAnalysis/SupportAnalysis.h>
-
 #include <RobotAPI/libraries/core/remoterobot/RemoteRobot.h>
+
+#include <SemanticObjectRelations/SupportAnalysis/SupportAnalysis.h>
 
 #include <ArmarXCore/core/Component.h>
 #include <RobotAPI/interface/core/RobotState.h>
+#include <RobotAPI/libraries/core/visualization/DebugDrawerTopic.h>
 
 
 #include <SemantiX/interface/SupportAnalyzer.h>
@@ -93,7 +94,7 @@ namespace armarx
 
     private:
 
-        Eigen::Vector3f getGravity();
+        Eigen::Vector3f getGravityFromRobotStateComponent();
 
 
         /// The support analysis.
@@ -108,8 +109,8 @@ namespace armarx
         /// The shape listener proxy.
         SupportGraphListenerPrx supportGraphListener;
 
-        /// The debug drawer proxy.
-        DebugDrawerInterfacePrx debugDrawer;
+        /// The debug drawer topic.
+        DebugDrawerTopic debugDrawer;
 
 
         // OPTIONS

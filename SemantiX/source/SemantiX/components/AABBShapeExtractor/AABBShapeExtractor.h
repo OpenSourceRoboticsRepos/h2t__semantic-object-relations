@@ -32,6 +32,8 @@
 
 #include <VisionX/components/pointcloud_core/PointCloudProcessor.h>
 
+#include <SemantiX/interface/ShapeListener.h>
+
 
 namespace armarx
 {
@@ -62,7 +64,7 @@ namespace armarx
     class AABBShapeExtractor :
         virtual public visionx::PointCloudProcessor
     {
-        using PointT = pcl::PointXYZRGBA;
+        using PointT = pcl::PointXYZRGBL;
 
     public:
 
@@ -97,6 +99,8 @@ namespace armarx
 
         DebugDrawerTopic debugDrawer;
         DebugObserverInterfacePrx debugObserver;
+
+        ShapeListenerPrx shapeListener;
 
     };
 }

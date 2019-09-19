@@ -22,12 +22,13 @@
 
 #include "AABBShapeExtractor.h"
 
-// #include <Eigen/Core>
+#include <ArmarXCore/observers/variant/Variant.h>
 
-// #include <pcl/filters/filter.h>
+#include <VisionX/components/pointcloud_core/PCLUtilities.h>
 
-#include <RobotAPI/libraries/core/Pose.h>
+#include <SemantiX/libraries/SemantiXVariants/ShapeVariants.h>
 
+#include "shapes_from_aabbs.h"
 
 namespace armarx
 {
@@ -35,6 +36,8 @@ namespace armarx
     AABBShapeExtractorPropertyDefinitions::AABBShapeExtractorPropertyDefinitions(std::string prefix) :
         PointCloudProviderPropertyDefinitions(prefix)
     {
+        defineOptionalProperty<std::string>("ShapeTopicName", "ShapeUpdates",
+                                            "Topic where shapes are published.");
     }
 
     std::string AABBShapeExtractor::getDefaultName() const
@@ -45,6 +48,7 @@ namespace armarx
 
     void AABBShapeExtractor::onInitPointCloudProcessor()
     {
+        offeringTopicFromProperty("ShapeTopicName");
         offeringTopicFromProperty("DebugObserverName");
         debugDrawer.offeringTopic(*this);
     }
@@ -52,6 +56,7 @@ namespace armarx
 
     void AABBShapeExtractor::onConnectPointCloudProcessor()
     {
+        getTopicFromProperty(shapeListener, "ShapeTopicName");
         getTopicFromProperty(debugObserver, "DebugObserverName");
         debugDrawer.getTopic(*this);
     }
@@ -82,13 +87,18 @@ namespace armarx
 
         // Do processing.
 
-        StringVariantBaseMap debugValues;
-        debugValues["debug_value"] = new Variant(static_cast<int>(inputCloud->header.stamp));
-        debugObserver->setDebugChannel(getName(), debugValues);
+        const semrel::ShapeList shapes = semrel::getShapesFromAABBs(*inputCloud);
 
+        debugObserver->setDebugChannel(
+                    getName(), {
+                        { "Point Cloud Size", new Variant(static_cast<int>(inputCloud->size())) },
+                        { "Point Cloud Time", new Variant(static_cast<int>(inputCloud->header.stamp)) },
+                        { "Num AABBs", new Variant(static_cast<int>(shapes.size())) },
+                    });
 
-        // Publish result point cloud.
-
+        // Publish shapes.
+        const uint64_t timestamp = inputCloud->header.stamp;
+        shapeListener->reportShapes({static_cast<Ice::Long>(timestamp), new ShapeVariantList(shapes)});
     }
 
 

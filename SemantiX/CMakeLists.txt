@@ -3,6 +3,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 find_package("ArmarXCore" REQUIRED)
+find_package(SemanticObjectRelations REQUIRED)
 
 # Include provides all necessary ArmarX CMake macros
 include(${ArmarXCore_USE_FILE})

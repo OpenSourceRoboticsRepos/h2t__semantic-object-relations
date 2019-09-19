@@ -7,12 +7,6 @@
 module armarx
 {
 
-    struct TimedShapeBaseList
-    {
-        long timestampMilliseconds;
-        ShapeBaseList shapes;
-    };
-
     interface ShapeListener
     {
         void reportShapes(TimedShapeBaseList timedShapeList);

@@ -1,5 +1,5 @@
 #pragma once
- 
+
 #include <ArmarXCore/interface/observers/VariantBase.ice>
 #include <RobotAPI/interface/core/PoseBase.ice>
 #include <RobotAPI/interface/visualization/DebugDrawerInterface.ice>
@@ -13,7 +13,7 @@ module armarx
     {
         long id;
     };
-    
+
     ["cpp:virtual"]
     class BoxBase extends ShapeBase
     {
@@ -30,14 +30,14 @@ module armarx
         float radius;
         float height;
     };
-    
+
     ["cpp:virtual"]
     class SphereBase extends ShapeBase
     {
         Vector3Base position;
         float radius;
     };
-    
+
     ["cpp:virtual"]
     class MeshShapeBase extends ShapeBase
     {
@@ -45,12 +45,18 @@ module armarx
         QuaternionBase orientation;
         DebugDrawerTriMesh mesh;
     };
-    
+
     sequence<ShapeBase> ShapeSequence;
-    
+
     class ShapeBaseList extends VariantDataClass
     {
         ShapeSequence list;
     };
-    
+
+    struct TimedShapeBaseList
+    {
+        long timestampMilliseconds;
+        ShapeBaseList shapes;
+    };
+
 };

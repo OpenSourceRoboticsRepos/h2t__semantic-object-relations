@@ -29,6 +29,83 @@
 
 using namespace armarx;
 
+
+SegmentFilterPropertyDefinitions::SegmentFilterPropertyDefinitions(std::string prefix) :
+    armarx::ComponentPropertyDefinitions(prefix)
+{
+    //defineRequiredProperty<std::string>("PropertyName", "Description");
+    //defineOptionalProperty<std::string>("PropertyName", "DefaultValue", "Description");
+
+
+    // ENABLING
+    defineOptionalProperty<bool>(
+                "Enable", true,
+                "If false, does not register as point cloud processor and does not provide any point clouds.")
+            .map("true", true).map("false", false).setCaseInsensitive(true);
+
+
+    // TOPICS
+
+    defineOptionalProperty<std::string>(
+                "ResultTopicName", "FilteredSegmentsUpdates",
+                "Name of topic where filtered segments (point cloud) are published.");
+
+
+    // POINT CLOUDS
+
+    defineOptionalProperty<std::string>(
+                "InputPointCloudProvierName", "PointCloudFilterResult",
+                "Name of the input segmented point cloud.");
+    defineOptionalProperty<std::string>(
+                "ResultCloudName", "SegmentFilterResult",
+                "Name of the output point cloud with filtered segments cloud.");
+
+
+    // OPTIONS
+
+
+    defineOptionalProperty<std::string>(
+                "SourceFrameName", "Platform",
+                "Frame where the input point cloud is oriented.");
+    defineOptionalProperty<std::string>(
+                "TargetFrameName", "Global",
+                "Frame to which the point cloud shall be transformed. "
+                "Leave empty to disable.");
+
+    defineOptionalProperty<std::string>(
+                "RobotStateComponentName", "RobotStateComponent",
+                "Name of the robot state component.");
+
+
+    defineOptionalProperty<bool>(
+                "EnableFiltering", true,
+                "If false, no points will be discarded.")
+            .map("true", true).map("false", false);
+
+    defineOptionalProperty<long>(
+                "KeepBiggestSegmentsNum", 0,
+                "If > 0, keep only this number of segments with the most points.")
+            .setMin(0);
+
+    defineOptionalProperty<long>(
+                "SegmentSizeThreshold", 0,
+                "If > 0, discard all segments with less than this amount of points.")
+            .setMin(0);
+
+    defineOptionalProperty<int>(
+                "PickSegmentLabel", -1,
+                "If >= 0, pick the segment with the given ID. "
+                "To disable, set to -1. (Used for testing.)");
+
+}
+
+
+std::string SegmentFilter::getDefaultName() const
+{
+    return "SegmentFilter";
+}
+
+
 void SegmentFilter::onInitPointCloudProcessor()
 {
     enabled = getProperty<bool>("Enable").getValue();

@@ -34,84 +34,13 @@
 
 namespace armarx
 {
-    /**
-     * @class SupportAnalyzerPropertyDefinitions
-     * @brief
-     */
+
+    /// @class SupportAnalyzerPropertyDefinitions
     class SupportAnalyzerPropertyDefinitions :
         public armarx::ComponentPropertyDefinitions
     {
     public:
-        SupportAnalyzerPropertyDefinitions(std::string prefix):
-            armarx::ComponentPropertyDefinitions(prefix)
-        {
-            //defineRequiredProperty<std::string>("PropertyName", "Description");
-            //defineOptionalProperty<std::string>("PropertyName", "DefaultValue", "Description");
-            
-            
-            // PARAMETERS
-
-            defineOptionalProperty<float>(
-                "GR.ContactMargin", 10.,
-                "Distance by which objects are increased for contact computation [mm].")
-            .setMin(0.);
-
-            defineOptionalProperty<float>(
-                "GR.VerticalSepPlaneAngleMax", 10.,
-                "Maximal angle [degree] between gravity and separating plane for \n"
-                "separating plane to be considered vertical.")
-            .setMin(0.);
-            
-            defineOptionalProperty<bool>(
-                "GR.VerticalSepPlaneAssumeSupport", false,
-                "If true, edges are added if the separating plane is vertical.")
-            .map("true", true).map("false", false);
-            
-            
-            defineOptionalProperty<bool>(
-                "UD.enabled", true,
-                "Enable or disble uncertainty detection (UD).")
-            .map("true", true).map("false", false);
-
-            defineOptionalProperty<float>(
-                "UD.SupportAreaRatioMin", 0.7f,
-                "Minimal support area ratio of an object to consider it safe.")
-            .setMin(0.).setMax(1.);
-            
-            
-            // TOPICS & PROXIES
-
-            // USING
-
-            defineOptionalProperty<std::string>(
-                "RobotStateComponentName", "RobotStateComponent",
-                "Name of the robot state component.");
-
-            defineOptionalProperty<std::string>(
-                "PointCloudFrameName", "Global",
-                "Name of the frame of the point cloud coordinates. \nUsed to determine the gravity vector.");
-            
-            
-            // OFFERING
-            
-            defineOptionalProperty<std::string>(
-                "DebugDrawerTopicName", "DebugDrawerUpdates", "Name of DebugDrawer topic.");
-            
-            defineOptionalProperty<std::string>(
-                "SupportGraphTopicName", "SupportGraphUpdates",
-                "Name of the topic where the support graph shall be published.");
-
-            
-            // VISUALIZATION
-
-            defineOptionalProperty<bool>(
-                "VerboseVisualization", false,
-                "True for verbose visualization, false for result-only visualization.")
-            .map("true", true).map("false", false);
-            
-            
-            
-        }
+        SupportAnalyzerPropertyDefinitions(std::string prefix);
     };
 
     /**
@@ -127,27 +56,24 @@ namespace armarx
      */
     class SupportAnalyzer :
         virtual public armarx::Component,
-        virtual public SupportAnalyzerInterface    
+        virtual public SupportAnalyzerInterface
     {
-        
+
     public:
-        
+
         /// @see armarx::ManagedIceObject::getDefaultName()
-        std::string getDefaultName() const override
-        {
-            return "SupportAnalyzer";
-        }
-        
-        
+        std::string getDefaultName() const override;
+
+
         // SupportAnalyzerInterface
         virtual SupportGraphBasePtr extractSupportGraph(
-                const ShapeBaseListPtr& objects, 
+                const ShapeBaseListPtr& objects,
                 const ShapeIdList& safeObjectIDs,
                 const Ice::Current& = Ice::emptyCurrent) override;
 
-        
+
     protected:
-        
+
         /// @see armarx::ManagedIceObject::onInitComponent()
         void onInitComponent() override;
 
@@ -162,35 +88,35 @@ namespace armarx
 
         /// @see PropertyUser::createPropertyDefinitions()
         armarx::PropertyDefinitionsPtr createPropertyDefinitions() override;
-        
-        
+
+
     private:
-        
+
         Eigen::Vector3f getGravity();
-        
-        
+
+
         /// The support analysis.
         semrel::SupportAnalysis supportAnalysis;
-        
-        
+
+
         // PROXIES
-        
+
         /// The robot state component.
         RobotStateComponentInterfacePrx robotStateComponent;
-        
+
         /// The shape listener proxy.
         SupportGraphListenerPrx supportGraphListener;
 
         /// The debug drawer proxy.
         DebugDrawerInterfacePrx debugDrawer;
-        
-        
+
+
         // OPTIONS
-        
+
         std::string pointCloudFrameName;
-        
+
         /// If true, enable life visualization.
         bool verboseVisualization = false;
-        
+
     };
 }

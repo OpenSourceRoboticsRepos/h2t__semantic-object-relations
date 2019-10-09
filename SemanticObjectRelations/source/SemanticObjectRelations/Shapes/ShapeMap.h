@@ -52,6 +52,7 @@ namespace semrel
      * will have less elements than `shapes`.
      */
     ShapeMap toShapeMap(const ShapeList& shapes);
+    ShapeMap toShapeMap(const ShapePtrMap& shapes);
 
 
     // OPERATORS

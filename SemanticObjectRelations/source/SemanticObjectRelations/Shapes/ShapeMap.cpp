@@ -51,4 +51,14 @@ namespace semrel
         return map;
     }
 
+    ShapeMap toShapeMap(const ShapePtrMap& shapes)
+    {
+        ShapeMap map;
+        for (const auto& [id, shape] : shapes)
+        {
+            map[id] = shape.get();
+        }
+        return map;
+    }
+
 }

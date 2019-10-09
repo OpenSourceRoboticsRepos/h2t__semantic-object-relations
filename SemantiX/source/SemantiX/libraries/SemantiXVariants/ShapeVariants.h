@@ -212,6 +212,13 @@ namespace armarx
     using MeshShapeVariantPtr = IceInternal::Handle<MeshShapeVariant>;
 
 
+    BoxVariantPtr frost(const semrel::Box& box);
+    CylinderVariantPtr frost(const semrel::Cylinder& cylinder);
+    SphereVariantPtr frost(const semrel::Sphere& sphere);
+    MeshShapeVariantPtr frost(const semrel::MeshShape& mesh);
+    ShapeVariantPtr frost(const semrel::Shape& shape);
+
+
     class ShapeVariantList : public ShapeBaseList
     {
 
@@ -221,8 +228,11 @@ namespace armarx
 
         explicit ShapeVariantList(const ShapeSequence& list);
         explicit ShapeVariantList(const semrel::ShapeList& shapeList);
+        explicit ShapeVariantList(const semrel::ShapePtrMap& shapeList);
+        explicit ShapeVariantList(const semrel::ShapeMap& shapeList);
 
         semrel::ShapeList toShapeList() const;
+        semrel::ShapePtrMap toShapeMap() const;
 
         ShapeSequence& getList();
         const ShapeSequence& getList() const;
@@ -256,11 +266,17 @@ namespace armarx
 
         static ShapeVariantPtr dyncast(const ShapeBasePtr& shapeBasePtr);
 
+        void addShape(const semrel::Shape& shape);
+
     };
 
     using ShapeVariantListPtr = IceInternal::Handle<ShapeVariantList>;
 
-    semrel::ShapeList defrost(const ShapeBaseListPtr& shapeBase);
+
+    semrel::ShapeList defrostToList(const ShapeBaseListPtr& shapeBase);
+    semrel::ShapePtrMap defrostToMap(const ShapeBaseListPtr& shapeBase);
     ShapeVariantListPtr frost(const semrel::ShapeList& shapes);
+    ShapeVariantListPtr frost(const semrel::ShapePtrMap& shapes);
+    ShapeVariantListPtr frost(const semrel::ShapeMap& shapes);
 
 }

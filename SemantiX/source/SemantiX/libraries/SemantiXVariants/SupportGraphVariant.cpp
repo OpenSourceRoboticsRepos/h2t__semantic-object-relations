@@ -315,3 +315,8 @@ void SupportGraphVariant::addEdgeFromVariant(semrel::SupportGraph& graph, const 
 }
 
 
+
+SupportGraphVariantPtr armarx::frost(const semrel::SupportGraph& supportGraph)
+{
+    return new SupportGraphVariant(supportGraph);
+}

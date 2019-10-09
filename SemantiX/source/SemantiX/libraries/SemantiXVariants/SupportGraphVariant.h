@@ -93,6 +93,8 @@ namespace armarx
          * @return The support graph.
          */
         semrel::SupportGraph toSupportGraph(semrel::ShapeList& objects) const;
+        semrel::SupportGraph toSupportGraph(semrel::ShapeMap& objects) const;
+
         /**
          * @brief Get `this` as `semrel::SupportGraph` in a `semrel::SupportScene` with dummy
          * objects having the correct ID.
@@ -129,5 +131,12 @@ namespace armarx
     };
 
     using SupportGraphVariantPtr = IceInternal::Handle<SupportGraphVariant>;
+
+    template <class ShapeContainerT>
+    semrel::SupportGraph defrost(const SupportGraphBasePtr& supportGraph, ShapeContainerT& objects)
+    {
+        return SupportGraphVariantPtr::dynamicCast(supportGraph)->toSupportGraph(objects);
+    }
+    SupportGraphVariantPtr frost(const semrel::SupportGraph& supportGraph);
 
 }

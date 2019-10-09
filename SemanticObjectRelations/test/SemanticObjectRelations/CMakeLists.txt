@@ -65,6 +65,7 @@ set(TEST_SOURCES
 
     Shapes/LineIntersectionTest.cpp
     Shapes/ShapeListTest.cpp
+    Shapes/ShapeMapTest.cpp
     Shapes/ShapeTypeOverloadingTest.cpp
 
     SupportAnalysis/SupportGraphTest.cpp

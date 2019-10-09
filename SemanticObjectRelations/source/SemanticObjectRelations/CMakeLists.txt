@@ -72,6 +72,7 @@ set(PUBLIC_HEADERS
     SupportAnalysis/ActReasoning.h
     SupportAnalysis/GeometricReasoning.h
     SupportAnalysis/SupportAnalysis.h
+    SupportAnalysis/SupportAnalysisParameters.h
     SupportAnalysis/SupportGraph.h
     SupportAnalysis/UncertaintyDetection.h
 
@@ -151,6 +152,7 @@ set(SOURCES
     SupportAnalysis/ActReasoning.cpp
     SupportAnalysis/GeometricReasoning.cpp
     SupportAnalysis/SupportAnalysis.cpp
+    SupportAnalysis/SupportAnalysisParameters.cpp
     SupportAnalysis/SupportGraph.cpp
     SupportAnalysis/SupportPolygon.cpp
     SupportAnalysis/UncertaintyDetection.cpp

@@ -863,3 +863,14 @@ ShapeVariantPtr ShapeVariantList::dyncast(const ShapeBasePtr& shapeBasePtr)
         throw std::logic_error("Could not cast ShapeBasePtr to ShapeVariantPtr (item of ShapeVariantList)");
     }
 }
+
+
+semrel::ShapeList armarx::defrost(const ShapeBaseListPtr& shapeBase)
+{
+    return ShapeVariantListPtr::dynamicCast(shapeBase)->toShapeList();
+}
+
+ShapeVariantListPtr armarx::frost(const semrel::ShapeList& shapes)
+{
+    return new ShapeVariantList(shapes);
+}

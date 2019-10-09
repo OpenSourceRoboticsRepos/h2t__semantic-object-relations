@@ -257,7 +257,10 @@ namespace armarx
         static ShapeVariantPtr dyncast(const ShapeBasePtr& shapeBasePtr);
 
     };
-    
+
     using ShapeVariantListPtr = IceInternal::Handle<ShapeVariantList>;
+
+    semrel::ShapeList defrost(const ShapeBaseListPtr& shapeBase);
+    ShapeVariantListPtr frost(const semrel::ShapeList& shapes);
 
 }

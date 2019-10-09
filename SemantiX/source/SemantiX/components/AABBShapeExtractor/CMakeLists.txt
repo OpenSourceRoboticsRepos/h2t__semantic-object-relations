@@ -9,11 +9,10 @@ armarx_build_if(Simox_FOUND "Simox not available")
 
 
 set(COMPONENT_LIBS
-#    ${PCL_COMMON_LIBRARY}
     VirtualRobot
 
     RobotAPICore
-    VisionXInterfaces VisionXCore VisionXPointCloud
+    VisionXInterfaces VisionXCore VisionXPointCloud VisionXPointCloudTools
 
     SemantiXVariants
 )

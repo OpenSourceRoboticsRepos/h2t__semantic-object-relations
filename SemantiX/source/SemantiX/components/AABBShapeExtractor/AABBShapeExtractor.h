@@ -38,12 +38,9 @@
 namespace armarx
 {
 
-    /**
-     * @class AABBShapeExtractorPropertyDefinitions
-     * @brief
-     */
+    /// @class AABBShapeExtractorPropertyDefinitions
     class AABBShapeExtractorPropertyDefinitions :
-        public visionx::PointCloudProviderPropertyDefinitions
+        public visionx::PointCloudProcessorPropertyDefinitions
     {
     public:
         AABBShapeExtractorPropertyDefinitions(std::string prefix);

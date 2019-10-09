@@ -34,10 +34,14 @@ namespace armarx
 {
 
     AABBShapeExtractorPropertyDefinitions::AABBShapeExtractorPropertyDefinitions(std::string prefix) :
-        PointCloudProviderPropertyDefinitions(prefix)
+        visionx::PointCloudProcessorPropertyDefinitions(prefix)
     {
-        defineOptionalProperty<std::string>("ShapeTopicName", "ShapeUpdates",
+        defineOptionalProperty<std::string>("ice.ShapeTopicName", "ShapeUpdates",
                                             "Topic where shapes are published.");
+        defineOptionalProperty<std::string>("ice.DebugObserverName", "DebugObserver",
+                                            "Name of the debug observer.");
+
+        defineOptionalProperty<float>("OutlierRate", 0.01f, "Allowed outliers for AABBs.");
     }
 
     std::string AABBShapeExtractor::getDefaultName() const
@@ -48,16 +52,16 @@ namespace armarx
 
     void AABBShapeExtractor::onInitPointCloudProcessor()
     {
-        offeringTopicFromProperty("ShapeTopicName");
-        offeringTopicFromProperty("DebugObserverName");
+        offeringTopicFromProperty("ice.ShapeTopicName");
+        offeringTopicFromProperty("ice.DebugObserverName");
         debugDrawer.offeringTopic(*this);
     }
 
 
     void AABBShapeExtractor::onConnectPointCloudProcessor()
     {
-        getTopicFromProperty(shapeListener, "ShapeTopicName");
-        getTopicFromProperty(debugObserver, "DebugObserverName");
+        getTopicFromProperty(shapeListener, "ice.ShapeTopicName");
+        getTopicFromProperty(debugObserver, "ice.DebugObserverName");
         debugDrawer.getTopic(*this);
     }
 
@@ -87,7 +91,18 @@ namespace armarx
 
         // Do processing.
 
-        const semrel::ShapeList shapes = semrel::getShapesFromAABBs(*inputCloud);
+        float outlierRate = 0;
+        getProperty(outlierRate, "OutlierRate");
+
+        semrel::ShapeList shapes;
+        if (outlierRate > 0 && outlierRate < 1)
+        {
+            shapes = semrel::getShapesFromSoftAABBs(*inputCloud, outlierRate);
+        }
+        else
+        {
+            shapes = semrel::getShapesFromAABBs(*inputCloud);
+        }
 
         debugObserver->setDebugChannel(
                     getName(), {

@@ -54,6 +54,9 @@ public:
 
     // PARAMETERS
 
+
+    /// Indicate whether uncertainty detection is enabled.
+    bool getUncertaintyDetectionEnabled() const;
     /// Enable or disable uncertainty detection.
     void setUncertaintyDetectionEnabled(bool enabled);
 
@@ -61,13 +64,18 @@ public:
     void setGravityVector(const Eigen::Vector3f& gravity);
 
     /// @see ContactDetection
+    float getContactMargin() const;
     void setContactMargin(float margin);
+
     /// @see ActReasoning
+    float getVertSepPlaneAngleMax() const;
     void setVertSepPlaneAngleMax(float angleMax);
     /// @see GeometricReasoning
+    bool getVertSepPlaneAssumeSupport() const;
     void setVertSepPlaneAssumeSupport(bool assumeSupport);
 
     /// @see UncertaintyDetection
+    float getSupportAreaRatioMin() const;
     void setSupportAreaRatioMin(float supportAreaRatioMin);
 
 

@@ -196,7 +196,12 @@ ContactGraph ContactDetection::computeContacts(const ShapeList& objects) const
 
 void ContactDetection::setMargin(float value)
 {
-    margin = value;
+    this->margin = value;
+}
+
+float ContactDetection::getMargin() const
+{
+    return margin;
 }
 
 }

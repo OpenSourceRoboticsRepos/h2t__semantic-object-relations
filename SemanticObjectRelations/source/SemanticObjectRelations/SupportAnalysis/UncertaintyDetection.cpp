@@ -22,12 +22,12 @@ SupportGraph UncertaintyDetection::performUncertaintyDetection(
         const SupportGraph& supportGraph, const std::set<ShapeID>& safeObjectIDs) const
 {
     SupportGraph resultGraph = supportGraph;
-    
+
     for (auto vertex : resultGraph.vertices())
     {
         computeSupportAreaRatio(vertex, safeObjectIDs);
     }
-    
+
     // for each unsafe object, add edges from all objects the unsafe object is supporting
     for (SupportGraph::Vertex vertex : resultGraph.vertices())
     {
@@ -56,29 +56,29 @@ void UncertaintyDetection::computeSupportAreaRatio(
 
     supportPolygon.setObjectsFromSupportGraph(vertex);
     supportPolygon.compute();
-    
+
     Polygon2D objectProjection = supportPolygon.getSupportedObjectProjection();
     Polygon2D objectSupportPolygon = supportPolygon.getSupportPolygon();
     MultiPolygon2D supportingPolygons = supportPolygon.getSupportingPolygons();
 
     SupportAnalysisVisualizer::get().drawSupportPolygon(supportPolygon, vertex.object());
     //SupportAnalysisVisualizer::get().drawProjection(vertex.object(), gravityDirection);
-    
+
     // compute supported area ratio
-    
+
     float supportedArea = float(bg::area(objectSupportPolygon));
     float objectArea = float(bg::area(objectProjection));
-    
+
     float ratio = supportedArea / objectArea;
     bool safe = (ratio >= supportAreaRatioMin);
-    
+
     // check whether object is "explicitly safe"
     ShapeID objectID = vertex.object().getID();
     if (safeObjectIDs.find(objectID) != safeObjectIDs.end())
     {
         safe = true;
     }
-    
+
     // write into graph
     vertex.attrib().ud.enabled = true;
     vertex.attrib().ud.supportAreaRatio = ratio;
@@ -91,9 +91,19 @@ void UncertaintyDetection::setGravityVector(const Eigen::Vector3f& gravity)
     this->gravityDirection = gravity;
 }
 
+Eigen::Vector3f UncertaintyDetection::getGravityVector() const
+{
+    return gravityDirection;
+}
+
 void UncertaintyDetection::setSupportAreaRatioMin(float supportAreaRatioMin)
 {
     this->supportAreaRatioMin = supportAreaRatioMin;
+}
+
+float UncertaintyDetection::getSupportAreaRatioMin() const
+{
+    return supportAreaRatioMin;
 }
 
 }

@@ -45,7 +45,7 @@ ActReasoning::Result ActReasoning::decideAct(const Shape &objectA, const Shape &
     float theta = std::acos(upDotNormal) * 180. / M_PI;
 
     float separatingPlaneAngle = 90 - theta;
-    
+
     if (separatingPlaneAngle <= vertSepPlaneAngleMax)
     {
         // => vertical plane
@@ -201,12 +201,22 @@ Hyperplane3f ActReasoning::constructSeparatingPlane(const ContactPointList& cont
 
 void ActReasoning::setGravityVector(const Eigen::Vector3f& gravity)
 {
-    up = - gravity.normalized();
+    this->up = - gravity.normalized();
+}
+
+Eigen::Vector3f ActReasoning::getGravityVector() const
+{
+    return -up;
 }
 
 void ActReasoning::setVertSepPlaneAngleMax(float angleMax)
 {
-    vertSepPlaneAngleMax = angleMax;
+    this->vertSepPlaneAngleMax = angleMax;
+}
+
+float ActReasoning::getVertSepPlaneAngleMax() const
+{
+    return vertSepPlaneAngleMax;
 }
 
 Eigen::Vector3f ActReasoning::getCentroid(const ContactPointList& contactPoints)

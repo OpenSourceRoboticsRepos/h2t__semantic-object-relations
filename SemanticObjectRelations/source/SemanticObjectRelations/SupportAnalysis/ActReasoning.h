@@ -44,8 +44,12 @@ public:
 
     /// Set the vector of gravity (down).
     void setGravityVector(const Eigen::Vector3f& gravity);
+    Eigen::Vector3f getGravityVector() const;
+
     /// Set the maximum angle for vertical separating planes.
     void setVertSepPlaneAngleMax(float angleMax);
+    float getVertSepPlaneAngleMax() const;
+
 
 private:
 

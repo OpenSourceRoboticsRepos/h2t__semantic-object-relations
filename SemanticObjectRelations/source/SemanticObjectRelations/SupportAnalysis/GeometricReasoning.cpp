@@ -118,9 +118,19 @@ void GeometricReasoning::setVertSepPlaneAssumeSupport(bool assumeSupport)
     this->vertSepPlaneAssumeSupport = assumeSupport;
 }
 
+bool GeometricReasoning::getVertSepPlaneAssumeSupport() const
+{
+    return vertSepPlaneAssumeSupport;
+}
+
 void GeometricReasoning::setContactMargin(float margin)
 {
     contactDetection.setMargin(margin);
+}
+
+float GeometricReasoning::getContactMargin() const
+{
+    return contactDetection.getMargin();
 }
 
 void GeometricReasoning::setGravityVector(const Eigen::Vector3f& gravity)
@@ -128,9 +138,19 @@ void GeometricReasoning::setGravityVector(const Eigen::Vector3f& gravity)
     actReasoning.setGravityVector(gravity);
 }
 
+Eigen::Vector3f GeometricReasoning::getGravityVector() const
+{
+    return actReasoning.getGravityVector();
+}
+
 void GeometricReasoning::setVertSepPlaneAngleMax(float angleMax)
 {
     actReasoning.setVertSepPlaneAngleMax(angleMax);
+}
+
+float GeometricReasoning::getVertSepPlaneAngleMax() const
+{
+    return actReasoning.getVertSepPlaneAngleMax();
 }
 
 }

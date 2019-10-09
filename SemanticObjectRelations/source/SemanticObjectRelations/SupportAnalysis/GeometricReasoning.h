@@ -36,13 +36,17 @@ public:
 
     /// Set whether or not to add edges for vertical separating planes.
     void setVertSepPlaneAssumeSupport(bool assumeSupport);
+    bool getVertSepPlaneAssumeSupport() const;
 
     /// @see ContactDetection
     void setContactMargin(float margin);
+    float getContactMargin() const;
     /// @see ActReasoning
     void setGravityVector(const Eigen::Vector3f& gravity);
+    Eigen::Vector3f getGravityVector() const;
     /// @see ActReasoning
     void setVertSepPlaneAngleMax(float angleMax);
+    float getVertSepPlaneAngleMax() const;
 
 
 private:

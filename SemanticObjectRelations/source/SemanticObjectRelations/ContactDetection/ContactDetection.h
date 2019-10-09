@@ -38,6 +38,7 @@ public:
 
     /// Set the contact margin.
     void setMargin(float value);
+    float getMargin() const;
 
 
 private:

@@ -63,6 +63,7 @@ SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeMap& objects,
     return supportGraph;
 }
 
+
 SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeList& objects,
                                                      const std::set<ShapeID>& safeObjectIDs,
                                                      const ContactGraph* contactGraph) const
@@ -80,6 +81,10 @@ SupportGraph SupportAnalysis::buildSupportGraph(const SupportGraph& act) const
     return supp;
 }
 
+bool SupportAnalysis::getUncertaintyDetectionEnabled() const
+{
+    return uncertaintyDetectionEnabled;
+}
 void SupportAnalysis::setUncertaintyDetectionEnabled(bool enabled)
 {
     uncertaintyDetectionEnabled = enabled;
@@ -91,9 +96,19 @@ void SupportAnalysis::setGravityVector(const Eigen::Vector3f& gravity)
     uncertaintyDetection.setGravityVector(gravity);
 }
 
+float SupportAnalysis::getContactMargin() const
+{
+    return geometricReasoning.getContactMargin();
+}
+
 void SupportAnalysis::setContactMargin(float margin)
 {
     geometricReasoning.setContactMargin(margin);
+}
+
+float SupportAnalysis::getVertSepPlaneAngleMax() const
+{
+    return geometricReasoning.getVertSepPlaneAngleMax();
 }
 
 void SupportAnalysis::setVertSepPlaneAngleMax(float angleMax)
@@ -101,9 +116,19 @@ void SupportAnalysis::setVertSepPlaneAngleMax(float angleMax)
     geometricReasoning.setVertSepPlaneAngleMax(angleMax);
 }
 
+bool SupportAnalysis::getVertSepPlaneAssumeSupport() const
+{
+    return geometricReasoning.getVertSepPlaneAssumeSupport();
+}
+
 void SupportAnalysis::setVertSepPlaneAssumeSupport(bool assumeSupport)
 {
     geometricReasoning.setVertSepPlaneAssumeSupport(assumeSupport);
+}
+
+float SupportAnalysis::getSupportAreaRatioMin() const
+{
+    return uncertaintyDetection.getSupportAreaRatioMin();
 }
 
 void SupportAnalysis::setSupportAreaRatioMin(float supportAreaRatioMin)

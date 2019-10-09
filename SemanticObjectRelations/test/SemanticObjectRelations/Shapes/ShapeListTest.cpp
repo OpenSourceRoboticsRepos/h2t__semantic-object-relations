@@ -1,5 +1,5 @@
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes/ShapeList.h>
 
 #include <iostream>
 

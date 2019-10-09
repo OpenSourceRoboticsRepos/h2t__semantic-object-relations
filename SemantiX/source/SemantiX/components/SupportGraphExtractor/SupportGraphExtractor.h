@@ -28,7 +28,6 @@
 
 #include <ArmarXCore/interface/observers/ObserverInterface.h>
 
-#include <RobotAPI/interface/core/RobotState.h>
 #include <RobotAPI/libraries/core/visualization/DebugDrawerTopic.h>
 
 #include <SemantiX/interface/ShapeListener.h>
@@ -94,7 +93,10 @@ namespace semantix
 
     private:
 
-        // Private methods and member variables go here.
+        semrel::ShapeID findTable(const semrel::ShapeMap& shapes);
+
+
+    private:
 
         /// Debug observer. Used to visualize e.g. time series.
         armarx::DebugObserverInterfacePrx debugObserver;
@@ -104,12 +106,10 @@ namespace semantix
 
         /// The support analysis.
         semrel::SupportAnalysis supportAnalysis;
+        Eigen::Vector3f gravity = - Eigen::Vector3f::UnitZ();
 
 
         // PROXIES
-
-        /// The robot state component.
-        armarx::RobotStateComponentInterfacePrx robotStateComponent;
 
         /// The shape listener proxy.
         SupportGraphListenerPrx supportGraphListener;

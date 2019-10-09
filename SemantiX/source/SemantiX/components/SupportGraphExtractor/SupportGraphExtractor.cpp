@@ -22,6 +22,14 @@
 
 #include "SupportGraphExtractor.h"
 
+#include <ArmarXCore/core/exceptions/local/ExpressionException.h>
+
+#include <SemantiX/libraries/SemantiXHooks/SemantiXHooks.h>
+#include <SemantiX/libraries/SemantiXVariants/ShapeVariants.h>
+#include <SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h>
+
+#include <SemanticObjectRelations/SupportAnalysis/SupportAnalysisParameters.h>
+
 
 namespace semantix
 {
@@ -31,20 +39,41 @@ namespace semantix
         //defineRequiredProperty<std::string>("PropertyName", "Description");
         //defineOptionalProperty<std::string>("PropertyName", "DefaultValue", "Description");
 
-        defineOptionalProperty<std::string>("DebugObserverName", "DebugObserver", "Name of the topic the DebugObserver listens on");
+        defineOptionalProperty<std::string>("ice.DebugObserverName", "DebugObserver", "Name of the topic the DebugObserver listens on");
+        defineOptionalProperty<std::string>("ice.ShapesTopicName", "Shapes", "Topic where shapes are published.");
+        defineOptionalProperty<std::string>("ice.SupportGraphTopicName", "SupportGraphs", "Topic where support graphs shall be published.");
 
-        defineOptionalProperty<std::string>("ShapesTopicName", "Shapes", "Name of the proxy to be used");
+
+        defineOptionalProperty<float>(
+                    "SA.GR.ContactMargin", 10.,
+                    "Distance by which objects are increased for contact computation [mm].")
+                .setMin(0.);
+
+        defineOptionalProperty<float>(
+                    "SA.GR.VerticalSepPlaneAngleMax", 10.,
+                    "Maximal angle [degree] between gravity and separating plane for \n"
+                    "separating plane to be considered vertical.")
+                .setMin(0.);
+
+        defineOptionalProperty<bool>(
+                    "SA.GR.VerticalSepPlaneAssumeSupport", false,
+                    "If true, edges are added if the separating plane is vertical.");
+
+        defineOptionalProperty<bool>(
+                    "SA.UD.Enabled", true,
+                    "Enable or disble uncertainty detection (UD).");
+
+        defineOptionalProperty<float>(
+                    "SA.UD.SupportAreaRatioMin", 0.7f,
+                    "Minimal support area ratio of an object to consider it safe.")
+                .setMin(0.).setMax(1.);
+
     }
 
 
     std::string SupportGraphExtractor::getDefaultName() const
     {
         return "SupportGraphExtractor";
-    }
-
-    void SupportGraphExtractor::reportShapes(const armarx::TimedShapeBaseList& shapes, const Ice::Current&)
-    {
-
     }
 
 
@@ -54,8 +83,17 @@ namespace semantix
         offeringTopicFromProperty("DebugObserverName");
         debugDrawer.offeringTopic(*this);
 
-        // Using a proxy will cause the component to wait until the proxy is available.
-        // usingProxyFromProperty("MyProxyName");
+        offeringTopicFromProperty("ice.SupportGraphTopicName");
+
+        semrel::SupportAnalysisParameters params(supportAnalysis);
+
+        getProperty(params.contactMargin, "SA.GR.ContactMargin");
+        getProperty(params.vertSepPlaneAngleMax, "SA.GR.VerticalSepPlaneAngleMax");
+        getProperty(params.vertSepPlaneAssumeSupport, "SA.GR.VerticalSepPlaneAssumeSupport");
+        getProperty(params.uncertaintyDetectionEnabled, "SA.UD.Enabled");
+        getProperty(params.supportAreaRatioMin, "SA.UD.SupportAreaRatioMin");
+
+        params.writeTo(supportAnalysis);
     }
 
 
@@ -65,27 +103,66 @@ namespace semantix
         getTopicFromProperty(debugObserver, "DebugObserverName");
         debugDrawer.getTopic(*this);
 
-        // getProxyFromProperty<MyProxyInterfacePrx>("MyProxyName");
+        getTopicFromProperty(supportGraphListener, "ice.SupportGraphTopicName");
     }
+
 
 
     void SupportGraphExtractor::onDisconnectComponent()
     {
-
     }
 
 
     void SupportGraphExtractor::onExitComponent()
     {
-
     }
 
 
+    void SupportGraphExtractor::reportShapes(const armarx::TimedShapeBaseList& shapes, const Ice::Current&)
+    {
+        const IceUtil::Time time = IceUtil::Time::microSeconds(shapes.timestampMicroseconds);
+        const semrel::ShapePtrMap shapePtrMap = defrostToMap(shapes.shapes);
+        const semrel::ShapeMap shapeMap = toShapeMap(shapePtrMap);
+
+        // Find table.
+        const semrel::ShapeID tableID = findTable(shapeMap);
+
+
+        supportAnalysis.setGravityVector(gravity);
+        const semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(
+                    shapeMap, {tableID});
+
+        supportGraphListener->reportSupportGraph({ time.toMicroSeconds(), armarx::frost(supportGraph) });
+    }
+
+
+    semrel::ShapeID SupportGraphExtractor::findTable(const semrel::ShapeMap& shapes)
+    {
+        float minHeight = std::numeric_limits<float>::max();
+        semrel::ShapeID minID(-1);
+
+        if (shapes.empty())
+        {
+            return minID;
+        }
+
+        for (const auto& [id, shape] : shapes)
+        {
+            float height = (-gravity).dot(shape->getPosition());
+            if (height < minHeight)
+            {
+                minHeight = height;
+                minID = shape->getID();
+            }
+        }
+
+        return minID;
+    }
 
 
     armarx::PropertyDefinitionsPtr SupportGraphExtractor::createPropertyDefinitions()
     {
         return armarx::PropertyDefinitionsPtr(new SupportGraphExtractorPropertyDefinitions(
-                getConfigIdentifier()));
+                                                  getConfigIdentifier()));
     }
 }

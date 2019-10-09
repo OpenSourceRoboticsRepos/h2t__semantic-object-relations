@@ -1,6 +1,7 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/Shape.h>
+#include <SemanticObjectRelations/Shapes/ShapeList.h>
+#include <SemanticObjectRelations/Shapes/ShapeMap.h>
 
 #include "ContactGraph.h"
 
@@ -30,6 +31,8 @@ public:
 
 
     /// Compute the contacts between the given objects.
+    ContactGraph computeContacts(const ShapeMap& objects) const;
+    /// Compute the contacts between the given objects.
     ContactGraph computeContacts(const ShapeList& objects) const;
 
 
@@ -41,7 +44,7 @@ private:
 
     /// Distance by which objects are enlarged for contact computation.
     float margin = 0.0f;
-    
+
 };
 
 ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects);

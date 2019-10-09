@@ -14,9 +14,11 @@ GeometricReasoning::GeometricReasoning(bool verticalSeparatingPlaneAssumeSupport
 {
 }
 
-SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeList& objects, const ContactGraph* contactGraph) const
+SupportGraph GeometricReasoning::performGeometricReasoning(
+        const ShapeMap& objects, const ContactGraph* contactGraph) const
 {
-    const ContactGraph& usedContactGraph = contactGraph ? *contactGraph : contactDetection.computeContacts(objects);
+    const ContactGraph& usedContactGraph = contactGraph ? *contactGraph
+                                                        : contactDetection.computeContacts(objects);
 
     SR_LOG_VERBOSE << "Building Act Graph";
     SupportGraph actGraph = buildActGraph(usedContactGraph, objects);
@@ -26,9 +28,15 @@ SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeList& obje
     return actGraph;
 }
 
+SupportGraph GeometricReasoning::performGeometricReasoning(
+        const ShapeList& objects, const ContactGraph* contactGraph) const
+{
+    return performGeometricReasoning(toShapeMap(objects), contactGraph);
+}
+
 
 SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
-                                               const ShapeList &objects) const
+                                               const ShapeMap& objects) const
 {
     SR_LOG_DEBUG << "Making support graph for objects " << objects
                  << " (" << objects.size() << " vertices)";
@@ -50,7 +58,7 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
         // find corresponding vertices in act graph
         SupportGraph::Vertex actVertexA = act.vertex(objA.getID());
         SupportGraph::Vertex actVertexB = act.vertex(objB.getID());
-        
+
         SupportGraph::Vertex vertexActing;
         SupportGraph::Vertex vertexActed;
         bool verticalSepPlane = false;
@@ -93,7 +101,7 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
             // A -> B
             newEdge = act.addEdge(actVertexA, actVertexB);
             newEdge.attrib().verticalSeparatingPlane = true;
-            
+
             // B -> A
             newEdge = act.addEdge(actVertexB, actVertexA);
             newEdge.attrib().verticalSeparatingPlane = true;

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/Shape.h>
+#include <SemanticObjectRelations/Shapes/ShapeMap.h>
 
 #include "GeometricReasoning.h"
 #include "SupportGraph.h"
@@ -13,12 +13,12 @@ namespace semrel
  * @brief Support analysis determines the support relation between a
  * number of objects in a scene.
  *
- * 
+ *
  * ## Parameters:
  * - Enable Uncertainty Detection: (default: true)
  *   Whether or not to run uncertainty detection on support graph.
- * 
- * ### Other parameters: 
+ *
+ * ### Other parameters:
  * @see ActReasoning
  * @see ContactDetection
  * @see GeometricReasoning
@@ -26,7 +26,7 @@ namespace semrel
  */
 class SupportAnalysis
 {
-    
+
 public:
 
     /// Constructor.
@@ -34,18 +34,21 @@ public:
 
 
     /**
-     * 
+     *
      * @brief Extract the support relation of the given shapes and return it
      * as support graph.
      * @param objects the objects
      * @param safeObjectIDs Specified objects will always be labeled safe by
      *  Uncertainty Detection (if enabled). If empty, all objects who are
-     *  unsupported in the intermediate support graph (as determined by the 
+     *  unsupported in the intermediate support graph (as determined by the
      *  act relation) will be used instead.
      * @return the support graph
      */
     SupportGraph performSupportAnalysis(const ShapeList& objects,
-                                        std::set<ShapeID> safeObjectIDs = {},
+                                        const std::set<ShapeID>& safeObjectIDs = {},
+                                        const ContactGraph* contactGraph = nullptr) const;
+    SupportGraph performSupportAnalysis(const ShapeMap& objects,
+                                        const std::set<ShapeID>& safeObjectIDs = {},
                                         const ContactGraph* contactGraph = nullptr) const;
 
 
@@ -69,7 +72,7 @@ public:
 
 
 private:
-    
+
     /// Returns the IDs of all vertices which have no in-edges.
     static void insertUnsupportedObjects(const SupportGraph& supportGraph, std::set<ShapeID>& ids);
 

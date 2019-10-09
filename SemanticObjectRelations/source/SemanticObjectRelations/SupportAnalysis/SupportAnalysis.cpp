@@ -30,8 +30,8 @@ SupportAnalysis::SupportAnalysis(bool enableUncertaintyDetection) :
 
 static SupportAnalysisVisualizer& visu = SupportAnalysisVisualizer::get();
 
-SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeList& objects,
-                                                     std::set<ShapeID> safeObjectIDs,
+SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeMap& objects,
+                                                     const std::set<ShapeID>& _safeObjectIDs,
                                                      const ContactGraph* contactGraph) const
 {
     SR_LOG_INFO << "=== STARTING SUPPORT ANALYSIS ===";
@@ -45,6 +45,8 @@ SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeList& objects,
     if (uncertaintyDetectionEnabled)
     {
         SR_LOG_INFO << "-- Uncertainty Detection --";
+
+        std::set<ShapeID> safeObjectIDs = _safeObjectIDs;
         if (safeObjectIDs.empty())
         {
             insertUnsupportedObjects(supportGraph, safeObjectIDs);
@@ -60,6 +62,15 @@ SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeList& objects,
     SR_LOG_INFO << "=== SUPPORT ANALYSIS FINISHED ===";
     return supportGraph;
 }
+
+SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeList& objects,
+                                                     const std::set<ShapeID>& safeObjectIDs,
+                                                     const ContactGraph* contactGraph) const
+{
+    return performSupportAnalysis(toShapeMap(objects), safeObjectIDs, contactGraph);
+}
+
+
 
 SupportGraph SupportAnalysis::buildSupportGraph(const SupportGraph& act) const
 {
@@ -111,5 +122,6 @@ void SupportAnalysis::insertUnsupportedObjects(
         }
     }
 }
+
 
 }

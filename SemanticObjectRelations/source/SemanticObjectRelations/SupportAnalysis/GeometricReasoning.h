@@ -28,6 +28,8 @@ public:
 
 
     /// Compute contacts and act relation.
+    SupportGraph performGeometricReasoning(const ShapeMap& objects,
+                                           const ContactGraph* contactGraph = nullptr) const;
     SupportGraph performGeometricReasoning(const ShapeList& objects,
                                            const ContactGraph* contactGraph = nullptr) const;
 
@@ -47,7 +49,7 @@ private:
 
     /// Build the act graph from the contact graph.
     SupportGraph buildActGraph(const semrel::ContactGraph& contactGraph,
-                               const ShapeList& objects) const;
+                               const ShapeMap& objects) const;
 
     /// The contact detection.
     ContactDetection contactDetection;

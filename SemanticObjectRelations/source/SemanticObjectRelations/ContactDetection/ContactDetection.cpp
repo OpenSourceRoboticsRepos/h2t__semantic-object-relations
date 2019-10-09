@@ -101,12 +101,12 @@ ContactPointList runContactTests(std::vector<BulletRigidBody>& rigidBodies, Bull
 }
 
 /// Fill the rigid body container.
-std::vector<BulletRigidBody> buildRigidBodies(const ShapeList &objects, float margin)
+std::vector<BulletRigidBody> buildRigidBodies(const ShapeMap &objects, float margin)
 {
     std::vector<BulletRigidBody> rigidBodies;
     rigidBodies.reserve(objects.size());
 
-    for (const auto& object : objects)
+    for (const auto& [id, object] : objects)
     {
         SR_LOG_VERBOSE << "... " << object->str();
 
@@ -120,7 +120,7 @@ std::vector<BulletRigidBody> buildRigidBodies(const ShapeList &objects, float ma
 }
 
 /// Construct the contact graph from the contact points.
-ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects)
+ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeMap& objects)
 {
     SR_LOG_DEBUG << "Making graph for objects " << objects << " (" << objects.size() << " vertices)";
     ContactGraph graph(objects);
@@ -164,10 +164,10 @@ ContactDetection::ContactDetection(float margin) : margin(margin)
 {
 }
 
-ContactGraph ContactDetection::computeContacts(const ShapeList &objects) const
+ContactGraph ContactDetection::computeContacts(const ShapeMap& objects) const
 {
     visu.clearLayer();
-    
+
     SR_LOG_VERBOSE << "Finding contacts of " << objects;
 
     SR_LOG_VERBOSE << "Preparing world and rigid bodies";
@@ -177,7 +177,7 @@ ContactGraph ContactDetection::computeContacts(const ShapeList &objects) const
 
     SR_LOG_VERBOSE << "Running contact tests...";
     ContactPointList contactPoints = runContactTests(rigidBodies, world);
-    
+
     visu.drawContactPoints(contactPoints);
 
     SR_LOG_VERBOSE << "Building contact graph ...";
@@ -186,6 +186,11 @@ ContactGraph ContactDetection::computeContacts(const ShapeList &objects) const
     SR_LOG_VERBOSE << "Contact graph: " << graph.str();
 
     return graph;
+}
+
+ContactGraph ContactDetection::computeContacts(const ShapeList& objects) const
+{
+    return computeContacts(toShapeMap(objects));
 }
 
 

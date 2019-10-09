@@ -55,7 +55,7 @@ module armarx
 
     struct TimedShapeBaseList
     {
-        long timestampMilliseconds;
+        long timestampMicroseconds;
         ShapeBaseList shapes;
     };
 

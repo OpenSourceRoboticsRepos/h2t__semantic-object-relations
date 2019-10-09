@@ -12,11 +12,5 @@ module armarx
         void reportShapes(TimedShapeBaseList timedShapeList);
     };
 
-
-    interface ShapeMemoryInterface
-    {
-        TimedShapeBaseList getLatestShapes();
-    };
-
 };
 

@@ -423,7 +423,7 @@ std::vector<std::vector<int>> SegmentFilter::getSegmentIndices(const LabeledPoin
 
     for (std::size_t i = 0; i < pc.size(); ++i)
     {
-        pcl::PointXYZRGBL p = pc[i];
+        const pcl::PointXYZRGBL& p = pc[i];
         std::size_t segment = p.label;
 
         if (segment >= segmentIndices.size())

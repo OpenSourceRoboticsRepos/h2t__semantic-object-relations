@@ -8,6 +8,8 @@
 #include <SemanticObjectRelations/RelationGraph/VertexEdge.h>
 #include <SemanticObjectRelations/RelationGraph/graphviz.h>
 #include <SemanticObjectRelations/Shapes/Shape.h>
+#include <SemanticObjectRelations/Shapes/ShapeList.h>
+#include <SemanticObjectRelations/Shapes/ShapeMap.h>
 
 
 namespace semrel
@@ -102,6 +104,12 @@ public:
 
     /// Constructs a graph with one vertex for each given object (with optional graph attributes).
     explicit RelationGraph(const ShapeList& objects, const GraphAttrib& attribs = {});
+
+    /// Constructs a graph with one vertex for each given object (with optional graph attributes).
+    explicit RelationGraph(const ShapeMap& objects, const GraphAttrib& attribs = {});
+
+    /// Constructs a graph with one vertex for each given object (with optional graph attributes).
+    explicit RelationGraph(const ShapePtrMap& objects, const GraphAttrib& attribs = {});
 
     /**
      * @brief Construct from raw boost graph.

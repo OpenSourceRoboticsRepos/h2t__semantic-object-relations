@@ -23,15 +23,41 @@ template <class VA, class EA, class GA>
 RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttrib& attribs) :
     Boost(objects.size(), attribs)
 {
-    // assign objects
-    auto si = objects.begin();
-    VertRange vertices = this->vertices();
-    for (Vertex v : vertices)
+    // Assign objects
+    auto vit = this->vertices().begin();
+    for (const auto& object : objects)
     {
-        v.attrib().object = (*si).get();
-        ++si;
+        vit->attrib().object = object.get();
+        ++vit;
     }
 }
+
+template <class VA, class EA, class GA>
+RelationGraph<VA,EA,GA>::RelationGraph(const ShapeMap& objects, const GraphAttrib& attribs) :
+    Boost(objects.size(), attribs)
+{
+    // Assign objects
+    auto vit = this->vertices().begin();
+    for (const auto& [id, shapePtr] : objects)
+    {
+        vit->attrib().object = shapePtr;
+        ++vit;
+    }
+}
+
+template <class VA, class EA, class GA>
+RelationGraph<VA,EA,GA>::RelationGraph(const ShapePtrMap& objects, const GraphAttrib& attribs) :
+    Boost(objects.size(), attribs)
+{
+    // Assign objects
+    auto vit = this->vertices().begin();
+    for (const auto& [id, shapePtr] : objects)
+    {
+        vit->attrib().object = shapePtr.get();
+        ++vit;
+    }
+}
+
 
 // VERTEX ACCESS
 

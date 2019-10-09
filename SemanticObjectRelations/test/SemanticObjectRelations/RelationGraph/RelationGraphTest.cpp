@@ -42,10 +42,7 @@ struct ShapeListFixture
 };
 
 
-BOOST_FIXTURE_TEST_SUITE(RelationGraphTest, ShapeListFixture)
-
-
-BOOST_AUTO_TEST_CASE(TestDefaultConstructors)
+BOOST_AUTO_TEST_CASE(test_default_constructor)
 {
     GA ga {42};
     RelationGraph<> graph1;
@@ -57,7 +54,11 @@ BOOST_AUTO_TEST_CASE(TestDefaultConstructors)
     BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
 }
 
-BOOST_AUTO_TEST_CASE(TestShapeListConstructor)
+
+BOOST_FIXTURE_TEST_SUITE(RelationGraphTest, ShapeListFixture)
+
+
+BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeList)
 {
     GA ga {42};
 
@@ -66,6 +67,34 @@ BOOST_AUTO_TEST_CASE(TestShapeListConstructor)
 
     BOOST_CHECK_EQUAL(graph1.numVertices(), shapeList.size());
     BOOST_CHECK_EQUAL(graph2.numVertices(), shapeList.size());
+    BOOST_CHECK_EQUAL(graph1.numEdges(), 0);
+    BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeMap)
+{
+    const ShapeMap shapeMap = toShapeMap(shapeList);
+    GA ga {42};
+
+    RelationGraph<> graph1(shapeMap);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeMap, ga);
+
+    BOOST_CHECK_EQUAL(graph1.numVertices(), shapeMap.size());
+    BOOST_CHECK_EQUAL(graph2.numVertices(), shapeMap.size());
+    BOOST_CHECK_EQUAL(graph1.numEdges(), 0);
+    BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(test_constructor_from_ShapePtrMap)
+{
+    const ShapePtrMap shapePtrMap = moveToShapePtrMap(std::move(shapeList));
+    GA ga {42};
+
+    RelationGraph<> graph1(shapePtrMap);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapePtrMap, ga);
+
+    BOOST_CHECK_EQUAL(graph1.numVertices(), shapePtrMap.size());
+    BOOST_CHECK_EQUAL(graph2.numVertices(), shapePtrMap.size());
     BOOST_CHECK_EQUAL(graph1.numEdges(), 0);
     BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
 }
@@ -79,7 +108,7 @@ BOOST_AUTO_TEST_CASE(TestShapeListConstructor)
     BOOST_CHECK(!graph.hasEdge(v1, v2)); \
     BOOST_CHECK_THROW(graph.edge(v1, v2), error::NoEdgeBetween);
 
-BOOST_AUTO_TEST_CASE(TestEdgeOperations)
+BOOST_AUTO_TEST_CASE(test_edge_operations)
 {
     using Graph = RelationGraph<VA>;
     using Vertex = Graph::Vertex;
@@ -141,7 +170,7 @@ BOOST_AUTO_TEST_CASE(TestEdgeOperations)
 }
 
 
-BOOST_AUTO_TEST_CASE(TestGraphAttribs)
+BOOST_AUTO_TEST_CASE(test_graph_attribs)
 {
     using Graph = RelationGraph<ShapeVertex, EA, GA>;
 
@@ -155,7 +184,7 @@ BOOST_AUTO_TEST_CASE(TestGraphAttribs)
 }
 
 
-BOOST_AUTO_TEST_CASE(TestVertexAttribs)
+BOOST_AUTO_TEST_CASE(test_vertex_attribs)
 {
     using Graph = RelationGraph<VA>;
     using Vertex = Graph::Vertex;
@@ -184,7 +213,7 @@ BOOST_AUTO_TEST_CASE(TestVertexAttribs)
 
 
 
-BOOST_AUTO_TEST_CASE(TestVertexAttribAccess)
+BOOST_AUTO_TEST_CASE(test_vertex_attribs_access)
 {
     using Graph = RelationGraph<ShapeVertex>;
 
@@ -239,7 +268,7 @@ BOOST_AUTO_TEST_CASE(TestVertexAttribAccess)
 
 }
 
-BOOST_AUTO_TEST_CASE(TestEdgeAttrib)
+BOOST_AUTO_TEST_CASE(test_edge_attribs)
 {
     using Graph = RelationGraph<ShapeVertex, EA>;
 

@@ -26,7 +26,7 @@ namespace semrel
         float contactMargin = 10;
 
         float vertSepPlaneAngleMax = 10;
-        float vertSepPlaneAssumeSupport = false;
+        bool vertSepPlaneAssumeSupport = false;
 
         bool uncertaintyDetectionEnabled = true;
         float supportAreaRatioMin = 0.7f;

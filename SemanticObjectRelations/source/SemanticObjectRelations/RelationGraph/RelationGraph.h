@@ -27,9 +27,6 @@ struct NoAttrib { };
  * @code
  * (object != nullptr && object->getID() == objectID) || object == nullptr
  * @endcode
- *
- * In general, if `object` is set (not null), it's object ID has precedence
- * over `objectID` (e.g. when checking for ID equality).
  */
 struct ShapeVertex
 {

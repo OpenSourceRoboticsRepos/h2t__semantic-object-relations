@@ -21,6 +21,8 @@ struct NoAttrib { };
 /// A vertex representing an object (Shape).
 struct ShapeVertex
 {
+    /// The object ID.
+    ShapeID objectID { -1 };
     /// The object.
     Shape* object = nullptr;
 };
@@ -101,6 +103,9 @@ public:
 
     /// Constructs an empty graph, optionally with given graph attributes.
     RelationGraph(const GraphAttrib& attribs = {});
+
+    /// Constructs a graph with one vertex for each given object (with optional graph attributes).
+    explicit RelationGraph(const std::vector<ShapeID>& objectIDs, const GraphAttrib& attribs = {});
 
     /// Constructs a graph with one vertex for each given object (with optional graph attributes).
     explicit RelationGraph(const ShapeList& objects, const GraphAttrib& attribs = {});
@@ -246,9 +251,18 @@ public:
 
     // VERTEX MODIFIERS
 
-    /// Add a new vertex with the given attributes (object in attribute is set to point to the given object).
+    /**
+     * @brief Add a new vertex with the given attributes.
+     * Attribute `objectID` is set to `id`.
+     * Attribute `object` is not changed (nullptr by default).
+     */
+    Vertex addVertex(ShapeID id, const VertexAttrib& attr = {});
+    /**
+     * @brief Add a new vertex with the given attributes.
+     * Attribute `objectID` is set to the object's ID.
+     * Attribute `object` is set to point to the given object.
+     */
     Vertex addVertex(Shape& obj, const VertexAttrib& attr = {});
-    Vertex addVertex(Shape* obj, const VertexAttrib& attr = {});
 
     /// @brief Remove the given vertex (and all edges from or to v).
     /// This invalidates all vertex and edge descriptors and as well as iterators.
@@ -350,6 +364,11 @@ protected:
     static graphviz::Attributes graphvizEdgeFormat(ConstEdge edge);
     /// Default graphviz graph format.
     static graphviz::GraphAttributes graphvizGraphFormat(const RelationGraph& graph);
+
+private:
+
+    /// Indicate whether `vertex` represents the object with ID `id`.
+    static bool isVertexWithObjectID(ConstVertex vertex, ShapeID id);
 
 };
 

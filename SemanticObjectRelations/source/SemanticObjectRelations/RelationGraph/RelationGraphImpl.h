@@ -19,6 +19,21 @@ RelationGraph<VA,EA,GA>::RelationGraph(const GraphAttrib& attribs) :
     Boost(attribs)
 {}
 
+
+template <class VA, class EA, class GA>
+RelationGraph<VA,EA,GA>::RelationGraph(const std::vector<ShapeID>& objectIDs, const GraphAttrib& attribs) :
+    Boost(objectIDs.size(), attribs)
+{
+    // Assign objects
+    auto vit = this->vertices().begin();
+    for (const auto& id : objectIDs)
+    {
+        vit->attrib().objectID = id;
+        ++vit;
+    }
+}
+
+
 template <class VA, class EA, class GA>
 RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttrib& attribs) :
     Boost(objects.size(), attribs)
@@ -27,6 +42,7 @@ RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttr
     auto vit = this->vertices().begin();
     for (const auto& object : objects)
     {
+        vit->attrib().objectID = object->getID();
         vit->attrib().object = object.get();
         ++vit;
     }
@@ -40,6 +56,7 @@ RelationGraph<VA,EA,GA>::RelationGraph(const ShapeMap& objects, const GraphAttri
     auto vit = this->vertices().begin();
     for (const auto& [id, shapePtr] : objects)
     {
+        vit->attrib().objectID = shapePtr->getID();
         vit->attrib().object = shapePtr;
         ++vit;
     }
@@ -53,6 +70,7 @@ RelationGraph<VA,EA,GA>::RelationGraph(const ShapePtrMap& objects, const GraphAt
     auto vit = this->vertices().begin();
     for (const auto& [id, shapePtr] : objects)
     {
+        vit->attrib().objectID = shapePtr->getID();
         vit->attrib().object = shapePtr.get();
         ++vit;
     }
@@ -66,7 +84,7 @@ bool RelationGraph<VA,EA,GA>::hasVertex(ShapeID id) const
 {
     for (auto v : this->vertices())
     {
-        if (v.object().getID() == id)
+        if (isVertexWithObjectID(v, id))
         {
             return true;
         }
@@ -75,7 +93,7 @@ bool RelationGraph<VA,EA,GA>::hasVertex(ShapeID id) const
 }
 
 template <class VA, class EA, class GA>
-typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(std::size_t index)
+auto RelationGraph<VA,EA,GA>::vertex(std::size_t index) -> Vertex
 {
     if (index >= numVertices())
     {
@@ -85,12 +103,11 @@ typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(std::si
 }
 
 template <class VA, class EA, class GA>
-typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(ShapeID id)
+auto RelationGraph<VA,EA,GA>::vertex(ShapeID id) -> Vertex
 {
     for (auto v : this->vertices())
     {
-        const ShapeVertex& sv = v.attrib();
-        if (sv.object && sv.object->getID() == id)
+        if (isVertexWithObjectID(v, id))
         {
             return v;
         }
@@ -102,8 +119,8 @@ typename RelationGraph<VA,EA,GA>::Vertex RelationGraph<VA,EA,GA>::vertex(ShapeID
 // EDGE ACCESS
 
 template <class VA, class EA, class GA>
-typename RelationGraph<VA,EA,GA>::EdgeDescriptor RelationGraph<VA,EA,GA>::edgeDescriptor(
-        typename RelationGraph<VA,EA,GA>::VertexDescriptor u, typename RelationGraph<VA,EA,GA>::VertexDescriptor v) const
+auto RelationGraph<VA,EA,GA>::edgeDescriptor(VertexDescriptor u, VertexDescriptor v) const
+-> EdgeDescriptor
 {
     EdgeDescriptor e;
     bool exists;
@@ -202,20 +219,23 @@ auto RelationGraph<VA,EA,GA>::findPath(VertexDescriptor u, VertexDescriptor v) c
 
 // VERTEX MODIFIERS
 
+template <class VA, class EA, class GA>
+auto RelationGraph<VA,EA,GA>::addVertex(ShapeID id, const VA& attr) -> Vertex
+{
+    VertexDescriptor vd = boost::add_vertex(attr, *this);
+    Vertex v = vertex(vd);
+    v.attrib().objectID = id;
+    return v;
+}
 
 template <class VA, class EA, class GA>
 auto RelationGraph<VA,EA,GA>::addVertex(Shape& object, const VA& attr) -> Vertex
 {
-    return addVertex(&object, attr);
-}
-
-
-template <class VA, class EA, class GA>
-auto RelationGraph<VA,EA,GA>::addVertex(Shape* object, const VA& attr) -> Vertex
-{
-    VertexDescriptor v = boost::add_vertex(attr, *this);
-    (*this)[v].object = object;
-    return vertex(v);
+    VertexDescriptor vd = boost::add_vertex(attr, *this);
+    Vertex v = vertex(vd);
+    v.attrib().objectID = object.getID();
+    v.attrib().object = &object;
+    return v;
 }
 
 
@@ -229,7 +249,7 @@ void RelationGraph<VA,EA,GA>::removeVertex(typename RelationGraph<VA,EA,GA>::Ver
 template <class VA, class EA, class GA>
 auto RelationGraph<VA,EA,GA>::addEdge(VertexDescriptor u, VertexDescriptor v, const EA& attr) -> EdgeDescriptor
 {
-    // if edge exists, do not add another
+    // If edge exists, do not add another
     return hasEdge(u, v) ? edgeDescriptor(u, v) : boost::add_edge(u, v, attr, *this).first;
 }
 
@@ -303,6 +323,12 @@ template <class VA, class EA, class GA>
 graphviz::GraphAttributes RelationGraph<VA,EA,GA>::graphvizGraphFormat(const RelationGraph<VA,EA,GA>&)
 {
     return {};
+}
+
+template <class VA, class EA, class GA>
+bool RelationGraph<VA,EA,GA>::isVertexWithObjectID(ConstVertex v, ShapeID id)
+{
+    return (v.objectPtr() && v.objectPtr()->getID() == id) || v.attrib().objectID == id;
 }
 
 

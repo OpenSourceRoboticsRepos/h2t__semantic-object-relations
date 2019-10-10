@@ -39,74 +39,122 @@ struct ShapeListFixture
 
 
     ShapeList shapeList;
+    GA ga {42};
 };
 
 
-BOOST_AUTO_TEST_CASE(test_default_constructor)
+template <class VertexT>
+void checkVertex(const VertexT& v, const Shape* shape, bool checkPtr = true)
 {
-    GA ga {42};
-    RelationGraph<> graph1;
-    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ga);
+    BOOST_CHECK_EQUAL(v.objectID(), shape->getID());
+    if (checkPtr)
+    {
+        BOOST_CHECK_EQUAL(v.objectPtr(), shape);
+        BOOST_CHECK_EQUAL(v.object().getID(), shape->getID());
+    }
+}
 
-    BOOST_CHECK_EQUAL(graph1.numVertices(), 0);
-    BOOST_CHECK_EQUAL(graph2.numVertices(), 0);
-    BOOST_CHECK_EQUAL(graph1.numEdges(), 0);
-    BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
+template <class VertexT>
+void checkVertex(const VertexT& v, const ShapePtr& shape, bool checkPtr = true)
+{
+    checkVertex(v, shape.get(), checkPtr);
+}
+
+
+template <class GraphT>
+void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList, bool checkPtr = true)
+{
+    BOOST_CHECK_EQUAL(graph.numVertices(), shapeList.size());
+    BOOST_CHECK_EQUAL(graph.numEdges(), 0);
+
+    for (const auto& shape : shapeList)
+    {
+        auto v = graph.vertex(*shape);
+        checkVertex(v, shape, checkPtr);
+    }
+}
+template <class GraphT, class ShapePtrT>
+void checkConstructedGraph(const GraphT& graph, const std::map<ShapeID, ShapePtrT>& shapeMap)
+{
+    BOOST_CHECK_EQUAL(graph.numVertices(), shapeMap.size());
+    BOOST_CHECK_EQUAL(graph.numEdges(), 0);
+
+    for (const auto& [id, shape] : shapeMap)
+    {
+        auto v = graph.vertex(id);
+        checkVertex(v, shape);
+    }
 }
 
 
 BOOST_FIXTURE_TEST_SUITE(RelationGraphTest, ShapeListFixture)
 
 
+BOOST_AUTO_TEST_CASE(test_default_constructor)
+{
+    RelationGraph<> graph1;
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ga);
+
+    checkConstructedGraph(graph1, {});
+    checkConstructedGraph(graph2, {});
+}
+
+BOOST_AUTO_TEST_CASE(test_constructor_from_vector_of_ShapeID)
+{
+    std::vector<ShapeID> ids;
+    for (const auto& shape : shapeList)
+    {
+        ids.push_back(shape->getID());
+    }
+    BOOST_REQUIRE_EQUAL(ids.size(), shapeList.size());
+
+    RelationGraph<> graph1(ids);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ids, ga);
+
+    bool checkPtr = false;
+    checkConstructedGraph(graph1, shapeList, checkPtr);
+    checkConstructedGraph(graph2, shapeList, checkPtr);
+}
+
 BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeList)
 {
-    GA ga {42};
-
     RelationGraph<> graph1(shapeList);
     RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeList, ga);
 
-    BOOST_CHECK_EQUAL(graph1.numVertices(), shapeList.size());
-    BOOST_CHECK_EQUAL(graph2.numVertices(), shapeList.size());
-    BOOST_CHECK_EQUAL(graph1.numEdges(), 0);
-    BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
+    checkConstructedGraph(graph1, shapeList);
+    checkConstructedGraph(graph2, shapeList);
 }
 
 BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeMap)
 {
     const ShapeMap shapeMap = toShapeMap(shapeList);
-    GA ga {42};
 
     RelationGraph<> graph1(shapeMap);
     RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeMap, ga);
 
-    BOOST_CHECK_EQUAL(graph1.numVertices(), shapeMap.size());
-    BOOST_CHECK_EQUAL(graph2.numVertices(), shapeMap.size());
-    BOOST_CHECK_EQUAL(graph1.numEdges(), 0);
-    BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
+    checkConstructedGraph(graph1, shapeMap);
+    checkConstructedGraph(graph2, shapeMap);
 }
 
 BOOST_AUTO_TEST_CASE(test_constructor_from_ShapePtrMap)
 {
     const ShapePtrMap shapePtrMap = moveToShapePtrMap(std::move(shapeList));
-    GA ga {42};
 
     RelationGraph<> graph1(shapePtrMap);
     RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapePtrMap, ga);
 
-    BOOST_CHECK_EQUAL(graph1.numVertices(), shapePtrMap.size());
-    BOOST_CHECK_EQUAL(graph2.numVertices(), shapePtrMap.size());
-    BOOST_CHECK_EQUAL(graph1.numEdges(), 0);
-    BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
+    checkConstructedGraph(graph1, shapePtrMap);
+    checkConstructedGraph(graph2, shapePtrMap);
 }
 
 
 #define CHECK_EDGE(graph, v1, v2) \
     BOOST_CHECK(graph.hasEdge(v1, v2)); \
-    BOOST_CHECK_NO_THROW(graph.edge(v1, v2));
+    BOOST_CHECK_NO_THROW(graph.edge(v1, v2))
 
 #define CHECK_NO_EDGE(graph, v1, v2) \
     BOOST_CHECK(!graph.hasEdge(v1, v2)); \
-    BOOST_CHECK_THROW(graph.edge(v1, v2), error::NoEdgeBetween);
+    BOOST_CHECK_THROW(graph.edge(v1, v2), error::NoEdgeBetween)
 
 BOOST_AUTO_TEST_CASE(test_edge_operations)
 {

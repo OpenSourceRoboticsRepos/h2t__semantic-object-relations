@@ -40,7 +40,7 @@ namespace semantix
 
         defineOptionalProperty<std::string>("ice.ShapeTopicName", "ShapeUpdates",
                                             "Topic where shapes are published.");
-        defineOptionalProperty<std::string>("ice.SupportGraphTopicName", "SupportGraphs",
+        defineOptionalProperty<std::string>("ice.SupportGraphTopicName", "SupportGraphUpdates",
                                             "Topic where support graphs are be published.");
 
 
@@ -102,11 +102,10 @@ namespace semantix
 
     void SemanticObjectRelationsMemory::reportSupportGraph(const TimedSupportGraphBase& supportGraph, const Ice::Current&)
     {
-        std::scoped_lock lock(shapesHistoryMutex, supportGraphHistoryMutex);
+        std::scoped_lock lock(supportGraphHistoryMutex);
 
         const IceUtil::Time time = IceUtil::Time::microSeconds(supportGraph.timestampMicroseconds);
-        supportGraphHistory.insert(
-                    time, armarx::defrost(supportGraph.supportGraph, shapesHistory.getLatestValue()));
+        supportGraphHistory.insert(time, armarx::defrost(supportGraph.supportGraph));
     }
 
     TimedShapeBaseList SemanticObjectRelationsMemory::getLatestShapes(const Ice::Current&)
@@ -130,6 +129,7 @@ namespace semantix
 
         {
             std::scoped_lock lock(shapesHistoryMutex);
+            debugChannel["Shape History Size"] = new armarx::Variant(static_cast<int>(shapesHistory.size()));
             if (!shapesHistory.empty())
             {
                 const auto& [time, shapes] = shapesHistory.getLatest();
@@ -140,26 +140,38 @@ namespace semantix
                 if (getProperty<bool>("report.VisualizeShapes"))
                 {
                     semrel::Visualizer visualizer("Shapes");
-                    visualizer.drawShapeList(semrel::VisuLevel::USER, shapes);
+                    visualizer.drawShapeList(semrel::VisuLevel::USER, shapes, .5);
                 }
             }
         }
         {
             std::scoped_lock lock(supportGraphHistoryMutex);
+            debugChannel["Support Graph History Size"] = new armarx::Variant(static_cast<int>(supportGraphHistory.size()));
             if (!supportGraphHistory.empty())
             {
-                const auto& [time, supportGraph] = supportGraphHistory.getLatest();
+                auto latest = supportGraphHistory.getLatest();
+                auto& supportGraph = latest.value;
 
                 debugChannel["Number of Nodes"] = new armarx::Variant(static_cast<int>(supportGraph.numVertices()));
                 debugChannel["Number of Edges"] = new armarx::Variant(static_cast<int>(supportGraph.numEdges()));
-                debugChannel["Latest Support Graph Time [us]"] = new armarx::Variant(static_cast<int>(time.toMicroSeconds()));
-                debugChannel["Latest Support Graph Date Time"] = new armarx::Variant(time.toDateTime());
+                debugChannel["Latest Support Graph Time [us]"] = new armarx::Variant(static_cast<int>(latest.time.toMicroSeconds()));
+                debugChannel["Latest Support Graph Date Time"] = new armarx::Variant(latest.time.toDateTime());
 
                 if (getProperty<bool>("report.VisualizeSupportGraph"))
                 {
-                    semrel::SupportAnalysisVisualizer visualizer;
-                    visualizer.setLayer("Support Graph");
-                    visualizer.drawSupportGraph(supportGraph);
+                    std::scoped_lock lock(shapesHistoryMutex);
+                    if (!shapesHistory.empty())
+                    {
+                        semrel::SupportAnalysisVisualizer visualizer;
+                        visualizer.setLayer("Support Graph");
+
+                        auto& shapes = shapesHistory.getLatestValue();
+                        supportGraph.setObjectPointers(shapes);
+                        visualizer.drawSupportGraph(
+                                    semrel::VisuLevel::USER, "support_graph",
+                                    supportGraph, {0, 0, 0, 1}, {0, 0, 1, 1}, {.5, 0, 0, 1});
+                        supportGraph.clearObjectPointers();
+                    }
                 }
             }
         }

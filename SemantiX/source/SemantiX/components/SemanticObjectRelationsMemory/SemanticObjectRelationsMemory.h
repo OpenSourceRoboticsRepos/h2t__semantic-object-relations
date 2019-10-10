@@ -114,10 +114,10 @@ namespace semantix
 
 
         std::mutex shapesHistoryMutex;
-        armarx::History<semrel::ShapeList> shapesHistory;
+        armarx::History<semrel::ShapeList> shapesHistory { 1000 };
 
         std::mutex supportGraphHistoryMutex;
-        armarx::History<semrel::SupportGraph> supportGraphHistory;
+        armarx::History<semrel::SupportGraph> supportGraphHistory { 1000 };
 
         armarx::SimplePeriodicTask<>::pointer_type reportTask;
 

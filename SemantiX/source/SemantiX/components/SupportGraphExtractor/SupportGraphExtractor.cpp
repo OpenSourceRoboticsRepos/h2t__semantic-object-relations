@@ -41,7 +41,7 @@ namespace semantix
 
         defineOptionalProperty<std::string>("ice.DebugObserverName", "DebugObserver", "Name of the topic the DebugObserver listens on");
         defineOptionalProperty<std::string>("ice.ShapesTopicName", "Shapes", "Topic where shapes are published.");
-        defineOptionalProperty<std::string>("ice.SupportGraphTopicName", "SupportGraphs", "Topic where support graphs shall be published.");
+        defineOptionalProperty<std::string>("ice.SupportGraphTopicName", "SupportGraphUpdates", "Topic where support graphs shall be published.");
 
 
         defineOptionalProperty<float>(

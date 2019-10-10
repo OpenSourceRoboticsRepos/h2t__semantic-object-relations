@@ -80,9 +80,10 @@ namespace semantix
     void SupportGraphExtractor::onInitComponent()
     {
         // Register offered topices and used proxies here.
-        offeringTopicFromProperty("DebugObserverName");
+        offeringTopicFromProperty("ice.DebugObserverName");
         debugDrawer.offeringTopic(*this);
 
+        usingTopicFromProperty("ice.ShapesTopicName");
         offeringTopicFromProperty("ice.SupportGraphTopicName");
 
         semrel::SupportAnalysisParameters params(supportAnalysis);
@@ -100,7 +101,7 @@ namespace semantix
     void SupportGraphExtractor::onConnectComponent()
     {
         // Get topics and proxies here. Pass the *InterfacePrx type as template argument.
-        getTopicFromProperty(debugObserver, "DebugObserverName");
+        getTopicFromProperty(debugObserver, "ice.DebugObserverName");
         debugDrawer.getTopic(*this);
 
         getTopicFromProperty(supportGraphListener, "ice.SupportGraphTopicName");
@@ -118,11 +119,11 @@ namespace semantix
     }
 
 
-    void SupportGraphExtractor::reportShapes(const armarx::TimedShapeBaseList& shapes, const Ice::Current&)
+    void SupportGraphExtractor::reportShapes(const TimedShapeBaseList& shapes, const Ice::Current&)
     {
         const IceUtil::Time time = IceUtil::Time::microSeconds(shapes.timestampMicroseconds);
-        const semrel::ShapePtrMap shapePtrMap = defrostToMap(shapes.shapes);
-        const semrel::ShapeMap shapeMap = toShapeMap(shapePtrMap);
+        const semrel::ShapePtrMap shapePtrMap = armarx::defrostToMap(shapes.shapes);
+        const semrel::ShapeMap shapeMap = semrel::toShapeMap(shapePtrMap);
 
         // Find table.
         const semrel::ShapeID tableID = findTable(shapeMap);

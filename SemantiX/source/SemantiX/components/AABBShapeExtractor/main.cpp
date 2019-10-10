@@ -28,5 +28,5 @@
 
 int main(int argc, char* argv[])
 {
-    return armarx::runSimpleComponentApp < armarx::AABBShapeExtractor > (argc, argv, "AABBShapeExtractor");
+    return armarx::runSimpleComponentApp < semantix::AABBShapeExtractor > (argc, argv, "AABBShapeExtractor");
 }

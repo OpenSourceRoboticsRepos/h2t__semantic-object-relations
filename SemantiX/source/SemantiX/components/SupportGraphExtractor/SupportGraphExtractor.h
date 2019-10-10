@@ -62,7 +62,7 @@ namespace semantix
      */
     class SupportGraphExtractor :
         virtual public armarx::Component,
-            virtual public armarx::ShapeListener
+            virtual public ShapeListener
     {
     public:
 
@@ -70,7 +70,7 @@ namespace semantix
         virtual std::string getDefaultName() const override;
 
         // ShapeListener interface
-        void reportShapes(const armarx::TimedShapeBaseList& shapes, const Ice::Current&) override;
+        void reportShapes(const TimedShapeBaseList& shapes, const Ice::Current&) override;
 
 
     protected:

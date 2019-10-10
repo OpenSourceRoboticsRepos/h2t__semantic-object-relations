@@ -30,13 +30,14 @@
 #include <RobotAPI/libraries/core/visualization/DebugDrawerTopic.h>
 
 #include <SemantiX/interface/SemanticObjectRelationsMemory.h>
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes/ShapeMap.h>
+#include <SemanticObjectRelations/SupportAnalysis/SupportGraph.h>
 
 
 #include "History.h"
 
 
-namespace armarx
+namespace semantix
 {
     /// @class SemanticObjectRelationsMemoryPropertyDefinitions
     class SemanticObjectRelationsMemoryPropertyDefinitions :
@@ -71,13 +72,17 @@ namespace armarx
         // ShapeListener interface
         void reportShapes(const TimedShapeBaseList& shapes, const Ice::Current& = Ice::emptyCurrent) override;
 
+        // SupportGraphListener interface
+        void reportSupportGraph(const TimedSupportGraphBase& supportGraph, const Ice::Current& = Ice::emptyCurrent) override;
+
+
         // SemanticObjectRelationsMemoryInterface interface
         TimedShapeBaseList getLatestShapes(const Ice::Current& = Ice::emptyCurrent) override;
+        TimedSupportGraphBase getLatestSupportGraph(const Ice::Current& = Ice::emptyCurrent) override;
 
 
     protected:
 
-        /// @see armarx::ManagedIceObject::onInitComponent()
         virtual void onInitComponent() override;
 
         /// @see armarx::ManagedIceObject::onConnectComponent()
@@ -109,9 +114,12 @@ namespace armarx
 
 
         std::mutex shapesHistoryMutex;
-        History<semrel::ShapeList> shapesHistory;
+        armarx::History<semrel::ShapeList> shapesHistory;
 
-        SimplePeriodicTask<>::pointer_type reportTask;
+        std::mutex supportGraphHistoryMutex;
+        armarx::History<semrel::SupportGraph> supportGraphHistory;
+
+        armarx::SimplePeriodicTask<>::pointer_type reportTask;
 
 
     };

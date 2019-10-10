@@ -31,7 +31,7 @@
 
 BOOST_AUTO_TEST_CASE(testExample)
 {
-    armarx::SemanticObjectRelationsMemory instance;
+    semantix::SemanticObjectRelationsMemory instance;
 
     BOOST_CHECK_EQUAL(true, true);
 }

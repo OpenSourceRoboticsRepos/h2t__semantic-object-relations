@@ -4,7 +4,7 @@
 #include <SemantiX/interface/Shapes.ice>
 
 
-module armarx
+module semantix
 {
 
     interface ShapeListener

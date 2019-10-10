@@ -35,7 +35,7 @@
 #include <SemantiX/interface/ShapeListener.h>
 
 
-namespace armarx
+namespace semantix
 {
 
     /// @class AABBShapeExtractorPropertyDefinitions
@@ -94,8 +94,8 @@ namespace armarx
 
     private:
 
-        DebugDrawerTopic debugDrawer;
-        DebugObserverInterfacePrx debugObserver;
+        armarx::DebugDrawerTopic debugDrawer;
+        armarx::DebugObserverInterfacePrx debugObserver;
 
         ShapeListenerPrx shapeListener;
 

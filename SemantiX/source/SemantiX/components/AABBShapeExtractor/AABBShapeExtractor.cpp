@@ -30,7 +30,8 @@
 
 #include "shapes_from_aabbs.h"
 
-namespace armarx
+
+namespace semantix
 {
 
     AABBShapeExtractorPropertyDefinitions::AABBShapeExtractorPropertyDefinitions(std::string prefix) :
@@ -106,14 +107,14 @@ namespace armarx
 
         debugObserver->setDebugChannel(
                     getName(), {
-                        { "Point Cloud Size", new Variant(static_cast<int>(inputCloud->size())) },
-                        { "Point Cloud Time", new Variant(static_cast<int>(inputCloud->header.stamp)) },
-                        { "Num AABBs", new Variant(static_cast<int>(shapes.size())) },
+                        { "Point Cloud Size", new armarx::Variant(static_cast<int>(inputCloud->size())) },
+                        { "Point Cloud Time", new armarx::Variant(static_cast<int>(inputCloud->header.stamp)) },
+                        { "Num AABBs", new armarx::Variant(static_cast<int>(shapes.size())) },
                     });
 
         // Publish shapes.
         const uint64_t timestamp = inputCloud->header.stamp;
-        shapeListener->reportShapes({static_cast<Ice::Long>(timestamp), new ShapeVariantList(shapes)});
+        shapeListener->reportShapes({static_cast<Ice::Long>(timestamp), new armarx::ShapeVariantList(shapes)});
     }
 
 

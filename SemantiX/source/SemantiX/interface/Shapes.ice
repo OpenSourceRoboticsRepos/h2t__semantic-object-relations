@@ -53,10 +53,13 @@ module armarx
         ShapeSequence list;
     };
 
+};
+
+module semantix
+{
     struct TimedShapeBaseList
     {
         long timestampMicroseconds;
-        ShapeBaseList shapes;
+        armarx::ShapeBaseList shapes;
     };
-
 };

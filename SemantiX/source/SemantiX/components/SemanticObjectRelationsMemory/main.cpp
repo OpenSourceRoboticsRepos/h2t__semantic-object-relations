@@ -28,5 +28,5 @@
 
 int main(int argc, char* argv[])
 {
-    return armarx::runSimpleComponentApp < armarx::SemanticObjectRelationsMemory > (argc, argv, "SemanticObjectRelationsMemory");
+    return armarx::runSimpleComponentApp < semantix::SemanticObjectRelationsMemory > (argc, argv, "SemanticObjectRelationsMemory");
 }

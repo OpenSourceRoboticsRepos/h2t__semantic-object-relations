@@ -2,14 +2,16 @@
 
 
 #include <SemantiX/interface/ShapeListener.ice>
+#include <SemantiX/interface/SupportGraphListener.ice>
 
 
-module armarx
+module semantix
 {
 
-    interface SemanticObjectRelationsMemoryInterface extends ShapeListener
+    interface SemanticObjectRelationsMemoryInterface extends ShapeListener, SupportGraphListener
     {
         TimedShapeBaseList getLatestShapes();
+        TimedSupportGraphBase getLatestSupportGraph();
     };
 
 };

@@ -23,12 +23,14 @@
 #include "SemanticObjectRelationsMemory.h"
 
 #include <SemanticObjectRelations/Visualization/Visualizer.h>
+#include <SemanticObjectRelations/Visualization/SupportAnalysisVisualizer.h>
 
 #include <SemantiX/libraries/SemantiXHooks/SemantiXHooks.h>
 #include <SemantiX/libraries/SemantiXVariants/ShapeVariants.h>
+#include <SemantiX/libraries/SemantiXVariants/SupportGraphVariant.h>
 
 
-namespace armarx
+namespace semantix
 {
     SemanticObjectRelationsMemoryPropertyDefinitions::SemanticObjectRelationsMemoryPropertyDefinitions(std::string prefix) :
         armarx::ComponentPropertyDefinitions(prefix)
@@ -38,8 +40,13 @@ namespace armarx
 
         defineOptionalProperty<std::string>("ice.ShapeTopicName", "ShapeUpdates",
                                             "Topic where shapes are published.");
+        defineOptionalProperty<std::string>("ice.SupportGraphTopicName", "SupportGraphs",
+                                            "Topic where support graphs are be published.");
+
 
         defineOptionalProperty<bool>("report.VisualizeShapes", false,
+                                     "Enable/disable visualization.");
+        defineOptionalProperty<bool>("report.VisualizeSupportGraph", false,
                                      "Enable/disable visualization.");
         defineOptionalProperty<int>("report.PeriodicTime", 250,
                                     "Periodic time of visualization in ms.");
@@ -57,6 +64,7 @@ namespace armarx
         offeringTopicFromProperty("ice.DebugObserverName");
         debugDrawer.offeringTopic(*this);  // Calls this->offeringTopic().
         usingTopicFromProperty("ice.ShapeTopicName");
+        usingTopicFromProperty("ice.SupportGraphTopicName");
     }
 
 
@@ -65,11 +73,11 @@ namespace armarx
         getTopicFromProperty(debugObserver, "ice.DebugObserverName");
         debugDrawer.getTopic(*this);  // Calls this->getTopic().
 
-        ArmarXVisualizer::setAsImplementation(debugDrawer);
-        ArmarXVisualizer::setMinimumVisuLevel(semrel::VisuLevel::USER);
+        armarx::ArmarXVisualizer::setAsImplementation(debugDrawer);
+        armarx::ArmarXVisualizer::setMinimumVisuLevel(semrel::VisuLevel::USER);
 
         const int reportPeriodicTime = getProperty<int>("report.PeriodicTime");
-        reportTask = new SimplePeriodicTask<>([this]() { reportLatest(); }, reportPeriodicTime);
+        reportTask = new armarx::SimplePeriodicTask<>([this]() { reportLatest(); }, reportPeriodicTime);
         reportTask->start();
     }
 
@@ -89,35 +97,74 @@ namespace armarx
     {
         std::scoped_lock lock(shapesHistoryMutex);
         shapesHistory.insert(IceUtil::Time::microSeconds(shapes.timestampMicroseconds),
-                             defrost(shapes.shapes));
+                             defrostToList(shapes.shapes));
+    }
+
+    void SemanticObjectRelationsMemory::reportSupportGraph(const TimedSupportGraphBase& supportGraph, const Ice::Current&)
+    {
+        std::scoped_lock lock(shapesHistoryMutex, supportGraphHistoryMutex);
+
+        const IceUtil::Time time = IceUtil::Time::microSeconds(supportGraph.timestampMicroseconds);
+        supportGraphHistory.insert(
+                    time, armarx::defrost(supportGraph.supportGraph, shapesHistory.getLatestValue()));
     }
 
     TimedShapeBaseList SemanticObjectRelationsMemory::getLatestShapes(const Ice::Current&)
     {
         std::scoped_lock lock(shapesHistoryMutex);
         const auto& latest = shapesHistory.getLatest();
-        return { latest.time.toMicroSeconds(), frost(latest.value) };
+        return { latest.time.toMicroSeconds(), armarx::frost(latest.value) };
+    }
+
+    TimedSupportGraphBase SemanticObjectRelationsMemory::getLatestSupportGraph(const Ice::Current&)
+    {
+        std::scoped_lock lock(supportGraphHistoryMutex);
+        const auto& latest = supportGraphHistory.getLatest();
+        return { latest.time.toMicroSeconds(), armarx::frost(latest.value) };
     }
 
 
     void SemanticObjectRelationsMemory::reportLatest()
     {
-        std::scoped_lock lock(shapesHistoryMutex);
-        if (!shapesHistory.empty())
+        armarx::StringVariantBaseMap debugChannel;
+
         {
-            const semrel::ShapeList& shapes = shapesHistory.getLatestValue();
-
-            debugObserver->setDebugChannel(
-                        getName(), {
-                            { "Number of Shapes", new Variant(static_cast<int>(shapes.size())) },
-                        });
-
-            if (getProperty<bool>("report.VisualizeShapes"))
+            std::scoped_lock lock(shapesHistoryMutex);
+            if (!shapesHistory.empty())
             {
-                semrel::Visualizer visualizer("Shapes");
-                visualizer.drawShapeList(semrel::VisuLevel::USER, shapes);
+                const auto& [time, shapes] = shapesHistory.getLatest();
+                debugChannel["Number of Shapes"] = new armarx::Variant(static_cast<int>(shapes.size()));
+                debugChannel["Latest Shape Time [us]"] = new armarx::Variant(static_cast<int>(time.toMicroSeconds()));
+                debugChannel["Latest Shape Date Time"] = new armarx::Variant(time.toDateTime());
+
+                if (getProperty<bool>("report.VisualizeShapes"))
+                {
+                    semrel::Visualizer visualizer("Shapes");
+                    visualizer.drawShapeList(semrel::VisuLevel::USER, shapes);
+                }
             }
         }
+        {
+            std::scoped_lock lock(supportGraphHistoryMutex);
+            if (!supportGraphHistory.empty())
+            {
+                const auto& [time, supportGraph] = supportGraphHistory.getLatest();
+
+                debugChannel["Number of Nodes"] = new armarx::Variant(static_cast<int>(supportGraph.numVertices()));
+                debugChannel["Number of Edges"] = new armarx::Variant(static_cast<int>(supportGraph.numEdges()));
+                debugChannel["Latest Support Graph Time [us]"] = new armarx::Variant(static_cast<int>(time.toMicroSeconds()));
+                debugChannel["Latest Support Graph Date Time"] = new armarx::Variant(time.toDateTime());
+
+                if (getProperty<bool>("report.VisualizeSupportGraph"))
+                {
+                    semrel::SupportAnalysisVisualizer visualizer;
+                    visualizer.setLayer("Support Graph");
+                    visualizer.drawSupportGraph(supportGraph);
+                }
+            }
+        }
+
+        debugObserver->setDebugChannel(getName(), debugChannel);
     }
 
 

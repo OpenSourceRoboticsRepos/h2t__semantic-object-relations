@@ -13,21 +13,22 @@ namespace semrel
     class ShapeList;
 
 
+    /// A map from shape ID to a shape pointer (of type `ShapePtrT`).
+    template <class ShapePtrT>
+    using ShapeMapT = std::map<ShapeID, ShapePtrT>;
+
+
     /**
-     * @brief A map from shape ID to shape (unique pointers).
-     *
-     * This data structure owns the shape objects it points to.
+     * @brief An owning map from shape ID to (unique) shape pointers.
      *
      * For any key `id` in a `shapeMap`, `shapeMap[id]->getID()` must equal `id`.
      */
-    using ShapePtrMap = std::map<ShapeID, std::unique_ptr<Shape>>;
+    using ShapePtrMap = ShapeMapT<std::unique_ptr<Shape>>;
 
     /**
-     * @brief A map from shape ID to shape pointer.
-     *
-     * The objects pointed to are *not owned* by this data structure.
+     * @brief A non-owning map from shape ID to (raw) shape pointers.
      */
-    using ShapeMap = std::map<ShapeID, Shape*>;
+    using ShapeMap = ShapeMapT<Shape*>;
 
 
     /**
@@ -58,9 +59,44 @@ namespace semrel
     // OPERATORS
 
     /// Print a description of `shapeMap`'s contents to `os`.
-    std::ostream& operator <<(std::ostream& os, const ShapePtrMap& shapeMap);
-    /// Print a description of `shapeMap`'s contents to `os`.
-    std::ostream& operator <<(std::ostream& os, const ShapeMap& shapeMap);
+    template <class ShapePtrT>
+    std::ostream& operator <<(std::ostream& os, const ShapeMapT<ShapePtrT>& shapeMap)
+    {
+        os << "ShapeMap {";
+        for (const auto& [id, shape] : shapeMap)
+        {
+            os << id << ": " << shape->tag() << ", ";
+        }
+        os << "}";
+        return os;
+    }
+
+
+    // TEMPLATE HELPERS
+
+    /**
+     * @brief Get the raw pointer from `ptr`.
+     *
+     * This template helps to write functions taking any king of `ShapeMapT`.
+     * Use `get_ptr()` on the shape map's value to retrieve a raw pointer
+     * independent of the underlying pointer type.
+     */
+    template <class ShapePtrT>
+    Shape* get_ptr(ShapePtrT& ptr)
+    {
+        // By default, return `ptr` itself, which works for raw pointers.
+        return ptr;
+    }
+    /// Get the raw pointer of `ptr` (const).
+    template <class ShapePtrT>
+    const Shape* get_ptr(const ShapePtrT& ptr)
+    {
+        return ptr;
+    }
+
+    /// Return `ptr.get()`.
+    template <> Shape* get_ptr<std::unique_ptr<Shape>>(std::unique_ptr<Shape>& ptr);
+    template <> const Shape* get_ptr<std::unique_ptr<Shape>>(const std::unique_ptr<Shape>& ptr);
 
 }
 

@@ -6,29 +6,6 @@
 namespace semrel
 {
 
-    template <class ShapePtrT>
-    std::ostream& ostream_operator(std::ostream& os, const std::map<ShapeID, ShapePtrT>& shapeMap)
-    {
-        os << "ShapeMap {";
-        for (const auto& [id, shape] : shapeMap)
-        {
-            os << id << ": " << shape->tag() << ", ";
-        }
-        os << "}";
-        return os;
-    }
-
-
-    std::ostream& operator <<(std::ostream& os, const ShapePtrMap& shapeMap)
-    {
-        return ostream_operator(os, shapeMap);
-    }
-
-    std::ostream& operator <<(std::ostream& os, const ShapeMap& shapeMap)
-    {
-        return ostream_operator(os, shapeMap);
-    }
-
     ShapePtrMap moveToShapePtrMap(ShapeList&& shapes)
     {
         ShapePtrMap map;
@@ -59,6 +36,18 @@ namespace semrel
             map[id] = shape.get();
         }
         return map;
+    }
+
+    template<>
+    Shape* get_ptr<std::unique_ptr<Shape>>(std::unique_ptr<Shape>& ptr)
+    {
+        return ptr.get();
+    }
+
+    template<>
+    const Shape* get_ptr<std::unique_ptr<Shape>>(const std::unique_ptr<Shape>& ptr)
+    {
+        return ptr.get();
     }
 
 }

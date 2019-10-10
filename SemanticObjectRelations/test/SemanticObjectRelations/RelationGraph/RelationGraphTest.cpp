@@ -40,33 +40,44 @@ struct ShapeListFixture
 
     ShapeList shapeList;
     GA ga {42};
+
+    std::vector<ShapeID> getIdList() const
+    {
+        std::vector<ShapeID> ids;
+        for (const auto& shape : shapeList)
+        {
+            ids.push_back(shape->getID());
+        }
+        BOOST_REQUIRE_EQUAL(ids.size(), shapeList.size());
+        return ids;
+    }
 };
 
 
 template <class VertexT>
-void checkVertex(const VertexT& v, const Shape* shape, bool checkPtr = true)
+void checkVertex(const VertexT& v, const Shape* shape, bool pointerShallBeNull = false)
 {
     BOOST_CHECK_EQUAL(v.objectID(), shape->getID());
-    if (checkPtr)
+    if (pointerShallBeNull)
+    {
+        BOOST_CHECK_EQUAL(v.objectPtr(), nullptr);
+    }
+    else
     {
         BOOST_CHECK_EQUAL(v.objectPtr(), shape);
         BOOST_CHECK_EQUAL(v.object().getID(), shape->getID());
     }
-    else
-    {
-        BOOST_CHECK_EQUAL(v.objectPtr(), nullptr);
-    }
 }
 
 template <class VertexT>
-void checkVertex(const VertexT& v, const ShapePtr& shape, bool checkPtr = true)
+void checkVertex(const VertexT& v, const ShapePtr& shape, bool pointerShallBeNull = false)
 {
-    checkVertex(v, shape.get(), checkPtr);
+    checkVertex(v, shape.get(), pointerShallBeNull);
 }
 
 
 template <class GraphT>
-void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList, bool checkPtr = true)
+void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList, bool pointerShallBeNull = false)
 {
     BOOST_CHECK_EQUAL(graph.numVertices(), shapeList.size());
     BOOST_CHECK_EQUAL(graph.numEdges(), 0);
@@ -74,7 +85,7 @@ void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList, bool
     for (const auto& shape : shapeList)
     {
         auto v = graph.vertex(*shape);
-        checkVertex(v, shape, checkPtr);
+        checkVertex(v, shape, pointerShallBeNull);
     }
 }
 template <class GraphT, class ShapePtrT>
@@ -105,19 +116,14 @@ BOOST_AUTO_TEST_CASE(test_default_constructor)
 
 BOOST_AUTO_TEST_CASE(test_constructor_from_vector_of_ShapeID)
 {
-    std::vector<ShapeID> ids;
-    for (const auto& shape : shapeList)
-    {
-        ids.push_back(shape->getID());
-    }
-    BOOST_REQUIRE_EQUAL(ids.size(), shapeList.size());
+    const std::vector<ShapeID> ids = getIdList();
 
     RelationGraph<> graph1(ids);
     RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ids, ga);
 
-    bool checkPtr = false;
-    checkConstructedGraph(graph1, shapeList, checkPtr);
-    checkConstructedGraph(graph2, shapeList, checkPtr);
+    bool pointerShallBeNull = true;
+    checkConstructedGraph(graph1, shapeList, pointerShallBeNull);
+    checkConstructedGraph(graph2, shapeList, pointerShallBeNull);
 }
 
 BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeList)
@@ -149,6 +155,39 @@ BOOST_AUTO_TEST_CASE(test_constructor_from_ShapePtrMap)
 
     checkConstructedGraph(graph1, shapePtrMap);
     checkConstructedGraph(graph2, shapePtrMap);
+}
+
+
+BOOST_AUTO_TEST_CASE(test_setObjectPointers_ShapeList)
+{
+    RelationGraph<> graph(getIdList());
+    graph.setObjectPointers(shapeList);
+
+    // Should be equivalent to constructing from shapeList right away.
+    checkConstructedGraph(graph, shapeList);
+
+    graph.clearObjectPointers();
+    checkConstructedGraph(graph, shapeList, true);
+}
+
+BOOST_AUTO_TEST_CASE(test_setObjectPointers_ShapeMap)
+{
+    RelationGraph<> graph(getIdList());
+    ShapeMap shapeMap = toShapeMap(shapeList);
+    graph.setObjectPointers(shapeMap);
+
+    // Should be equivalent to constructing from shapeMap right away.
+    checkConstructedGraph(graph, shapeMap);
+}
+
+BOOST_AUTO_TEST_CASE(test_setObjectPointers_ShapePtrMap)
+{
+    RelationGraph<> graph(getIdList());
+    ShapePtrMap shapeMap = moveToShapePtrMap(std::move(shapeList));
+    graph.setObjectPointers(shapeMap);
+
+    // Should be equivalent to constructing from shapeMap right away.
+    checkConstructedGraph(graph, shapeMap);
 }
 
 

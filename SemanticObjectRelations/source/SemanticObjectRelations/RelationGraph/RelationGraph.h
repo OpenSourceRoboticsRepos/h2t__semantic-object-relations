@@ -153,14 +153,18 @@ public:
 
 
     /**
-     * @brief Set the vertices' `object` pointers to the objects contained in
-     * `objects`, according to each vertex's `objectID`.
+     * @brief Set the `object` pointers in vertices' attributes to the
+     * objects contained in `objects`, according to each vertex's `objectID`.
      * If an object ID is not found in `objects`, the respective object
      * pointer is set to nullptr.
      */
-    void useObjects(const ShapeList& objects);
-    /// @see `setObjectsPtrs()`
-    void useObjects(const ShapeMap& objects);
+    void setObjectPointers(ShapeList& objects);
+    /// @see `setObjects()`
+    template <typename ShapePtrT>
+    void setObjectPointers(ShapeMapT<ShapePtrT>& objects);
+
+    /// Set the vertices' `object` pointers to null.
+    void clearObjectPointers();
 
 
 public:
@@ -389,6 +393,7 @@ protected:
     static graphviz::Attributes graphvizEdgeFormat(ConstEdge edge);
     /// Default graphviz graph format.
     static graphviz::GraphAttributes graphvizGraphFormat(const RelationGraph& graph);
+
 
 private:
 

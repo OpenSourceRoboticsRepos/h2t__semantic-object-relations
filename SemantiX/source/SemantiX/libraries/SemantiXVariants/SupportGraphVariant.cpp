@@ -18,7 +18,7 @@ SupportVertexVariant::SupportVertexVariant(long shapeID, bool udEnabled, float u
 
 SupportVertexVariant::SupportVertexVariant(const semrel::SupportGraph::ConstVertex& vertex) :
     SupportVertexVariant(
-        long(vertex.object().getID()),
+        static_cast<long>(vertex.objectID()),
         vertex.attrib().ud.enabled,
         vertex.attrib().ud.supportAreaRatio,
         vertex.attrib().ud.safe)
@@ -29,6 +29,7 @@ semrel::SupportVertex SupportVertexVariant::toVertexAttrib() const
 {
     semrel::SupportVertex sv;
 
+    sv.objectID = semrel::ShapeID(shapeID);
     sv.object = nullptr;
     sv.ud.enabled = udEnabled;
     sv.ud.supportAreaRatio = udSupportAreaRatio;
@@ -74,7 +75,7 @@ void SupportVertexVariant::serialize(const ObjectSerializerBasePtr& serializer, 
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
 
-    obj->setInt("shapeID", int(shapeID));
+    obj->setInt("shapeID", static_cast<int>(shapeID));
     obj->setBool("ud_enabled", udEnabled);
     obj->setFloat("ud_supportAreaRatio", udSupportAreaRatio);
     obj->setBool("ud_safe", udSafe);
@@ -84,7 +85,7 @@ void SupportVertexVariant::deserialize(const ObjectSerializerBasePtr& serializer
 {
     AbstractObjectSerializerPtr obj = AbstractObjectSerializerPtr::dynamicCast(serializer);
 
-    shapeID = long(obj->getInt("shapeID"));
+    shapeID = static_cast<long>(obj->getInt("shapeID"));
     udEnabled = obj->getBool("ud_enabled");
     udSupportAreaRatio = obj->getFloat("ud_supportAreaRatio");
     udSafe = obj->getBool("ud_safe");
@@ -94,14 +95,15 @@ SupportEdgeVariant::SupportEdgeVariant()
 {
 }
 
-SupportEdgeVariant::SupportEdgeVariant(long sourceID, long targetID, bool verticalSeparatingPlane, bool fromUncertaintyDetection) :
+SupportEdgeVariant::SupportEdgeVariant(
+        long sourceID, long targetID, bool verticalSeparatingPlane, bool fromUncertaintyDetection) :
     SupportEdgeBase(sourceID, targetID, verticalSeparatingPlane, fromUncertaintyDetection)
 {
 }
 
 SupportEdgeVariant::SupportEdgeVariant(const semrel::SupportGraph::ConstEdge& edge) :
-    SupportEdgeVariant(long(edge.sourceObject().getID()),
-                       long(edge.targetObject().getID()),
+    SupportEdgeVariant(static_cast<long>(edge.sourceObject().getID()),
+                       static_cast<long>(edge.targetObject().getID()),
                        edge.attrib().verticalSeparatingPlane,
                        edge.attrib().fromUncertaintyDetection)
 {
@@ -195,21 +197,13 @@ SupportGraphVariant::SupportGraphVariant(const semrel::SupportGraph& supportGrap
     }
 }
 
-
-semrel::SupportGraph SupportGraphVariant::toSupportGraph(semrel::ShapeList& objects) const
+semrel::SupportGraph SupportGraphVariant::toSupportGraph() const
 {
     semrel::SupportGraph graph;
 
     for (auto v : vertices)
     {
-        semrel::Shape* object = objects.findShapeByID(semrel::ShapeID(v->shapeID));
-        if (object == nullptr)
-        {
-            std::stringstream msg;
-            msg << "No object with ID " << v->shapeID << " in shape list " << objects;
-            throw std::invalid_argument(msg.str());
-        }
-        addVertexFromVariant(graph, v, object);
+        addVertexFromVariant(graph, v);
     }
 
     for (auto e : edges)
@@ -217,6 +211,29 @@ semrel::SupportGraph SupportGraphVariant::toSupportGraph(semrel::ShapeList& obje
         addEdgeFromVariant(graph, e);
     }
 
+    return graph;
+}
+
+
+semrel::SupportGraph SupportGraphVariant::toSupportGraph(semrel::ShapeList& objects) const
+{
+    semrel::SupportGraph graph = toSupportGraph();
+    graph.setObjectPointers(objects);
+
+    // Check whether all object pointers are set.
+    for (auto v : graph.vertices())
+    {
+        if (!v.objectPtr())
+        {
+            semrel::Shape* object = objects.findShapeByID(semrel::ShapeID(v.objectID()));
+            if (!object)
+            {
+                std::stringstream msg;
+                msg << "No object with ID " << v.objectID() << " in shape list " << objects;
+                throw std::invalid_argument(msg.str());
+            }
+        }
+    }
     return graph;
 }
 
@@ -292,15 +309,20 @@ void SupportGraphVariant::deserialize(const ObjectSerializerBasePtr& serializer,
     deserializeVariantList<SupportEdgeBasePtr>(edges, "edges", serializer, VariantPtrDeserializer<SupportEdgeVariant>);
 }
 
-void SupportGraphVariant::addVertexFromVariant(semrel::SupportGraph& graph, const SupportVertexBasePtr& vertex, semrel::Shape* object)
+
+void SupportGraphVariant::addVertexFromVariant(
+        semrel::SupportGraph& graph, const SupportVertexBasePtr& vertex, semrel::Shape* object)
 {
-    if (!SupportVertexVariantPtr::dynamicCast(vertex))
+    SupportVertexVariantPtr var = SupportVertexVariantPtr::dynamicCast(vertex);
+    if (!var)
     {
         throw std::invalid_argument("Vertex is not a SupportVertexVariant.");
     }
-    SupportVertexVariantPtr var = SupportVertexVariantPtr::dynamicCast(vertex);
-    // Object pointer is set by addVertex.
-    graph.addVertex(object, var->toVertexAttrib());
+    auto v = graph.addVertex(semrel::ShapeID(var->shapeID), var->toVertexAttrib());
+    if (object)
+    {
+        v.attrib().object = object;
+    }
 }
 
 void SupportGraphVariant::addEdgeFromVariant(semrel::SupportGraph& graph, const SupportEdgeBasePtr& edge)
@@ -310,7 +332,7 @@ void SupportGraphVariant::addEdgeFromVariant(semrel::SupportGraph& graph, const 
         throw std::invalid_argument("Edge is not a SupportVertexEdge.");
     }
     SupportEdgeVariantPtr var = SupportEdgeVariantPtr::dynamicCast(edge);
-    graph.addEdge(semrel::ShapeID{var->sourceID}, semrel::ShapeID(var->targetID),
+    graph.addEdge(semrel::ShapeID(var->sourceID), semrel::ShapeID(var->targetID),
                   var->toEdgeAttrib());
 }
 
@@ -319,4 +341,9 @@ void SupportGraphVariant::addEdgeFromVariant(semrel::SupportGraph& graph, const 
 SupportGraphVariantPtr armarx::frost(const semrel::SupportGraph& supportGraph)
 {
     return new SupportGraphVariant(supportGraph);
+}
+
+semrel::SupportGraph armarx::defrost(const SupportGraphBasePtr& supportGraph)
+{
+    return SupportGraphVariantPtr::dynamicCast(supportGraph)->toSupportGraph();
 }

@@ -87,11 +87,10 @@ namespace armarx
         SupportGraphVariant(const SupportVertexBaseList& vertices, const SupportEdgeBaseList& edges);
         explicit SupportGraphVariant(const semrel::SupportGraph& supportGraph);
 
-        /**
-         * @brief Get `this` as `semrel::SupportGraph` with pointers into given `objects`.
-         * @param objects The objects.
-         * @return The support graph.
-         */
+
+        /// Get `this` as `semrel::SupportGraph` with set object IDs. Object pointers will be nul.
+        semrel::SupportGraph toSupportGraph() const;
+        /// @brief Get `this` as `semrel::SupportGraph` with pointers into given `objects`.
         semrel::SupportGraph toSupportGraph(semrel::ShapeList& objects) const;
         semrel::SupportGraph toSupportGraph(semrel::ShapeMap& objects) const;
 
@@ -121,7 +120,8 @@ namespace armarx
          * @throw std::invalid_argument If `vertex` cannot be cast to `SupportVertexVariant`.
          */
         static void addVertexFromVariant(semrel::SupportGraph& graph,
-                                         const SupportVertexBasePtr& vertex, semrel::Shape* object);
+                                         const SupportVertexBasePtr& vertex,
+                                         semrel::Shape* object = nullptr);
         /**
          * @brief Add an edge to `graph` from `edge`.
          * @throw std::invalid_argument If `edge` cannot be cast to `SupportEdgeVariant`.
@@ -132,11 +132,15 @@ namespace armarx
 
     using SupportGraphVariantPtr = IceInternal::Handle<SupportGraphVariant>;
 
+
+    SupportGraphVariantPtr frost(const semrel::SupportGraph& supportGraph);
+
+    semrel::SupportGraph defrost(const SupportGraphBasePtr& supportGraph);
+
     template <class ShapeContainerT>
     semrel::SupportGraph defrost(const SupportGraphBasePtr& supportGraph, ShapeContainerT& objects)
     {
         return SupportGraphVariantPtr::dynamicCast(supportGraph)->toSupportGraph(objects);
     }
-    SupportGraphVariantPtr frost(const semrel::SupportGraph& supportGraph);
 
 }

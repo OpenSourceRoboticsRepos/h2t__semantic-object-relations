@@ -52,6 +52,10 @@ void checkVertex(const VertexT& v, const Shape* shape, bool checkPtr = true)
         BOOST_CHECK_EQUAL(v.objectPtr(), shape);
         BOOST_CHECK_EQUAL(v.object().getID(), shape->getID());
     }
+    else
+    {
+        BOOST_CHECK_EQUAL(v.objectPtr(), nullptr);
+    }
 }
 
 template <class VertexT>

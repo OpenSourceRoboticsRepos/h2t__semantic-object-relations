@@ -155,6 +155,17 @@ public:
     virtual ~RelationGraph() {}
 
 
+    /**
+     * @brief Set the vertices' `object` pointers to the objects contained in
+     * `objects`, according to each vertex's `objectID`.
+     * If an object ID is not found in `objects`, the respective object
+     * pointer is set to nullptr.
+     */
+    void useObjects(const ShapeList& objects);
+    /// @see `setObjectsPtrs()`
+    void useObjects(const ShapeMap& objects);
+
+
 public:
 
     /// Get this graph as raw boost graph.

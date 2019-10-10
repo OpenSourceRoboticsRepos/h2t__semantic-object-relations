@@ -77,6 +77,30 @@ RelationGraph<VA,EA,GA>::RelationGraph(const ShapePtrMap& objects, const GraphAt
 }
 
 
+template <class VA, class EA, class GA>
+void RelationGraph<VA,EA,GA>::useObjects(const ShapeList& objects)
+{
+    for (auto vertex : vertices())
+    {
+        const Shape* object = objects.findShapeByID(vertex.objectID());
+        // `object` may be nullptr
+        vertex.object = object;
+    }
+}
+
+template <class VA, class EA, class GA>
+void RelationGraph<VA,EA,GA>::useObjects(const ShapeMap& objects)
+{
+    for (auto vertex : vertices())
+    {
+        auto iter = objects.find(vertex.objectID());
+        vertex.object = iter != objects.end()
+                ? vertex.object = iter->second.get()
+                : nullptr;
+    }
+}
+
+
 // VERTEX ACCESS
 
 template <class VA, class EA, class GA>

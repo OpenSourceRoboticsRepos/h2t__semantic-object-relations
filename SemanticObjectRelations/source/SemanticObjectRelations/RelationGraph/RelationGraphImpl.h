@@ -328,7 +328,7 @@ graphviz::GraphAttributes RelationGraph<VA,EA,GA>::graphvizGraphFormat(const Rel
 template <class VA, class EA, class GA>
 bool RelationGraph<VA,EA,GA>::isVertexWithObjectID(ConstVertex v, ShapeID id)
 {
-    return (v.objectPtr() && v.objectPtr()->getID() == id) || v.attrib().objectID == id;
+    return v.attrib().hasObjectID(id);
 }
 
 

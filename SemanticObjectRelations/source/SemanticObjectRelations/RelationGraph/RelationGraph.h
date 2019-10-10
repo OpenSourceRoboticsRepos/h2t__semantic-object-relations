@@ -18,13 +18,30 @@ namespace semrel
 /// No attributes.
 struct NoAttrib { };
 
-/// A vertex representing an object (Shape).
+/**
+ * @brief A vertex representing an object (Shape).
+ *
+ * As long as `object` is set (not `nullptr`), `objectID` must be equal to the
+ * pointed object's ID. In other words, the following invariant must always
+ * hold:
+ * @code
+ * (object != nullptr && object->getID() == objectID) || object == nullptr
+ * @endcode
+ *
+ * In general, if `object` is set (not null), it's object ID has precedence
+ * over `objectID` (e.g. when checking for ID equality).
+ */
 struct ShapeVertex
 {
     /// The object ID.
     ShapeID objectID { -1 };
     /// The object.
     Shape* object = nullptr;
+
+    /// Indicate whether this vertex represents the object with ID `id`.
+    bool hasObjectID(ShapeID id) const;
+    /// Indicates whether the above invariant holds (also true if `object` is `nullptr`).
+    bool isIdConsistent() const;
 };
 
 
@@ -104,7 +121,7 @@ public:
     /// Constructs an empty graph, optionally with given graph attributes.
     RelationGraph(const GraphAttrib& attribs = {});
 
-    /// Constructs a graph with one vertex for each given object (with optional graph attributes).
+    /// Constructs a graph with one vertex for each given object ID (with optional graph attributes).
     explicit RelationGraph(const std::vector<ShapeID>& objectIDs, const GraphAttrib& attribs = {});
 
     /// Constructs a graph with one vertex for each given object (with optional graph attributes).

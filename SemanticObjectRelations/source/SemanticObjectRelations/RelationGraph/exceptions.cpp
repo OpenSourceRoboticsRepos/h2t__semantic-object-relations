@@ -15,7 +15,7 @@ RelationGraphError::RelationGraphError(const std::string& msg, const std::string
 {}
 
 
-NoVertexAtIndex::NoVertexAtIndex(std::size_t index, std::size_t numVertices) : 
+NoVertexAtIndex::NoVertexAtIndex(std::size_t index, std::size_t numVertices) :
     RelationGraphError ("No vertex at index " + str(index)
                         + " (number of vertices: " + str(numVertices) + ").")
 {}

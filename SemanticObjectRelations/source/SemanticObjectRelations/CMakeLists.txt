@@ -23,15 +23,18 @@ set(LIBRARIES
 # private headers which are only used for implementation.
 set(PUBLIC_HEADERS
     # ContactDetection
+    ContactDetection.h
     ContactDetection/ContactDetection.h
     ContactDetection/ContactGraph.h
     ContactDetection/ContactPoint.h
 
     # Hooks
+    Hooks.h
     Hooks/VisualizerInterface.h
     Hooks/Log.h
 
     # RelationGraph
+    RelationGraph.h
     RelationGraph/exceptions.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
@@ -43,10 +46,12 @@ set(PUBLIC_HEADERS
     RelationGraph/graphviz/Writer.h
 
     # ShapeExtraction
+    ShapeExtraction.h
     ShapeExtraction/ShapeExtraction.h
     ShapeExtraction/PointCloudSegments.h
 
     # TODO: Can we move the RANSAC stuff into the private headers?
+    ShapeExtraction.h
     ShapeExtraction/ransac/BoxFitter.h
     ShapeExtraction/ransac/BoxRansac.h
     ShapeExtraction/ransac/CylinderRansac.h
@@ -57,6 +62,7 @@ set(PUBLIC_HEADERS
     ShapeExtraction/util/PlaneIntersection.h
 
     # Shapes
+    Shapes.h
     Shapes/Box.h
     Shapes/Cylinder.h
     Shapes/EigenTypedefs.h
@@ -69,6 +75,7 @@ set(PUBLIC_HEADERS
     Shapes/TriMesh.h
 
     # SupportAnalysis
+    Support.h
     SupportAnalysis/ActReasoning.h
     SupportAnalysis/GeometricReasoning.h
     SupportAnalysis/SupportAnalysis.h
@@ -77,6 +84,7 @@ set(PUBLIC_HEADERS
     SupportAnalysis/UncertaintyDetection.h
 
     # Visualization
+    Visualization.h
     Visualization/Visualizer.h
     Visualization/ContactDetectionVisualizer.h
     Visualization/BoxRansacVisualizer.h

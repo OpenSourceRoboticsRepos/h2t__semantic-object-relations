@@ -119,7 +119,6 @@ std::vector<BulletRigidBody> buildRigidBodies(const ShapeMap &objects, float mar
 
 }
 
-/// Construct the contact graph from the contact points.
 ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeMap& objects)
 {
     SR_LOG_DEBUG << "Making graph for objects " << objects << " (" << objects.size() << " vertices)";
@@ -158,6 +157,11 @@ ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeMap& 
     SR_LOG_DEBUG << graph;
 
     return graph;
+}
+
+ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects)
+{
+    return buildContactGraph(contactPoints, toShapeMap(objects));
 }
 
 ContactDetection::ContactDetection(float margin) : margin(margin)

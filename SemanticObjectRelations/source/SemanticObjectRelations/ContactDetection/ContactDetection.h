@@ -49,6 +49,7 @@ private:
 };
 
 ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeList& objects);
+ContactGraph buildContactGraph(ContactPointList& contactPoints, const ShapeMap& objects);
 
 }
 

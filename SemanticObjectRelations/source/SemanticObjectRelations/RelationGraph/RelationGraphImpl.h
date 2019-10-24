@@ -287,17 +287,28 @@ std::string RelationGraph<VA,EA,GA>::str() const
 template <class VA, class EA, class GA>
 graphviz::Writer<RelationGraph<VA,EA,GA>> RelationGraph<VA,EA,GA>::getGraphvizWriter()
 {
-    return { graphvizVertexFormat, graphvizEdgeFormat, graphvizGraphFormat };
+    return { graphvizVertexFormat, graphvizVertexShapeFormat,
+                graphvizEdgeFormat, graphvizEdgeShapeFormat, graphvizGraphFormat };
 }
 
 
 template <class VA, class EA, class GA>
 graphviz::Attributes RelationGraph<VA,EA,GA>::graphvizVertexFormat(ConstVertex vertex)
 {
-    const Shape& shape = vertex.object();
+    const ShapeID id = vertex.objectID();
     return {
-        { "label", shape.tag() },
-        { "color", "#" + SegmentColors::getColorCode(shape.getID()) },
+        { "label", std::to_string(id) },
+        { "color", "#" + SegmentColors::getColorCode(id) },
+        { "style", "filled" },
+    };
+}
+
+template <class VA, class EA, class GA>
+graphviz::Attributes RelationGraph<VA,EA,GA>::graphvizVertexShapeFormat(ConstVertex, const Shape* object)
+{
+    return {
+        { "label", object->tag() },
+        { "color", "#" + SegmentColors::getColorCode(object->getID()) },
         { "style", "filled" },
     };
 }
@@ -309,15 +320,15 @@ graphviz::Attributes RelationGraph<VA,EA,GA>::graphvizEdgeFormat(ConstEdge)
 }
 
 template <class VA, class EA, class GA>
-graphviz::GraphAttributes RelationGraph<VA,EA,GA>::graphvizGraphFormat(const RelationGraph<VA,EA,GA>&)
+graphviz::Attributes RelationGraph<VA,EA,GA>::graphvizEdgeShapeFormat(ConstEdge, const Shape*, const Shape*)
 {
     return {};
 }
 
 template <class VA, class EA, class GA>
-bool RelationGraph<VA,EA,GA>::isVertexWithObjectID(ConstVertex v, ShapeID id)
+graphviz::GraphAttributes RelationGraph<VA,EA,GA>::graphvizGraphFormat(const RelationGraph<VA,EA,GA>&)
 {
-    return v.attrib().hasObjectID(id);
+    return {};
 }
 
 

@@ -355,8 +355,13 @@ protected:
 
     /// Default graphviz vertex format. Labels a vertex by its object's tag.
     static graphviz::Attributes graphvizVertexFormat(ConstVertex vertex);
+    static graphviz::Attributes graphvizVertexShapeFormat(ConstVertex vertex, const Shape* object);
+
     /// Default graphviz edge format (no-op).
     static graphviz::Attributes graphvizEdgeFormat(ConstEdge edge);
+    static graphviz::Attributes graphvizEdgeShapeFormat(
+            ConstEdge edge, const Shape* sourceobject, const Shape* targetObject);
+
     /// Default graphviz graph format.
     static graphviz::GraphAttributes graphvizGraphFormat(const RelationGraph& graph);
 

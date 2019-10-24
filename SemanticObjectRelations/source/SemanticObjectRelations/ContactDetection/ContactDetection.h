@@ -1,8 +1,5 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/ShapeList.h>
-#include <SemanticObjectRelations/Shapes/ShapeMap.h>
-
 #include "ContactGraph.h"
 
 

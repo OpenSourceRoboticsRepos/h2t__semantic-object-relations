@@ -1,7 +1,5 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/ShapeMap.h>
-
 #include "GeometricReasoning.h"
 #include "SupportGraph.h"
 #include "UncertaintyDetection.h"
@@ -34,7 +32,6 @@ public:
 
 
     /**
-     *
      * @brief Extract the support relation of the given shapes and return it
      * as support graph.
      * @param objects the objects

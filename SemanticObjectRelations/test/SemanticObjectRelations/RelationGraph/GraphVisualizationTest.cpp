@@ -27,26 +27,8 @@ struct EdgeAttrib
     std::size_t weight;
 };
 
-using GraphVA = RelationGraph<VertexAttrib, EdgeAttrib>;
+using Graph = RelationGraph<VertexAttrib, EdgeAttrib>;
 
-GraphVA buildGraph(ShapeList const& objects)
-{
-    GraphVA g(objects);
-
-
-    for (std::size_t i = 0; i < g.numVertices(); ++i)
-    {
-        GraphVA::Vertex v = g.vertex(i);
-        v.attrib().name = ("ABCDEFGHIJKLMNOPQRSTUVWQXYZ")[i];
-    }
-
-    for (std::size_t i = 0; i < 8; ++i)
-    {
-        g.addEdge(g.vertex(i), g.vertex(i + 2), EdgeAttrib { i * (i + 2) });
-    }
-
-    return g;
-}
 
 void checkFileExists(const std::string& filename)
 {
@@ -69,83 +51,176 @@ void checkFileNotExists(const std::string& filename)
                         "File '" << filename << "' should not exist, but does.");
 }
 
-BOOST_AUTO_TEST_SUITE(GraphVisualizationTest)
+static const std::string ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWQXYZ";
 
-BOOST_AUTO_TEST_CASE(TestWriteGraphviz)
+static const std::string FILENAME_BASE = "test_graph";
+static const std::string FILENAME_DOT = "test_graph.dot";
+static const std::string FILENAME_IMG = "test_graph.png";
+
+static const bool CLEANUP = true;
+
+
+struct Fixture
 {
     ShapeList objects = test::makeShapeList(10);
-    GraphVA g = buildGraph(objects);
-    BOOST_TEST_MESSAGE(g.str());
+    Graph graph;
 
-
-    auto vertexWriter = [](GraphVA::ConstVertex v)
+    Fixture()
     {
-        return graphviz::Attributes{{ "label", v.attrib().name }};
-    };
-    auto edgeWriter = [](GraphVA::ConstEdge e)
+        graph = Graph(objects);
+
+        for (std::size_t i = 0; i < graph.numVertices(); ++i)
+        {
+            graph.vertex(i).attrib().name = ALPHABET[i % ALPHABET.size()];
+        }
+
+        for (std::size_t i = 0; i < 8; ++i)
+        {
+            graph.addEdge(graph.vertex(i), graph.vertex(i + 2), EdgeAttrib { i * (i + 2) });
+        }
+
+        if (CLEANUP)
+        {
+            // Clean up expected files.
+            cleanup();
+        }
+    }
+
+    ~Fixture()
     {
-        return graphviz::Attributes{{ "label", std::to_string(e.attrib().weight) }};
-    };
+        cleanup();
+    }
 
-    graphviz::Writer<GraphVA> writer(vertexWriter, edgeWriter);
-
-
-    // clean up expected files
-
-    static const std::string filenameBase = "test_graph";
-    static const std::string filenameDot = "test_graph.dot";
-    static const std::string filenameImg = "test_graph.png";
-
-    auto cleanup = []()
+    void cleanup()
     {
-        fs::remove(filenameDot);
-        fs::remove(filenameImg);
-    };
-
-    cleanup();
-
-    checkFileNotExists(filenameDot);
-    checkFileNotExists(filenameImg);
-
-    BOOST_TEST_MESSAGE("Test default behaviour");
-
-    // default behaviour: generate both
-    BOOST_CHECK(writer.write(g, filenameBase));
-    checkFileExistsAndNotEmpty(filenameDot);
-    checkFileExistsAndNotEmpty(filenameImg);
-
-    cleanup();
+        fs::remove(FILENAME_DOT);
+        fs::remove(FILENAME_IMG);
+        checkFileNotExists(FILENAME_DOT);
+        checkFileNotExists(FILENAME_IMG);
+    }
+};
 
 
-    BOOST_TEST_MESSAGE("Test DOT_PNG");
+struct FixtureObjectAgnostic : public Fixture
+{
+    graphviz::Writer<Graph> writer;
 
+    FixtureObjectAgnostic()
+    {
+        auto vertexFormat = [](Graph::ConstVertex v)
+        {
+            return graphviz::Attributes{{ "label", v.attrib().name }};
+        };
+        auto edgeFormat = [](Graph::ConstEdge e)
+        {
+            return graphviz::Attributes{{ "label", std::to_string(e.attrib().weight) }};
+        };
+
+        writer = graphviz::Writer<Graph>()
+                .setVertexFormat(vertexFormat)
+                .setEdgeFormat(edgeFormat);
+    }
+};
+
+
+
+BOOST_FIXTURE_TEST_SUITE(ObjectAgnosticGraphVisualizationTest, FixtureObjectAgnostic)
+
+BOOST_AUTO_TEST_CASE(test_write_mode_default_object_agnostic)
+{
+    // Default behaviour: generate both
+    BOOST_CHECK(writer.write(graph, FILENAME_BASE));
+    checkFileExistsAndNotEmpty(FILENAME_DOT);
+    checkFileExistsAndNotEmpty(FILENAME_IMG);
+}
+
+
+BOOST_AUTO_TEST_CASE(test_write_mode_DOT_PNG_object_agnostic)
+{
     writer.setMode(graphviz::WriterMode::DOT_PNG);
-    BOOST_CHECK(writer.write(g, filenameBase));
-    checkFileExistsAndNotEmpty(filenameDot);
-    checkFileExistsAndNotEmpty(filenameImg);
+    BOOST_CHECK(writer.write(graph, FILENAME_BASE));
+    checkFileExistsAndNotEmpty(FILENAME_DOT);
+    checkFileExistsAndNotEmpty(FILENAME_IMG);
+}
 
-    cleanup();
-
-
-    BOOST_TEST_MESSAGE("Test PNG");
-
+BOOST_AUTO_TEST_CASE(test_write_mode_PNG_object_agnostic)
+{
     writer.setMode(graphviz::WriterMode::PNG);
-    BOOST_CHECK(writer.write(g, filenameBase));
-    checkFileNotExists(filenameDot);
-    checkFileExistsAndNotEmpty(filenameImg);
+    BOOST_CHECK(writer.write(graph, FILENAME_BASE));
+    checkFileNotExists(FILENAME_DOT);
+    checkFileExistsAndNotEmpty(FILENAME_IMG);
+}
 
-    cleanup();
-
-
-    BOOST_TEST_MESSAGE("Test DOT");
-
+BOOST_AUTO_TEST_CASE(test_write_mode_DOT_object_agnostic)
+{
     writer.setMode(graphviz::WriterMode::DOT);
-    BOOST_CHECK(writer.write(g, filenameBase));
-    checkFileExistsAndNotEmpty(filenameDot);
-    checkFileNotExists(filenameImg);
+    BOOST_CHECK(writer.write(graph, FILENAME_BASE));
+    checkFileExistsAndNotEmpty(FILENAME_DOT);
+    checkFileNotExists(FILENAME_IMG);
+}
 
-    cleanup();
+BOOST_AUTO_TEST_SUITE_END()
 
+
+struct FixtureObjectAware : public Fixture
+{
+    ShapeMap objectMap;
+    graphviz::Writer<Graph> writer;
+
+    FixtureObjectAware()
+    {
+        objectMap = toShapeMap(objects);
+
+        auto vertexFormat = [](Graph::ConstVertex v, const Shape* object)
+        {
+            return graphviz::Attributes{{ "label", v.attrib().name + " " + object->tag() }};
+        };
+        auto edgeFormat = [](Graph::ConstEdge e, const Shape* sourceObject, const Shape* targetObject)
+        {
+            return graphviz::Attributes{{ "label",
+                    sourceObject->tag() + " -> " + targetObject->tag() + ": " + std::to_string(e.attrib().weight)
+                }};
+        };
+
+        writer = graphviz::Writer<Graph>()
+                .setVertexShapeFormat(vertexFormat)
+                .setEdgeShapeFormat(edgeFormat);
+    }
+};
+
+
+BOOST_FIXTURE_TEST_SUITE(ObjectAwareGraphVisualizationTest, FixtureObjectAware)
+
+BOOST_AUTO_TEST_CASE(test_write_mode_default_object_agnostic)
+{
+    // Default behaviour: generate both
+    BOOST_CHECK(writer.write(graph, objectMap, FILENAME_BASE));
+    checkFileExistsAndNotEmpty(FILENAME_DOT);
+    checkFileExistsAndNotEmpty(FILENAME_IMG);
+}
+
+BOOST_AUTO_TEST_CASE(test_write_mode_DOT_PNG_object_agnostic)
+{
+    writer.setMode(graphviz::WriterMode::DOT_PNG);
+    BOOST_CHECK(writer.write(graph, objectMap, FILENAME_BASE));
+    checkFileExistsAndNotEmpty(FILENAME_DOT);
+    checkFileExistsAndNotEmpty(FILENAME_IMG);
+}
+
+BOOST_AUTO_TEST_CASE(test_write_mode_PNG_object_agnostic)
+{
+    writer.setMode(graphviz::WriterMode::PNG);
+    BOOST_CHECK(writer.write(graph, objectMap, FILENAME_BASE));
+    checkFileNotExists(FILENAME_DOT);
+    checkFileExistsAndNotEmpty(FILENAME_IMG);
+}
+
+BOOST_AUTO_TEST_CASE(test_write_mode_DOT_object_agnostic)
+{
+    writer.setMode(graphviz::WriterMode::DOT);
+    BOOST_CHECK(writer.write(graph, objectMap, FILENAME_BASE));
+    checkFileExistsAndNotEmpty(FILENAME_DOT);
+    checkFileNotExists(FILENAME_IMG);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

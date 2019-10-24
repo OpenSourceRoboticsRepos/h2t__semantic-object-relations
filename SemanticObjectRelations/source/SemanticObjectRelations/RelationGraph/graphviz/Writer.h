@@ -64,7 +64,7 @@ namespace semrel::graphviz
      * using namespace semrel;
      *
      * // Type definitions.
-     * struct VertexAttrib { std::string name; }
+     * struct VertexAttrib : public ShapeVertex { std::string name; }
      * struct EdgeAttrib { int weight; }
      * using Graph = RelationGraph<VertexAttrib, EdgeAttrib>;
      *
@@ -92,6 +92,30 @@ namespace semrel::graphviz
      *
      * writer.write(graph, "graph"); // write graph to "graph.dot" and "graph.png"
      * @endcode
+     *
+     * Using object-aware formats:
+     *
+     * @code
+     * // Make object-aware formats.
+     * auto vertexFormat = [](Graph::ConstVertex v, const Shape* object)
+     * {
+     *     return graphviz::Attributes{{ "label", object->tag() }};
+     * };
+     * auto edgeFormat = [](Graph::ConstEdge e, const Shape* sourceObject, const Shape* targetObject)
+     * {
+     *     return graphviz::Attributes{{ "label", sourceObject->tag() + " -> " + targetObject->tag() }};
+     * };
+     *
+     * // Build writer.
+     * graphviz::Writer<Graph> format = graphviz::Writer<Graph>()
+     *                                          .setVertexShapeFormat(vertexShapeFormat)
+     *                                          .setEdgeShapeFormat(edgeShapeFormat);
+     *
+     * ShapeMap objects = // ...;
+     * // Write graph to "graph.dot" and "graph.png" using object-aware formats.
+     * writer.write(graph, "graph", objects);
+     * @endcode
+     *
      *
      * `filename` can be
      * (1) a base name without extension (e.g. `"my_graph"`). In this

@@ -12,9 +12,9 @@
 
 namespace semrel
 {
+
 namespace detail
 {
-
 
 /**
  * @brief The DescriptorTo function object transforms a boost graph descriptor into a proxy.
@@ -220,11 +220,6 @@ struct ConstVertexT
 
     /// Get the vertex object ID.
     ShapeID objectID() const { return attrib().objectID; }
-    /// Get the vertex object (as pointer).
-    const Shape* objectPtr() const { return attrib().object; }
-    /// Get the vertex object (as reference).
-    /// @throw error::ObjectPointerInVertexIsNull If the object pointer is null.
-    const Shape& object() const;
 
     /// Get a range over the in-edges.
     ConstInEdgeRange inEdges() const { return ConstInEdgeRange(graph, boost::in_edges(_descriptor, *graph)); }
@@ -275,8 +270,6 @@ struct VertexT : public ConstVertexT<RelationGraph>
 
     using ConstVertex::attrib;
     using ConstVertex::objectID;
-    using ConstVertex::objectPtr;
-    using ConstVertex::object;
     using ConstVertex::inEdges;
     using ConstVertex::outEdges;
 
@@ -286,10 +279,6 @@ struct VertexT : public ConstVertexT<RelationGraph>
 
     /// @see ConstVertexT::objectID()
     ShapeID& objectID() { return attrib().objectID; }
-    /// @see ConstVertexT::objectPtr()
-    Shape*& objectPtr() { return attrib().object; }
-    /// @see ConstVertexT::object()
-    Shape& object();
 
     InEdgeRange inEdges() { return InEdgeRange(this->graph, boost::in_edges(this->_descriptor, *this->graph)); }
     OutEdgeRange outEdges() { return OutEdgeRange(this->graph, boost::out_edges(this->_descriptor, *this->graph)); }
@@ -322,27 +311,6 @@ VertexT<RelationGraph> EdgeT<RelationGraph>::target()
 {
     return this->graph->vertex(this->targetDescriptor());
 }
-
-template <typename RelationGraph>
-const Shape& ConstVertexT<RelationGraph>::object() const
-{
-    const Shape* ptr = objectPtr();
-    if (ptr)
-    {
-        return *ptr;
-    }
-    else
-    {
-        throw error::ObjectPointerInVertexIsNull(*this);
-    }
-}
-
-template <typename RelationGraph>
-Shape& VertexT<RelationGraph>::object()
-{
-    return *attrib().object;
-}
-
 
 template <typename RelationGraph>
 std::ostream& operator <<(std::ostream& os, const ConstVertexT<RelationGraph>& v)

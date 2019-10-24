@@ -18,25 +18,11 @@ struct NoAttrib { };
 
 /**
  * @brief A vertex representing an object (Shape).
- *
- * As long as `object` is set (not `nullptr`), `objectID` must be equal to the
- * pointed object's ID. In other words, the following invariant must always
- * hold:
- * @code
- * (object != nullptr && object->getID() == objectID) || object == nullptr
- * @endcode
  */
 struct ShapeVertex
 {
     /// The object ID.
     ShapeID objectID { -1 };
-    /// The object.
-    Shape* object = nullptr;
-
-    /// Indicate whether this vertex represents the object with ID `id`.
-    bool hasObjectID(ShapeID id) const;
-    /// Indicates whether the above invariant holds (also true if `object` is `nullptr`).
-    bool isIdConsistent() const;
 };
 
 
@@ -125,9 +111,6 @@ public:
     /// Constructs a graph with one vertex for each given object (with optional graph attributes).
     explicit RelationGraph(const ShapeMap& objects, const GraphAttrib& attribs = {});
 
-    /// Constructs a graph with one vertex for each given object (with optional graph attributes).
-    explicit RelationGraph(const ShapePtrMap& objects, const GraphAttrib& attribs = {});
-
     /**
      * @brief Construct from raw boost graph.
      *
@@ -148,21 +131,6 @@ public:
 
     /// Virtual destructor.
     virtual ~RelationGraph() {}
-
-
-    /**
-     * @brief Set the `object` pointers in vertices' attributes to the
-     * objects contained in `objects`, according to each vertex's `objectID`.
-     * If an object ID is not found in `objects`, the respective object
-     * pointer is set to nullptr.
-     */
-    void setObjectPointers(ShapeList& objects);
-    /// @see `setObjects()`
-    template <typename ShapePtrT>
-    void setObjectPointers(ShapeMapT<ShapePtrT>& objects);
-
-    /// Set the vertices' `object` pointers to null.
-    void clearObjectPointers();
 
 
 public:
@@ -391,12 +359,6 @@ protected:
     static graphviz::Attributes graphvizEdgeFormat(ConstEdge edge);
     /// Default graphviz graph format.
     static graphviz::GraphAttributes graphvizGraphFormat(const RelationGraph& graph);
-
-
-private:
-
-    /// Indicate whether `vertex` represents the object with ID `id`.
-    static bool isVertexWithObjectID(ConstVertex vertex, ShapeID id);
 
 };
 

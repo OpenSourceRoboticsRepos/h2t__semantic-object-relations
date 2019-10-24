@@ -6,7 +6,7 @@
 #include <SemanticObjectRelations/Shapes/Shape.h>
 
 
-namespace semrel { namespace error
+namespace semrel::error
 {
     /// Base class for all exceptions thrown by `RelationGraph`.
     class RelationGraphError : public std::runtime_error
@@ -50,6 +50,20 @@ namespace semrel { namespace error
         }
     };
 
+    /// Indicates that an object pointer was null.
+    class ObjectPointerIsNull : public RelationGraphError
+    {
+    public:
+        ObjectPointerIsNull(const std::string& msg);
+
+        static ObjectPointerIsNull InShapeList(std::size_t index);
+        static ObjectPointerIsNull InShapeMap(ShapeID id);
+
+    private:
+        static std::string makeMsg(const std::string& msg);
+    };
+
+
     /// Indicates that the object pointer in a vertex was null when trying to access it.
     class ObjectPointerInVertexIsNull : public RelationGraphError
     {
@@ -69,5 +83,4 @@ namespace semrel { namespace error
         }
     };
 
-
-}}
+}

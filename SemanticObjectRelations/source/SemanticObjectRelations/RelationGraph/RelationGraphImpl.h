@@ -40,10 +40,14 @@ RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttr
 {
     // Assign objects
     auto vit = this->vertices().begin();
-    for (const auto& object : objects)
+    for (std::size_t i = 0; i < objects.size(); ++i)
     {
+        const auto& object = objects[i];
+        if (!object)
+        {
+            throw error::ObjectPointerIsNull::InShapeList(i);
+        }
         vit->attrib().objectID = object->getID();
-        vit->attrib().object = object.get();
         ++vit;
     }
 }
@@ -56,55 +60,8 @@ RelationGraph<VA,EA,GA>::RelationGraph(const ShapeMap& objects, const GraphAttri
     auto vit = this->vertices().begin();
     for (const auto& [id, shapePtr] : objects)
     {
-        vit->attrib().objectID = shapePtr->getID();
-        vit->attrib().object = shapePtr;
+        vit->attrib().objectID = id;
         ++vit;
-    }
-}
-
-template <class VA, class EA, class GA>
-RelationGraph<VA,EA,GA>::RelationGraph(const ShapePtrMap& objects, const GraphAttrib& attribs) :
-    Boost(objects.size(), attribs)
-{
-    // Assign objects
-    auto vit = this->vertices().begin();
-    for (const auto& [id, shapePtr] : objects)
-    {
-        vit->attrib().objectID = shapePtr->getID();
-        vit->attrib().object = shapePtr.get();
-        ++vit;
-    }
-}
-
-
-template <class VA, class EA, class GA>
-void RelationGraph<VA,EA,GA>::setObjectPointers(ShapeList& objects)
-{
-    for (auto vertex : vertices())
-    {
-        auto* object = objects.findShapeByID(vertex.objectID());
-        // `object` may be nullptr
-        vertex.objectPtr() = object;
-    }
-}
-
-template <class VA, class EA, class GA>
-template <typename ShapePtrT>
-void RelationGraph<VA,EA,GA>::setObjectPointers(ShapeMapT<ShapePtrT>& objects)
-{
-    for (auto vertex : vertices())
-    {
-        auto iter = objects.find(vertex.objectID());
-        vertex.objectPtr() = iter != objects.end() ? get_ptr(iter->second) : nullptr;
-    }
-}
-
-template <class VA, class EA, class GA>
-void RelationGraph<VA,EA,GA>::clearObjectPointers()
-{
-    for (auto vertex : vertices())
-    {
-        vertex.objectPtr() = nullptr;
     }
 }
 
@@ -139,7 +96,7 @@ auto RelationGraph<VA,EA,GA>::vertex(ShapeID id) -> Vertex
 {
     for (auto v : this->vertices())
     {
-        if (isVertexWithObjectID(v, id))
+        if (v.objectID() == id)
         {
             return v;
         }
@@ -292,18 +249,17 @@ template <class VA, class EA, class GA>
 std::string RelationGraph<VA,EA,GA>::strVertex(ConstVertex v) const
 {
     std::stringstream ss;
-    ss << "[" << v.descriptor() << "] ID " << v.objectID() << ": "
-       << (v.objectPtr() ? v.object().tag() : "(null)");
+    ss << "[" << v.descriptor() << "] ID " << v.objectID();
     return ss.str();
 }
 
 template <class VA, class EA, class GA>
 std::string RelationGraph<VA,EA,GA>::strEdge(ConstEdge e) const
 {
-    const Shape& sourceObject = e.source().object();
-    const Shape& targetObject = e.target().object();
+    ShapeID sourceID = e.source().objectID();
+    ShapeID targetID = e.target().objectID();
     std::stringstream ss;
-    ss << sourceObject.tag() << " -> " << targetObject.tag();
+    ss << "(" << sourceID << " -> " << targetID << ")";
     return ss.str();
 }
 

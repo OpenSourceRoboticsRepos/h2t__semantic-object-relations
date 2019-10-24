@@ -1,6 +1,6 @@
 #include "exceptions.h"
 
-namespace semrel { namespace error
+namespace semrel::error
 {
 
 template <typename T>
@@ -26,6 +26,21 @@ NoVertexWithID::NoVertexWithID(ShapeID id, const std::string& graphStr) :
 {}
 
 
+ObjectPointerIsNull::ObjectPointerIsNull(const std::string& msg) :
+    RelationGraphError(makeMsg(msg))
+{}
+
+ObjectPointerIsNull ObjectPointerIsNull::InShapeList(std::size_t index)
+{
+    return ObjectPointerIsNull("In ShapeList at index " + std::to_string(index) + ".");
+}
+
+std::string ObjectPointerIsNull::makeMsg(const std::string& msg)
+{
+    std::stringstream ss;
+    ss << "Object pointer is null. \n" << msg;
+    return ss.str();
+}
 
 
-}}
+}

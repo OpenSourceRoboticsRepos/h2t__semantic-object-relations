@@ -55,29 +55,20 @@ struct ShapeListFixture
 
 
 template <class VertexT>
-void checkVertex(const VertexT& v, const Shape* shape, bool pointerShallBeNull = false)
+void checkVertex(const VertexT& v, const Shape* shape)
 {
     BOOST_CHECK_EQUAL(v.objectID(), shape->getID());
-    if (pointerShallBeNull)
-    {
-        BOOST_CHECK_EQUAL(v.objectPtr(), nullptr);
-    }
-    else
-    {
-        BOOST_CHECK_EQUAL(v.objectPtr(), shape);
-        BOOST_CHECK_EQUAL(v.object().getID(), shape->getID());
-    }
 }
 
 template <class VertexT>
-void checkVertex(const VertexT& v, const ShapePtr& shape, bool pointerShallBeNull = false)
+void checkVertex(const VertexT& v, const ShapePtr& shape)
 {
-    checkVertex(v, shape.get(), pointerShallBeNull);
+    checkVertex(v, shape.get());
 }
 
 
 template <class GraphT>
-void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList, bool pointerShallBeNull = false)
+void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList)
 {
     BOOST_CHECK_EQUAL(graph.numVertices(), shapeList.size());
     BOOST_CHECK_EQUAL(graph.numEdges(), 0);
@@ -85,7 +76,7 @@ void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList, bool
     for (const auto& shape : shapeList)
     {
         auto v = graph.vertex(*shape);
-        checkVertex(v, shape, pointerShallBeNull);
+        checkVertex(v, shape);
     }
 }
 template <class GraphT, class ShapePtrT>
@@ -121,9 +112,8 @@ BOOST_AUTO_TEST_CASE(test_constructor_from_vector_of_ShapeID)
     RelationGraph<> graph1(ids);
     RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ids, ga);
 
-    bool pointerShallBeNull = true;
-    checkConstructedGraph(graph1, shapeList, pointerShallBeNull);
-    checkConstructedGraph(graph2, shapeList, pointerShallBeNull);
+    checkConstructedGraph(graph1, shapeList);
+    checkConstructedGraph(graph2, shapeList);
 }
 
 BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeList)
@@ -144,50 +134,6 @@ BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeMap)
 
     checkConstructedGraph(graph1, shapeMap);
     checkConstructedGraph(graph2, shapeMap);
-}
-
-BOOST_AUTO_TEST_CASE(test_constructor_from_ShapePtrMap)
-{
-    const ShapePtrMap shapePtrMap = moveToShapePtrMap(std::move(shapeList));
-
-    RelationGraph<> graph1(shapePtrMap);
-    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapePtrMap, ga);
-
-    checkConstructedGraph(graph1, shapePtrMap);
-    checkConstructedGraph(graph2, shapePtrMap);
-}
-
-
-BOOST_AUTO_TEST_CASE(test_setObjectPointers_ShapeList)
-{
-    RelationGraph<> graph(getIdList());
-    graph.setObjectPointers(shapeList);
-
-    // Should be equivalent to constructing from shapeList right away.
-    checkConstructedGraph(graph, shapeList);
-
-    graph.clearObjectPointers();
-    checkConstructedGraph(graph, shapeList, true);
-}
-
-BOOST_AUTO_TEST_CASE(test_setObjectPointers_ShapeMap)
-{
-    RelationGraph<> graph(getIdList());
-    ShapeMap shapeMap = toShapeMap(shapeList);
-    graph.setObjectPointers(shapeMap);
-
-    // Should be equivalent to constructing from shapeMap right away.
-    checkConstructedGraph(graph, shapeMap);
-}
-
-BOOST_AUTO_TEST_CASE(test_setObjectPointers_ShapePtrMap)
-{
-    RelationGraph<> graph(getIdList());
-    ShapePtrMap shapeMap = moveToShapePtrMap(std::move(shapeList));
-    graph.setObjectPointers(shapeMap);
-
-    // Should be equivalent to constructing from shapeMap right away.
-    checkConstructedGraph(graph, shapeMap);
 }
 
 
@@ -211,35 +157,35 @@ BOOST_AUTO_TEST_CASE(test_edge_operations)
     Vertex v1 = graph.vertex(1);
     Vertex v2 = graph.vertex(2);
 
-    // no edges at beginning
+    // No edges at beginning.
     CHECK_NO_EDGE(graph, v1, v2);
     CHECK_NO_EDGE(graph, v2, v1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 0);
 
-    // add 1st edge (v1->v2)
+    // Add 1st edge (v1->v2).
     graph.addEdge(v1, v2);
 
     CHECK_EDGE(graph, v1, v2);
     CHECK_NO_EDGE(graph, v2, v1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
 
-    // adding existing edge is ignored
+    // Adding existing edge is ignored.
     graph.addEdge(v1, v2);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
-    // same when adding by ID
-    graph.addEdge(v1.object().getID(), v2.object().getID());
+    // Same when adding by ID.
+    graph.addEdge(v1.objectID(), v2.objectID());
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
 
-    // add second edge by ID (v2->v1)
-    graph.addEdge(v2.object().getID(), v1.object().getID());
+    // Add second edge by ID (v2->v1).
+    graph.addEdge(v2.objectID(), v1.objectID());
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
 
-    // adding existing edge is ignored
+    // Adding existing edge is ignored.
     graph.addEdge(v2, v1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
 
 
-    // check vertices of edges
+    // Check vertices of edges.
     Edge e = graph.edge(v1, v2);
     BOOST_CHECK_EQUAL(e.source(), v1);
     BOOST_CHECK_EQUAL(e.target(), v2);
@@ -248,12 +194,12 @@ BOOST_AUTO_TEST_CASE(test_edge_operations)
     BOOST_CHECK_EQUAL(graph.edge(v2, v1).target(), v1);
 
 
-    // removing non-existing edge fails
+    // Removing non-existing edge fails.
     CHECK_NO_EDGE(graph, v0, v1);
     BOOST_CHECK_THROW(graph.removeEdge(graph.edge(v0, v1)), error::NoEdgeBetween);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
 
-    // removing existing edge succeeds
+    // Removing existing edge succeeds.
     BOOST_CHECK_NO_THROW(graph.removeEdge(graph.edge(v1, v2)));
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
     CHECK_NO_EDGE(graph, v1, v2);
@@ -324,38 +270,38 @@ BOOST_AUTO_TEST_CASE(test_vertex_attribs_access)
     graph.addEdge(id2, id1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
 
-    // check object
-    BOOST_CHECK_EQUAL(&v1.object(), shp1);
-    BOOST_CHECK_EQUAL(&v2.object(), shp2);
+    // Check object ID.
+    BOOST_CHECK_EQUAL(&v1.objectID(), shp1->getID());
+    BOOST_CHECK_EQUAL(&v2.objectID(), shp2->getID());
 
-    // check object
-    BOOST_CHECK_EQUAL(&graph.vertex(id1).object(), shp1);
-    BOOST_CHECK_EQUAL(&graph.vertex(id2).object(), shp2);
+    // Check object ID.
+    BOOST_CHECK_EQUAL(&graph.vertex(id1).objectID(), shp1->getID());
+    BOOST_CHECK_EQUAL(&graph.vertex(id2).objectID(), shp2->getID());
 
-    // check object
-    BOOST_CHECK_EQUAL(&graph.vertex(shp1->getID()).object(), shp1);
-    BOOST_CHECK_EQUAL(&graph.vertex(shp2->getID()).object(), shp2);
+    // Check object ID.
+    BOOST_CHECK_EQUAL(&graph.vertex(shp1->getID()).objectID(), shp1->getID());
+    BOOST_CHECK_EQUAL(&graph.vertex(shp2->getID()).objectID(), shp2->getID());
 
 
-    // check vertex-based attrib
-    BOOST_CHECK_EQUAL(v1.attrib().object, shp1);
-    BOOST_CHECK_EQUAL(v2.attrib().object, shp2);
+    // Check vertex-based attrib.
+    BOOST_CHECK_EQUAL(v1.attrib().objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(v2.attrib().objectID, shp2->getID());
 
-    // check id-based attrib
-    BOOST_CHECK_EQUAL(graph.vertex(id1).attrib().object, shp1);
-    BOOST_CHECK_EQUAL(graph.vertex(id2).attrib().object, shp2);
+    // Check id-based attrib.
+    BOOST_CHECK_EQUAL(graph.vertex(id1).attrib().objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(id2).attrib().objectID, shp2->getID());
 
-    // check id-based attrib without explicit variable storage
-    BOOST_CHECK_EQUAL(graph.vertex(shp1->getID()).attrib().object, shp1);
-    BOOST_CHECK_EQUAL(graph.vertex(shp2->getID()).attrib().object, shp2);
+    // Check id-based attrib without explicit variable storage.
+    BOOST_CHECK_EQUAL(graph.vertex(shp1->getID()).attrib().objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(shp2->getID()).attrib().objectID, shp2->getID());
 
-    // check vertex-based operator []
-    BOOST_CHECK_EQUAL(graph[v1].object, shp1);
-    BOOST_CHECK_EQUAL(graph[v2].object, shp2);
+    // Check vertex-based operator [].
+    BOOST_CHECK_EQUAL(graph[v1].objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(graph[v2].objectID, shp2->getID());
 
-    // check id-based operator []
-    BOOST_CHECK_EQUAL(graph[shp1->getID()].object, shp1);
-    BOOST_CHECK_EQUAL(graph[shp2->getID()].object, shp2);
+    // Check id-based operator [].
+    BOOST_CHECK_EQUAL(graph[shp1->getID()].objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(graph[shp2->getID()].objectID, shp2->getID());
 
 }
 

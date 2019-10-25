@@ -67,7 +67,6 @@ set(PUBLIC_HEADERS
     Shapes/EigenTypedefs.h
     Shapes/MeshShape.h
     Shapes/Shape.h
-    Shapes/Shapes.h
     Shapes/Sphere.h
     Shapes/TriMesh.h
 

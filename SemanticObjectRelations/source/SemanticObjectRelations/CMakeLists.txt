@@ -67,6 +67,7 @@ set(PUBLIC_HEADERS
     Shapes/EigenTypedefs.h
     Shapes/MeshShape.h
     Shapes/Shape.h
+    Shapes/shape_containers.h
     Shapes/Sphere.h
     Shapes/TriMesh.h
 
@@ -145,6 +146,7 @@ set(SOURCES
     Shapes/Cylinder.cpp
     Shapes/MeshShape.cpp
     Shapes/Shape.cpp
+    Shapes/shape_containers.cpp
     Shapes/Sphere.cpp
     Shapes/TriMesh.cpp
     Shapes/utils/LineIntersection.cpp

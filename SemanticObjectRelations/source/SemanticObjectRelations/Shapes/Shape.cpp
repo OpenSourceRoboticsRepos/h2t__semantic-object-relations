@@ -96,17 +96,6 @@ Sphere Shape::getBoundingSphere() const
 }
 
 
-ShapeMap semrel::toShapeMap(const ShapeList& shapes)
-{
-    ShapeMap map;
-    for (const auto& shape : shapes)
-    {
-        map[shape->getID()] = shape.get();
-    }
-    return map;
-}
-
-
 std::ostream& semrel::operator <<(std::ostream& os, const ShapeID& id)
 {
     os << long(id);
@@ -117,27 +106,3 @@ std::ostream& semrel::operator <<(std::ostream& os, const Shape& s)
 {
     return os << s.str();
 }
-
-std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList)
-{
-    os << "ShapeList [ ";
-    for (auto && shape : shapeList)
-    {
-        os << shape->tag() << " ";
-    }
-    os << "]";
-    return os;
-}
-
-std::ostream& semrel::operator <<(std::ostream& os, const ShapeMap& shapeMap)
-{
-    os << "ShapeMap {";
-    for (const auto& [id, shape] : shapeMap)
-    {
-        os << id << ": " << shape->tag() << ", ";
-    }
-    os << "}";
-    return os;
-}
-
-

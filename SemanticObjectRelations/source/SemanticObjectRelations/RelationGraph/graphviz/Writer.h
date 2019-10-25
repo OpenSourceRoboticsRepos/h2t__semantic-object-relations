@@ -364,7 +364,7 @@ namespace semrel::graphviz
         auto boundEdgeFormat = [this, &graph, &shapes](std::ostream & os, EdgeDescriptor descriptor)
         {
             ConstEdge edge(&graph, descriptor);
-            os << edgeShapeFormat(edge, shapes.at(edge.sourceID()), shapes.at(edge.targetID()));
+            os << edgeShapeFormat(edge, shapes.at(edge.sourceObjectID()), shapes.at(edge.targetObjectID()));
         };
         auto boundGraphFormat = [this, &graph](std::ostream & os)
         {

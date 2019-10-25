@@ -1,4 +1,4 @@
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes.h>
 
 #include <iostream>
 
@@ -11,24 +11,24 @@ class Overloader
 {
 public:
     Overloader() {}
-    
-    int overloaded(const Shape& shape) 
+
+    int overloaded(const Shape& shape)
     {
-        if (dynamic_cast<const Box*>(&shape))
+        if (auto box = dynamic_cast<const Box*>(&shape))
         {
-            return overloaded(*static_cast<const Box*>(&shape));
+            return overloaded(*box);
         }
-        else if (dynamic_cast<const Cylinder*>(&shape))
+        else if (auto cyl = dynamic_cast<const Cylinder*>(&shape))
         {
-            return overloaded(*static_cast<const Cylinder*>(&shape));
+            return overloaded(*cyl);
         }
-        else if (dynamic_cast<const Sphere*>(&shape))
+        else if (auto sph = dynamic_cast<const Sphere*>(&shape))
         {
-            return overloaded(*static_cast<const Sphere*>(&shape));
+            return overloaded(*sph);
         }
-        else if (dynamic_cast<const MeshShape*>(&shape))
+        else if (auto msh = dynamic_cast<const MeshShape*>(&shape))
         {
-            return overloaded(*static_cast<const MeshShape*>(&shape));
+            return overloaded(*msh);
         }
         else
         {
@@ -38,12 +38,12 @@ public:
             throw std::invalid_argument(msg.str());
         }
     }
-    
+
     int overloaded(const Box& box) { (void) box; return 1; }
     int overloaded(const Cylinder& cyl) { (void) cyl; return 2; }
     int overloaded(const Sphere& sph) { (void) sph; return 3; }
     int overloaded(const MeshShape& msh) { (void) msh; return 4; }
-    
+
 };
 
 
@@ -55,16 +55,16 @@ BOOST_AUTO_TEST_CASE(TestShapeTypeOverloading)
     Cylinder cyl;
     Sphere sph;
     MeshShape msh;
-    
+
     Overloader ov;
-    
+
     BOOST_CHECK_EQUAL(ov.overloaded(box), 1);
     BOOST_CHECK_EQUAL(ov.overloaded(cyl), 2);
     BOOST_CHECK_EQUAL(ov.overloaded(sph), 3);
     BOOST_CHECK_EQUAL(ov.overloaded(msh), 4);
-    
+
     Shape* shape;
-    
+
     shape = &box;
     BOOST_CHECK_EQUAL(ov.overloaded(*shape), 1);
     shape = &cyl;

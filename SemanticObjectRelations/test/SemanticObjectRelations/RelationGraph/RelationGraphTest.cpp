@@ -271,16 +271,16 @@ BOOST_AUTO_TEST_CASE(test_vertex_attribs_access)
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
 
     // Check object ID.
-    BOOST_CHECK_EQUAL(&v1.objectID(), shp1->getID());
-    BOOST_CHECK_EQUAL(&v2.objectID(), shp2->getID());
+    BOOST_CHECK_EQUAL(v1.objectID(), shp1->getID());
+    BOOST_CHECK_EQUAL(v2.objectID(), shp2->getID());
 
     // Check object ID.
-    BOOST_CHECK_EQUAL(&graph.vertex(id1).objectID(), shp1->getID());
-    BOOST_CHECK_EQUAL(&graph.vertex(id2).objectID(), shp2->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(id1).objectID(), shp1->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(id2).objectID(), shp2->getID());
 
     // Check object ID.
-    BOOST_CHECK_EQUAL(&graph.vertex(shp1->getID()).objectID(), shp1->getID());
-    BOOST_CHECK_EQUAL(&graph.vertex(shp2->getID()).objectID(), shp2->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(shp1->getID()).objectID(), shp1->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(shp2->getID()).objectID(), shp2->getID());
 
 
     // Check vertex-based attrib.

@@ -30,7 +30,7 @@
 #include <iostream>
 
 #include <Eigen/Eigen>
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes.h>
 #include <ArmarXCore/util/json/JSONObject.h>
 
 

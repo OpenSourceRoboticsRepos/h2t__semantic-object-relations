@@ -97,7 +97,7 @@ namespace semantix
     {
         std::scoped_lock lock(shapesHistoryMutex);
         shapesHistory.insert(IceUtil::Time::microSeconds(shapes.timestampMicroseconds),
-                             defrostToList(shapes.shapes));
+                             defrost(shapes.shapes));
     }
 
     void SemanticObjectRelationsMemory::reportSupportGraph(const TimedSupportGraphBase& supportGraph, const Ice::Current&)
@@ -166,11 +166,9 @@ namespace semantix
                         visualizer.setLayer("Support Graph");
 
                         auto& shapes = shapesHistory.getLatestValue();
-                        supportGraph.setObjectPointers(shapes);
                         visualizer.drawSupportGraph(
                                     semrel::VisuLevel::USER, "support_graph",
-                                    supportGraph, {0, 0, 0, 1}, {0, 0, 1, 1}, {.5, 0, 0, 1});
-                        supportGraph.clearObjectPointers();
+                                    supportGraph, toShapeMap(shapes), {0, 0, 0, 1}, {0, 0, 1, 1}, {.5, 0, 0, 1});
                     }
                 }
             }

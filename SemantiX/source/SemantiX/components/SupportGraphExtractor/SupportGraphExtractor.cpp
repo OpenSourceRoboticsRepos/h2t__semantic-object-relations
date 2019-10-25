@@ -36,9 +36,6 @@ namespace semantix
     SupportGraphExtractorPropertyDefinitions::SupportGraphExtractorPropertyDefinitions(std::string prefix) :
         armarx::ComponentPropertyDefinitions(prefix)
     {
-        //defineRequiredProperty<std::string>("PropertyName", "Description");
-        //defineOptionalProperty<std::string>("PropertyName", "DefaultValue", "Description");
-
         defineOptionalProperty<std::string>("ice.DebugObserverName", "DebugObserver", "Name of the topic the DebugObserver listens on");
         defineOptionalProperty<std::string>("ice.ShapesTopicName", "Shapes", "Topic where shapes are published.");
         defineOptionalProperty<std::string>("ice.SupportGraphTopicName", "SupportGraphUpdates", "Topic where support graphs shall be published.");
@@ -122,8 +119,8 @@ namespace semantix
     void SupportGraphExtractor::reportShapes(const TimedShapeBaseList& shapes, const Ice::Current&)
     {
         const IceUtil::Time time = IceUtil::Time::microSeconds(shapes.timestampMicroseconds);
-        const semrel::ShapePtrMap shapePtrMap = armarx::defrostToMap(shapes.shapes);
-        const semrel::ShapeMap shapeMap = semrel::toShapeMap(shapePtrMap);
+        const semrel::ShapeList shapeList = armarx::defrost(shapes.shapes);
+        const semrel::ShapeMap shapeMap = semrel::toShapeMap(shapeList);
 
         // Find table.
         const semrel::ShapeID tableID = findTable(shapeMap);

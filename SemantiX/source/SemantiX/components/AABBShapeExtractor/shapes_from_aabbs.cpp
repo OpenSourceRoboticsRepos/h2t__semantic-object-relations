@@ -1,5 +1,6 @@
 #include "shapes_from_aabbs.h"
 
+#include <SemanticObjectRelations/Shapes.h>
 #include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
 
 #include <ArmarXCore/core/exceptions/local/ExpressionException.h>

@@ -87,19 +87,8 @@ namespace armarx
         SupportGraphVariant(const SupportVertexBaseList& vertices, const SupportEdgeBaseList& edges);
         explicit SupportGraphVariant(const semrel::SupportGraph& supportGraph);
 
-
         /// Get `this` as `semrel::SupportGraph` with set object IDs. Object pointers will be nul.
         semrel::SupportGraph toSupportGraph() const;
-        /// @brief Get `this` as `semrel::SupportGraph` with pointers into given `objects`.
-        semrel::SupportGraph toSupportGraph(semrel::ShapeList& objects) const;
-        semrel::SupportGraph toSupportGraph(semrel::ShapeMap& objects) const;
-
-        /**
-         * @brief Get `this` as `semrel::SupportGraph` in a `semrel::SupportScene` with dummy
-         * objects having the correct ID.
-         * @return The support scene with dummy objects and the support graph.
-         */
-        semrel::SupportScene toSupportScene() const;
 
         // VariantDataClass interface
         virtual Ice::ObjectPtr ice_clone() const override;
@@ -121,7 +110,7 @@ namespace armarx
          */
         static void addVertexFromVariant(semrel::SupportGraph& graph,
                                          const SupportVertexBasePtr& vertex,
-                                         semrel::Shape* object = nullptr);
+                                         const semrel::Shape* object = nullptr);
         /**
          * @brief Add an edge to `graph` from `edge`.
          * @throw std::invalid_argument If `edge` cannot be cast to `SupportEdgeVariant`.
@@ -134,13 +123,6 @@ namespace armarx
 
 
     SupportGraphVariantPtr frost(const semrel::SupportGraph& supportGraph);
-
     semrel::SupportGraph defrost(const SupportGraphBasePtr& supportGraph);
-
-    template <class ShapeContainerT>
-    semrel::SupportGraph defrost(const SupportGraphBasePtr& supportGraph, ShapeContainerT& objects)
-    {
-        return SupportGraphVariantPtr::dynamicCast(supportGraph)->toSupportGraph(objects);
-    }
 
 }

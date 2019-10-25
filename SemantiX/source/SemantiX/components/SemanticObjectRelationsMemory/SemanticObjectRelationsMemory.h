@@ -30,7 +30,7 @@
 #include <RobotAPI/libraries/core/visualization/DebugDrawerTopic.h>
 
 #include <SemantiX/interface/SemanticObjectRelationsMemory.h>
-#include <SemanticObjectRelations/Shapes/ShapeMap.h>
+#include <SemanticObjectRelations/Shapes/shape_containers.h>
 #include <SemanticObjectRelations/SupportAnalysis/SupportGraph.h>
 
 

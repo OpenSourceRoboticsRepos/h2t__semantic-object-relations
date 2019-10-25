@@ -681,15 +681,6 @@ ShapeVariantList::ShapeVariantList(const semrel::ShapeList& shapeList)
     }
 }
 
-ShapeVariantList::ShapeVariantList(const semrel::ShapePtrMap& shapeMap)
-{
-    list.reserve(shapeMap.size());
-    for (const auto& [id, shape] : shapeMap)
-    {
-        addShape(*shape);
-    }
-}
-
 ShapeVariantList::ShapeVariantList(const semrel::ShapeMap& shapeMap)
 {
     list.reserve(shapeMap.size());
@@ -717,20 +708,6 @@ semrel::ShapeList ShapeVariantList::toShapeList() const
     }
 
     return shapeList;
-}
-
-semrel::ShapePtrMap ShapeVariantList::toShapeMap() const
-{
-    semrel::ShapePtrMap shapeMap;
-
-    for (ShapeBasePtr shapeBase : list)
-    {
-        ShapeVariantPtr shapeVariant = dyncast(shapeBase);
-        std::unique_ptr<semrel::Shape> shape = shapeVariant->toShapePtr();
-        shapeMap.emplace(shape->getID(), std::move(shape));
-    }
-
-    return shapeMap;
 }
 
 ShapeSequence& ShapeVariantList::getList()
@@ -878,14 +855,9 @@ ShapeVariantPtr ShapeVariantList::dyncast(const ShapeBasePtr& shapeBasePtr)
 }
 
 
-semrel::ShapeList armarx::defrostToList(const ShapeBaseListPtr& shapeBase)
+semrel::ShapeList armarx::defrost(const ShapeBaseListPtr& shapeBase)
 {
     return ShapeVariantListPtr::dynamicCast(shapeBase)->toShapeList();
-}
-
-semrel::ShapePtrMap armarx::defrostToMap(const ShapeBaseListPtr& shapeBase)
-{
-    return ShapeVariantListPtr::dynamicCast(shapeBase)->toShapeMap();
 }
 
 ShapeVariantListPtr armarx::frost(const semrel::ShapeList& shapes)
@@ -920,21 +892,21 @@ MeshShapeVariantPtr armarx::frost(const semrel::MeshShape& mesh)
 
 ShapeVariantPtr armarx::frost(const semrel::Shape& shape)
 {
-    if (dynamic_cast<const semrel::Box*>(&shape))
+    if (auto box = dynamic_cast<const semrel::Box*>(&shape))
     {
-        return new BoxVariant(*dynamic_cast<const semrel::Box*>(&shape));
+        return new BoxVariant(*box);
     }
-    else if (dynamic_cast<const semrel::Cylinder*>(&shape))
+    else if (auto cyl = dynamic_cast<const semrel::Cylinder*>(&shape))
     {
-        return new CylinderVariant(*dynamic_cast<const semrel::Cylinder*>(&shape));
+        return new CylinderVariant(*cyl);
     }
-    else if (dynamic_cast<const semrel::Sphere*>(&shape))
+    else if (auto sph = dynamic_cast<const semrel::Sphere*>(&shape))
     {
-        return new SphereVariant(*dynamic_cast<const semrel::Sphere*>(&shape));
+        return new SphereVariant(*sph);
     }
-    else if (dynamic_cast<const semrel::MeshShape*>(&shape))
+    else if (auto msh = dynamic_cast<const semrel::MeshShape*>(&shape))
     {
-        return new MeshShapeVariant(*dynamic_cast<const semrel::MeshShape*>(&shape));
+        return new MeshShapeVariant(*msh);
     }
     else
     {

@@ -30,7 +30,7 @@
 #include <iostream>
 
 #include <Eigen/Eigen>
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes.h>
 #include <ArmarXCore/util/json/JSONObject.h>
 
 
@@ -61,22 +61,22 @@ struct SupportGraphFixture
         v.attrib().ud.enabled = false;
         v.attrib().ud.supportAreaRatio = 0;
         v.attrib().ud.safe = false;
-        
+
         v = graph.addVertex(*objects[1]);
         v.attrib().ud.enabled = true;
         v.attrib().ud.supportAreaRatio = 1.0;
         v.attrib().ud.safe = true;
-        
+
         v = graph.addVertex(*objects[2]);
         v.attrib().ud.enabled = true;
         v.attrib().ud.supportAreaRatio = 0.5;
         v.attrib().ud.safe = false;
-        
+
         v = graph.addVertex(*objects[3]);
         v.attrib().ud.enabled = true;
         v.attrib().ud.supportAreaRatio = 0.6;
         v.attrib().ud.safe = true;
-        
+
         graphVariant = SupportGraphVariant(graph);
     }
 
@@ -90,54 +90,52 @@ namespace boost
 {
     bool operator!=(const Vertex& lhs, const SupportVertexBasePtr& rhs)
     {
-        BOOST_CHECK_EQUAL(lhs.object().getID(), rhs->shapeID);
+        BOOST_CHECK_EQUAL(lhs.objectID(), rhs->shapeID);
         BOOST_CHECK_EQUAL(lhs.attrib().ud.enabled, rhs->udEnabled);
         BOOST_CHECK_EQUAL(lhs.attrib().ud.supportAreaRatio, rhs->udSupportAreaRatio);
         BOOST_CHECK_EQUAL(lhs.attrib().ud.safe, rhs->udSafe);
         return false;
     }
-    
+
     bool operator!=(const Edge& lhs, const SupportEdgeBasePtr& rhs)
     {
-        BOOST_CHECK_EQUAL(lhs.sourceObject().getID(), rhs->sourceID);
-        BOOST_CHECK_EQUAL(lhs.targetObject().getID(), rhs->targetID);
+        BOOST_CHECK_EQUAL(lhs.sourceObjectID(), rhs->sourceID);
+        BOOST_CHECK_EQUAL(lhs.targetObjectID(), rhs->targetID);
         BOOST_CHECK_EQUAL(lhs.attrib().verticalSeparatingPlane, rhs->verticalSeparatingPlane);
         BOOST_CHECK_EQUAL(lhs.attrib().fromUncertaintyDetection, rhs->fromUncertaintyDetection);
         return false;
     }
-    
+
     bool operator!=(const Vertex& lhs, const Vertex& rhs)
     {
-        BOOST_CHECK_EQUAL(lhs.object().getID(), rhs.object().getID());
+        BOOST_CHECK_EQUAL(lhs.objectID(), rhs.objectID());
         BOOST_CHECK_EQUAL(lhs.attrib().ud.enabled, rhs.attrib().ud.enabled);
         BOOST_CHECK_EQUAL(lhs.attrib().ud.supportAreaRatio, rhs.attrib().ud.supportAreaRatio);
         BOOST_CHECK_EQUAL(lhs.attrib().ud.safe, rhs.attrib().ud.safe);
         return false;
     }
-    
+
     bool operator!=(const Edge& lhs, const Edge& rhs)
     {
-        BOOST_CHECK_EQUAL(lhs.sourceObject().getID(), rhs.sourceObject().getID());
-        BOOST_CHECK_EQUAL(lhs.targetObject().getID(), rhs.targetObject().getID());
+        BOOST_CHECK_EQUAL(lhs.sourceObjectID(), rhs.sourceObjectID());
+        BOOST_CHECK_EQUAL(lhs.targetObjectID(), rhs.targetObjectID());
         BOOST_CHECK_EQUAL(lhs.attrib().verticalSeparatingPlane, rhs.attrib().verticalSeparatingPlane);
         BOOST_CHECK_EQUAL(lhs.attrib().fromUncertaintyDetection, rhs.attrib().fromUncertaintyDetection);
         return false;
     }
-} 
+}
 
 
 BOOST_FIXTURE_TEST_CASE(testSupportGraphVariantConversion, SupportGraphFixture)
 {
-    
-    
     BOOST_CHECK_EQUAL_COLLECTIONS(graph.vertices().begin(), graph.vertices().end(),
                                   graphVariant.vertices.begin(), graphVariant.vertices.end());
     BOOST_CHECK_EQUAL_COLLECTIONS(graph.edges().begin(), graph.edges().end(),
                                   graphVariant.edges.begin(), graphVariant.edges.end());
-    
-    
-    SupportGraph graph2 = graphVariant.toSupportGraph(objects);
-    
+
+
+    SupportGraph graph2 = graphVariant.toSupportGraph();
+
     BOOST_CHECK_EQUAL_COLLECTIONS(graph.vertices().begin(), graph.vertices().end(),
                                   graph2.vertices().begin(), graph2.vertices().end());
     BOOST_CHECK_EQUAL_COLLECTIONS(graph.edges().begin(), graph.edges().end(),
@@ -148,15 +146,15 @@ BOOST_FIXTURE_TEST_CASE(testSupportGraphVariantSerialization, SupportGraphFixtur
 {
     AbstractObjectSerializerPtr serializer = new JSONObject();
     graphVariant.serialize(serializer);
-    
+
     SupportGraphVariant var2;
     var2.deserialize(serializer);
-    
+
     BOOST_CHECK_EQUAL_COLLECTIONS(graph.vertices().begin(), graph.vertices().end(),
                                   var2.vertices.begin(), var2.vertices.end());
-    
-    SupportGraph graph2 = var2.toSupportGraph(objects);
-    
+
+    SupportGraph graph2 = var2.toSupportGraph();
+
     BOOST_CHECK_EQUAL_COLLECTIONS(graph.edges().begin(), graph.edges().end(),
                                   graph2.edges().begin(), graph2.edges().end());
 }

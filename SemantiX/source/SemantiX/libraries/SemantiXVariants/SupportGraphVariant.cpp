@@ -30,7 +30,6 @@ semrel::SupportVertex SupportVertexVariant::toVertexAttrib() const
     semrel::SupportVertex sv;
 
     sv.objectID = semrel::ShapeID(shapeID);
-    sv.object = nullptr;
     sv.ud.enabled = udEnabled;
     sv.ud.supportAreaRatio = udSupportAreaRatio;
     sv.ud.safe = udSafe;
@@ -102,8 +101,8 @@ SupportEdgeVariant::SupportEdgeVariant(
 }
 
 SupportEdgeVariant::SupportEdgeVariant(const semrel::SupportGraph::ConstEdge& edge) :
-    SupportEdgeVariant(static_cast<long>(edge.sourceObject().getID()),
-                       static_cast<long>(edge.targetObject().getID()),
+    SupportEdgeVariant(static_cast<long>(edge.sourceObjectID()),
+                       static_cast<long>(edge.targetObjectID()),
                        edge.attrib().verticalSeparatingPlane,
                        edge.attrib().fromUncertaintyDetection)
 {
@@ -215,46 +214,6 @@ semrel::SupportGraph SupportGraphVariant::toSupportGraph() const
 }
 
 
-semrel::SupportGraph SupportGraphVariant::toSupportGraph(semrel::ShapeList& objects) const
-{
-    semrel::SupportGraph graph = toSupportGraph();
-    graph.setObjectPointers(objects);
-
-    // Check whether all object pointers are set.
-    for (auto v : graph.vertices())
-    {
-        if (!v.objectPtr())
-        {
-            semrel::Shape* object = objects.findShapeByID(semrel::ShapeID(v.objectID()));
-            if (!object)
-            {
-                std::stringstream msg;
-                msg << "No object with ID " << v.objectID() << " in shape list " << objects;
-                throw std::invalid_argument(msg.str());
-            }
-        }
-    }
-    return graph;
-}
-
-
-semrel::SupportScene SupportGraphVariant::toSupportScene() const
-{
-    semrel::SupportScene scene;
-    for (auto v : vertices)
-    {
-        // Add dummy shapes.
-        scene.objects().push_back(std::make_unique<semrel::Sphere>(semrel::ShapeID(v->shapeID)));
-        addVertexFromVariant(scene.graph(), v, scene.objects().back().get());
-    }
-    for (auto e : edges)
-    {
-        addEdgeFromVariant(scene.graph(), e);
-    }
-    return scene;
-}
-
-
 Ice::ObjectPtr SupportGraphVariant::ice_clone() const
 {
     return this->clone();
@@ -311,7 +270,7 @@ void SupportGraphVariant::deserialize(const ObjectSerializerBasePtr& serializer,
 
 
 void SupportGraphVariant::addVertexFromVariant(
-        semrel::SupportGraph& graph, const SupportVertexBasePtr& vertex, semrel::Shape* object)
+        semrel::SupportGraph& graph, const SupportVertexBasePtr& vertex, const semrel::Shape* object)
 {
     SupportVertexVariantPtr var = SupportVertexVariantPtr::dynamicCast(vertex);
     if (!var)
@@ -321,7 +280,7 @@ void SupportGraphVariant::addVertexFromVariant(
     auto v = graph.addVertex(semrel::ShapeID(var->shapeID), var->toVertexAttrib());
     if (object)
     {
-        v.attrib().object = object;
+        v.attrib().objectID = object->getID();
     }
 }
 

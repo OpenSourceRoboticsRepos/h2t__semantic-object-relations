@@ -8,7 +8,7 @@
 #include <pcl/point_types.h>
 #include <pcl/PointIndices.h>
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes/shape_containers.h>
 
 
 namespace semrel

@@ -64,7 +64,7 @@ function(add_boost_tests NAME TEST_SOURCE_FILES TEST_SOURCE_HEADERS)
                 add_test(
                     NAME "${TEST_NAME}"
                     COMMAND ${TEST_EXECUTABLE_NAME}
-                    --run_test=${SUITE_NAME}/${TEST_NAME} --catch_system_error=yes
+                    --run_test=${SUITE_NAME}/${CASE_NAME} --catch_system_error=yes
                     )
                endforeach()
 
@@ -76,7 +76,7 @@ endfunction()
 
 set(TEST_SOURCES
     main.cpp
-    ShapeListFactory.cpp
+    ShapeListFixture.cpp
 
     RelationGraph/GraphVisualizationTest.cpp
     RelationGraph/RelationGraphTest.cpp
@@ -92,7 +92,7 @@ set(TEST_SOURCES
 )
 
 set(TEST_HEADERS
-    ShapeListFactory.h
+    ShapeListFixture.h
 )
 
 add_boost_tests(SemanticObjectRelationsTest

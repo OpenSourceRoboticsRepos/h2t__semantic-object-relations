@@ -12,7 +12,7 @@
 #include <SemanticObjectRelations/RelationGraph/graphviz.h>
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
 
-#include "../ShapeListFactory.h"
+#include "../ShapeListFixture.h"
 
 
 using namespace semrel;

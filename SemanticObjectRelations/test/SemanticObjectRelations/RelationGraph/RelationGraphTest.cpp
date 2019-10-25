@@ -5,7 +5,7 @@
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
 #include <SemanticObjectRelations/Shapes.h>
 
-#include "../ShapeListFactory.h"
+#include "../ShapeListFixture.h"
 
 
 using namespace semrel;
@@ -24,82 +24,63 @@ struct GA
     int graphData;
 };
 
-struct ShapeListFixture
+
+struct GraphConstructionFixture : public test::ShapeListFixture
 {
-    ShapeListFixture() : shapeList(test::makeShapeList(5))
-    {}
+    GA graphAttribute {42};
 
-    ShapeID getID(const std::size_t i) { return shapeList.at(i)->getID(); }
-
-    template <typename GraphT>
-    void addEdge(GraphT& graph, std::size_t u, std::size_t v)
+    GraphConstructionFixture()
     {
-        graph.addEdge(getID(u), getID(v));
+
+    }
+
+    template <class VertexT>
+    void checkVertex(const VertexT& v, const Shape* shape)
+    {
+        BOOST_CHECK_EQUAL(v.objectID(), shape->getID());
+    }
+
+    template <class VertexT>
+    void checkVertex(const VertexT& v, const ShapePtr& shape)
+    {
+        checkVertex(v, shape.get());
     }
 
 
-    ShapeList shapeList;
-    GA ga {42};
-
-    std::vector<ShapeID> getIdList() const
+    template <class GraphT>
+    void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList)
     {
-        std::vector<ShapeID> ids;
+        BOOST_CHECK_EQUAL(graph.numVertices(), shapeList.size());
+        BOOST_CHECK_EQUAL(graph.numEdges(), 0);
+
         for (const auto& shape : shapeList)
         {
-            ids.push_back(shape->getID());
+            auto v = graph.vertex(*shape);
+            checkVertex(v, shape);
         }
-        BOOST_REQUIRE_EQUAL(ids.size(), shapeList.size());
-        return ids;
+    }
+    template <class GraphT, class ShapePtrT>
+    void checkConstructedGraph(const GraphT& graph, const std::map<ShapeID, ShapePtrT>& shapeMap)
+    {
+        BOOST_CHECK_EQUAL(graph.numVertices(), shapeMap.size());
+        BOOST_CHECK_EQUAL(graph.numEdges(), 0);
+
+        for (const auto& [id, shape] : shapeMap)
+        {
+            auto v = graph.vertex(id);
+            checkVertex(v, shape);
+        }
     }
 };
 
 
-template <class VertexT>
-void checkVertex(const VertexT& v, const Shape* shape)
-{
-    BOOST_CHECK_EQUAL(v.objectID(), shape->getID());
-}
-
-template <class VertexT>
-void checkVertex(const VertexT& v, const ShapePtr& shape)
-{
-    checkVertex(v, shape.get());
-}
-
-
-template <class GraphT>
-void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList)
-{
-    BOOST_CHECK_EQUAL(graph.numVertices(), shapeList.size());
-    BOOST_CHECK_EQUAL(graph.numEdges(), 0);
-
-    for (const auto& shape : shapeList)
-    {
-        auto v = graph.vertex(*shape);
-        checkVertex(v, shape);
-    }
-}
-template <class GraphT, class ShapePtrT>
-void checkConstructedGraph(const GraphT& graph, const std::map<ShapeID, ShapePtrT>& shapeMap)
-{
-    BOOST_CHECK_EQUAL(graph.numVertices(), shapeMap.size());
-    BOOST_CHECK_EQUAL(graph.numEdges(), 0);
-
-    for (const auto& [id, shape] : shapeMap)
-    {
-        auto v = graph.vertex(id);
-        checkVertex(v, shape);
-    }
-}
-
-
-BOOST_FIXTURE_TEST_SUITE(RelationGraphTest, ShapeListFixture)
+BOOST_FIXTURE_TEST_SUITE(RelationGraphConstructorTests, GraphConstructionFixture)
 
 
 BOOST_AUTO_TEST_CASE(test_default_constructor)
 {
     RelationGraph<> graph1;
-    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ga);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(graphAttribute);
 
     checkConstructedGraph(graph1, {});
     checkConstructedGraph(graph2, {});
@@ -110,7 +91,7 @@ BOOST_AUTO_TEST_CASE(test_constructor_from_vector_of_ShapeID)
     const std::vector<ShapeID> ids = getIdList();
 
     RelationGraph<> graph1(ids);
-    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ids, ga);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ids, graphAttribute);
 
     checkConstructedGraph(graph1, shapeList);
     checkConstructedGraph(graph2, shapeList);
@@ -119,7 +100,7 @@ BOOST_AUTO_TEST_CASE(test_constructor_from_vector_of_ShapeID)
 BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeList)
 {
     RelationGraph<> graph1(shapeList);
-    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeList, ga);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeList, graphAttribute);
 
     checkConstructedGraph(graph1, shapeList);
     checkConstructedGraph(graph2, shapeList);
@@ -130,12 +111,27 @@ BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeMap)
     const ShapeMap shapeMap = toShapeMap(shapeList);
 
     RelationGraph<> graph1(shapeMap);
-    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeMap, ga);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeMap, graphAttribute);
 
     checkConstructedGraph(graph1, shapeMap);
     checkConstructedGraph(graph2, shapeMap);
 }
 
+BOOST_AUTO_TEST_SUITE_END()
+
+
+struct GraphFixture : public test::ShapeListFixture
+{
+    GraphFixture(size_t numShapes = 5) : test::ShapeListFixture(numShapes)
+    {
+    }
+
+    template <typename GraphT>
+    void addEdge(GraphT& graph, std::size_t u, std::size_t v)
+    {
+        graph.addEdge(getID(u), getID(v));
+    }
+};
 
 #define CHECK_EDGE(graph, v1, v2) \
     BOOST_CHECK(graph.hasEdge(v1, v2)); \
@@ -144,6 +140,10 @@ BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeMap)
 #define CHECK_NO_EDGE(graph, v1, v2) \
     BOOST_CHECK(!graph.hasEdge(v1, v2)); \
     BOOST_CHECK_THROW(graph.edge(v1, v2), error::NoEdgeBetween)
+
+
+BOOST_FIXTURE_TEST_SUITE(RelationGraphTest, GraphFixture)
+
 
 BOOST_AUTO_TEST_CASE(test_edge_operations)
 {
@@ -417,6 +417,59 @@ BOOST_AUTO_TEST_CASE(test_findPath)
     BOOST_CHECK(graph.findPath(getID(1), getID(0)).empty());
     BOOST_CHECK(graph.findPath(getID(2), getID(0)).empty());
     BOOST_CHECK(graph.findPath(getID(2), getID(1)).empty());
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+struct GraphOutputFixture : public GraphFixture
+{
+    using Graph = RelationGraph<VA, EA, GA>;
+
+    Graph graph { shapeList };
+
+    GraphOutputFixture() : GraphFixture (5)
+    {
+        addEdge(graph, 0, 1);
+        addEdge(graph, 1, 2);
+        addEdge(graph, 2, 1);
+        addEdge(graph, 3, 3);
+    }
+};
+
+
+BOOST_FIXTURE_TEST_SUITE(RelationGraph_StringOutputTest, GraphOutputFixture)
+
+
+BOOST_AUTO_TEST_CASE(test_strVertex)
+{
+    for (auto v : graph.vertices())
+    {
+        const std::string str = graph.strVertex(v);
+        BOOST_CHECK(!str.empty());
+    }
+}
+
+BOOST_AUTO_TEST_CASE(test_strEdge)
+{
+    for (auto e : graph.edges())
+    {
+        const std::string str = graph.strEdge(e);
+        BOOST_CHECK(!str.empty());
+    }
+}
+
+BOOST_AUTO_TEST_CASE(test_str)
+{
+    const std::string str = graph.str();
+    BOOST_CHECK(!str.empty());
+}
+
+BOOST_AUTO_TEST_CASE(test_stream_operator)
+{
+    std::stringstream ss;
+    ss << graph;
+    BOOST_CHECK_EQUAL(ss.str(), graph.str());
 }
 
 

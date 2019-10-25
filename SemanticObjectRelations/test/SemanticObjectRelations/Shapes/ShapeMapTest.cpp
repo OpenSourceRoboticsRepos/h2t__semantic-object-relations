@@ -26,39 +26,30 @@ void checkIntegrity(const std::map<semrel::ShapeID, PointerT>& shapeMap)
 }
 
 
-BOOST_AUTO_TEST_CASE(test_moveToShapePtrMap)
+BOOST_AUTO_TEST_CASE(test_toShapeMap)
 {
-    // Prepare test material.
-    ShapeList shapeList = test::makeShapeList(5);
-    std::vector<Shape*> pointers;
-    for (auto& shape : shapeList)
-    {
-        pointers.push_back(shape.get());
-    }
-    BOOST_REQUIRE_EQUAL(pointers.size(), shapeList.size());
+    const ShapeList shapeList = test::makeShapeList(5);
+    const ShapeMap shapeMap = semrel::toShapeMap(shapeList);
 
-    // Move to shape map.
-    const ShapePtrMap shapeMap = semrel::moveToShapePtrMap(std::move(shapeList));
-
-    // Check that `shapeList` size is empty.
-    BOOST_CHECK_EQUAL(shapeList.size(), 0);
-
-    BOOST_CHECK_EQUAL(shapeMap.size(), pointers.size());
+    BOOST_CHECK_EQUAL(shapeMap.size(), shapeList.size());
     checkIntegrity(shapeMap);
 
-    // Check that pointers are equal.
-    for (const auto* shapePtr : pointers)
+    // Check consistency with shapeList.
+    for (const auto& shape : shapeList)
     {
-        BOOST_CHECK(shapePtr);
-        BOOST_CHECK_EQUAL(shapeMap.count(shapePtr->getID()), 1);
-        BOOST_CHECK_EQUAL(shapeMap.at(shapePtr->getID()).get(), shapePtr);
+        BOOST_CHECK_EQUAL(shapeMap.count(shape->getID()), 1);
+        BOOST_CHECK_EQUAL(shapeMap.at(shape->getID()), shape.get());
     }
 }
 
 
-BOOST_AUTO_TEST_CASE(test_toShapeMap)
+BOOST_AUTO_TEST_CASE(test_toShapeMap_with_ShapeList_containing_nullptr)
 {
-    const ShapeList shapeList = test::makeShapeList(5);
+    ShapeList shapeList = test::makeShapeList(5);
+    shapeList.at(2).reset(nullptr);
+
+    // TODO: check for thrown exception
+    // BOOST_CHECK_THROW(semrel::toShapeMap(shapeList), semrel::error::)
     const ShapeMap shapeMap = semrel::toShapeMap(shapeList);
 
     BOOST_CHECK_EQUAL(shapeMap.size(), shapeList.size());

@@ -48,7 +48,7 @@ BOOST_AUTO_TEST_CASE(test_insert_int)
     History<int> history;
     const int i = 2;
 
-    history.insert(IceUtil::Time::now(), i);
+    history.insert(IceUtil::Time::seconds(2), i);
 
     BOOST_CHECK_EQUAL(history.getLatestValue(), i);
 }
@@ -60,12 +60,12 @@ BOOST_AUTO_TEST_CASE(test_insert_unique)
     History<std::unique_ptr<int>> history;
 
     // Construction in-place.
-    history.insert(IceUtil::Time::now(), std::make_unique<int>(4));
+    history.insert(IceUtil::Time::seconds(2), std::make_unique<int>(4));
     BOOST_CHECK_EQUAL(*history.getLatestValue(), 4);
 
     // Passed via std::move()
     std::unique_ptr<int> u = std::make_unique<int>(3);
-    history.insert(IceUtil::Time::now(), std::move(u));
+    history.insert(IceUtil::Time::seconds(4), std::move(u));
     BOOST_CHECK(!u);
     BOOST_CHECK_EQUAL(*history.getLatestValue(), 3);
 }
@@ -78,13 +78,13 @@ BOOST_AUTO_TEST_CASE(test_insert_max_size)
     History<int> history(maxSize);
     BOOST_CHECK_EQUAL(history.size(), 0);
 
-    history.insert(IceUtil::Time::now(), 1);
-    history.insert(IceUtil::Time::now(), 2);
-    history.insert(IceUtil::Time::now(), 3);
+    history.insert(IceUtil::Time::seconds(2), 1);
+    history.insert(IceUtil::Time::seconds(3), 2);
+    history.insert(IceUtil::Time::seconds(4), 3);
     BOOST_CHECK_EQUAL(history.size(), maxSize);
     BOOST_CHECK_EQUAL(history.getLatestValue(), 3);
 
-    history.insert(IceUtil::Time::now(), 4);
+    history.insert(IceUtil::Time::seconds(5), 4);
     BOOST_CHECK_EQUAL(history.size(), maxSize);
     BOOST_CHECK_EQUAL(history.getLatestValue(), 4);
 }

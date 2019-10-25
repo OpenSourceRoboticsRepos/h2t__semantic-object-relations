@@ -8,6 +8,7 @@
 #include <boost/graph/graphviz.hpp>
 
 #include <SemanticObjectRelations/Shapes/Shape.h>
+#include <SemanticObjectRelations/Shapes/shape_containers.h>
 
 #include "formats.h"
 

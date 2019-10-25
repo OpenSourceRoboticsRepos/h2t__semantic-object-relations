@@ -8,6 +8,7 @@
 #include <SemanticObjectRelations/RelationGraph/VertexEdge.h>
 #include <SemanticObjectRelations/RelationGraph/graphviz.h>
 #include <SemanticObjectRelations/Shapes/Shape.h>
+#include <SemanticObjectRelations/Shapes/shape_containers.h>
 
 
 namespace semrel

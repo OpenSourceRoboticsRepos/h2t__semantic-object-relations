@@ -1,20 +1,18 @@
 #include "ShapeErrorFunction.h"
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes.h>
 
-namespace semrel
-{
 
-std::vector<float> BoxErrorFunction(
+std::vector<float> semrel::BoxErrorFunction(
         const std::vector<Eigen::Vector3f>& points, const Shape& model)
 {
     const Box& box = dynamic_cast<const Box&>(model);
 
     std::vector<float> errors;
     errors.reserve(points.size());
-    
+
     std::vector<Hyperplane3f> faces = box.getFaces();
-    
+
     for (const Eigen::Vector3f& point : points)
     {
         /* Cases:
@@ -27,17 +25,17 @@ std::vector<float> BoxErrorFunction(
          * In (1-3), the distance can be computed
          * by Pythagoras over the single distances as kathetes
          */
-    
+
         std::vector<float> signedDistances;
         signedDistances.reserve(faces.size());
-    
+
         for (Hyperplane3f& face : faces)
         {
             signedDistances.push_back(face.signedDistance(point));
         }
-    
+
         float sumSquaredDistances = 0;
-    
+
         for (float signedDistance : signedDistances)
         {
             // check whether at least one signedDistance is positive (=> point outside box)
@@ -47,7 +45,7 @@ std::vector<float> BoxErrorFunction(
                 sumSquaredDistances += signedDistance * signedDistance;
             }
         }
-    
+
         float squaredDistance = 0;
         if (sumSquaredDistances > 0)
         {
@@ -64,22 +62,22 @@ std::vector<float> BoxErrorFunction(
             }
             squaredDistance = minDistance * minDistance;
         }
-    
+
         errors.push_back(squaredDistance);
     }
-    
+
     return errors;
 }
 
 
-std::vector<float> CylinderErrorFunction(
+std::vector<float> semrel::CylinderErrorFunction(
         const std::vector<Eigen::Vector3f>& points, const Shape& model)
 {
     std::vector<float> errors;
     errors.reserve(points.size());
-    
+
     const Cylinder& cylinder = dynamic_cast<const Cylinder&>(model);
-    
+
     if (!cylinder.hasHeight())
     {
         // just compute distances to infinite mantle
@@ -90,13 +88,13 @@ std::vector<float> CylinderErrorFunction(
         }
         return errors;
     }
-    
+
     // cylinder has height
     for (const Eigen::Vector3f& point : points)
     {
-        
+
         // source: http://liris.cnrs.fr/Documents/Liris-1297.pdf
-        
+
         /*
          * Visualization:
          *
@@ -113,22 +111,22 @@ std::vector<float> CylinderErrorFunction(
          * h = projected point
          * x = distance along axis, y = distance orthogonal to axis
          */
-        
+
         // have to differentate 3 cases (shortest distance to mantle, disc, circle)
-        
+
         // h in source
         Eigen::Vector3f pointOnAxis = cylinder.getAxis().projection(point);
         // x in source
         float distAlongAxis = (cylinder.getPosition() - pointOnAxis).norm();
-        
+
         // y in source
         float distFromAxis = cylinder.getAxis().distance(point);
-        
+
         float distToTube = distFromAxis - cylinder.getRadius();
         float distToDisc = distAlongAxis - cylinder.getHeight() / 2;
-        
+
         float squaredDistance = 0;
-        
+
         if (distAlongAxis <= cylinder.getHeight() / 2)
         {
             // SIDE or DISC: pointOnAxis inside cylinder
@@ -150,33 +148,32 @@ std::vector<float> CylinderErrorFunction(
             // CIRCLE: projects onto circle => pythagoras
             squaredDistance = distToTube * distToTube + distToDisc * distToDisc;
         }
-        
+
         errors.push_back(squaredDistance);
     }
-    
+
     return errors;
 }
 
 
-std::vector<float> SphereErrorFunction(
+std::vector<float> semrel::SphereErrorFunction(
         const std::vector<Eigen::Vector3f>& points, const Shape& model)
 {
     const Sphere& sphere = dynamic_cast<const Sphere&>(model);
-    
+
     std::vector<float> errors;
     errors.reserve(points.size());
-    
+
     Eigen::Vector3f pos = sphere.getPosition();
     float radius = sphere.getRadius();
-    
+
     for (const Eigen::Vector3f& point : points)
     {
         // distance center <-> point minus radius
         float distance = (point - pos).norm() - radius;
         errors.push_back(distance * distance);
     }
-    
+
     return errors;
 }
 
-}

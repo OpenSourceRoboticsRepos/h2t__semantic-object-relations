@@ -6,7 +6,7 @@
 #include <boost/geometry/multi/geometries/multi_polygon.hpp>
 #include <boost/geometry/geometries/polygon.hpp>
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes/shape_containers.h>
 
 #include "SupportGraph.h"
 

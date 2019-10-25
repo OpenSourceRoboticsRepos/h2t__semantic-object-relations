@@ -1,13 +1,11 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes/shape_containers.h>
 
-namespace semrel
+
+namespace semrel::test
 {
-namespace test
-{
 
-ShapeList makeShapeList(std::size_t num, long maxID = 100);
+    ShapeList makeShapeList(std::size_t num, long maxID = 100);
 
-}
 }

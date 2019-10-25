@@ -9,21 +9,21 @@ namespace semrel
 
 LineIntersectionResult intersectWithLine(const Shape& shape, const ParametrizedLine3f& line, bool asRay)
 {
-    if (dynamic_cast<const Box*>(&shape))
+    if (auto* box = dynamic_cast<const Box*>(&shape))
     {
-        return intersectWithLine(*dynamic_cast<const Box*>(&shape), line, asRay);
+        return intersectWithLine(*box, line, asRay);
     }
-    else if (dynamic_cast<const Cylinder*>(&shape))
+    else if (auto* cyl = dynamic_cast<const Cylinder*>(&shape))
     {
-        return intersectWithLine(*dynamic_cast<const Cylinder*>(&shape), line, asRay);
+        return intersectWithLine(*cyl, line, asRay);
     }
-    else if (dynamic_cast<const MeshShape*>(&shape))
+    else if (auto* msh = dynamic_cast<const MeshShape*>(&shape))
     {
-        return intersectWithLine(*dynamic_cast<const MeshShape*>(&shape), line, asRay);
+        return intersectWithLine(*msh, line, asRay);
     }
-    else if (dynamic_cast<const Sphere*>(&shape))
+    else if (auto* sph = dynamic_cast<const Sphere*>(&shape))
     {
-        return intersectWithLine(*dynamic_cast<const Sphere*>(&shape), line, asRay);
+        return intersectWithLine(*sph, line, asRay);
     }
     throw std::logic_error("Shape of unexpected type: \n" + shape.str());
 }

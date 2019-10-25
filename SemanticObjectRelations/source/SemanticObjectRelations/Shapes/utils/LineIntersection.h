@@ -1,6 +1,6 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes.h>
 
 
 namespace semrel

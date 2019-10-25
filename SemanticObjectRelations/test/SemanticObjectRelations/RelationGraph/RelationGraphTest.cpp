@@ -3,7 +3,7 @@
 #include <boost/test/test_tools.hpp>
 
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes.h>
 
 #include "../ShapeListFactory.h"
 

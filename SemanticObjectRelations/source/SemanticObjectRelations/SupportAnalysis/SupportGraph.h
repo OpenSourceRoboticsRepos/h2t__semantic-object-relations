@@ -2,7 +2,6 @@
 
 #include <SemanticObjectRelations/RelationGraph/graphviz.h>
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
-#include <SemanticObjectRelations/Shapes/Shapes.h>
 
 
 namespace semrel

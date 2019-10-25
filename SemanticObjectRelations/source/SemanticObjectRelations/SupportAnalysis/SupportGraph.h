@@ -2,8 +2,6 @@
 
 #include <SemanticObjectRelations/RelationGraph/graphviz.h>
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
-#include <SemanticObjectRelations/RelationGraph/RelationScene.h>
-
 #include <SemanticObjectRelations/Shapes/Shapes.h>
 
 
@@ -61,7 +59,5 @@ protected:
     static graphviz::Attributes graphvizEdgeFormat(ConstEdge edge);
 
 };
-
-using SupportScene = RelationScene<SupportGraph>;
 
 }

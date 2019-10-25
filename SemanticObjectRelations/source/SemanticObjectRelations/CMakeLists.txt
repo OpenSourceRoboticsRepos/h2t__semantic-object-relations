@@ -38,7 +38,6 @@ set(PUBLIC_HEADERS
     RelationGraph/exceptions.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
-    RelationGraph/RelationScene.h
     RelationGraph/VertexEdge.h
     RelationGraph/graphviz.h
     RelationGraph/graphviz/attributes.h
@@ -123,7 +122,6 @@ set(SOURCES
     # RelationGraph
     RelationGraph/exceptions.cpp
     RelationGraph/RelationGraph.cpp
-    RelationGraph/RelationScene.cpp
     RelationGraph/VertexEdge.cpp
     RelationGraph/graphviz/attributes.cpp
     RelationGraph/graphviz/formats.cpp

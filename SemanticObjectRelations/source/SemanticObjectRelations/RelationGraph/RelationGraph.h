@@ -3,12 +3,13 @@
 #include <cstdio>
 
 #include <boost/graph/adjacency_list.hpp>
-#include <boost/graph/graphviz.hpp>
 
-#include <SemanticObjectRelations/RelationGraph/VertexEdge.h>
-#include <SemanticObjectRelations/RelationGraph/graphviz.h>
+#include <SemanticObjectRelations/Shapes/exceptions.h>
 #include <SemanticObjectRelations/Shapes/Shape.h>
 #include <SemanticObjectRelations/Shapes/shape_containers.h>
+
+#include "graphviz.h"
+#include "VertexEdge.h"
 
 
 namespace semrel

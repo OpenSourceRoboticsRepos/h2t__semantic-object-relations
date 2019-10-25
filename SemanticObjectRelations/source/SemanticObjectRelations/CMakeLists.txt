@@ -22,6 +22,9 @@ set(LIBRARIES
 # They are installed via "make install" and should not include
 # private headers which are only used for implementation.
 set(PUBLIC_HEADERS
+
+    exceptions.h
+
     # ContactDetection
     ContactDetection.h
     ContactDetection/ContactDetection.h
@@ -65,6 +68,7 @@ set(PUBLIC_HEADERS
     Shapes/Box.h
     Shapes/Cylinder.h
     Shapes/EigenTypedefs.h
+    Shapes/exceptions.h
     Shapes/MeshShape.h
     Shapes/Shape.h
     Shapes/shape_containers.h
@@ -108,6 +112,9 @@ set(HEADERS
 )
 
 set(SOURCES
+
+    exceptions.cpp
+
     # ContactDetection
     ContactDetection/BulletRigidBody.cpp
     ContactDetection/BulletWorld.cpp
@@ -144,6 +151,7 @@ set(SOURCES
     # Shapes
     Shapes/Box.cpp
     Shapes/Cylinder.cpp
+    Shapes/exceptions.cpp
     Shapes/MeshShape.cpp
     Shapes/Shape.cpp
     Shapes/shape_containers.cpp

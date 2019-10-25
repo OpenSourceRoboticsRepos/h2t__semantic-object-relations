@@ -4,8 +4,14 @@
 semrel::ShapeMap semrel::toShapeMap(const ShapeList& shapes)
 {
     ShapeMap map;
-    for (const auto& shape : shapes)
+
+    for (std::size_t i = 0; i < shapes.size(); ++i)
     {
+        const auto& shape = shapes[i];
+        if (!shape)
+        {
+            throw error::ObjectPointerIsNull::InShapeList(i);
+        }
         map[shape->getID()] = shape.get();
     }
     return map;

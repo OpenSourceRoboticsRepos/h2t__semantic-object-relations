@@ -3,13 +3,14 @@
 #include <sstream>
 #include <stdexcept>
 
+#include <SemanticObjectRelations/exceptions.h>
 #include <SemanticObjectRelations/Shapes/Shape.h>
 
 
 namespace semrel::error
 {
     /// Base class for all exceptions thrown by `RelationGraph`.
-    class RelationGraphError : public std::runtime_error
+    class RelationGraphError : public SemanticObjectRelationsError
     {
     public:
         RelationGraphError(const std::string& msg, const std::string& graphStr = "");
@@ -32,6 +33,7 @@ namespace semrel::error
     };
 
 
+    /// Indicates that there was no edge between two vertices.
     class NoEdgeBetween : public RelationGraphError
     {
     public:
@@ -48,19 +50,6 @@ namespace semrel::error
             ss << "No edge from " << from << " to " << to << ".";
             return ss.str();
         }
-    };
-
-    /// Indicates that an object pointer was null.
-    class ObjectPointerIsNull : public RelationGraphError
-    {
-    public:
-        ObjectPointerIsNull(const std::string& msg);
-
-        static ObjectPointerIsNull InShapeList(std::size_t index);
-        static ObjectPointerIsNull InShapeMap(ShapeID id);
-
-    private:
-        static std::string makeMsg(const std::string& msg);
     };
 
 

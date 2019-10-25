@@ -18,9 +18,9 @@ std::string SupportGraph::strVertex(ConstVertex v) const
     ss << RelationGraph::strVertex(v) << " [UD: ";
     if (sv.ud.enabled)
     {
-        std::string safety[2] = { "unsafe", "safe" };
+        static const std::string safe_string[2] = { "unsafe", "safe" };
         ss << "suppAreaRatio=" << sv.ud.supportAreaRatio
-           << " (" << safety[int(sv.ud.safe)] << ")";
+           << " (" << safe_string[int(sv.ud.safe)] << ")";
     }
     else
     {

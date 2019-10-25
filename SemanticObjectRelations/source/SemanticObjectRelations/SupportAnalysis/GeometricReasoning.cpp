@@ -43,19 +43,19 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
 
     SupportGraph act(objects);
 
-    // for each edge in cg, add an act edge
+    // For each edge in cg, add an act edge.
 
     SR_LOG_DEBUG << "Examining contacts ...";
 
     for (auto edge : cg.edges())
     {
-        // get objects
-        const Shape& objA = edge.source().object();
-        const Shape& objB = edge.target().object();
+        // Get objects
+        const Shape& objA = *objects.at(edge.source().objectID());
+        const Shape& objB = *objects.at(edge.target().objectID());
 
         ContactPointList contactPoints = edge.attrib().contactPoints;
 
-        // find corresponding vertices in act graph
+        // Find corresponding vertices in act graph.
         SupportGraph::Vertex actVertexA = act.vertex(objA.getID());
         SupportGraph::Vertex actVertexB = act.vertex(objB.getID());
 
@@ -63,7 +63,7 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
         SupportGraph::Vertex vertexActed;
         bool verticalSepPlane = false;
 
-        // decide act relation
+        // Decide act relation.
         ActReasoning::Result actResult = actReasoning.decideAct(objA, objB, contactPoints);
 
         switch (actResult)
@@ -84,11 +84,11 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
             verticalSepPlane = true;
             break;
         default:
-            throw std::logic_error("Unknown value of enum ActReasoning::Result");
+            throw std::logic_error("Unknown value of enum ActReasoning::Result.");
             break;
         }
 
-        // add edge(s) to act graph
+        // Add edge(s) to act graph.
 
         SupportGraph::Edge newEdge;
         if (!verticalSepPlane)
@@ -108,7 +108,7 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
         }
     }
 
-    SupportAnalysisVisualizer::get().drawActGraph(act);
+    SupportAnalysisVisualizer::get().drawActGraph(act, objects);
 
     return act;
 }

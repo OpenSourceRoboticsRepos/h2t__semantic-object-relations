@@ -36,7 +36,7 @@ public:
 
     /// Constructor.
     UncertaintyDetection(const Eigen::Vector3f& gravity = - Eigen::Vector3f::UnitZ(),
-                         float supportAreaRatioMin = 0.7);
+                         float supportAreaRatioMin = 0.7f);
 
 
     /**
@@ -48,8 +48,10 @@ public:
      *      other forms of prior knowledge.
      * @return the updated support graph (contains UD vertex attributes and UD edges)
      */
-    SupportGraph performUncertaintyDetection(const SupportGraph& supportGraph,
-                                             const std::set<ShapeID>& safeObjectIDs = {}) const;
+    SupportGraph performUncertaintyDetection(
+            const SupportGraph& supportGraph,
+            const ShapeMap& objectMap,
+            const std::set<ShapeID>& safeObjectIDs = {}) const;
 
 
     // PARAMS
@@ -65,8 +67,9 @@ public:
 
 private:
 
-    /// Computes the support area ratio of
-    void computeSupportAreaRatio(SupportGraph::Vertex vertex, const std::set<ShapeID>& safeObjectIDs) const;
+    /// Computes the support area ratio of.
+    void computeSupportAreaRatio(SupportGraph::Vertex vertex, const ShapeMap& objectMap,
+                                 const std::set<ShapeID>& safeObjectIDs) const;
 
 
     /// Unit vector pointing into the gravity direction.

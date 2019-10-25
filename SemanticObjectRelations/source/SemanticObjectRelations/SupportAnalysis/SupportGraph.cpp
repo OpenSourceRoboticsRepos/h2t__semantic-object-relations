@@ -2,6 +2,7 @@
 
 #include <boost/algorithm/string/join.hpp>
 
+
 namespace semrel
 {
 
@@ -15,7 +16,7 @@ std::string SupportGraph::strVertex(ConstVertex v) const
     const SupportVertex& sv = v.attrib();
     std::stringstream ss;
     ss << RelationGraph::strVertex(v) << " [UD: ";
-    if (sv.ud.enabled) 
+    if (sv.ud.enabled)
     {
         std::string safety[2] = { "unsafe", "safe" };
         ss << "suppAreaRatio=" << sv.ud.supportAreaRatio
@@ -38,7 +39,7 @@ std::string SupportGraph::strEdge(ConstEdge e) const
         ss << "VSP ";
     if (se.fromUncertaintyDetection)
         ss << "UD ";
-    
+
     return ss.str();
 }
 
@@ -51,7 +52,7 @@ graphviz::Attributes SupportGraph::graphvizEdgeFormat(ConstEdge edge)
 {
     const SupportEdge& se = edge.attrib();
     graphviz::Attributes attribs;
-    
+
     {
         std::vector<std::string> labels;
         if (se.verticalSeparatingPlane)
@@ -64,7 +65,7 @@ graphviz::Attributes SupportGraph::graphvizEdgeFormat(ConstEdge edge)
         }
         attribs["label"] = boost::algorithm::join(labels, "\n");
     }
-    
+
     if (se.verticalSeparatingPlane)
     {
         attribs["color"] = attribs["fontcolor"] = "blue";

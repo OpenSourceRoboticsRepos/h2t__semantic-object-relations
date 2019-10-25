@@ -19,13 +19,14 @@ UncertaintyDetection::UncertaintyDetection(const Eigen::Vector3f& gravity, float
 }
 
 SupportGraph UncertaintyDetection::performUncertaintyDetection(
-        const SupportGraph& supportGraph, const std::set<ShapeID>& safeObjectIDs) const
+        const SupportGraph& supportGraph, const ShapeMap& objectMap,
+        const std::set<ShapeID>& safeObjectIDs) const
 {
     SupportGraph resultGraph = supportGraph;
 
     for (auto vertex : resultGraph.vertices())
     {
-        computeSupportAreaRatio(vertex, safeObjectIDs);
+        computeSupportAreaRatio(vertex, objectMap, safeObjectIDs);
     }
 
     // for each unsafe object, add edges from all objects the unsafe object is supporting
@@ -50,31 +51,31 @@ SupportGraph UncertaintyDetection::performUncertaintyDetection(
 
 
 void UncertaintyDetection::computeSupportAreaRatio(
-        SupportGraph::Vertex vertex, const std::set<ShapeID>& safeObjectIDs) const
+        SupportGraph::Vertex vertex, const ShapeMap& objectMap,
+        const std::set<ShapeID>& safeObjectIDs) const
 {
     SupportPolygon supportPolygon(gravityDirection);
 
-    supportPolygon.setObjectsFromSupportGraph(vertex);
+    supportPolygon.setObjectsFromSupportGraph(vertex, objectMap);
     supportPolygon.compute();
 
     Polygon2D objectProjection = supportPolygon.getSupportedObjectProjection();
     Polygon2D objectSupportPolygon = supportPolygon.getSupportPolygon();
     MultiPolygon2D supportingPolygons = supportPolygon.getSupportingPolygons();
 
-    SupportAnalysisVisualizer::get().drawSupportPolygon(supportPolygon, vertex.object());
+    SupportAnalysisVisualizer::get().drawSupportPolygon(supportPolygon, *objectMap.at(vertex.objectID()));
     //SupportAnalysisVisualizer::get().drawProjection(vertex.object(), gravityDirection);
 
-    // compute supported area ratio
-
+    // Compute supported area ratio
     float supportedArea = float(bg::area(objectSupportPolygon));
     float objectArea = float(bg::area(objectProjection));
 
     float ratio = supportedArea / objectArea;
     bool safe = (ratio >= supportAreaRatioMin);
 
-    // check whether object is "explicitly safe"
-    ShapeID objectID = vertex.object().getID();
-    if (safeObjectIDs.find(objectID) != safeObjectIDs.end())
+    // Check whether object is "explicitly safe"
+    ShapeID objectID = vertex.objectID();
+    if (safeObjectIDs.count(objectID) > 0)
     {
         safe = true;
     }

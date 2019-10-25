@@ -54,10 +54,10 @@ SupportGraph SupportAnalysis::performSupportAnalysis(const ShapeMap& objects,
         SR_LOG_INFO << "-- (Safe object IDs: " << safeObjectIDs << ")";
 
         supportGraph = uncertaintyDetection.performUncertaintyDetection(
-                    supportGraph, safeObjectIDs);
+                    supportGraph, objects, safeObjectIDs);
     }
 
-    visu.drawSupportGraph(supportGraph);
+    visu.drawSupportGraph(supportGraph, objects);
 
     SR_LOG_INFO << "=== SUPPORT ANALYSIS FINISHED ===";
     return supportGraph;
@@ -143,7 +143,7 @@ void SupportAnalysis::insertUnsupportedObjects(
     {
         if (v.inDegree() == 0)
         {
-            ids.insert(v.object().getID());
+            ids.insert(v.objectID());
         }
     }
 }

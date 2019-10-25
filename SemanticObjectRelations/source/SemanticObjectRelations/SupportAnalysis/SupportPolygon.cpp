@@ -23,7 +23,7 @@ void SupportPolygon::initGeometry(const Eigen::Vector3f& gravity)
 
     // get a point != 0 on plane (take [1, 0, 0] or [0, 1, 0] as seed)
     Eigen::Vector3f seed = !gravity.isApprox(Eigen::Vector3f(1, 0, 0))
-            ? Eigen::Vector3f(1, 0, 0) 
+            ? Eigen::Vector3f(1, 0, 0)
             : Eigen::Vector3f(0, 1, 0);
 
     // normalize => first Basis vector
@@ -56,16 +56,17 @@ void SupportPolygon::addSupportingObject(const Shape& supporting)
     supportingObjects.push_back(&supporting);
 }
 
-void SupportPolygon::setObjectsFromSupportGraph(SupportGraph::Vertex supportedVertex)
+void SupportPolygon::setObjectsFromSupportGraph(
+        SupportGraph::Vertex supportedVertex, const ShapeMap& objects)
 {
     clear();
 
-    setSupportedObject(supportedVertex.object());
-    
+    setSupportedObject(*objects.at(supportedVertex.objectID()));
+
     for (SupportGraph::Edge edge : supportedVertex.inEdges())
     {
         // e = (other, object)
-        addSupportingObject(edge.source().object());
+        addSupportingObject(*objects.at(edge.source().objectID()));
     }
 }
 
@@ -74,7 +75,7 @@ void SupportPolygon::compute()
     // compute projections of supporting objects
     supportingProjections.clear();
     supportingProjections.reserve(supportingObjects.size());
-    
+
     for (const Shape* supportingObj : supportingObjects)
     {
         Polygon2D supportingProj = projectionPolygon(*supportingObj);
@@ -93,18 +94,18 @@ void SupportPolygon::compute()
     // compute and accumulate intersections of supported with supporting projections
     MultiPoint2D supportPolygonPoints; // all points inside the final support polygon
     supportingPolygons.clear();
-    
+
     for (Polygon2D supportingProjection : supportingProjections)
     {
         // compute intersection
         MultiPolygon2D intersections;
         bg::intersection(supportedProjection, supportingProjection, intersections);
-        
+
         for (Polygon2D& intersection : intersections)
         {
             // append intersection to supporting polygons
             supportingPolygons.push_back(intersection);
-            
+
             // add intersection to support polygon points
             for (Point2D& ip : intersection.outer())
             {
@@ -143,16 +144,16 @@ Eigen::Vector3f SupportPolygon::findObject3DVertex(const Point2D& objectProjecti
     std::vector<Eigen::Vector3f> keys3D = object.getTriMesh().getVertices();
     std::vector<float> distances;
 
-    // compute distances of projections
+    // Compute distances of projections.
     auto dist = [&](Eigen::Vector3f & v)
     {
         return bg::distance(to2D(v), objectProjectionPoint);
     };
     std::transform(keys3D.begin(), keys3D.end(), std::back_inserter(distances), dist);
 
-    // find minimal distance
-    int minIndex = std::min_element(distances.begin(), distances.end()) - distances.begin();
-    return keys3D.at(minIndex);
+    // Find minimal distance.
+    long minIndex = std::min_element(distances.begin(), distances.end()) - distances.begin();
+    return keys3D.at(static_cast<std::size_t>(minIndex));
 }
 
 Polygon2D SupportPolygon::projectionPolygon(const Shape& object) const

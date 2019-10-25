@@ -222,8 +222,7 @@ auto RelationGraph<VA,EA,GA>::addVertex(Shape& object, const VA& attr) -> Vertex
 {
     VertexDescriptor vd = boost::add_vertex(attr, *this);
     Vertex v = vertex(vd);
-    v.attrib().objectID = object.getID();
-    v.attrib().object = &object;
+    v.objectID() = object.getID();
     return v;
 }
 

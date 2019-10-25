@@ -121,16 +121,6 @@ struct ConstEdgeT
     /// Get the object ID of the target vertex.
     ShapeID targetObjectID() const { return target().objectID(); }
 
-    /// Get the object pointer of the source vertex.
-    const Shape* sourceObjectPtr() const { return source().objectPtr(); }
-    /// Get the object pointer of the target vertex.
-    const Shape* targetObjectPtr() const { return target().objectPtr(); }
-
-    /// Get the object of the source vertex.
-    const Shape& sourceObject() const { return source().object(); }
-    /// Get the object of the target vertex.
-    const Shape& targetObject() const { return target().object(); }
-
     /// Get the edge descriptor.
     Descriptor descriptor() const { return _descriptor; }
 
@@ -170,12 +160,9 @@ struct EdgeT : ConstEdgeT<RelationGraph>
 
     using ConstEdge::source;
     using ConstEdge::target;
+    using ConstEdge::attrib;
     using ConstEdge::sourceObjectID;
     using ConstEdge::targetObjectID;
-    using ConstEdge::sourceObject;
-    using ConstEdge::targetObject;
-
-    using ConstEdge::attrib;
 
 
     // Add non-const overloads.
@@ -185,12 +172,6 @@ struct EdgeT : ConstEdgeT<RelationGraph>
 
     ShapeID& sourceObjectID() { return source().objectID(); }
     ShapeID& targetObjectID() { return target().objectID(); }
-
-    Shape*& sourceObjectPtr() { return source().objectPtr(); }
-    Shape*& targetObjectPtr() { return target().objectPtr(); }
-
-    Shape& sourceObject() { return source().object(); }
-    Shape& targetObject() { return target().object(); }
 
     typename RelationGraph::EdgeAttrib& attrib() { return (*this->graph)[this->_descriptor]; }
 };

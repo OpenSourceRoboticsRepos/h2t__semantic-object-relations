@@ -7,6 +7,10 @@
 
 namespace semrel
 {
+    // Serializers for `NoAttrib` (default edge and graph attributes) (no-op).
+    void to_json(nlohmann::json& j, const NoAttrib& attrib);
+    void from_json(const nlohmann::json& j, NoAttrib& attrib);
+
 
     /// Serialized vertex attributes.
     struct AttributedVertex : public semrel::ShapeVertex
@@ -40,6 +44,19 @@ namespace semrel
     public:
 
         using RelationGraph::RelationGraph;
+
+        /// Construct an `AttributedGraph` by serializing `graph`.
+        template <typename VA, typename EA, typename GA>
+        AttributedGraph(const RelationGraph<VA, EA, GA>& graph);
+
+        /// Serialize `graph` into `*this`.
+        template <class GraphT>
+        void fromGraph(const GraphT& graph) const;
+
+        /// Deserialize `*this` into a `GraphT`.
+        template <class GraphT>
+        GraphT toGraph() const;
+
 
         /// Write object information into vertex attributes (according to vertices' object IDs).
         void serializeObjects(const ShapeMap& objects);
@@ -81,6 +98,8 @@ namespace semrel
             resultEdge.attrib().attributes = edge.attrib();
         }
     }
+
+
 
     template <typename VA, typename EA, typename GA>
     AttributedGraph toAttributedGraph(const RelationGraph<VA, EA, GA>& input)
@@ -125,4 +144,24 @@ namespace semrel
         fromAttributedGraph(input, result);
         return result;
     }
+
+
+    template <typename VA, typename EA, typename GA>
+    AttributedGraph::AttributedGraph(const RelationGraph<VA, EA, GA>& graph)
+    {
+        fromGraph(graph);
+    }
+
+    template <class GraphT>
+    void AttributedGraph::fromGraph(const GraphT& graph) const
+    {
+        toAttributedGraph(*this, graph);
+    }
+
+    template <class GraphT>
+    GraphT AttributedGraph::toGraph() const
+    {
+        return fromAttributedGraph<GraphT>(*this);
+    }
+
 }

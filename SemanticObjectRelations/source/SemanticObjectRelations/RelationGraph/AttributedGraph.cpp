@@ -30,6 +30,17 @@ namespace semrel
         }
         return objects;
     }
+
+    void to_json(nlohmann::json&, const NoAttrib&)
+    {
+        // Nothing to do.
+    }
+
+    void from_json(const nlohmann::json&, NoAttrib&)
+    {
+        // Nothing to do.
+    }
+
 }
 
 

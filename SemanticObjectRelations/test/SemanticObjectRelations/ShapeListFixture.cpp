@@ -59,16 +59,16 @@ namespace semrel
             switch (type)
             {
             case 0:
-                objects.emplace_back(new Box(id));
+                objects.emplace_back(makeShapePtr<Box>(id));
                 break;
             case 1:
-                objects.emplace_back(new Cylinder(id));
+                objects.emplace_back(makeShapePtr<Cylinder>(id));
                 break;
             case 2:
-                objects.emplace_back(new Sphere(id));
+                objects.emplace_back(makeShapePtr<Sphere>(id));
                 break;
             case 3:
-                objects.emplace_back(new MeshShape(id));
+                objects.emplace_back(makeShapePtr<MeshShape>(id));
                 break;
             }
         }
@@ -79,25 +79,25 @@ namespace semrel
     }
 
     template <>
-    Box test::makeShape<Box>()
+    Box test::makeShape<Box>(long id)
     {
         return Box(Eigen::Vector3f(1, 2, -3),
                    Eigen::Quaternionf(Eigen::AngleAxisf(1, Eigen::Vector3f::UnitX())),
                    Eigen::Vector3f(3, 4, 5),
-                   ShapeID(42));
+                   ShapeID(id));
     }
 
     template <>
-    Cylinder test::makeShape<Cylinder>()
+    Cylinder test::makeShape<Cylinder>(long id)
     {
         return Cylinder(Eigen::Vector3f(1, 2, -3), Eigen::Vector3f(1, 1, -1).normalized(),
-                        2.5, 5.5, ShapeID(45));
+                        2.5, 5.5, ShapeID(id));
     }
 
     template <>
-    Sphere test::makeShape<Sphere>()
+    Sphere test::makeShape<Sphere>(long id)
     {
-        return Sphere(Eigen::Vector3f(1, 2, -3), 3.5, ShapeID(46));
+        return Sphere(Eigen::Vector3f(1, 2, -3), 3.5, ShapeID(id));
     }
 
 

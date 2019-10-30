@@ -1,7 +1,5 @@
 #include "ShapeSerializers.h"
 
-#include <boost/core/demangle.hpp>
-
 #include "basic.h"
 #include "exceptions.h"
 
@@ -92,15 +90,9 @@ namespace semrel::json
         _from_json_ptr(j, shapePtr);
     }
 
-
-    ShapeSerializers::ShapeJsonSerializer& ShapeSerializers::getSerializer(const std::type_info& type_info)
-    {
-        return _instance._getSerializer(getTypeName(type_info));
-    }
-
     ShapeSerializers::ShapeJsonSerializer& ShapeSerializers::getSerializer(const nlohmann::json& j)
     {
-        return _instance._getSerializer(getTypeName(j));
+        return _instance._getSerializer(_getTypeName(j));
     }
 
     ShapeSerializers::ShapeJsonSerializer& ShapeSerializers::getSerializer(const std::string& demangledTypeName)
@@ -115,15 +107,15 @@ namespace semrel::json
 
     void ShapeSerializers::to_json(nlohmann::json& j, const Shape& shape)
     {
-        return getSerializer(getTypeName(shape)).to_json(j, shape);
+        return getSerializer(serial::getTypeName(shape)).to_json(j, shape);
     }
 
     void ShapeSerializers::from_json(const nlohmann::json& j, Shape& shape)
     {
-        const std::string typeName = getTypeName(j);
-        if (typeName != getTypeName(shape))
+        const std::string typeName = _getTypeName(j);
+        if (typeName != serial::getTypeName(shape))
         {
-            throw error::TypeNameMismatch(typeName, getTypeName(shape));
+            throw error::TypeNameMismatch(typeName, serial::getTypeName(shape));
         }
         getSerializer(typeName).from_json(j, shape);
     }
@@ -142,12 +134,7 @@ namespace semrel::json
         getSerializer(j).from_json(j, shapePtr);
     }
 
-    std::string ShapeSerializers::getTypeName(const std::type_info& typeInfo)
-    {
-        return demangle(typeInfo.name());
-    }
-
-    std::string ShapeSerializers::getTypeName(const nlohmann::json& j)
+    std::string ShapeSerializers::_getTypeName(const nlohmann::json& j)
     {
         try
         {
@@ -163,19 +150,9 @@ namespace semrel::json
         }
     }
 
-    std::string ShapeSerializers::getTypeName(const Shape& shape)
-    {
-        return demangle(typeid(shape).name());
-    }
-
     void ShapeSerializers::setTypeName(nlohmann::json& j, const std::string& typeName)
     {
         j[JSON_TYPE_NAME_KEY] = typeName;
-    }
-
-    std::string ShapeSerializers::demangle(const char* typeName)
-    {
-        return boost::core::demangle(typeName);
     }
 
     ShapeSerializers::ShapeSerializers()

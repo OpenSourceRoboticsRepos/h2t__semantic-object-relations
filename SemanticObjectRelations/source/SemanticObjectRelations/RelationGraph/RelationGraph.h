@@ -4,6 +4,8 @@
 
 #include <boost/graph/adjacency_list.hpp>
 
+#include <SemanticObjectRelations/Serialization/type_name.h>
+
 #include <SemanticObjectRelations/Shapes/exceptions.h>
 #include <SemanticObjectRelations/Shapes/Shape.h>
 #include <SemanticObjectRelations/Shapes/shape_containers.h>
@@ -200,12 +202,18 @@ public:
      */
     EdgeDescriptor edgeDescriptor(VertexDescriptor u, VertexDescriptor v) const;
 
+    /// Get the edge identified by the edge descriptor.
+    ConstEdge edge(EdgeDescriptor e) const { return ConstEdge(this, e); }
+    Edge edge(EdgeDescriptor e) { return Edge(this, e); }
+
     /**
      * @brief Get the edge from u to v, if that edge exists.
      * @throw error::NoEdgeBetween if there is no edge from u to v.
      */
     ConstEdge edge(Vertex u, Vertex v) const { return ConstEdge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
     Edge edge(Vertex u, Vertex v) { return Edge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
+
+
 
 
     // FURTHER EDGE INFORMATION
@@ -275,9 +283,9 @@ public:
      * @brief Add an edge from u to v with given attributes. If the edge already exists,
      * nothing is added, no attributes are changed, and the existing edge is returned.
      */
-    EdgeDescriptor addEdge(VertexDescriptor u, VertexDescriptor v, const EdgeAttrib& attr = {});
+    Edge addEdge(VertexDescriptor u, VertexDescriptor v, const EdgeAttrib& attr = {});
 
-    Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = {}) { return Edge(this, addEdge(v1.descriptor(), v2.descriptor(), attr)); }
+    Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = {}) { return addEdge(v1.descriptor(), v2.descriptor(), attr); }
 
     /**
      * @brief Add an edge vertex(id1) to vertex(id2) with given attributes. If the edge already
@@ -303,7 +311,7 @@ public:
     // STRING OUTPUT
 
     /// Get a name of this graph (type) for use by operator<<() and str().
-    virtual std::string name() const { return "RelationGraph"; }
+    std::string name() const { return serial::getTypeName(*this); }
 
     /**
      * @brief Get a string representation of the given vertex for usage in `str()`.

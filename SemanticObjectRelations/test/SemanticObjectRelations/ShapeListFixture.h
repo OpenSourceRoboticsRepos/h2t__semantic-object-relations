@@ -15,22 +15,21 @@ namespace Eigen
 namespace semrel::test
 {
     template <class ShapeT>
-    ShapeT makeShape()
+    ShapeT makeShape(long id)
     {
-        return ShapeT(ShapeID(42));
+        return ShapeT(ShapeID(id));
     }
 
-    template <> Box makeShape<Box>();
-    template <> Cylinder makeShape<Cylinder>();
-    template <> Sphere makeShape<Sphere>();
+    template <> Box makeShape<Box>(long id);
+    template <> Cylinder makeShape<Cylinder>(long id);
+    template <> Sphere makeShape<Sphere>(long id);
 
 
     template <class ShapeT>
-    std::unique_ptr<ShapeT> makeShapePtr()
+    std::unique_ptr<ShapeT> makeShapePtr(long id)
     {
-        return std::make_unique<ShapeT>(makeShape<ShapeT>());
+        return std::make_unique<ShapeT>(makeShape<ShapeT>(id));
     }
-
 
     ShapeList makeShapeList(std::size_t num, long maxID = 100);
 

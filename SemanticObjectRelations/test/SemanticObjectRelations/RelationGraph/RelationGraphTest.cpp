@@ -25,13 +25,14 @@ struct GA
 };
 
 
+namespace
+{
 struct GraphConstructionFixture : public test::ShapeListFixture
 {
     GA graphAttribute {42};
 
     GraphConstructionFixture()
     {
-
     }
 
     template <class VertexT>
@@ -72,6 +73,7 @@ struct GraphConstructionFixture : public test::ShapeListFixture
         }
     }
 };
+}
 
 
 BOOST_FIXTURE_TEST_SUITE(RelationGraphConstructorTests, GraphConstructionFixture)
@@ -422,6 +424,8 @@ BOOST_AUTO_TEST_CASE(test_findPath)
 BOOST_AUTO_TEST_SUITE_END()
 
 
+namespace
+{
 struct GraphOutputFixture : public GraphFixture
 {
     using Graph = RelationGraph<VA, EA, GA>;
@@ -436,6 +440,7 @@ struct GraphOutputFixture : public GraphFixture
         addEdge(graph, 3, 3);
     }
 };
+}
 
 
 BOOST_FIXTURE_TEST_SUITE(RelationGraph_StringOutputTest, GraphOutputFixture)

@@ -43,7 +43,6 @@ namespace semrel
         // Inherit contructors.
         using RelationGraph<SupportVertex, SupportEdge>::RelationGraph;
 
-        std::string name() const override;
         std::string strVertex(ConstVertex v) const override;
         std::string strEdge(ConstEdge e) const override;
 

@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_CASE(test_throws_NoTypeNameEntryInJsonObject_on_json_empty_objec
 
 BOOST_AUTO_TEST_CASE(test_type_name_mismatch)
 {
-    const nlohmann::json j = static_cast<const Shape&>(test::makeShape<Box>());
+    const nlohmann::json j = static_cast<const Shape&>(test::makeShape<Box>(55));
     BOOST_TEST_CONTEXT(j.dump(2))
     {
         Box box;

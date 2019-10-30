@@ -1,8 +1,7 @@
 #pragma once
 
+#include <SemanticObjectRelations/Serialization/json.h>
 #include <SemanticObjectRelations/Shapes/exceptions.h>
-
-#include <VirtualRobot/Util/json.h>
 
 
 namespace semrel::error

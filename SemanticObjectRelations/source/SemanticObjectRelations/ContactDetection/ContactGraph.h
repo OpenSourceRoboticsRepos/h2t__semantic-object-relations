@@ -25,7 +25,6 @@ public:
 
     using RelationGraph<ShapeVertex, ContactEdge>::RelationGraph;
 
-    std::string name() const override;
     std::string strEdge(ConstEdge e) const override;
 
 };

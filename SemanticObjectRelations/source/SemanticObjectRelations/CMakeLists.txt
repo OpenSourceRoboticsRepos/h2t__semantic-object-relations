@@ -52,6 +52,10 @@ set(PUBLIC_HEADERS
     RelationGraph/graphviz/formats.h
     RelationGraph/graphviz/Writer.h
 
+    # Serialization
+    Serialization/json.h
+    Serialization/type_name.h
+
     # ShapeExtraction
     ShapeExtraction.h
     ShapeExtraction/ShapeExtraction.h
@@ -144,6 +148,10 @@ set(SOURCES
     RelationGraph/graphviz/attributes.cpp
     RelationGraph/graphviz/formats.cpp
     RelationGraph/graphviz/Writer.cpp
+
+    # Serialization
+    Serialization/json.cpp
+    Serialization/type_name.cpp
 
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.cpp

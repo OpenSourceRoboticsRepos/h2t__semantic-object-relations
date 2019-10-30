@@ -25,7 +25,7 @@ namespace semrel::test
     template <class ShapeT>
     void test_to_json_from_json()
     {
-        const ShapeT shapeIn = makeShape<ShapeT>();
+        const ShapeT shapeIn = makeShape<ShapeT>(42);
 
         BOOST_TEST_CONTEXT("Registered types: " << json::ShapeSerializers::getRegisteredTypes())
         {
@@ -44,7 +44,7 @@ namespace semrel::test
     template <class ShapeT>
     void test_to_json_from_json_pointer()
     {
-        const ShapePtr shape = test::makeShapePtr<ShapeT>();
+        const ShapePtr shape = test::makeShapePtr<ShapeT>(42);
 
         BOOST_TEST_MESSAGE("Serializing.");
         const nlohmann::json j = shape;

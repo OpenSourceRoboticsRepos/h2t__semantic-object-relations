@@ -18,9 +18,10 @@ struct ShapeListSerializationFixture
 
     ShapeListSerializationFixture()
     {
-        shapeList.emplace_back(test::makeShapePtr<Box>());
-        shapeList.emplace_back(test::makeShapePtr<Cylinder>());
-        shapeList.emplace_back(test::makeShapePtr<Sphere>());
+        // Ascending order of IDs so order is not changed through shape map.
+        shapeList.emplace_back(test::makeShapePtr<Box>(45));
+        shapeList.emplace_back(test::makeShapePtr<Cylinder>(57));
+        shapeList.emplace_back(test::makeShapePtr<Sphere>(65));
         // shapeList.emplace_back(new MeshShape(ShapeID(3)));
     }
 };

@@ -1,9 +1,6 @@
 #pragma once
 
-
-
-#include <VirtualRobot/Util/json.h>
-
+#include <SemanticObjectRelations/Serialization/json.h>
 #include <SemanticObjectRelations/Shapes.h>
 
 

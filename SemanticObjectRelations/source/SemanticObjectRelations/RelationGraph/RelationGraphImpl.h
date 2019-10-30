@@ -235,10 +235,10 @@ void RelationGraph<VA,EA,GA>::removeVertex(typename RelationGraph<VA,EA,GA>::Ver
 }
 
 template <class VA, class EA, class GA>
-auto RelationGraph<VA,EA,GA>::addEdge(VertexDescriptor u, VertexDescriptor v, const EA& attr) -> EdgeDescriptor
+auto RelationGraph<VA,EA,GA>::addEdge(VertexDescriptor u, VertexDescriptor v, const EA& attr) -> Edge
 {
-    // If edge exists, do not add another
-    return hasEdge(u, v) ? edgeDescriptor(u, v) : boost::add_edge(u, v, attr, *this).first;
+    // If edge exists, do not add another.
+    return this->edge(hasEdge(u, v) ? edgeDescriptor(u, v) : boost::add_edge(u, v, attr, *this).first);
 }
 
 
@@ -257,9 +257,9 @@ std::string RelationGraph<VA,EA,GA>::strEdge(ConstEdge e) const
 {
     std::stringstream ss;
     ss << "["
-       << "(" << e.sourceDescriptor() << " (ID " << e.sourceObjectID() << ")"
+       << e.sourceDescriptor() << " (ID " << e.sourceObjectID() << ")"
        << " -> "
-       << "(" << e.targetDescriptor() << " (ID " << e.targetObjectID() << ")"
+       << e.targetDescriptor() << " (ID " << e.targetObjectID() << ")"
        << "]";
     return ss.str();
 }

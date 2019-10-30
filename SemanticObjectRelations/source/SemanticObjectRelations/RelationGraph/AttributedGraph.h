@@ -15,19 +15,19 @@ namespace semrel
     /// Serialized vertex attributes.
     struct AttributedVertex : public semrel::ShapeVertex
     {
-        nlohmann::json attributes;
+        nlohmann::json json;
     };
 
     /// Serialized edge attributes.
     struct AttributedEdge
     {
-        nlohmann::json attributes;
+        nlohmann::json json;
     };
 
     /// Serialized graph attributes.
     struct AttributedGraphAttributes
     {
-        nlohmann::json attributes;
+        nlohmann::json json;
     };
 
     /**
@@ -45,13 +45,9 @@ namespace semrel
 
         using RelationGraph::RelationGraph;
 
-        /// Construct an `AttributedGraph` by serializing `graph`.
-        template <typename VA, typename EA, typename GA>
-        AttributedGraph(const RelationGraph<VA, EA, GA>& graph);
-
         /// Serialize `graph` into `*this`.
         template <class GraphT>
-        void fromGraph(const GraphT& graph) const;
+        void fromGraph(const GraphT& graph);
 
         /// Deserialize `*this` into a `GraphT`.
         template <class GraphT>
@@ -72,34 +68,31 @@ namespace semrel
         using GraphT = RelationGraph<VA, EA, GA>;
 
         // Serialize graph attributes.
-        result.attrib().attributes = input.attrib();
+        result.attrib().json = input.attrib();
 
-        std::map<typename GraphT::Vertex::Descriptor,
-                AttributedGraph::Vertex::Descriptor> desc2desc;
+        std::map<typename GraphT::VertexDescriptor, AttributedGraph::VertexDescriptor> input2result;
 
         for (auto inputVertex : input.vertices())
         {
             // Add vertex.
             AttributedGraph::Vertex resultVertex = result.addVertex(inputVertex.objectID());
             // Serialize vertex attributes.
-            resultVertex.attrib().attributes = inputVertex.attrib();
+            resultVertex.attrib().json = inputVertex.attrib();
             // Store new vertex descriptor.
-            desc2desc.emplace(inputVertex.descriptor(), resultVertex.descriptor());
+            input2result.emplace(inputVertex.descriptor(), resultVertex.descriptor());
         }
 
         for (auto edge : input.edges())
         {
-            auto sourceDesc = desc2desc.at(edge.sourceDescriptor());
-            auto targetDesc = desc2desc.at(edge.targetDescriptor());
-
+            // Find vertex descriptors.
+            auto sourceDesc = input2result.at(edge.sourceDescriptor());
+            auto targetDesc = input2result.at(edge.targetDescriptor());
             // Add edge.
             AttributedGraph::Edge resultEdge = result.addEdge(sourceDesc, targetDesc);
             // Serialize edge attributes.
-            resultEdge.attrib().attributes = edge.attrib();
+            resultEdge.attrib().json = edge.attrib();
         }
     }
-
-
 
     template <typename VA, typename EA, typename GA>
     AttributedGraph toAttributedGraph(const RelationGraph<VA, EA, GA>& input)
@@ -110,12 +103,22 @@ namespace semrel
     }
 
     template <typename VA, typename EA, typename GA>
+    AttributedGraph toAttributedGraph(const RelationGraph<VA, EA, GA>& graph, const ShapeMap& objects)
+    {
+        AttributedGraph result;
+        toAttributedGraph(result, graph);
+        result.serializeObjects(objects);
+        return result;
+    }
+
+
+    template <typename VA, typename EA, typename GA>
     void fromAttributedGraph(const AttributedGraph& input, RelationGraph<VA, EA, GA>& result)
     {
         using GraphT = RelationGraph<VA, EA, GA>;
 
         // Deserialize graph attributes.
-        result.attrib() = input.attrib().attributes.get<GA>();
+        result.attrib() = input.attrib().json.get<GA>();
 
         std::map<AttributedGraph::VertexDescriptor,
                 typename GraphT::VertexDescriptor> input2result;
@@ -123,7 +126,7 @@ namespace semrel
         for (auto inputVertex : input.vertices())
         {
             typename GraphT::Vertex resultVertex = result.addVertex(
-                        inputVertex.objectID(), inputVertex.attrib().attributes.get<VA>());
+                        inputVertex.objectID(), inputVertex.attrib().json.get<VA>());
 
             input2result.emplace(inputVertex.descriptor(), resultVertex.descriptor());
         }
@@ -133,7 +136,7 @@ namespace semrel
             auto sourceDesc = input2result.at(edge.sourceDescriptor());
             auto targetDesc = input2result.at(edge.targetDescriptor());
 
-            result.addEdge(sourceDesc, targetDesc, edge.attrib().attributes.get<EA>());
+            result.addEdge(sourceDesc, targetDesc, edge.attrib().json.get<EA>());
         }
     }
 
@@ -146,14 +149,8 @@ namespace semrel
     }
 
 
-    template <typename VA, typename EA, typename GA>
-    AttributedGraph::AttributedGraph(const RelationGraph<VA, EA, GA>& graph)
-    {
-        fromGraph(graph);
-    }
-
     template <class GraphT>
-    void AttributedGraph::fromGraph(const GraphT& graph) const
+    void AttributedGraph::fromGraph(const GraphT& graph)
     {
         toAttributedGraph(*this, graph);
     }

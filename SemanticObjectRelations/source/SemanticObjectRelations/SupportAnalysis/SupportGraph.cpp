@@ -6,11 +6,6 @@
 namespace semrel
 {
 
-std::string SupportGraph::name() const
-{
-    return "SupportGraph";
-}
-
 std::string SupportGraph::strVertex(ConstVertex v) const
 {
     const SupportVertex& sv = v.attrib();

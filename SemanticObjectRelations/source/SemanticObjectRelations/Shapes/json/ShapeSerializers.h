@@ -3,9 +3,9 @@
 #include <functional>
 #include <typeinfo>
 
-#include <VirtualRobot/Util/json.h>
-
 #include <SemanticObjectRelations/Shapes.h>
+#include <SemanticObjectRelations/Serialization/json.h>
+#include <SemanticObjectRelations/Serialization/type_name.h>
 
 #include "exceptions.h"
 
@@ -32,8 +32,8 @@ namespace semrel
      * @see `ShapeSerializers::to_json()`
      */
     void to_json(nlohmann::json& j, const ShapeMap& shapeMap);
-
 }
+
 
 namespace semrel::json
 {
@@ -146,9 +146,11 @@ namespace semrel::json
          */
         template <class DerivedShape>
         static void registerSerializer(void (*to_json)(nlohmann::json& j, const DerivedShape& shape),
-                                       void (*from_json)(const nlohmann::json& j, DerivedShape& shape))
+                                       void (*from_json)(const nlohmann::json& j, DerivedShape& shape),
+                                       bool overwrite = false)
         {
-            registerSerializer<DerivedShape>(ToJsonFn<DerivedShape>(to_json), FromJsonFn<DerivedShape>(from_json));
+            registerSerializer<DerivedShape>(ToJsonFn<DerivedShape>(to_json),
+                                             FromJsonFn<DerivedShape>(from_json), overwrite);
         }
 
         /**
@@ -167,9 +169,10 @@ namespace semrel::json
          *      If there already is a registered serializer for that type.
          */
         template <class DerivedShape>
-        static void registerSerializer(ToJsonFn<DerivedShape> to_json, FromJsonFn<DerivedShape> from_json)
+        static void registerSerializer(ToJsonFn<DerivedShape> to_json, FromJsonFn<DerivedShape> from_json,
+                                       bool overwrite = false)
         {
-            _instance._registerSerializer<DerivedShape>(to_json, from_json);
+            _instance._registerSerializer<DerivedShape>(to_json, from_json, overwrite);
         }
 
 
@@ -229,7 +232,7 @@ namespace semrel::json
                 _to_json = [to_json](nlohmann::json& j, const Shape& shape)
                 {
                     to_json(j, *dynamic_cast<const DerivedShape*>(&shape));
-                    setTypeName(j, getTypeName(typeid(DerivedShape)));
+                    setTypeName(j, serial::getTypeName<DerivedShape>());
                 };
                 _from_json = [this, from_json](const nlohmann::json& j, Shape& shape)
                 {
@@ -261,36 +264,18 @@ namespace semrel::json
         };
 
 
-        /// Get the registered serializer for `DerivedShape`.
-        template <class DerivedShape>
-        static ShapeJsonSerializer& getSerializer()
-        {
-            return getSerializer(typeid(DerivedShape));
-        }
-        static ShapeJsonSerializer& getSerializer(const std::type_info& type_info);
         static ShapeJsonSerializer& getSerializer(const nlohmann::json& j);
         static ShapeJsonSerializer& getSerializer(const std::string& demangledTypeName);
 
-        /// Return the demangled type name of `typeInfo`.
-        static std::string getTypeName(const std::type_info& typeInfo);
         /**
          * @brief Get the stored type name in `j`.
          * @throws `error::NoTypeNameEntryInJsonObject`
          *      If `j` does not contain the key `JSON_TYPE_NAME_KEY` (or is not a JSON object).
          */
-        static std::string getTypeName(const nlohmann::json& j);
-        /// Return the (dynamic, demangled) type name of `shape`.
-        static std::string getTypeName(const Shape& shape);
+        static std::string _getTypeName(const nlohmann::json& j);
 
         /// Stores the type name in `j` so it can be retrieved via `getTypeName()`.
         static void setTypeName(nlohmann::json& j, const std::string& typeName);
-
-
-        /**
-         * @brief Demangles the given type name.
-         * @see `boost::core::demangle()`
-         */
-        static std::string demangle(const char* typeName);
 
 
         /// The instance, holding the registered serializers.
@@ -314,9 +299,7 @@ namespace semrel::json
 
         // PRIVATE NON-STATIC INTERFACE
 
-        /**
-         * @brief Construct the instance and register built-in types:
-         */
+        /// Construct the instance.
         ShapeSerializers();
 
 
@@ -326,10 +309,11 @@ namespace semrel::json
          *      If there already is a registered serializer for that type.
          */
         template <class DerivedShape>
-        void _registerSerializer(ToJsonFn<DerivedShape> to_json, FromJsonFn<DerivedShape> from_json)
+        void _registerSerializer(ToJsonFn<DerivedShape> to_json, FromJsonFn<DerivedShape> from_json,
+                                 bool overwrite)
         {
-            const std::string typeName = getTypeName(typeid(DerivedShape));
-            if (_serializers.count(typeName))
+            const std::string typeName = serial::getTypeName<DerivedShape>();
+            if (!overwrite && _serializers.count(typeName))
             {
                 throw error::SerializerAlreadyRegisteredForType(typeName, getRegisteredTypes());
             }

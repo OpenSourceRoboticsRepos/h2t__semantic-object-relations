@@ -13,7 +13,7 @@ namespace semrel
         {
             if (auto find = objects.find(v.objectID()); find != objects.end())
             {
-                v.attrib().attributes[OBJECT_KEY] = find->second;
+                v.attrib().json[OBJECT_KEY] = find->second;
             }
         }
     }
@@ -23,16 +23,17 @@ namespace semrel
         ShapeList objects;
         for (auto v : vertices())
         {
-            if (v.attrib().attributes.count(OBJECT_KEY) > 0)
+            if (v.attrib().json.count(OBJECT_KEY) > 0)
             {
-                objects.emplace_back(v.attrib().attributes.at(OBJECT_KEY).get<ShapePtr>());
+                objects.emplace_back(v.attrib().json.at(OBJECT_KEY).get<ShapePtr>());
             }
         }
         return objects;
     }
 
-    void to_json(nlohmann::json&, const NoAttrib&)
+    void to_json(nlohmann::json& j, const NoAttrib&)
     {
+        j = nlohmann::json::object();
         // Nothing to do.
     }
 

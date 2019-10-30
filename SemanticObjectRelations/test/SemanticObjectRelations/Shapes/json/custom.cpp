@@ -36,10 +36,18 @@ BOOST_AUTO_TEST_CASE(test_to_json_Unregistered_throws_no_exception_after_registr
     test_to_json_from_json_pointer<UnregisteredShape>();
 }
 
+BOOST_AUTO_TEST_CASE(test_to_json_Unregistered_throws_exception_when_already_registered)
+{
+    json::ShapeSerializers::registerSerializer<UnregisteredShape>(::to_json, ::from_json);
+    BOOST_CHECK_THROW(json::ShapeSerializers::registerSerializer<UnregisteredShape>(::to_json, ::from_json),
+                      error::SerializerAlreadyRegisteredForType);
+
+}
+
 
 BOOST_AUTO_TEST_CASE(test_to_json_Registered)
 {
-    MemberRegisteredShape shapeIn = makeShape<MemberRegisteredShape>();
+    MemberRegisteredShape shapeIn = makeShape<MemberRegisteredShape>(42);
 
     BOOST_TEST_CONTEXT("Accepted types: " << json::ShapeSerializers::getRegisteredTypes())
     {

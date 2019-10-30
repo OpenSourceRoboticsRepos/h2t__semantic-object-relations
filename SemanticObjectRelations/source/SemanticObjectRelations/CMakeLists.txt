@@ -92,6 +92,7 @@ set(PUBLIC_HEADERS
     SupportAnalysis/SupportAnalysisParameters.h
     SupportAnalysis/SupportGraph.h
     SupportAnalysis/UncertaintyDetection.h
+    SupportAnalysis/json.h
 
     # Visualization
     Visualization.h
@@ -180,6 +181,7 @@ set(SOURCES
     SupportAnalysis/SupportGraph.cpp
     SupportAnalysis/SupportPolygon.cpp
     SupportAnalysis/UncertaintyDetection.cpp
+    SupportAnalysis/json.cpp
 
     # Visualization
     Visualization/Visualizer.cpp

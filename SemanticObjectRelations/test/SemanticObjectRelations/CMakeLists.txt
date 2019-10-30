@@ -78,6 +78,7 @@ set(TEST_SOURCES
     main.cpp
     ShapeListFixture.cpp
 
+    RelationGraph/AttributedGraphTest.cpp
     RelationGraph/GraphVisualizationTest.cpp
     RelationGraph/RelationGraphTest.cpp
 

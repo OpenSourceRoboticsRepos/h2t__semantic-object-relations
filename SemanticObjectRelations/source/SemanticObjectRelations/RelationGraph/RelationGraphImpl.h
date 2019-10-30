@@ -248,17 +248,19 @@ template <class VA, class EA, class GA>
 std::string RelationGraph<VA,EA,GA>::strVertex(ConstVertex v) const
 {
     std::stringstream ss;
-    ss << "[" << v.descriptor() << "] ID " << v.objectID();
+    ss << "[" << v.descriptor() << " (ID " << v.objectID() << ")]";
     return ss.str();
 }
 
 template <class VA, class EA, class GA>
 std::string RelationGraph<VA,EA,GA>::strEdge(ConstEdge e) const
 {
-    ShapeID sourceID = e.source().objectID();
-    ShapeID targetID = e.target().objectID();
     std::stringstream ss;
-    ss << "(" << sourceID << " -> " << targetID << ")";
+    ss << "["
+       << "(" << e.sourceDescriptor() << " (ID " << e.sourceObjectID() << ")"
+       << " -> "
+       << "(" << e.targetDescriptor() << " (ID " << e.targetObjectID() << ")"
+       << "]";
     return ss.str();
 }
 

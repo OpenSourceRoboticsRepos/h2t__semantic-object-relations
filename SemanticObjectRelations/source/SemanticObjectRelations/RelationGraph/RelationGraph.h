@@ -306,13 +306,14 @@ public:
     virtual std::string name() const { return "RelationGraph"; }
 
     /**
-     * @brief Get a string representation of the given vertex for usage in str().
-     * By default, Get "[vertex index] [object tag]".
+     * @brief Get a string representation of the given vertex for usage in `str()`.
+     * By default, returns `"[<vertex descriptor> (ID <object ID>)]"`.
      */
     virtual std::string strVertex(ConstVertex v) const;
     /**
-     * @brief Get a string representation of the given edge for usage in str().
-     * By default, Get "[source object tag] -> [target object tag]".
+     * @brief Get a string representation of the given edge for usage in `str()`.
+     * By default, returns
+     * `"[<source descriptor> (ID <source ID>) -> <target descriptor> (ID <target ID>)"`.
      */
     virtual std::string strEdge(ConstEdge e) const;
     /**

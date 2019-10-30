@@ -10,12 +10,16 @@ if(BULLET_FOUND)
     BulletCheckPrecision()
 endif()
 
+find_package(Simox REQUIRED)
+
 
 set(LIBRARIES
-    ${BULLET_LIBRARIES}
-    ${PCL_LIBRARIES}
     stdc++fs
     pthread
+
+    ${BULLET_LIBRARIES}
+    ${PCL_LIBRARIES}
+    VirtualRobot
 )
 
 # These headers make up the public interface of the library
@@ -39,6 +43,7 @@ set(PUBLIC_HEADERS
     # RelationGraph
     RelationGraph.h
     RelationGraph/exceptions.h
+    RelationGraph/AttributedGraph.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
     RelationGraph/VertexEdge.h
@@ -74,6 +79,10 @@ set(PUBLIC_HEADERS
     Shapes/shape_containers.h
     Shapes/Sphere.h
     Shapes/TriMesh.h
+    Shapes/json.h
+    Shapes/json/builtin.h
+    Shapes/json/exceptions.h
+    Shapes/json/ShapeJsonSerializers.h
 
     # SupportAnalysis
     Support.h
@@ -127,6 +136,7 @@ set(SOURCES
     Hooks/VisualizerInterface.cpp
 
     # RelationGraph
+    RelationGraph/AttributedGraph.cpp
     RelationGraph/exceptions.cpp
     RelationGraph/RelationGraph.cpp
     RelationGraph/VertexEdge.cpp
@@ -158,6 +168,9 @@ set(SOURCES
     Shapes/Sphere.cpp
     Shapes/TriMesh.cpp
     Shapes/utils/LineIntersection.cpp
+    Shapes/json/builtin.cpp
+    Shapes/json/exceptions.cpp
+    Shapes/json/ShapeJsonSerializers.cpp
 
     # SupportAnalysis
     SupportAnalysis/ActReasoning.cpp

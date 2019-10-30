@@ -88,11 +88,20 @@ set(TEST_SOURCES
     Shapes/ShapeMapTest.cpp
     Shapes/ShapeTypeOverloadingTest.cpp
 
+    Shapes/json/builtins.cpp
+    Shapes/json/containers.cpp
+    Shapes/json/custom.cpp
+    Shapes/json/tools.cpp
+    Shapes/json/RegisteredShape.cpp
+
     SupportAnalysis/SupportGraphTest.cpp
 )
 
 set(TEST_HEADERS
     ShapeListFixture.h
+
+    Shapes/json/tools.h
+    Shapes/json/RegisteredShape.h
 )
 
 add_boost_tests(SemanticObjectRelationsTest

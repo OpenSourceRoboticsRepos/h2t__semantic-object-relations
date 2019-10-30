@@ -1,10 +1,36 @@
 #pragma once
 
-#include <SemanticObjectRelations/Shapes/shape_containers.h>
+#include <boost/test/test_tools.hpp>
+
+#include <SemanticObjectRelations/Shapes.h>
+
+
+namespace Eigen
+{
+    bool operator==(const Quaternionf& lhs, const Quaternionf& rhs);
+    std::ostream& operator<<(std::ostream& os, const Quaternionf& rhs);
+}
 
 
 namespace semrel::test
 {
+    template <class ShapeT>
+    ShapeT makeShape()
+    {
+        return ShapeT(ShapeID(42));
+    }
+
+    template <> Box makeShape<Box>();
+    template <> Cylinder makeShape<Cylinder>();
+    template <> Sphere makeShape<Sphere>();
+
+
+    template <class ShapeT>
+    std::unique_ptr<ShapeT> makeShapePtr()
+    {
+        return std::make_unique<ShapeT>(makeShape<ShapeT>());
+    }
+
 
     ShapeList makeShapeList(std::size_t num, long maxID = 100);
 
@@ -13,25 +39,43 @@ namespace semrel::test
     {
         ShapeList shapeList;
 
-        ShapeListFixture(std::size_t numShapes = 5) : shapeList(test::makeShapeList(numShapes))
-        {}
+        ShapeListFixture(std::size_t numShapes = 5);
 
-
-        ShapeID getID(const std::size_t i)
-        {
-            return shapeList.at(i)->getID();
-        }
-
-        std::vector<ShapeID> getIdList() const
-        {
-            std::vector<ShapeID> ids;
-            for (const auto& shape : shapeList)
-            {
-                ids.push_back(shape->getID());
-            }
-            return ids;
-        }
+        ShapeID getID(const std::size_t i) const;
+        std::vector<ShapeID> getIdList() const;
     };
 
+
+
+    void check_equal_base(const Shape& lhs, const Shape& rhs);
+    void check_equal_derived(const Box& lhs, const Box& rhs);
+    void check_equal_derived(const Cylinder& lhs, const Cylinder& rhs);
+    void check_equal_derived(const Sphere& lhs, const Sphere& rhs);
+
+
+    template <class ShapeT>
+    void check_equal(const ShapeT& lhs, const ShapeT& rhs)
+    {
+        check_equal_base(lhs, rhs);
+        check_equal_derived(lhs, rhs);
+    }
+
+    template <class ShapeT>
+    void check_equal(const ShapePtr& lhs, const ShapePtr& rhs)
+    {
+        BOOST_CHECK(lhs);
+        if (lhs)
+        {
+            check_equal_base(*lhs, *rhs);
+        }
+
+        const ShapeT* cast = dynamic_cast<const ShapeT*>(lhs.get());
+        BOOST_CHECK(cast);
+
+        if (cast)
+        {
+            check_equal_derived(*cast, *dynamic_cast<const ShapeT*>(rhs.get()));
+        }
+    }
 
 }

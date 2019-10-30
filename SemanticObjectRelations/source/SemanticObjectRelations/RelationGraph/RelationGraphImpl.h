@@ -45,7 +45,7 @@ RelationGraph<VA,EA,GA>::RelationGraph(const ShapeList &objects, const GraphAttr
         const auto& object = objects[i];
         if (!object)
         {
-            throw error::ObjectPointerIsNull::InShapeList(i);
+            throw error::ShapePointerIsNull::InShapeList(i);
         }
         vit->attrib().objectID = object->getID();
         ++vit;

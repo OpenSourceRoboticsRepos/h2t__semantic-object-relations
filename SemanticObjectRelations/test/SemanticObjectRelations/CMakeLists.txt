@@ -88,7 +88,7 @@ set(TEST_SOURCES
     Shapes/ShapeMapTest.cpp
     Shapes/ShapeTypeOverloadingTest.cpp
 
-    Shapes/json/builtins.cpp
+    Shapes/json/basic.cpp
     Shapes/json/containers.cpp
     Shapes/json/custom.cpp
     Shapes/json/tools.cpp

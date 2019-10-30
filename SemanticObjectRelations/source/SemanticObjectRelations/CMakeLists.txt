@@ -80,9 +80,9 @@ set(PUBLIC_HEADERS
     Shapes/Sphere.h
     Shapes/TriMesh.h
     Shapes/json.h
-    Shapes/json/builtin.h
+    Shapes/json/basic.h
     Shapes/json/exceptions.h
-    Shapes/json/ShapeJsonSerializers.h
+    Shapes/json/ShapeSerializers.h
 
     # SupportAnalysis
     Support.h
@@ -168,9 +168,9 @@ set(SOURCES
     Shapes/Sphere.cpp
     Shapes/TriMesh.cpp
     Shapes/utils/LineIntersection.cpp
-    Shapes/json/builtin.cpp
+    Shapes/json/basic.cpp
     Shapes/json/exceptions.cpp
-    Shapes/json/ShapeJsonSerializers.cpp
+    Shapes/json/ShapeSerializers.cpp
 
     # SupportAnalysis
     SupportAnalysis/ActReasoning.cpp

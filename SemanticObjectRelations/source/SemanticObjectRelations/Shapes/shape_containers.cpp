@@ -10,7 +10,7 @@ semrel::ShapeMap semrel::toShapeMap(const ShapeList& shapes)
         const auto& shape = shapes[i];
         if (!shape)
         {
-            throw error::ObjectPointerIsNull::InShapeList(i);
+            throw error::ShapePointerIsNull::InShapeList(i);
         }
         map[shape->getID()] = shape.get();
     }

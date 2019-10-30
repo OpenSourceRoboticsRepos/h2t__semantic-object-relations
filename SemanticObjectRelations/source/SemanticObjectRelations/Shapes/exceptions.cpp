@@ -15,21 +15,21 @@ ShapesError::ShapesError(const std::string& msg) : SemanticObjectRelationsError 
 }
 
 
-ObjectPointerIsNull::ObjectPointerIsNull(const std::string& msg) :
+ShapePointerIsNull::ShapePointerIsNull(const std::string& msg) :
     ShapesError(makeMsg(msg))
 {}
 
-ObjectPointerIsNull ObjectPointerIsNull::InShapeList(std::size_t index)
+ShapePointerIsNull ShapePointerIsNull::InShapeList(std::size_t index)
 {
-    return ObjectPointerIsNull("In ShapeList at index " + std::to_string(index) + ".");
+    return ShapePointerIsNull("In ShapeList at index " + std::to_string(index) + ".");
 }
 
-ObjectPointerIsNull ObjectPointerIsNull::InShapeMap(ShapeID id)
+ShapePointerIsNull ShapePointerIsNull::InShapeMap(ShapeID id)
 {
-    return ObjectPointerIsNull("In ShapeMap at key " + std::to_string(id) + ".");
+    return ShapePointerIsNull("In ShapeMap at key " + std::to_string(id) + ".");
 }
 
-std::string ObjectPointerIsNull::makeMsg(const std::string& msg)
+std::string ShapePointerIsNull::makeMsg(const std::string& msg)
 {
     std::stringstream ss;
     ss << "Object pointer is null. \n" << msg;

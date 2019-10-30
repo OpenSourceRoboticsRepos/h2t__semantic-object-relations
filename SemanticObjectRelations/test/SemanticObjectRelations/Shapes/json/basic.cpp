@@ -13,8 +13,13 @@
 using namespace semrel;
 
 
-BOOST_AUTO_TEST_SUITE(Shape_Json_Builtins)
+BOOST_AUTO_TEST_SUITE(Shape_Json_Basic)
 
+
+BOOST_AUTO_TEST_CASE(test_ShapeSerializers_getAcceptedTypes)
+{
+    BOOST_CHECK(!json::ShapeSerializers::getRegisteredTypes().empty());
+}
 
 BOOST_AUTO_TEST_CASE(test_to_json_from_json_Box)
 {
@@ -83,6 +88,17 @@ BOOST_AUTO_TEST_CASE(test_type_name_mismatch)
         BOOST_CHECK_THROW(from_json(j, static_cast<Shape&>(cyl)), error::TypeNameMismatch);
         BOOST_CHECK_THROW(from_json(j, static_cast<Shape&>(sph)), error::TypeNameMismatch);
     }
+}
+
+
+BOOST_AUTO_TEST_CASE(test_serializer_already_registered)
+{
+    BOOST_CHECK_THROW(json::ShapeSerializers::registerSerializer<Box>(semrel::to_json, semrel::from_json),
+                      error::SerializerAlreadyRegisteredForType);
+    BOOST_CHECK_THROW(json::ShapeSerializers::registerSerializer<Cylinder>(semrel::to_json, semrel::from_json),
+                      error::SerializerAlreadyRegisteredForType);
+    BOOST_CHECK_THROW(json::ShapeSerializers::registerSerializer<Sphere>(semrel::to_json, semrel::from_json),
+                      error::SerializerAlreadyRegisteredForType);
 }
 
 

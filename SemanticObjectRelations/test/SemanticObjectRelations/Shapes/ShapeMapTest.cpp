@@ -48,7 +48,7 @@ BOOST_AUTO_TEST_CASE(test_toShapeMap_with_ShapeList_containing_nullptr)
     ShapeList shapeList = test::makeShapeList(5);
     shapeList.at(2).reset(nullptr);
 
-    BOOST_CHECK_THROW(semrel::toShapeMap(shapeList), semrel::error::ObjectPointerIsNull);
+    BOOST_CHECK_THROW(semrel::toShapeMap(shapeList), semrel::error::ShapePointerIsNull);
 }
 
 

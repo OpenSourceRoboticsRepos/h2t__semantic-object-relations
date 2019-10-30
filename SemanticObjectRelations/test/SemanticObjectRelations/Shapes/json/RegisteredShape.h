@@ -9,14 +9,23 @@
 namespace semrel::test
 {
 
-    class RegisteredShape : public Shape
+    template <int Overload>
+    class CustomShape : public Shape
     {
     public:
 
         using Shape::Shape;
 
-        RegisteredShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
-                        int customData, ShapeID id);
+        CustomShape(ShapeID id = ShapeID(66)) :
+            CustomShape(Eigen::Vector3f(5, 2, -1),
+                       Eigen::Quaternionf(Eigen::AngleAxisf(0.5, Eigen::Vector3f::UnitY())),
+                       42, ShapeID(id))
+        {}
+
+        CustomShape(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
+                    int customData, ShapeID id) :
+            Shape(id), position(position), orientation(orientation), customData(customData)
+        {}
 
 
         // Shape interface
@@ -39,21 +48,43 @@ namespace semrel::test
 
     private:
 
-        static const int _registration_dummy;
+        static const int _JSON_REGISTRATION;
 
     };
 
-
-    void to_json(nlohmann::json& j, const RegisteredShape& rhs);
-    void from_json(const nlohmann::json& j, RegisteredShape& rhs);
-
+    template <int Ov>
+    const int CustomShape<Ov>::_JSON_REGISTRATION = 0; // No registration.
 
 
+    // Unregistered.
 
-    template <>
-    RegisteredShape makeShape<RegisteredShape>();
+    using UnregisteredShape = CustomShape<0>;
 
-    void check_equal_derived(const RegisteredShape& lhs, const RegisteredShape& rhs);
+    void to_json(nlohmann::json& j, const UnregisteredShape& rhs);
+    void from_json(const nlohmann::json& j, UnregisteredShape& rhs);
+
+    void check_equal_derived(const UnregisteredShape& lhs, const UnregisteredShape& rhs);
+
+
+    // Registered through static member.
+
+    using MemberRegisteredShape = CustomShape<1>;
+    void to_json(nlohmann::json& j, const MemberRegisteredShape& rhs);
+    void from_json(const nlohmann::json& j, MemberRegisteredShape& rhs);
+    template <> const int MemberRegisteredShape::_JSON_REGISTRATION;
+
+    void check_equal_derived(const MemberRegisteredShape& lhs, const MemberRegisteredShape& rhs);
+
+
+    // Registered through free variable.
+
+    using FreeRegisteredShape = CustomShape<2>;
+
+    void to_json(nlohmann::json& j, const FreeRegisteredShape& rhs);
+    void from_json(const nlohmann::json& j, FreeRegisteredShape& rhs);
+    extern const int _FREE_REGISTERED_SHAPE_REGISTRATION;
+
+    void check_equal_derived(const FreeRegisteredShape& lhs, const FreeRegisteredShape& rhs);
 
 }
 

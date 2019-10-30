@@ -1,4 +1,4 @@
 #pragma once
 
-#include "json/ShapeJsonSerializers.h"
-#include "json/builtin.h"
+#include "json/basic.h"
+#include "json/ShapeSerializers.h"

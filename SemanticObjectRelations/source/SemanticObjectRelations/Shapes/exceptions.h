@@ -19,13 +19,13 @@ namespace semrel::error
 
 
     /// Indicates that an object pointer was null.
-    class ObjectPointerIsNull : public ShapesError
+    class ShapePointerIsNull : public ShapesError
     {
     public:
-        ObjectPointerIsNull(const std::string& msg);
+        ShapePointerIsNull(const std::string& msg);
 
-        static ObjectPointerIsNull InShapeList(std::size_t index);
-        static ObjectPointerIsNull InShapeMap(ShapeID id);
+        static ShapePointerIsNull InShapeList(std::size_t index);
+        static ShapePointerIsNull InShapeMap(ShapeID id);
 
     private:
         static std::string makeMsg(const std::string& msg);

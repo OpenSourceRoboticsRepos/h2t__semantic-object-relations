@@ -1,6 +1,7 @@
 #pragma once
 
-#include <VirtualRobot/Util/json.h>
+#include <SemanticObjectRelations/Serialization/json.h>
+#include <SemanticObjectRelations/Serialization/type_name.h>
 
 #include "RelationGraph.h"
 
@@ -40,6 +41,7 @@ namespace semrel
 
         /// Key where object information is stored.
         static const std::string OBJECT_KEY;
+        static const std::string TYPE_NAME_KEY;
 
     public:
 
@@ -69,6 +71,7 @@ namespace semrel
 
         // Serialize graph attributes.
         result.attrib().json = input.attrib();
+        serial::setTypeName(result.attrib().json, AttributedGraph::TYPE_NAME_KEY, serial::getTypeName(input));
 
         std::map<typename GraphT::VertexDescriptor, AttributedGraph::VertexDescriptor> input2result;
 
@@ -116,6 +119,15 @@ namespace semrel
     void fromAttributedGraph(const AttributedGraph& input, RelationGraph<VA, EA, GA>& result)
     {
         using GraphT = RelationGraph<VA, EA, GA>;
+
+        if (input.attrib().json.count(AttributedGraph::TYPE_NAME_KEY) > 0)
+        {
+            const std::string typeName = serial::getTypeName(input.attrib().json, AttributedGraph::TYPE_NAME_KEY);
+            if (typeName != serial::getTypeName(result))
+            {
+                throw error::TypeNameMismatch(typeName, serial::getTypeName(result));
+            }
+        }
 
         // Deserialize graph attributes.
         result.attrib() = input.attrib().json.get<GA>();

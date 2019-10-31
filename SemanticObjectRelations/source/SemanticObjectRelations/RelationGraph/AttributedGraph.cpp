@@ -6,6 +6,7 @@
 namespace semrel
 {
     const std::string AttributedGraph::OBJECT_KEY = "object";
+    const std::string AttributedGraph::TYPE_NAME_KEY = "__type__";
 
     void AttributedGraph::serializeObjects(const semrel::ShapeMap& objects)
     {
@@ -33,8 +34,8 @@ namespace semrel
 
     void to_json(nlohmann::json& j, const NoAttrib&)
     {
+        // Just make sure j is a valid json object.
         j = nlohmann::json::object();
-        // Nothing to do.
     }
 
     void from_json(const nlohmann::json&, NoAttrib&)

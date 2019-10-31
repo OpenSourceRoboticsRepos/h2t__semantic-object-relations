@@ -100,8 +100,11 @@ public:
      * @brief Get the radius of the bounding sphere.
      * That is, the radius of the smallest sphere centered at the origin of
      * the local coordinate system that encompasses the whole shape.
+     *
+     * The default implementation returns the biggest norm of a vertex in the
+     * local trangle mesh.
      */
-    virtual float getBoundingSphereRadius() const = 0;
+    virtual float getBoundingSphereRadius() const;
     /// Get the bounding sphere in the local coordinate system (with position = 0).
     /// The returned Sphere's ID is the ID of this.
     virtual Sphere getBoundingSphereLocal() const;

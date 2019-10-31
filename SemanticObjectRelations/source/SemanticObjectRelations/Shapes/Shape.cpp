@@ -85,6 +85,22 @@ Eigen::Matrix<float, 3, 2> Shape::getAABB() const
     return getTriMesh().getAABB();
 }
 
+float Shape::getBoundingSphereRadius() const
+{
+    const TriMesh mesh = getTriMeshLocal();
+
+    float maxSquaredDistance = 0;
+    for (const auto& v : mesh.getVertices())
+    {
+        const float squaredDistance = v.squaredNorm();
+        if (squaredDistance > maxSquaredDistance)
+        {
+            maxSquaredDistance = squaredDistance;
+        }
+    }
+    return std::sqrt(maxSquaredDistance);
+}
+
 Sphere Shape::getBoundingSphereLocal() const
 {
     return Sphere({0, 0, 0}, getBoundingSphereRadius(), id);

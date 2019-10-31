@@ -1,28 +1,12 @@
 #include "json.h"
 
-
-void semrel::to_json(nlohmann::json& j, const SupportGraph& graph)
-{
-    (void) graph;
-    j =
-    {
-        {"type", "supports"},
-    };
-}
-
-void semrel::from_json(const nlohmann::json& j, SupportGraph& graph)
-{
-    (void) graph;
-    std::string type = j.at("type").get<std::string>();
-    if (type != "supports")
-    {
-        throw std::runtime_error("Expected a support graph but got type: " + type);
-    }
-}
+#include <SemanticObjectRelations/RelationGraph/json/AttributedGraph.h>
 
 
 void semrel::to_json(nlohmann::json& j, const SupportVertex& vertex)
 {
+    json::to_json_base(j, vertex);
+
     const auto& ud = vertex.ud;
     j["ud"] =
     {
@@ -37,6 +21,8 @@ void semrel::to_json(nlohmann::json& j, const SupportVertex& vertex)
 
 void semrel::from_json(const nlohmann::json& j, SupportVertex& vertex)
 {
+    json::from_json_base(j, vertex);
+
     const nlohmann::json ud = j.at("ud");
     vertex.ud.enabled = ud.at("enabled").get<bool>();
     vertex.ud.safe = ud.at("safe").get<bool>();

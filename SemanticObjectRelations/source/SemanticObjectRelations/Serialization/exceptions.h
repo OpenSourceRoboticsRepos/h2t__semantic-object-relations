@@ -35,7 +35,7 @@ namespace semrel::error
 
     /**
      * @brief Indicates that the type name in a JSON object did not match
-     * the type of the passed `Shape` object.
+     * the type of the passed C++ object.
      */
     class TypeNameMismatch : public SemanticObjectRelationsError
     {

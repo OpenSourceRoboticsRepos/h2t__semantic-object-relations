@@ -1,15 +1,12 @@
 #pragma once
 
-#include <VirtualRobot/Util/json/json.hpp>
+#include <SemanticObjectRelations/Serialization/json.h>
 
-#include "SupportAnalysis.h"
+#include "SupportGraph.h"
 
 
 namespace semrel
 {
-
-    void to_json(nlohmann::json& j, const SupportGraph& graph);
-    void from_json(const nlohmann::json& j, SupportGraph& graph);
 
     void to_json(nlohmann::json& j, const SupportVertex& vertex);
     void from_json(const nlohmann::json& j, SupportVertex& vertex);

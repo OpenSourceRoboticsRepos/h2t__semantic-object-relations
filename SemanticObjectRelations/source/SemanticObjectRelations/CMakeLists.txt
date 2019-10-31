@@ -43,7 +43,7 @@ set(PUBLIC_HEADERS
     # RelationGraph
     RelationGraph.h
     RelationGraph/exceptions.h
-    RelationGraph/AttributedGraph.h
+    RelationGraph/json.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
     RelationGraph/VertexEdge.h
@@ -51,6 +51,9 @@ set(PUBLIC_HEADERS
     RelationGraph/graphviz/attributes.h
     RelationGraph/graphviz/formats.h
     RelationGraph/graphviz/Writer.h
+    RelationGraph/json.h
+    RelationGraph/json/AttributedGraph.h
+    RelationGraph/json/attributes.h
 
     # Serialization
     Serialization/exceptions.h
@@ -142,13 +145,14 @@ set(SOURCES
     Hooks/VisualizerInterface.cpp
 
     # RelationGraph
-    RelationGraph/AttributedGraph.cpp
     RelationGraph/exceptions.cpp
     RelationGraph/RelationGraph.cpp
     RelationGraph/VertexEdge.cpp
     RelationGraph/graphviz/attributes.cpp
     RelationGraph/graphviz/formats.cpp
     RelationGraph/graphviz/Writer.cpp
+    RelationGraph/json/AttributedGraph.cpp
+    RelationGraph/json/attributes.cpp
 
     # Serialization
     Serialization/exceptions.cpp

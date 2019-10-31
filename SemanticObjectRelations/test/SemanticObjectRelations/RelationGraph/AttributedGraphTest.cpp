@@ -2,7 +2,7 @@
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
 
-#include <SemanticObjectRelations/RelationGraph/AttributedGraph.h>
+#include <SemanticObjectRelations/RelationGraph/json/AttributedGraph.h>
 #include <SemanticObjectRelations/Shapes.h>
 #include <SemanticObjectRelations/Shapes/json.h>
 

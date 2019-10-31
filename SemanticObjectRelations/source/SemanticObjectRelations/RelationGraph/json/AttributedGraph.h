@@ -3,17 +3,23 @@
 #include <SemanticObjectRelations/Serialization/json.h>
 #include <SemanticObjectRelations/Serialization/type_name.h>
 
-#include "RelationGraph.h"
+#include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
+
+#include "attributes.h"
 
 
 namespace semrel
 {
-    // Serializers for `NoAttrib` (default edge and graph attributes) (no-op).
-    void to_json(nlohmann::json& j, const NoAttrib& attrib);
-    void from_json(const nlohmann::json& j, NoAttrib& attrib);
 
-
-    /// Serialized vertex attributes.
+    /**
+     * @brief Serialized vertex attributes.
+     *
+     * The following keys have a special meaning:
+     *
+     * - "object" (`AttributedGraph::KEY_OBJECT`)
+     *  - The object represented by
+     *
+     */
     struct AttributedVertex : public semrel::ShapeVertex
     {
         nlohmann::json json;
@@ -25,7 +31,14 @@ namespace semrel
         nlohmann::json json;
     };
 
-    /// Serialized graph attributes.
+    /**
+     * @brief Serialized graph attributes.
+     *
+     * The following keys have a special meaning:
+     *
+     * - type (AttributedGraph::TYPE_NAME_KEY
+     *
+     */
     struct AttributedGraphAttributes
     {
         nlohmann::json json;
@@ -40,8 +53,8 @@ namespace semrel
     public:
 
         /// Key where object information is stored.
-        static const std::string OBJECT_KEY;
-        static const std::string TYPE_NAME_KEY;
+        static const std::string KEY_OBJECT;
+        static const std::string KEY_TYPE_NAME;
 
     public:
 
@@ -61,6 +74,11 @@ namespace semrel
         /// Read objects from vertex attributes (if vertices contain object information).
         ShapeList deserializeObjects() const;
 
+        /// Get the stored type name. Returns an empty string if none is stored.
+        std::string getTypeName() const;
+        /// Set the type name.
+        void setTypeName(const std::string& typeName);
+
     };
 
 
@@ -71,7 +89,7 @@ namespace semrel
 
         // Serialize graph attributes.
         result.attrib().json = input.attrib();
-        serial::setTypeName(result.attrib().json, AttributedGraph::TYPE_NAME_KEY, serial::getTypeName(input));
+        result.setTypeName(serial::getTypeName(input));
 
         std::map<typename GraphT::VertexDescriptor, AttributedGraph::VertexDescriptor> input2result;
 
@@ -120,9 +138,8 @@ namespace semrel
     {
         using GraphT = RelationGraph<VA, EA, GA>;
 
-        if (input.attrib().json.count(AttributedGraph::TYPE_NAME_KEY) > 0)
+        if (auto typeName = input.getTypeName(); !typeName.empty())
         {
-            const std::string typeName = serial::getTypeName(input.attrib().json, AttributedGraph::TYPE_NAME_KEY);
             if (typeName != serial::getTypeName(result))
             {
                 throw error::TypeNameMismatch(typeName, serial::getTypeName(result));

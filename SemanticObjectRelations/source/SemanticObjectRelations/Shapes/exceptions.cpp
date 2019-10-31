@@ -10,13 +10,9 @@ std::string str(const T& t)
 }
 
 
-ShapesError::ShapesError(const std::string& msg) : SemanticObjectRelationsError (msg)
-{
-}
-
 
 ShapePointerIsNull::ShapePointerIsNull(const std::string& msg) :
-    ShapesError(makeMsg(msg))
+    SemanticObjectRelationsError(makeMsg(msg))
 {}
 
 ShapePointerIsNull ShapePointerIsNull::InShapeList(std::size_t index)

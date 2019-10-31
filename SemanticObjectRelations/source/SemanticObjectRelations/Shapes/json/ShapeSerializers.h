@@ -232,7 +232,7 @@ namespace semrel::json
                 _to_json = [to_json](nlohmann::json& j, const Shape& shape)
                 {
                     to_json(j, *dynamic_cast<const DerivedShape*>(&shape));
-                    setTypeName(j, serial::getTypeName<DerivedShape>());
+                    serial::setTypeName(j, JSON_TYPE_NAME_KEY, serial::getTypeName<DerivedShape>());
                 };
                 _from_json = [this, from_json](const nlohmann::json& j, Shape& shape)
                 {
@@ -266,16 +266,6 @@ namespace semrel::json
 
         static ShapeJsonSerializer& getSerializer(const nlohmann::json& j);
         static ShapeJsonSerializer& getSerializer(const std::string& demangledTypeName);
-
-        /**
-         * @brief Get the stored type name in `j`.
-         * @throws `error::NoTypeNameEntryInJsonObject`
-         *      If `j` does not contain the key `JSON_TYPE_NAME_KEY` (or is not a JSON object).
-         */
-        static std::string _getTypeName(const nlohmann::json& j);
-
-        /// Stores the type name in `j` so it can be retrieved via `getTypeName()`.
-        static void setTypeName(nlohmann::json& j, const std::string& typeName);
 
 
         /// The instance, holding the registered serializers.

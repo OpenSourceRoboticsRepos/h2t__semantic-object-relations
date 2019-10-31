@@ -53,6 +53,7 @@ set(PUBLIC_HEADERS
     RelationGraph/graphviz/Writer.h
 
     # Serialization
+    Serialization/exceptions.h
     Serialization/json.h
     Serialization/type_name.h
 
@@ -150,6 +151,7 @@ set(SOURCES
     RelationGraph/graphviz/Writer.cpp
 
     # Serialization
+    Serialization/exceptions.cpp
     Serialization/json.cpp
     Serialization/type_name.cpp
 

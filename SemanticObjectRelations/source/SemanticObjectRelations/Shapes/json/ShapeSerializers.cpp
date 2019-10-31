@@ -92,7 +92,7 @@ namespace semrel::json
 
     ShapeSerializers::ShapeJsonSerializer& ShapeSerializers::getSerializer(const nlohmann::json& j)
     {
-        return _instance._getSerializer(_getTypeName(j));
+        return _instance._getSerializer(serial::getTypeName(j, JSON_TYPE_NAME_KEY));
     }
 
     ShapeSerializers::ShapeJsonSerializer& ShapeSerializers::getSerializer(const std::string& demangledTypeName)
@@ -112,7 +112,7 @@ namespace semrel::json
 
     void ShapeSerializers::from_json(const nlohmann::json& j, Shape& shape)
     {
-        const std::string typeName = _getTypeName(j);
+        const std::string typeName = serial::getTypeName(j, JSON_TYPE_NAME_KEY);
         if (typeName != serial::getTypeName(shape))
         {
             throw error::TypeNameMismatch(typeName, serial::getTypeName(shape));
@@ -132,27 +132,6 @@ namespace semrel::json
     void ShapeSerializers::from_json(const nlohmann::json& j, ShapePtr& shapePtr)
     {
         getSerializer(j).from_json(j, shapePtr);
-    }
-
-    std::string ShapeSerializers::_getTypeName(const nlohmann::json& j)
-    {
-        try
-        {
-            return j.at(JSON_TYPE_NAME_KEY);
-        }
-        catch (const nlohmann::detail::out_of_range&)
-        {
-            throw error::NoTypeNameEntryInJsonObject(JSON_TYPE_NAME_KEY, j);
-        }
-        catch (const nlohmann::detail::type_error&)
-        {
-            throw error::NoTypeNameEntryInJsonObject(JSON_TYPE_NAME_KEY, j);
-        }
-    }
-
-    void ShapeSerializers::setTypeName(nlohmann::json& j, const std::string& typeName)
-    {
-        j[JSON_TYPE_NAME_KEY] = typeName;
     }
 
     ShapeSerializers::ShapeSerializers()

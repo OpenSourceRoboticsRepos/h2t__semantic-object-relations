@@ -10,16 +10,8 @@
 namespace semrel::error
 {
 
-    /// Base class for all exceptions thrown by module `Shapes`.
-    class ShapesError : public SemanticObjectRelationsError
-    {
-    public:
-        ShapesError(const std::string& msg);
-    };
-
-
     /// Indicates that an object pointer was null.
-    class ShapePointerIsNull : public ShapesError
+    class ShapePointerIsNull : public SemanticObjectRelationsError
     {
     public:
         ShapePointerIsNull(const std::string& msg);

@@ -41,7 +41,50 @@ BOOST_AUTO_TEST_CASE(test_to_json_Unregistered_throws_exception_when_already_reg
     json::ShapeSerializers::registerSerializer<UnregisteredShape>(::to_json, ::from_json);
     BOOST_CHECK_THROW(json::ShapeSerializers::registerSerializer<UnregisteredShape>(::to_json, ::from_json),
                       error::SerializerAlreadyRegisteredForType);
+}
 
+
+namespace serial_overwrite
+{
+    static bool called = false;
+
+    void to_json(nlohmann::json& j, const UnregisteredShape& rhs)
+    {
+        ::to_json(j, rhs);
+        called = true;
+    }
+    void from_json(const nlohmann::json& j, UnregisteredShape& rhs)
+    {
+        ::from_json(j, rhs);
+        called = true;
+    }
+}
+
+BOOST_AUTO_TEST_CASE(test_to_json_Unregistered_allows_overwrite)
+{
+    json::ShapeSerializers::registerSerializer<UnregisteredShape>(::to_json, ::from_json);
+    {
+        serial_overwrite::called = false;
+        nlohmann::json j = UnregisteredShape();
+        BOOST_CHECK(!serial_overwrite::called);
+
+        serial_overwrite::called = false;
+        j.get<UnregisteredShape>();
+        BOOST_CHECK(!serial_overwrite::called);
+    }
+
+    const bool overwrite = true;
+    BOOST_CHECK_NO_THROW(json::ShapeSerializers::registerSerializer<UnregisteredShape>(
+                             ::to_json, ::from_json, overwrite));
+    {
+        serial_overwrite::called = false;
+        nlohmann::json j = UnregisteredShape();
+        BOOST_CHECK(!serial_overwrite::called);
+
+        serial_overwrite::called = false;
+        j.get<UnregisteredShape>();
+        BOOST_CHECK(!serial_overwrite::called);
+    }
 }
 
 

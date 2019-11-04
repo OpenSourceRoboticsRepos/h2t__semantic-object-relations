@@ -16,18 +16,27 @@ namespace semrel
      *
      * The following keys have a special meaning:
      *
-     * - "object" (`AttributedGraph::KEY_OBJECT`)
-     *  - The object represented by
-     *
+     * - "object" (`KEY_OBJECT`)
+     *   - The object represented by this vertex.
      */
     struct AttributedVertex : public semrel::ShapeVertex
     {
+        static const std::string KEY_OBJECT;
+
+        /// Serialize this object into `json`.
+        void setObject(const Shape& object);
+        /// Deserialize this object from `json`.
+        /// Returns null if there is no object information.
+        ShapePtr getObject() const;
+
+        /// The serialized attributes.
         nlohmann::json json;
     };
 
     /// Serialized edge attributes.
     struct AttributedEdge
     {
+        /// The serialized attributes.
         nlohmann::json json;
     };
 
@@ -36,11 +45,20 @@ namespace semrel
      *
      * The following keys have a special meaning:
      *
-     * - type (AttributedGraph::TYPE_NAME_KEY
-     *
+     * - "type" (`KEY_TYPE_NAME`)
+     *   - The (demangled) type name of the serialized graph.
      */
     struct AttributedGraphAttributes
     {
+        static const std::string KEY_TYPE_NAME;
+
+        /// Store the type name in `json`.
+        void setTypeName(const std::string& typeName);
+        /// Get the type name from `json`.
+        /// Returns an empty string if no type name is stored.
+        std::string getTypeName() const;
+
+        /// The serialized attributes.
         nlohmann::json json;
     };
 
@@ -50,12 +68,6 @@ namespace semrel
     class AttributedGraph :
             public semrel::RelationGraph<AttributedVertex, AttributedEdge, AttributedGraphAttributes>
     {
-    public:
-
-        /// Key where object information is stored.
-        static const std::string KEY_OBJECT;
-        static const std::string KEY_TYPE_NAME;
-
     public:
 
         using RelationGraph::RelationGraph;

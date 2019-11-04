@@ -5,8 +5,19 @@
 
 namespace semrel
 {
-    const std::string AttributedGraph::KEY_OBJECT = "object";
-    const std::string AttributedGraph::KEY_TYPE_NAME = "type";
+    const std::string AttributedVertex::KEY_OBJECT = "object";
+    const std::string AttributedGraphAttributes::KEY_TYPE_NAME = "type";
+
+
+    void AttributedVertex::setObject(const Shape& object)
+    {
+        json[KEY_OBJECT] = object;
+    }
+
+    ShapePtr AttributedVertex::getObject() const
+    {
+        return json.count(KEY_OBJECT) > 0 ? json.at(KEY_OBJECT).get<ShapePtr>() : nullptr;
+    }
 
     void AttributedGraph::serializeObjects(const semrel::ShapeMap& objects)
     {
@@ -14,7 +25,7 @@ namespace semrel
         {
             if (auto find = objects.find(v.objectID()); find != objects.end())
             {
-                v.attrib().json[KEY_OBJECT] = find->second;
+                v.attrib().setObject(*find->second);
             }
         }
     }
@@ -24,9 +35,9 @@ namespace semrel
         ShapeList objects;
         for (auto v : vertices())
         {
-            if (v.attrib().json.count(KEY_OBJECT) > 0)
+            if (ShapePtr object = v.attrib().getObject())
             {
-                objects.emplace_back(v.attrib().json.at(KEY_OBJECT).get<ShapePtr>());
+                objects.emplace_back(object);
             }
         }
         return objects;
@@ -34,20 +45,25 @@ namespace semrel
 
     std::string AttributedGraph::getTypeName() const
     {
-        if (this->attrib().json.count(KEY_TYPE_NAME) > 0)
-        {
-            return serial::getTypeName(this->attrib().json, KEY_TYPE_NAME);
-        }
-        else
-        {
-            return "";
-        }
+        return this->attrib().getTypeName();
     }
 
     void AttributedGraph::setTypeName(const std::string& typeName)
     {
-        serial::setTypeName(this->attrib().json, KEY_TYPE_NAME, typeName);
+        this->attrib().setTypeName(typeName);
     }
+
+    void AttributedGraphAttributes::setTypeName(const std::string& typeName)
+    {
+        serial::setTypeName(json, KEY_TYPE_NAME, typeName);
+    }
+
+    std::string AttributedGraphAttributes::getTypeName() const
+    {
+        return json.count(KEY_TYPE_NAME) > 0 ? serial::getTypeName(json, KEY_TYPE_NAME) : "";
+    }
+
+
 
 }
 

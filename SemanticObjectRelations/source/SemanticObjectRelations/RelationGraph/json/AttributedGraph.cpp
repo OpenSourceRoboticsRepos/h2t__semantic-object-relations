@@ -37,7 +37,7 @@ namespace semrel
         {
             if (ShapePtr object = v.attrib().getObject())
             {
-                objects.emplace_back(object);
+                objects.emplace_back(std::move(object));
             }
         }
         return objects;

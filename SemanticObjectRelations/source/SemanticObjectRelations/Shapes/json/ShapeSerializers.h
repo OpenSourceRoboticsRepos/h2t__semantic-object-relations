@@ -175,6 +175,15 @@ namespace semrel::json
             _instance._registerSerializer<DerivedShape>(to_json, from_json, overwrite);
         }
 
+        /**
+         * Remove a registered serializer for `DerivedShape`.
+         */
+        template <class DerivedShape>
+        static void removeSerializer()
+        {
+            _instance._removeSerializer<DerivedShape>();
+        }
+
 
         /// Get the type names for which serializers are registered.
         static std::vector<std::string> getRegisteredTypes();
@@ -309,6 +318,16 @@ namespace semrel::json
             }
             _serializers.emplace(typeName, ShapeJsonSerializer(to_json, from_json));
         }
+
+        /**
+         * @brief Remove the serializer for `DerivedShape`.
+         */
+        template <class DerivedShape>
+        void _removeSerializer()
+        {
+            _serializers.erase(serial::getTypeName<DerivedShape>());
+        }
+
 
         /**
          * @brief Get the serializer for the given demangled type name.

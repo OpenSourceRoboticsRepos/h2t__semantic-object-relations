@@ -75,12 +75,12 @@ TriMesh Shape::getTriMesh() const
     return mesh;
 }
 
-Eigen::Matrix<float, 3, 2> Shape::getAABBLocal() const
+AxisAlignedBoundingBox Shape::getAABBLocal() const
 {
     return getTriMeshLocal().getAABB();
 }
 
-Eigen::Matrix<float, 3, 2> Shape::getAABB() const
+AxisAlignedBoundingBox Shape::getAABB() const
 {
     return getTriMesh().getAABB();
 }

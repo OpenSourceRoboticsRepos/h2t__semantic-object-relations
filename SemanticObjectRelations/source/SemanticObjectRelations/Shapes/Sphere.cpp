@@ -165,19 +165,17 @@ TriMesh Sphere::getTriMeshLocal() const
     return mesh;
 }
 
-Eigen::Matrix<float, 3, 2> Sphere::getAABBLocal() const
+AxisAlignedBoundingBox Sphere::getAABBLocal() const
 {
-    Eigen::Matrix<float, 3, 2> aabb;
-    aabb.col(0) = -radius * Eigen::Vector3f::Ones();
-    aabb.col(1) =  radius * Eigen::Vector3f::Ones();
+    AxisAlignedBoundingBox aabb;
+    aabb.setExtents(2 * radius * Eigen::Vector3f::Ones());
     return aabb;
 }
 
-Eigen::Matrix<float, 3, 2> Sphere::getAABB() const
+AxisAlignedBoundingBox Sphere::getAABB() const
 {
-    Eigen::Matrix<float, 3, 2> aabb = getAABBLocal();
-    aabb.col(0) += position;
-    aabb.col(1) += position;
+    AxisAlignedBoundingBox aabb = getAABBLocal();
+    aabb.setCenter(aabb.center() + position);
     return aabb;
 }
 

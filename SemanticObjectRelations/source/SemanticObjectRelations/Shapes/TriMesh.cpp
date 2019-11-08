@@ -96,24 +96,24 @@ int TriMesh::numTriangles() const
     return static_cast<int>(triangles.size());
 }
 
-Eigen::Matrix<float, 3, 2> TriMesh::getAxisAlignedBoundingBox() const
+AxisAlignedBoundingBox TriMesh::getAxisAlignedBoundingBox() const
 {
     Eigen::Array3f min = vertices.front();
     Eigen::Array3f max = vertices.front();
-    
+
     for (auto&& v : vertices)
     {
         min = min.min(v.array());
         max = max.max(v.array());
     }
-    
-    Eigen::Matrix<float, 3, 2> aabb;
-    aabb.col(0) = min.matrix();
-    aabb.col(1) = max.matrix();
+
+    AxisAlignedBoundingBox aabb;
+    aabb.min() = min.matrix();
+    aabb.max() = max.matrix();
     return aabb;
 }
 
-Eigen::Matrix<float, 3, 2> TriMesh::getAABB() const
+AxisAlignedBoundingBox TriMesh::getAABB() const
 {
     return getAxisAlignedBoundingBox();
 }

@@ -192,6 +192,7 @@ set(SOURCES
     Shapes/json/ShapeSerializers.cpp
 
     # Spatial
+    Spatial/SpatialGraph.cpp
     Spatial/SpatialRelations.cpp
 
     # SupportAnalysis

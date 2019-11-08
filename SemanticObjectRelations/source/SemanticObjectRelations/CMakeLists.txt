@@ -78,6 +78,7 @@ set(PUBLIC_HEADERS
 
     # Shapes
     Shapes.h
+    Shapes/AxisAlignedBoundingBox.h
     Shapes/Box.h
     Shapes/Cylinder.h
     Shapes/EigenTypedefs.h
@@ -178,6 +179,7 @@ set(SOURCES
     ShapeExtraction/util/SoftMinMax.cpp
 
     # Shapes
+    Shapes/AxisAlignedBoundingBox.cpp
     Shapes/Box.cpp
     Shapes/Cylinder.cpp
     Shapes/exceptions.cpp

@@ -210,8 +210,8 @@ public:
      * @brief Get the edge from u to v, if that edge exists.
      * @throw error::NoEdgeBetween if there is no edge from u to v.
      */
-    ConstEdge edge(Vertex u, Vertex v) const { return ConstEdge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
-    Edge edge(Vertex u, Vertex v) { return Edge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
+    ConstEdge edge(ConstVertex u, ConstVertex v) const { return ConstEdge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
+    Edge edge(ConstVertex u, ConstVertex v) { return Edge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
 
 
 

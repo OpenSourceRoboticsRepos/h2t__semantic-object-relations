@@ -92,6 +92,10 @@ set(PUBLIC_HEADERS
     Shapes/json/exceptions.h
     Shapes/json/ShapeSerializers.h
 
+    # Spatial
+    Spatial/SpatialGraph.h
+    Spatial/SpatialRelations.h
+
     # SupportAnalysis
     Support.h
     SupportAnalysis/ActReasoning.h
@@ -186,6 +190,9 @@ set(SOURCES
     Shapes/json/basic.cpp
     Shapes/json/exceptions.cpp
     Shapes/json/ShapeSerializers.cpp
+
+    # Spatial
+    Spatial/SpatialRelations.cpp
 
     # SupportAnalysis
     SupportAnalysis/ActReasoning.cpp

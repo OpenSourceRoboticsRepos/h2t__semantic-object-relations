@@ -17,7 +17,7 @@ namespace semrel
      */
     struct AxisAlignedBoundingBox
     {
-        /// Construct an AABB centered at (0, 0, 0) with extents (1, 1, 1).
+        /// Construct an AABB centered at (0, 0, 0) with extents (0, 0, 0).
         AxisAlignedBoundingBox();
 
         /// Construct an AABB with minimal and maximal values.
@@ -81,10 +81,13 @@ namespace semrel
         void setMaxZ(const float value);
 
 
-        /// Return the distance between this' center and other's center.
+        /// Return the distance between center of `*this` and `other`'s center.
         float centralDistance(const AxisAlignedBoundingBox& other) const;
-        /// Return the squred distance between this' center and other's center.
+        /// Return the squared distance between `*this` center and `other`'s center.
         float centralSquaredDistance(const AxisAlignedBoundingBox& other) const;
+
+        /// Checks whether `*this` is colliding (i.e. overlapping) with `other`.
+        bool isColliding(const AxisAlignedBoundingBox& other) const;
 
 
     private:

@@ -8,7 +8,7 @@ namespace semrel
 AxisAlignedBoundingBox::AxisAlignedBoundingBox()
 {
     setCenter({0, 0, 0});
-    setExtents({1, 1, 1});
+    setExtents({0, 0, 0});
 }
 
 AxisAlignedBoundingBox::AxisAlignedBoundingBox(const Eigen::Vector3f& min, const Eigen::Vector3f& max)
@@ -245,6 +245,20 @@ void AxisAlignedBoundingBox::setMaxZ(const float value)
 float AxisAlignedBoundingBox::centralSquaredDistance(const AxisAlignedBoundingBox& other) const
 {
     return (this->center() - other.center()).squaredNorm();
+}
+
+bool AxisAlignedBoundingBox::isColliding(const AxisAlignedBoundingBox& b) const
+{
+    /* This function is equivalent to TNR in the paper
+     * Sources:
+     * - (original) https://developer.mozilla.org/en-US/docs/Games/Techniques/3D_collision_detection#AABB_vs._AABB
+     * - (archive)  https://web.archive.org/web/20170325233444/https://developer.mozilla.org/en-US/docs/Games/Techniques/3D_collision_detection
+     */
+
+    const auto& a = *this;
+    return (a.minX() <= b.maxX() and a.maxX() >= b.minX() and
+            a.minY() <= b.maxY() and a.maxY() >= b.minY() and
+            a.minZ() <= b.maxZ() and a.maxZ() >= b.minZ());
 }
 
 float AxisAlignedBoundingBox::centralDistance(const AxisAlignedBoundingBox& other) const

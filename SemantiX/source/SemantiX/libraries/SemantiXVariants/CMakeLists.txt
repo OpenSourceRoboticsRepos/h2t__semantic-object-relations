@@ -3,8 +3,6 @@ set(LIB_NAME       SemantiXVariants)
 armarx_component_set_name("${LIB_NAME}")
 armarx_set_target("Library: ${LIB_NAME}")
 
-find_package(SemanticObjectRelations)
-armarx_build_if(SemanticObjectRelations_FOUND "SemanticObjectRelations not available")
 
 set(LIBS
     RobotAPICore

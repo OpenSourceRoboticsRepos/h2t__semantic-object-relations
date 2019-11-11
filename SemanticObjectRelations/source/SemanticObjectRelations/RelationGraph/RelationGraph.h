@@ -3,11 +3,15 @@
 #include <cstdio>
 
 #include <boost/graph/adjacency_list.hpp>
-#include <boost/graph/graphviz.hpp>
 
-#include <SemanticObjectRelations/RelationGraph/VertexEdge.h>
-#include <SemanticObjectRelations/RelationGraph/graphviz.h>
+#include <SemanticObjectRelations/Serialization/type_name.h>
+
+#include <SemanticObjectRelations/Shapes/exceptions.h>
 #include <SemanticObjectRelations/Shapes/Shape.h>
+#include <SemanticObjectRelations/Shapes/shape_containers.h>
+
+#include "graphviz.h"
+#include "VertexEdge.h"
 
 
 namespace semrel
@@ -16,11 +20,13 @@ namespace semrel
 /// No attributes.
 struct NoAttrib { };
 
-/// A vertex representing an object (Shape).
+/**
+ * @brief A vertex representing an object (Shape).
+ */
 struct ShapeVertex
 {
-    /// The object.
-    Shape* object = nullptr;
+    /// The object ID.
+    ShapeID objectID { -1 };
 };
 
 
@@ -100,8 +106,14 @@ public:
     /// Constructs an empty graph, optionally with given graph attributes.
     RelationGraph(const GraphAttrib& attribs = {});
 
+    /// Constructs a graph with one vertex for each given object ID (with optional graph attributes).
+    explicit RelationGraph(const std::vector<ShapeID>& objectIDs, const GraphAttrib& attribs = {});
+
     /// Constructs a graph with one vertex for each given object (with optional graph attributes).
     explicit RelationGraph(const ShapeList& objects, const GraphAttrib& attribs = {});
+
+    /// Constructs a graph with one vertex for each given object (with optional graph attributes).
+    explicit RelationGraph(const ShapeMap& objects, const GraphAttrib& attribs = {});
 
     /**
      * @brief Construct from raw boost graph.
@@ -190,12 +202,18 @@ public:
      */
     EdgeDescriptor edgeDescriptor(VertexDescriptor u, VertexDescriptor v) const;
 
+    /// Get the edge identified by the edge descriptor.
+    ConstEdge edge(EdgeDescriptor e) const { return ConstEdge(this, e); }
+    Edge edge(EdgeDescriptor e) { return Edge(this, e); }
+
     /**
      * @brief Get the edge from u to v, if that edge exists.
      * @throw error::NoEdgeBetween if there is no edge from u to v.
      */
     ConstEdge edge(Vertex u, Vertex v) const { return ConstEdge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
     Edge edge(Vertex u, Vertex v) { return Edge(this, edgeDescriptor(u.descriptor(), v.descriptor())); }
+
+
 
 
     // FURTHER EDGE INFORMATION
@@ -238,9 +256,18 @@ public:
 
     // VERTEX MODIFIERS
 
-    /// Add a new vertex with the given attributes (object in attribute is set to point to the given object).
+    /**
+     * @brief Add a new vertex with the given attributes.
+     * Attribute `objectID` is set to `id`.
+     * Attribute `object` is not changed (nullptr by default).
+     */
+    Vertex addVertex(ShapeID id, const VertexAttrib& attr = {});
+    /**
+     * @brief Add a new vertex with the given attributes.
+     * Attribute `objectID` is set to the object's ID.
+     * Attribute `object` is set to point to the given object.
+     */
     Vertex addVertex(Shape& obj, const VertexAttrib& attr = {});
-    Vertex addVertex(Shape* obj, const VertexAttrib& attr = {});
 
     /// @brief Remove the given vertex (and all edges from or to v).
     /// This invalidates all vertex and edge descriptors and as well as iterators.
@@ -256,9 +283,9 @@ public:
      * @brief Add an edge from u to v with given attributes. If the edge already exists,
      * nothing is added, no attributes are changed, and the existing edge is returned.
      */
-    EdgeDescriptor addEdge(VertexDescriptor u, VertexDescriptor v, const EdgeAttrib& attr = {});
+    Edge addEdge(VertexDescriptor u, VertexDescriptor v, const EdgeAttrib& attr = {});
 
-    Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = {}) { return Edge(this, addEdge(v1.descriptor(), v2.descriptor(), attr)); }
+    Edge addEdge(ConstVertex v1, ConstVertex v2, const EdgeAttrib& attr = {}) { return addEdge(v1.descriptor(), v2.descriptor(), attr); }
 
     /**
      * @brief Add an edge vertex(id1) to vertex(id2) with given attributes. If the edge already
@@ -284,16 +311,17 @@ public:
     // STRING OUTPUT
 
     /// Get a name of this graph (type) for use by operator<<() and str().
-    virtual std::string name() const { return "RelationGraph"; }
+    std::string name() const { return serial::getTypeName(*this); }
 
     /**
-     * @brief Get a string representation of the given vertex for usage in str().
-     * By default, Get "[vertex index] [object tag]".
+     * @brief Get a string representation of the given vertex for usage in `str()`.
+     * By default, returns `"[<vertex descriptor> (ID <object ID>)]"`.
      */
     virtual std::string strVertex(ConstVertex v) const;
     /**
-     * @brief Get a string representation of the given edge for usage in str().
-     * By default, Get "[source object tag] -> [target object tag]".
+     * @brief Get a string representation of the given edge for usage in `str()`.
+     * By default, returns
+     * `"[<source descriptor> (ID <source ID>) -> <target descriptor> (ID <target ID>)"`.
      */
     virtual std::string strEdge(ConstEdge e) const;
     /**
@@ -338,8 +366,13 @@ protected:
 
     /// Default graphviz vertex format. Labels a vertex by its object's tag.
     static graphviz::Attributes graphvizVertexFormat(ConstVertex vertex);
+    static graphviz::Attributes graphvizVertexShapeFormat(ConstVertex vertex, const Shape* object);
+
     /// Default graphviz edge format (no-op).
     static graphviz::Attributes graphvizEdgeFormat(ConstEdge edge);
+    static graphviz::Attributes graphvizEdgeShapeFormat(
+            ConstEdge edge, const Shape* sourceobject, const Shape* targetObject);
+
     /// Default graphviz graph format.
     static graphviz::GraphAttributes graphvizGraphFormat(const RelationGraph& graph);
 

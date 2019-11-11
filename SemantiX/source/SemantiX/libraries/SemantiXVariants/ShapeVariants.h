@@ -25,8 +25,7 @@
 #include <ArmarXCore/observers/variant/Variant.h>
 #include <RobotAPI/interface/visualization/DebugDrawerInterface.h>
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
-
+#include <SemanticObjectRelations/Shapes.h>
 #include <SemantiX/interface/Shapes.h>
 
 
@@ -34,7 +33,6 @@ namespace armarx
 {
     namespace VariantType
     {
-
         const VariantTypeId ShapeVariant = Variant::addTypeName("::armarx::ShapeBase");
         const VariantTypeId BoxVariant = Variant::addTypeName("::armarx::BoxBase");
         const VariantTypeId CylinderVariant = Variant::addTypeName("::armarx::CylinderBase");
@@ -212,6 +210,13 @@ namespace armarx
     using MeshShapeVariantPtr = IceInternal::Handle<MeshShapeVariant>;
 
 
+    BoxVariantPtr frost(const semrel::Box& box);
+    CylinderVariantPtr frost(const semrel::Cylinder& cylinder);
+    SphereVariantPtr frost(const semrel::Sphere& sphere);
+    MeshShapeVariantPtr frost(const semrel::MeshShape& mesh);
+    ShapeVariantPtr frost(const semrel::Shape& shape);
+
+
     class ShapeVariantList : public ShapeBaseList
     {
 
@@ -221,6 +226,7 @@ namespace armarx
 
         explicit ShapeVariantList(const ShapeSequence& list);
         explicit ShapeVariantList(const semrel::ShapeList& shapeList);
+        explicit ShapeVariantList(const semrel::ShapeMap& shapeList);
 
         semrel::ShapeList toShapeList() const;
 
@@ -256,8 +262,15 @@ namespace armarx
 
         static ShapeVariantPtr dyncast(const ShapeBasePtr& shapeBasePtr);
 
+        void addShape(const semrel::Shape& shape);
+
     };
-    
+
     using ShapeVariantListPtr = IceInternal::Handle<ShapeVariantList>;
+
+
+    semrel::ShapeList defrost(const ShapeBaseListPtr& shapeBase);
+    ShapeVariantListPtr frost(const semrel::ShapeList& shapes);
+    ShapeVariantListPtr frost(const semrel::ShapeMap& shapes);
 
 }

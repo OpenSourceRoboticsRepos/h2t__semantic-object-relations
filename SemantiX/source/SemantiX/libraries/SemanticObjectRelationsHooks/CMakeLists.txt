@@ -4,8 +4,7 @@ armarx_component_set_name("${LIB_NAME}")
 armarx_set_target("Library: ${LIB_NAME}")
 
 set(LIBS
-    RobotAPICore
-    SemantiXVariants
+    SemantiXHooks
 )
 
 set(LIB_FILES
@@ -19,5 +18,3 @@ set(LIB_HEADERS
 )
 
 armarx_add_library("${LIB_NAME}" "${LIB_FILES}" "${LIB_HEADERS}" "${LIBS}")
-# add unit tests
-add_subdirectory(test)

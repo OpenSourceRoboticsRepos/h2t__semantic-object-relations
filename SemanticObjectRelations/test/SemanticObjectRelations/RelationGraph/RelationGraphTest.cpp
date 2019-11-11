@@ -3,9 +3,9 @@
 #include <boost/test/test_tools.hpp>
 
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes.h>
 
-#include "../ShapeListFactory.h"
+#include "../ShapeListFixture.h"
 
 
 using namespace semrel;
@@ -24,62 +24,130 @@ struct GA
     int graphData;
 };
 
-struct ShapeListFixture
-{
-    ShapeListFixture() : shapeList(test::makeShapeList(5))
-    {}
 
-    ShapeID getID(const std::size_t i) { return shapeList.at(i)->getID(); }
+namespace
+{
+struct GraphConstructionFixture : public test::ShapeListFixture
+{
+    GA graphAttribute {42};
+
+    GraphConstructionFixture()
+    {
+    }
+
+    template <class VertexT>
+    void checkVertex(const VertexT& v, const Shape* shape)
+    {
+        BOOST_CHECK_EQUAL(v.objectID(), shape->getID());
+    }
+
+    template <class VertexT>
+    void checkVertex(const VertexT& v, const ShapePtr& shape)
+    {
+        checkVertex(v, shape.get());
+    }
+
+
+    template <class GraphT>
+    void checkConstructedGraph(const GraphT& graph, const ShapeList& shapeList)
+    {
+        BOOST_CHECK_EQUAL(graph.numVertices(), shapeList.size());
+        BOOST_CHECK_EQUAL(graph.numEdges(), 0);
+
+        for (const auto& shape : shapeList)
+        {
+            auto v = graph.vertex(*shape);
+            checkVertex(v, shape);
+        }
+    }
+    template <class GraphT, class ShapePtrT>
+    void checkConstructedGraph(const GraphT& graph, const std::map<ShapeID, ShapePtrT>& shapeMap)
+    {
+        BOOST_CHECK_EQUAL(graph.numVertices(), shapeMap.size());
+        BOOST_CHECK_EQUAL(graph.numEdges(), 0);
+
+        for (const auto& [id, shape] : shapeMap)
+        {
+            auto v = graph.vertex(id);
+            checkVertex(v, shape);
+        }
+    }
+};
+}
+
+
+BOOST_FIXTURE_TEST_SUITE(RelationGraphConstructorTests, GraphConstructionFixture)
+
+
+BOOST_AUTO_TEST_CASE(test_default_constructor)
+{
+    RelationGraph<> graph1;
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(graphAttribute);
+
+    checkConstructedGraph(graph1, {});
+    checkConstructedGraph(graph2, {});
+}
+
+BOOST_AUTO_TEST_CASE(test_constructor_from_vector_of_ShapeID)
+{
+    const std::vector<ShapeID> ids = getIdList();
+
+    RelationGraph<> graph1(ids);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ids, graphAttribute);
+
+    checkConstructedGraph(graph1, shapeList);
+    checkConstructedGraph(graph2, shapeList);
+}
+
+BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeList)
+{
+    RelationGraph<> graph1(shapeList);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeList, graphAttribute);
+
+    checkConstructedGraph(graph1, shapeList);
+    checkConstructedGraph(graph2, shapeList);
+}
+
+BOOST_AUTO_TEST_CASE(test_constructor_from_ShapeMap)
+{
+    const ShapeMap shapeMap = toShapeMap(shapeList);
+
+    RelationGraph<> graph1(shapeMap);
+    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeMap, graphAttribute);
+
+    checkConstructedGraph(graph1, shapeMap);
+    checkConstructedGraph(graph2, shapeMap);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+struct GraphFixture : public test::ShapeListFixture
+{
+    GraphFixture(size_t numShapes = 5) : test::ShapeListFixture(numShapes)
+    {
+    }
 
     template <typename GraphT>
     void addEdge(GraphT& graph, std::size_t u, std::size_t v)
     {
         graph.addEdge(getID(u), getID(v));
     }
-
-
-    ShapeList shapeList;
 };
-
-
-BOOST_FIXTURE_TEST_SUITE(RelationGraphTest, ShapeListFixture)
-
-
-BOOST_AUTO_TEST_CASE(TestDefaultConstructors)
-{
-    GA ga {42};
-    RelationGraph<> graph1;
-    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(ga);
-
-    BOOST_CHECK_EQUAL(graph1.numVertices(), 0);
-    BOOST_CHECK_EQUAL(graph2.numVertices(), 0);
-    BOOST_CHECK_EQUAL(graph1.numEdges(), 0);
-    BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
-}
-
-BOOST_AUTO_TEST_CASE(TestShapeListConstructor)
-{
-    GA ga {42};
-
-    RelationGraph<> graph1(shapeList);
-    RelationGraph<ShapeVertex, NoAttrib, GA> graph2(shapeList, ga);
-
-    BOOST_CHECK_EQUAL(graph1.numVertices(), shapeList.size());
-    BOOST_CHECK_EQUAL(graph2.numVertices(), shapeList.size());
-    BOOST_CHECK_EQUAL(graph1.numEdges(), 0);
-    BOOST_CHECK_EQUAL(graph2.numEdges(), 0);
-}
-
 
 #define CHECK_EDGE(graph, v1, v2) \
     BOOST_CHECK(graph.hasEdge(v1, v2)); \
-    BOOST_CHECK_NO_THROW(graph.edge(v1, v2));
+    BOOST_CHECK_NO_THROW(graph.edge(v1, v2))
 
 #define CHECK_NO_EDGE(graph, v1, v2) \
     BOOST_CHECK(!graph.hasEdge(v1, v2)); \
-    BOOST_CHECK_THROW(graph.edge(v1, v2), error::NoEdgeBetween);
+    BOOST_CHECK_THROW(graph.edge(v1, v2), error::NoEdgeBetween)
 
-BOOST_AUTO_TEST_CASE(TestEdgeOperations)
+
+BOOST_FIXTURE_TEST_SUITE(RelationGraphTest, GraphFixture)
+
+
+BOOST_AUTO_TEST_CASE(test_edge_operations)
 {
     using Graph = RelationGraph<VA>;
     using Vertex = Graph::Vertex;
@@ -91,35 +159,35 @@ BOOST_AUTO_TEST_CASE(TestEdgeOperations)
     Vertex v1 = graph.vertex(1);
     Vertex v2 = graph.vertex(2);
 
-    // no edges at beginning
+    // No edges at beginning.
     CHECK_NO_EDGE(graph, v1, v2);
     CHECK_NO_EDGE(graph, v2, v1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 0);
 
-    // add 1st edge (v1->v2)
+    // Add 1st edge (v1->v2).
     graph.addEdge(v1, v2);
 
     CHECK_EDGE(graph, v1, v2);
     CHECK_NO_EDGE(graph, v2, v1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
 
-    // adding existing edge is ignored
+    // Adding existing edge is ignored.
     graph.addEdge(v1, v2);
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
-    // same when adding by ID
-    graph.addEdge(v1.object().getID(), v2.object().getID());
+    // Same when adding by ID.
+    graph.addEdge(v1.objectID(), v2.objectID());
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
 
-    // add second edge by ID (v2->v1)
-    graph.addEdge(v2.object().getID(), v1.object().getID());
+    // Add second edge by ID (v2->v1).
+    graph.addEdge(v2.objectID(), v1.objectID());
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
 
-    // adding existing edge is ignored
+    // Adding existing edge is ignored.
     graph.addEdge(v2, v1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
 
 
-    // check vertices of edges
+    // Check vertices of edges.
     Edge e = graph.edge(v1, v2);
     BOOST_CHECK_EQUAL(e.source(), v1);
     BOOST_CHECK_EQUAL(e.target(), v2);
@@ -128,12 +196,12 @@ BOOST_AUTO_TEST_CASE(TestEdgeOperations)
     BOOST_CHECK_EQUAL(graph.edge(v2, v1).target(), v1);
 
 
-    // removing non-existing edge fails
+    // Removing non-existing edge fails.
     CHECK_NO_EDGE(graph, v0, v1);
     BOOST_CHECK_THROW(graph.removeEdge(graph.edge(v0, v1)), error::NoEdgeBetween);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
 
-    // removing existing edge succeeds
+    // Removing existing edge succeeds.
     BOOST_CHECK_NO_THROW(graph.removeEdge(graph.edge(v1, v2)));
     BOOST_CHECK_EQUAL(graph.numEdges(), 1);
     CHECK_NO_EDGE(graph, v1, v2);
@@ -141,7 +209,7 @@ BOOST_AUTO_TEST_CASE(TestEdgeOperations)
 }
 
 
-BOOST_AUTO_TEST_CASE(TestGraphAttribs)
+BOOST_AUTO_TEST_CASE(test_graph_attribs)
 {
     using Graph = RelationGraph<ShapeVertex, EA, GA>;
 
@@ -155,7 +223,7 @@ BOOST_AUTO_TEST_CASE(TestGraphAttribs)
 }
 
 
-BOOST_AUTO_TEST_CASE(TestVertexAttribs)
+BOOST_AUTO_TEST_CASE(test_vertex_attribs)
 {
     using Graph = RelationGraph<VA>;
     using Vertex = Graph::Vertex;
@@ -184,7 +252,7 @@ BOOST_AUTO_TEST_CASE(TestVertexAttribs)
 
 
 
-BOOST_AUTO_TEST_CASE(TestVertexAttribAccess)
+BOOST_AUTO_TEST_CASE(test_vertex_attribs_access)
 {
     using Graph = RelationGraph<ShapeVertex>;
 
@@ -204,42 +272,42 @@ BOOST_AUTO_TEST_CASE(TestVertexAttribAccess)
     graph.addEdge(id2, id1);
     BOOST_CHECK_EQUAL(graph.numEdges(), 2);
 
-    // check object
-    BOOST_CHECK_EQUAL(&v1.object(), shp1);
-    BOOST_CHECK_EQUAL(&v2.object(), shp2);
+    // Check object ID.
+    BOOST_CHECK_EQUAL(v1.objectID(), shp1->getID());
+    BOOST_CHECK_EQUAL(v2.objectID(), shp2->getID());
 
-    // check object
-    BOOST_CHECK_EQUAL(&graph.vertex(id1).object(), shp1);
-    BOOST_CHECK_EQUAL(&graph.vertex(id2).object(), shp2);
+    // Check object ID.
+    BOOST_CHECK_EQUAL(graph.vertex(id1).objectID(), shp1->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(id2).objectID(), shp2->getID());
 
-    // check object
-    BOOST_CHECK_EQUAL(&graph.vertex(shp1->getID()).object(), shp1);
-    BOOST_CHECK_EQUAL(&graph.vertex(shp2->getID()).object(), shp2);
+    // Check object ID.
+    BOOST_CHECK_EQUAL(graph.vertex(shp1->getID()).objectID(), shp1->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(shp2->getID()).objectID(), shp2->getID());
 
 
-    // check vertex-based attrib
-    BOOST_CHECK_EQUAL(v1.attrib().object, shp1);
-    BOOST_CHECK_EQUAL(v2.attrib().object, shp2);
+    // Check vertex-based attrib.
+    BOOST_CHECK_EQUAL(v1.attrib().objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(v2.attrib().objectID, shp2->getID());
 
-    // check id-based attrib
-    BOOST_CHECK_EQUAL(graph.vertex(id1).attrib().object, shp1);
-    BOOST_CHECK_EQUAL(graph.vertex(id2).attrib().object, shp2);
+    // Check id-based attrib.
+    BOOST_CHECK_EQUAL(graph.vertex(id1).attrib().objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(id2).attrib().objectID, shp2->getID());
 
-    // check id-based attrib without explicit variable storage
-    BOOST_CHECK_EQUAL(graph.vertex(shp1->getID()).attrib().object, shp1);
-    BOOST_CHECK_EQUAL(graph.vertex(shp2->getID()).attrib().object, shp2);
+    // Check id-based attrib without explicit variable storage.
+    BOOST_CHECK_EQUAL(graph.vertex(shp1->getID()).attrib().objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(graph.vertex(shp2->getID()).attrib().objectID, shp2->getID());
 
-    // check vertex-based operator []
-    BOOST_CHECK_EQUAL(graph[v1].object, shp1);
-    BOOST_CHECK_EQUAL(graph[v2].object, shp2);
+    // Check vertex-based operator [].
+    BOOST_CHECK_EQUAL(graph[v1].objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(graph[v2].objectID, shp2->getID());
 
-    // check id-based operator []
-    BOOST_CHECK_EQUAL(graph[shp1->getID()].object, shp1);
-    BOOST_CHECK_EQUAL(graph[shp2->getID()].object, shp2);
+    // Check id-based operator [].
+    BOOST_CHECK_EQUAL(graph[shp1->getID()].objectID, shp1->getID());
+    BOOST_CHECK_EQUAL(graph[shp2->getID()].objectID, shp2->getID());
 
 }
 
-BOOST_AUTO_TEST_CASE(TestEdgeAttrib)
+BOOST_AUTO_TEST_CASE(test_edge_attribs)
 {
     using Graph = RelationGraph<ShapeVertex, EA>;
 
@@ -351,6 +419,62 @@ BOOST_AUTO_TEST_CASE(test_findPath)
     BOOST_CHECK(graph.findPath(getID(1), getID(0)).empty());
     BOOST_CHECK(graph.findPath(getID(2), getID(0)).empty());
     BOOST_CHECK(graph.findPath(getID(2), getID(1)).empty());
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+namespace
+{
+struct GraphOutputFixture : public GraphFixture
+{
+    using Graph = RelationGraph<VA, EA, GA>;
+
+    Graph graph { shapeList };
+
+    GraphOutputFixture() : GraphFixture (5)
+    {
+        addEdge(graph, 0, 1);
+        addEdge(graph, 1, 2);
+        addEdge(graph, 2, 1);
+        addEdge(graph, 3, 3);
+    }
+};
+}
+
+
+BOOST_FIXTURE_TEST_SUITE(RelationGraph_StringOutputTest, GraphOutputFixture)
+
+
+BOOST_AUTO_TEST_CASE(test_strVertex)
+{
+    for (auto v : graph.vertices())
+    {
+        const std::string str = graph.strVertex(v);
+        BOOST_CHECK(!str.empty());
+    }
+}
+
+BOOST_AUTO_TEST_CASE(test_strEdge)
+{
+    for (auto e : graph.edges())
+    {
+        const std::string str = graph.strEdge(e);
+        BOOST_CHECK(!str.empty());
+    }
+}
+
+BOOST_AUTO_TEST_CASE(test_str)
+{
+    const std::string str = graph.str();
+    BOOST_CHECK(!str.empty());
+}
+
+BOOST_AUTO_TEST_CASE(test_stream_operator)
+{
+    std::stringstream ss;
+    ss << graph;
+    BOOST_CHECK_EQUAL(ss.str(), graph.str());
 }
 
 

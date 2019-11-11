@@ -1,50 +1,28 @@
 
+#include <SemanticObjectRelations/Shapes.h>
 #include <SemanticObjectRelations/SupportAnalysis/SupportGraph.h>
 
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
 
+#include "../ShapeListFixture.h"
+
 using namespace semrel;
 
 
-struct Fixture
+using test::ShapeListFixture;
+
+BOOST_FIXTURE_TEST_SUITE(SupportGraphTest, ShapeListFixture)
+
+
+BOOST_AUTO_TEST_CASE(test_SupportGraph_construction_from_ShapeList)
 {
-    ShapeList objects;
-
-    Fixture()
-    {
-        objects.emplace_back(new Box(ShapeID(0)));
-        objects.emplace_back(new Box(ShapeID(1)));
-        objects.emplace_back(new Box(ShapeID(4)));
-        objects.emplace_back(new Box(ShapeID(10)));
-        objects.emplace_back(new Box(ShapeID(6)));
-    }
-};
-
-
-BOOST_FIXTURE_TEST_SUITE(SupportGraphTest, Fixture)
-
-
-BOOST_AUTO_TEST_CASE(TestSupportGraphStringOutput)
-{
-    SupportGraph graph(objects);
-
-    graph.addEdge(graph.vertex(0), graph.vertex(1));
-    graph.addEdge(graph.vertex(0), graph.vertex(2));
-    graph.addEdge(graph.vertex(3), graph.vertex(0));
-
-    graph.edge(graph.vertex(0), graph.vertex(2)).attrib().verticalSeparatingPlane = true;
-    graph.edge(graph.vertex(0), graph.vertex(2)).attrib().fromUncertaintyDetection = false;
-
-    std::cout << graph << std::endl;
-
-    std::cout << graph.str() << std::endl;
+    SupportGraph graph(shapeList);
 }
 
-
-BOOST_AUTO_TEST_CASE(TestSupportGraphVisualization)
+BOOST_AUTO_TEST_CASE(test_SupportGraph_graphviz_writer)
 {
-    SupportGraph graph(objects);
+    SupportGraph graph(shapeList);
 
     SupportEdge se;
     graph.addEdge(graph.vertex(0), graph.vertex(1), se);
@@ -58,29 +36,85 @@ BOOST_AUTO_TEST_CASE(TestSupportGraphVisualization)
     se.fromUncertaintyDetection = false;
     graph.addEdge(graph.vertex(0), graph.vertex(4), se);
 
-    std::cout << "Visualizing graph: " << graph.str() << std::endl;
+    BOOST_TEST_MESSAGE("Visualizing graph: " << graph.str());
 
     SupportGraph::getGraphvizWriter().write(graph, "support_graph");
+    SupportGraph::getGraphvizWriter().write(graph, toShapeMap(shapeList), "support_graph");
 }
-
 
 
 BOOST_AUTO_TEST_CASE(test_addVertex)
 {
-    BOOST_REQUIRE_GE(objects.size(), 5);
+    BOOST_REQUIRE_GE(shapeList.size(), 4);
 
     SupportGraph graph;
+    BOOST_CHECK_EQUAL(graph.numVertices(), 0);
 
-    graph.addVertex(objects[0].get());
-    graph.addVertex(*objects[1]);
-    graph.addVertex(*objects[2].get());
-    Shape& sh3 = *objects[3];
+    graph.addVertex(*shapeList[1]);
+    BOOST_CHECK_EQUAL(graph.numVertices(), 1);
+
+    graph.addVertex(*shapeList[2].get());
+    BOOST_CHECK_EQUAL(graph.numVertices(), 2);
+
+    Shape& sh3 = *shapeList[3];
     graph.addVertex(sh3);
-    Shape* sh4 = objects[5].get();
-    graph.addVertex(sh4);
-    graph.addVertex(nullptr);
+    BOOST_CHECK_EQUAL(graph.numVertices(), 3);
+}
 
-    BOOST_CHECK_EQUAL(graph.numVertices(), 6);
+BOOST_AUTO_TEST_SUITE_END()
+
+
+struct StringOutputFixture : public ShapeListFixture
+{
+    SupportGraph graph { shapeList };
+
+    StringOutputFixture()
+    {
+        graph.addEdge(graph.vertex(0), graph.vertex(1));
+        graph.addEdge(graph.vertex(0), graph.vertex(2));
+        graph.addEdge(graph.vertex(3), graph.vertex(0));
+
+        graph.edge(graph.vertex(0), graph.vertex(2)).attrib().verticalSeparatingPlane = true;
+        graph.edge(graph.vertex(0), graph.vertex(2)).attrib().fromUncertaintyDetection = false;
+    }
+
+};
+
+
+BOOST_FIXTURE_TEST_SUITE(SupportGraph_StringOutputTests, StringOutputFixture)
+
+
+BOOST_AUTO_TEST_CASE(test_strVertex)
+{
+    for (auto v : graph.vertices())
+    {
+        const std::string str = graph.strVertex(v);
+        BOOST_CHECK(!str.empty());
+    }
+}
+
+BOOST_AUTO_TEST_CASE(test_strEdge)
+{
+    for (auto e : graph.edges())
+    {
+        const std::string str = graph.strEdge(e);
+        BOOST_CHECK(!str.empty());
+    }
+}
+
+BOOST_AUTO_TEST_CASE(test_str)
+{
+    const std::string str = graph.str();
+    BOOST_CHECK(!str.empty());
+
+    BOOST_TEST_MESSAGE(str);
+}
+
+BOOST_AUTO_TEST_CASE(test_stream_operator)
+{
+    std::stringstream ss;
+    ss << graph;
+    BOOST_CHECK_EQUAL(ss.str(), graph.str());
 }
 
 

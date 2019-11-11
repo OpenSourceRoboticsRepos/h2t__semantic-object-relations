@@ -14,9 +14,11 @@ GeometricReasoning::GeometricReasoning(bool verticalSeparatingPlaneAssumeSupport
 {
 }
 
-SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeList& objects, const ContactGraph* contactGraph) const
+SupportGraph GeometricReasoning::performGeometricReasoning(
+        const ShapeMap& objects, const ContactGraph* contactGraph) const
 {
-    const ContactGraph& usedContactGraph = contactGraph ? *contactGraph : contactDetection.computeContacts(objects);
+    const ContactGraph& usedContactGraph = contactGraph ? *contactGraph
+                                                        : contactDetection.computeContacts(objects);
 
     SR_LOG_VERBOSE << "Building Act Graph";
     SupportGraph actGraph = buildActGraph(usedContactGraph, objects);
@@ -26,36 +28,42 @@ SupportGraph GeometricReasoning::performGeometricReasoning(const ShapeList& obje
     return actGraph;
 }
 
+SupportGraph GeometricReasoning::performGeometricReasoning(
+        const ShapeList& objects, const ContactGraph* contactGraph) const
+{
+    return performGeometricReasoning(toShapeMap(objects), contactGraph);
+}
+
 
 SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
-                                               const ShapeList &objects) const
+                                               const ShapeMap& objects) const
 {
     SR_LOG_DEBUG << "Making support graph for objects " << objects
                  << " (" << objects.size() << " vertices)";
 
     SupportGraph act(objects);
 
-    // for each edge in cg, add an act edge
+    // For each edge in cg, add an act edge.
 
     SR_LOG_DEBUG << "Examining contacts ...";
 
     for (auto edge : cg.edges())
     {
-        // get objects
-        const Shape& objA = edge.source().object();
-        const Shape& objB = edge.target().object();
+        // Get objects
+        const Shape& objA = *objects.at(edge.source().objectID());
+        const Shape& objB = *objects.at(edge.target().objectID());
 
         ContactPointList contactPoints = edge.attrib().contactPoints;
 
-        // find corresponding vertices in act graph
+        // Find corresponding vertices in act graph.
         SupportGraph::Vertex actVertexA = act.vertex(objA.getID());
         SupportGraph::Vertex actVertexB = act.vertex(objB.getID());
-        
+
         SupportGraph::Vertex vertexActing;
         SupportGraph::Vertex vertexActed;
         bool verticalSepPlane = false;
 
-        // decide act relation
+        // Decide act relation.
         ActReasoning::Result actResult = actReasoning.decideAct(objA, objB, contactPoints);
 
         switch (actResult)
@@ -76,11 +84,11 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
             verticalSepPlane = true;
             break;
         default:
-            throw std::logic_error("Unknown value of enum ActReasoning::Result");
+            throw std::logic_error("Unknown value of enum ActReasoning::Result.");
             break;
         }
 
-        // add edge(s) to act graph
+        // Add edge(s) to act graph.
 
         SupportGraph::Edge newEdge;
         if (!verticalSepPlane)
@@ -93,14 +101,14 @@ SupportGraph GeometricReasoning::buildActGraph(const ContactGraph& cg,
             // A -> B
             newEdge = act.addEdge(actVertexA, actVertexB);
             newEdge.attrib().verticalSeparatingPlane = true;
-            
+
             // B -> A
             newEdge = act.addEdge(actVertexB, actVertexA);
             newEdge.attrib().verticalSeparatingPlane = true;
         }
     }
 
-    SupportAnalysisVisualizer::get().drawActGraph(act);
+    SupportAnalysisVisualizer::get().drawActGraph(act, objects);
 
     return act;
 }
@@ -110,9 +118,19 @@ void GeometricReasoning::setVertSepPlaneAssumeSupport(bool assumeSupport)
     this->vertSepPlaneAssumeSupport = assumeSupport;
 }
 
+bool GeometricReasoning::getVertSepPlaneAssumeSupport() const
+{
+    return vertSepPlaneAssumeSupport;
+}
+
 void GeometricReasoning::setContactMargin(float margin)
 {
     contactDetection.setMargin(margin);
+}
+
+float GeometricReasoning::getContactMargin() const
+{
+    return contactDetection.getMargin();
 }
 
 void GeometricReasoning::setGravityVector(const Eigen::Vector3f& gravity)
@@ -120,9 +138,19 @@ void GeometricReasoning::setGravityVector(const Eigen::Vector3f& gravity)
     actReasoning.setGravityVector(gravity);
 }
 
+Eigen::Vector3f GeometricReasoning::getGravityVector() const
+{
+    return actReasoning.getGravityVector();
+}
+
 void GeometricReasoning::setVertSepPlaneAngleMax(float angleMax)
 {
     actReasoning.setVertSepPlaneAngleMax(angleMax);
+}
+
+float GeometricReasoning::getVertSepPlaneAngleMax() const
+{
+    return actReasoning.getVertSepPlaneAngleMax();
 }
 
 }

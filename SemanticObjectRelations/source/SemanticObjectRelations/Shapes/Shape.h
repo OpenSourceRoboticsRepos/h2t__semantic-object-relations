@@ -2,7 +2,6 @@
 
 #include <iosfwd>
 #include <memory>
-#include <vector>
 
 #include <Eigen/Geometry>
 
@@ -39,7 +38,7 @@ class Shape
 {
 
 public:
-    
+
     /// Construct Shape with given ID.
     explicit Shape(ShapeID id = ShapeID(0));
 
@@ -52,9 +51,9 @@ public:
     /// Set the ID.
     void setID(ShapeID id);
 
-    
+
     // POSE
-    
+
     /// Get the position.
     virtual Eigen::Vector3f getPosition() const = 0;
     /// Set the position.
@@ -64,9 +63,9 @@ public:
     /// Set the orientation.
     virtual void setOrientation(const Eigen::Quaternionf& orientation) = 0;
 
-    
+
     // TRIANGLE MESH
-    
+
     /**
      * @brief Get a triangle mesh in the local coordinate system (centered
      * around the origin).
@@ -99,10 +98,13 @@ public:
 
     /**
      * @brief Get the radius of the bounding sphere.
-     * That is, the radius of the smallest sphere centered at the origin of 
-     * the local coordinate system that encompasses the whole shape).
+     * That is, the radius of the smallest sphere centered at the origin of
+     * the local coordinate system that encompasses the whole shape.
+     *
+     * The default implementation returns the biggest norm of a vertex in the
+     * local trangle mesh.
      */
-    virtual float getBoundingSphereRadius() const = 0;
+    virtual float getBoundingSphereRadius() const;
     /// Get the bounding sphere in the local coordinate system (with position = 0).
     /// The returned Sphere's ID is the ID of this.
     virtual Sphere getBoundingSphereLocal() const;
@@ -110,7 +112,7 @@ public:
     /// The returned Sphere's ID is the ID of this.
     virtual Sphere getBoundingSphere() const;
 
-    
+
     // MISC
 
     /// Get the name of the shape type.
@@ -119,7 +121,7 @@ public:
     /// @brief Get a short prefix for the tag.
     /// By default, uses the first three letters of `name()`.
     virtual std::string tagPrefix() const;
-    
+
     /// Get a short string "[type]_[id]"
     /// Calls `tagPrefix()` for [type] (by default, the first three letters of `name()`).
     std::string tag() const;
@@ -127,98 +129,34 @@ public:
     /// Get a human readable string representation of this Shape.
     virtual std::string str() const;
 
-    
+
     /// Return a bullet BtCollisionShape of this shape.
     virtual std::shared_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const = 0;
 
     /// Increase the shape size by the given margin.
     virtual void addMargin(float margin) = 0;
-    
-    
+
+
 protected:
-    
+
     /// Print the vector to a string (helper for str() in derived classes).
     static std::string toString(const Eigen::Vector3f& vector);
     /// Print the quaternion to a string (helper for str() in derived classes).
     static std::string toString(const Eigen::Quaternionf& quaternion);
-    
-    
+
+
 private:
-    
+
     /// The shape's ID.
     ShapeID id {0};
-    
+
 };
 
-
+/// An owning shape pointer.
 using ShapePtr = std::unique_ptr<Shape>;
 
-
-/**
- * @brief A list of Shapes.
- * 
- * A container class for Shape instances extended with some utility functions
- * for searching by ShapeID and stream output. Technically, this is a 
- * std::vector of std::unique_ptrs to Shape instances. It is designed to be 
- * the single unique place where Shape instances are kept.
- * 
- * As publicly inheriting from std::vector (and other STL containers)
- * is highly discouraged [1], this class privately inherits from std::vector
- * and forwards most of std::vector's interface.
- * 
- * [1] https://stackoverflow.com/questions/4353203/thou-shalt-not-inherit-from-stdvector
- */
-class ShapeList : private std::vector<std::unique_ptr<Shape>>
-{
-public:
-    
-    // Inherit constructor.
-    using vector::vector;
-    // Inherit operator=().
-    using vector::operator=;
-    
-    
-    // Forwarding of std::vector's interface.
-    using vector::assign;
-    using vector::at;
-    using vector::back;
-    using vector::begin;
-    using vector::cbegin;
-    using vector::cend;
-    using vector::clear;
-    using vector::crbegin;
-    using vector::crend;
-    using vector::emplace;
-    using vector::emplace_back;
-    using vector::empty;
-    using vector::end;
-    using vector::erase;
-    using vector::front;
-    using vector::insert;
-    using vector::pop_back;
-    using vector::push_back;
-    using vector::rbegin;
-    using vector::rend;
-    using vector::reserve;
-    using vector::resize;
-    using vector::shrink_to_fit;
-    using vector::size;
-    using vector::operator[];
-    
-    
-    /// Indicate whether the shape list contains a shape with the given ID.
-    bool containsShapeID(ShapeID id) const;
-    
-    /// Search the list for a shape with the given ID and return a pointer to it.
-    /// Returns nullptr if there is no shape with the given ID.
-    Shape* findShapeByID(ShapeID id);
-    const Shape* findShapeByID(ShapeID id) const;
-    
-    /// Write a human readable string representation of this ShapeList to os.
-    friend std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList);
-};
-
-
+/// Print a description of `shapeList`'s contents to `os`.
+std::ostream& operator <<(std::ostream& os, const Shape& shapeList);
 
 
 }

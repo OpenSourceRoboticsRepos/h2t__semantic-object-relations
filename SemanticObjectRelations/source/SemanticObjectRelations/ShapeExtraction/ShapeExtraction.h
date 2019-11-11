@@ -1,5 +1,7 @@
 #pragma once
 
+#include <SemanticObjectRelations/Shapes.h>
+
 #include "PointCloudSegments.h"
 
 #include "ransac/BoxRansac.h"
@@ -15,7 +17,7 @@ struct ShapeExtractionResult
 {
     /// Map from labels to extraction properties.
     std::map<uint32_t, RansacResultInfo> extractionInfo;
-    
+
     /// Returns a ShapeSet containing all found shapes.
     /// Each shape's ID is set to the respective segment label.
     ShapeList objects;
@@ -78,29 +80,29 @@ struct ShapeExtractionResult
  */
 class ShapeExtraction
 {
-    
+
 public:
-    
+
     /// Constructor with default parameters.
     ShapeExtraction(float maxModelError = 10000);
-    
-    
+
+
     // COMPUTE
-    
+
     /// Extract shapes from the given point cloud.
     /// If concurrency is not disabled, one thread per segment is started.
     ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBL>& labeledPointCloud);
-    
-    
+
+
     // PARAMETERS
-    
+
     /// Set the maximal model error.
     void setMaxModelError(float maxError);
-    
+
     /// Set the maximal number of iterations.
     /// @see RansacBase
     void setMaxIterations(int iterations);
-    
+
     /// Set the distance threshold (box, cylinder and sphere).
     /// @see RansacBase
     void setDistanceThreshold(float distanceThreshold);
@@ -110,67 +112,67 @@ public:
     /// Set the distance threshold for PCL based RANSAC.
     /// @see CylinderRansac, @see SphereRansac.
     void setDistanceThresholdPCL(float distanceThreshold);
-    
+
     /// Set the outlier rate.
     /// @see RansacBase
     void setOutlierRate(float outlierRate);
-    
+
     /// Set the minimal inlier rate. (Box RANSAC)
     void setMinInlierRate(float minInlierRate);
-    
+
     /// Set the size penalty factor and exponent.
     /// @see RansacBase
     void setSizePenalty(float factor, float exponent);
     void setSizePenaltyFactor(float factor);
     void setSizePenaltyExponent(float exponent);
-    
-    
+
+
     /// Enable/disable box extraction.
     void setBoxExtractionEnabled(bool enabled);
     /// Enable/disable box extraction.
     void setCylinderExtractionEnabled(bool enabled);
     /// Enable/disable box extraction.
     void setSphereExtractionEnabled(bool enabled);
-    
+
     /// Whether to extract each segment in a separate thread or not.
     void setConcurrencyEnabled(bool enabled);
-    
-    
+
+
 private:
-    
+
     /// Whether or not box shall be extracted.
     bool enabledBoxExtraction = true;
     /// Whether or not cylinder shall be extracted.
     bool enabledCylinderExtraction = true;
     /// Whether or not spheres shall be extracted.
     bool enabledSphereExtraction = true;
-    
+
     /// Whether to extract in multiple threads.
     bool enabledConcurrency = true;
-    
-    
+
+
     // PROTOTYPES (get copied for parallel usage)
     // this is useful to store the respective parameters
-    
+
     /// The box ransac.
     BoxRansac protoBoxRansac;
     /// The cylinder ransac.
     CylinderRansac protoCylinderRansac;
     /// The sphere ransac.
     SphereRansac protoSphereRansac;
-    
+
     /// Vector of all ransacs. Useful for actions on all shape ransacs.
     std::vector<std::reference_wrapper<RansacBase>> allRansacs =
     {
         protoBoxRansac, protoCylinderRansac, protoSphereRansac
     };
-    
-    
+
+
     // PARAMETERS
-    
+
     /// Discard a model if its error is above this threshold.
     float maxModelError;
-    
+
 };
 
 }

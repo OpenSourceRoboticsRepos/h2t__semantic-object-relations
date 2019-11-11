@@ -22,6 +22,8 @@
 
 #include "ShapeVariants.h"
 
+#include <ArmarXCore/core/exceptions/local/ExpressionException.h>
+
 #include <ArmarXCore/observers/AbstractObjectSerializer.h>
 #include <RobotAPI/libraries/core/Pose.h>
 
@@ -44,11 +46,11 @@ std::string str(const QuaternionBasePtr& q)
     return ss.str();
 }
 
-Eigen::Vector3f toEigen(const Vector3BasePtr& v)
+static Eigen::Vector3f toEigen(const Vector3BasePtr& v)
 {
     return Eigen::Vector3f(v->x, v->y, v->z);
 }
-Eigen::Quaternionf toEigen(const QuaternionBasePtr& q)
+static Eigen::Quaternionf toEigen(const QuaternionBasePtr& q)
 {
     return Eigen::Quaternionf(q->qw, q->qx, q->qy, q->qz);
 }
@@ -67,6 +69,7 @@ ShapeVariant::ShapeVariant(long id) :
     // v-this-v base constructor call is omitted due to virtual inheritance
     ShapeBase(id)
 {
+    this->id = id;
 }
 /*
 ShapeVariant::ShapeVariant(const semrel::Shape& shape) : ShapeBase(shape.getID())
@@ -662,49 +665,37 @@ void MeshShapeVariant::deserialize(const ObjectSerializerBasePtr& serializer, co
     deserializeVariantList<DebugDrawerFace>(mesh.faces, "mesh.faces", obj, deserializeFace);
 }
 
-ShapeVariantList::ShapeVariantList()
-{
-
-}
+ShapeVariantList::ShapeVariantList() = default;
 
 ShapeVariantList::ShapeVariantList(const ShapeSequence& list) :
     ShapeBaseList(list)
-{
-}
+{}
+
 
 ShapeVariantList::ShapeVariantList(const semrel::ShapeList& shapeList)
 {
     list.reserve(shapeList.size());
-    for (auto && shape : shapeList)
+    for (const auto& shape : shapeList)
     {
-        ShapeBasePtr shapeBase;
-        if (dynamic_cast<semrel::Box*>(shape.get()))
-        {
-            semrel::Box* box = dynamic_cast<semrel::Box*>(shape.get());
-            shapeBase = BoxVariantPtr(new BoxVariant(*box));
-        }
-        else if (dynamic_cast<semrel::Cylinder*>(shape.get()))
-        {
-            semrel::Cylinder* cyl = dynamic_cast<semrel::Cylinder*>(shape.get());
-            shapeBase = CylinderVariantPtr(new CylinderVariant(*cyl));
-        }
-        else if (dynamic_cast<semrel::Sphere*>(shape.get()))
-        {
-            semrel::Sphere* sph = dynamic_cast<semrel::Sphere*>(shape.get());
-            shapeBase = SphereVariantPtr(new SphereVariant(*sph));
-        }
-        else if (dynamic_cast<semrel::MeshShape*>(shape.get()))
-        {
-            semrel::MeshShape* msh = dynamic_cast<semrel::MeshShape*>(shape.get());
-            shapeBase = MeshShapeVariantPtr(new MeshShapeVariant(*msh));
-        }
-        else
-        {
-            throw std::logic_error("Unknown/unsupported shape type (all attempted casts failed).");
-        }
-        list.push_back(shapeBase);
+        addShape(*shape);
     }
 }
+
+ShapeVariantList::ShapeVariantList(const semrel::ShapeMap& shapeMap)
+{
+    list.reserve(shapeMap.size());
+    for (const auto& [id, shape] : shapeMap)
+    {
+        addShape(*shape);
+    }
+}
+
+
+void ShapeVariantList::addShape(const semrel::Shape& shape)
+{
+    list.push_back(frost(shape));
+}
+
 
 semrel::ShapeList ShapeVariantList::toShapeList() const
 {
@@ -828,7 +819,6 @@ void ShapeVariantList::deserialize(const ObjectSerializerBasePtr& serializer, co
                 cyl->deserialize(obj);
                 shapeVar = cyl;
                 break;
-
             case ShapeType::SPHERE:
                 sph = new SphereVariant();
                 sph->deserialize(obj);
@@ -863,3 +853,64 @@ ShapeVariantPtr ShapeVariantList::dyncast(const ShapeBasePtr& shapeBasePtr)
         throw std::logic_error("Could not cast ShapeBasePtr to ShapeVariantPtr (item of ShapeVariantList)");
     }
 }
+
+
+semrel::ShapeList armarx::defrost(const ShapeBaseListPtr& shapeBase)
+{
+    return ShapeVariantListPtr::dynamicCast(shapeBase)->toShapeList();
+}
+
+ShapeVariantListPtr armarx::frost(const semrel::ShapeList& shapes)
+{
+    return new ShapeVariantList(shapes);
+}
+
+ShapeVariantListPtr armarx::frost(const semrel::ShapeMap& shapes)
+{
+    return new ShapeVariantList(shapes);
+}
+
+BoxVariantPtr armarx::frost(const semrel::Box& box)
+{
+    return new BoxVariant(box);
+}
+
+CylinderVariantPtr armarx::frost(const semrel::Cylinder& cylinder)
+{
+    return new CylinderVariant(cylinder);
+}
+
+SphereVariantPtr armarx::frost(const semrel::Sphere& sphere)
+{
+    return new SphereVariant(sphere);
+}
+
+MeshShapeVariantPtr armarx::frost(const semrel::MeshShape& mesh)
+{
+    return new MeshShapeVariant(mesh);
+}
+
+ShapeVariantPtr armarx::frost(const semrel::Shape& shape)
+{
+    if (auto box = dynamic_cast<const semrel::Box*>(&shape))
+    {
+        return new BoxVariant(*box);
+    }
+    else if (auto cyl = dynamic_cast<const semrel::Cylinder*>(&shape))
+    {
+        return new CylinderVariant(*cyl);
+    }
+    else if (auto sph = dynamic_cast<const semrel::Sphere*>(&shape))
+    {
+        return new SphereVariant(*sph);
+    }
+    else if (auto msh = dynamic_cast<const semrel::MeshShape*>(&shape))
+    {
+        return new MeshShapeVariant(*msh);
+    }
+    else
+    {
+        throw std::logic_error("Unknown/unsupported shape type (all attempted casts failed).");
+    }
+}
+

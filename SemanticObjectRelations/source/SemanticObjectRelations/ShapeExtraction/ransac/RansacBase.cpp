@@ -1,6 +1,6 @@
 #include "RansacBase.h"
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes.h>
 
 #include <SemanticObjectRelations/ShapeExtraction/util/SoftMinMax.h>
 
@@ -34,13 +34,13 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
 {
     // allow some points to be ignored for error sum to cope with outliers
     std::size_t numInliers = 0;
-    
+
     std::vector<float> errors;
     SoftMinMax errorSoftMax(outlierRate, points.size());
-    
-    
+
+
     std::vector<float> pointErrors = errorFunction(points, model);
-    
+
     for (std::size_t i = 0; i < pointErrors.size(); ++i)
     {
         float pointError = pointErrors[i];
@@ -51,22 +51,22 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
         errors.push_back(pointError);
         errorSoftMax.add(pointError);
     }
-    
+
     float maxError = errorSoftMax.getSoftMax();
-    
+
     // only add errors <= maxError
     float errorSum = 0;
     for (float pointError : errors)
     {
         errorSum += (pointError <= maxError ? pointError : 0);
     }
-    
+
     //float error = errorSum / numInliers;
     float error = (numInliers > 0 ? errorSum / points.size() : std::numeric_limits<float>::max());
     error += sizePenalty(model);
-    
+
     float coverage = numInliers / float(points.size());
-    
+
     return Evaluation {error, coverage};
 }
 
@@ -74,7 +74,7 @@ float RansacBase::sizePenalty(const Shape& model) const
 {
     // get the size measure depending on the shape type.
     float sizeMeasure = getSizeMeasure(model);
-    
+
     return sizePenaltyFactor * std::pow(sizeMeasure, sizePenaltyExponent);
 }
 

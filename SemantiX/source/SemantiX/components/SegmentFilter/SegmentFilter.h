@@ -37,83 +37,14 @@ using LabeledPointCloudPtr = LabeledPointCloud::Ptr;
 
 namespace armarx
 {
-    /**
-     * @class SegmentFilterPropertyDefinitions
-     * @brief
-     */
-    class SegmentFilterPropertyDefinitions:
-        public armarx::ComponentPropertyDefinitions
+    /// @class SegmentFilterPropertyDefinitions
+    class SegmentFilterPropertyDefinitions :
+        public visionx::PointCloudProcessorPropertyDefinitions
     {
     public:
-        SegmentFilterPropertyDefinitions(std::string prefix):
-            armarx::ComponentPropertyDefinitions(prefix)
-        {
-            //defineRequiredProperty<std::string>("PropertyName", "Description");
-            //defineOptionalProperty<std::string>("PropertyName", "DefaultValue", "Description");
-
-
-            // ENABLING
-            defineOptionalProperty<bool>(
-                "Enable", true,
-                "If false, does not register as point cloud processor and does not provide any point clouds.")
-            .map("true", true).map("false", false).setCaseInsensitive(true);
-
-
-            // TOPICS
-
-            defineOptionalProperty<std::string>(
-                "ResultTopicName", "FilteredSegmentsUpdates",
-                "Name of topic where filtered segments (point cloud) are published.");
-
-
-            // POINT CLOUDS
-
-            defineOptionalProperty<std::string>(
-                "InputPointCloudProvierName", "PointCloudFilterResult",
-                "Name of the input segmented point cloud.");
-            defineOptionalProperty<std::string>(
-                "ResultCloudName", "SegmentFilterResult",
-                "Name of the output point cloud with filtered segments cloud.");
-
-
-            // OPTIONS
-
-
-            defineOptionalProperty<std::string>(
-                "SourceFrameName", "Platform",
-                "Frame where the input point cloud is oriented.");
-            defineOptionalProperty<std::string>(
-                "TargetFrameName", "Global",
-                "Frame to which the point cloud shall be transformed. "
-                "Leave empty to disable.");
-
-            defineOptionalProperty<std::string>(
-                "RobotStateComponentName", "RobotStateComponent",
-                "Name of the robot state component.");
-
-
-            defineOptionalProperty<bool>(
-                "EnableFiltering", true,
-                "If false, no points will be discarded.")
-            .map("true", true).map("false", false);
-
-            defineOptionalProperty<long>(
-                "KeepBiggestSegmentsNum", 0,
-                "If > 0, keep only this number of segments with the most points.")
-            .setMin(0);
-
-            defineOptionalProperty<long>(
-                "SegmentSizeThreshold", 0,
-                "If > 0, discard all segments with less than this amount of points.")
-            .setMin(0);
-
-            defineOptionalProperty<int>(
-                "PickSegmentLabel", -1,
-                "If >= 0, pick the segment with the given ID. "
-                "To disable, set to -1. (Used for testing.)");
-
-        }
+        SegmentFilterPropertyDefinitions(std::string prefix);
     };
+
 
     /**
      * @defgroup Component-SegmentFilter SegmentFilter
@@ -131,30 +62,24 @@ namespace armarx
         virtual public armarx::SegmentFilterInterface
     {
     public:
-        /**
-         * @see armarx::ManagedIceObject::getDefaultName()
-         */
-        std::string getDefaultName() const override
-        {
-            return "SegmentFilter";
-        }
+
+        /// @see armarx::ManagedIceObject::getDefaultName()
+        std::string getDefaultName() const override;
 
 
         // SegmentFilterInterface interface
-        virtual void setNumSegments(Ice::Int numSegments, const Ice::Current&) override;
+        void setNumSegments(Ice::Int numSegments, const Ice::Current&) override;
 
 
     protected:
 
         // PointCloudProcessor interface
-        virtual void onInitPointCloudProcessor() override;
-        virtual void onConnectPointCloudProcessor() override;
-        virtual void onExitPointCloudProcessor() override;
-        virtual void process() override;
+        void onInitPointCloudProcessor() override;
+        void onConnectPointCloudProcessor() override;
+        void onExitPointCloudProcessor() override;
+        void process() override;
 
-        /**
-         * @see PropertyUser::createPropertyDefinitions()
-         */
+        /// @see PropertyUser::createPropertyDefinitions()
         armarx::PropertyDefinitionsPtr createPropertyDefinitions() override;
 
 
@@ -168,16 +93,16 @@ namespace armarx
          * from source frame to target frame.
          * @param pointCloud the point cloud
          */
-        void transformPointCloud(LabeledPointCloudPtr pointCloud);
+        void transformPointCloud(LabeledPointCloud& pointCloud);
 
-        void publishOutputPointCloud(LabeledPointCloudPtr pointCloud);
+        void publishOutputPointCloud(const LabeledPointCloudPtr& pointCloud);
 
-        std::vector<std::vector<int> > getSegmentIndices(const LabeledPointCloud& pc);
+        std::vector<std::vector<int>> getSegmentIndices(const LabeledPointCloud& pc);
+
+
+    private:
 
         bool enabled = true;
-
-        /// Name of the point cloud provider.
-        std::string providerName;
 
         /// Name of result point cloud.
         std::string resultPointCloudName;

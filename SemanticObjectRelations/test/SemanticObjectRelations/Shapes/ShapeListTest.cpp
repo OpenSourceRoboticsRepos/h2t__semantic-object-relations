@@ -1,10 +1,12 @@
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes.h>
 
 #include <iostream>
 
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
+
+#include "../ShapeListFixture.h"
 
 using namespace semrel;
 
@@ -12,47 +14,69 @@ using namespace semrel;
 BOOST_AUTO_TEST_SUITE(ShapeListTest)
 
 
-BOOST_AUTO_TEST_CASE(TestShapeList)
+// After refactoring, there is not much to test for ShapeList.
+// We keep this test file in case tests come up in the future.
+
+BOOST_AUTO_TEST_CASE(test_emplace_back)
 {
-    ShapeList shapeList;
+    ShapeList shapes;
 
-    ShapeID id0 {0};
-    ShapeID id1 {1};
+    long size = 0;
+    BOOST_CHECK_EQUAL(shapes.size(), size);
 
-    const Shape* null = nullptr;
-    BOOST_CHECK_EQUAL(shapeList.findShapeByID(id0), null);
-    BOOST_CHECK_EQUAL(shapeList.findShapeByID(id1), null);
+    shapes.emplace_back(new Box(ShapeID(++size)));
+    BOOST_CHECK_EQUAL(shapes.size(), size);
+    Box* box = dynamic_cast<Box*>(shapes.back().get());
+    BOOST_CHECK(box);
 
-    BOOST_CHECK_EQUAL(shapeList.size(), 0);
-    // We no longer check for nullptr inserts. Is this a problem?
-    //    BOOST_CHECK_THROW(shapeList.insert(nullptr), std::invalid_argument);
-    //    BOOST_CHECK_EQUAL(shapeList.size(), 0);
+    shapes.emplace_back(new Cylinder(ShapeID(++size)));
+    BOOST_CHECK_EQUAL(shapes.size(), size);
+    Cylinder* cylinder = dynamic_cast<Cylinder*>(shapes.back().get());
+    BOOST_CHECK(cylinder);
 
+    shapes.emplace_back(new Sphere(ShapeID(++size)));
+    BOOST_CHECK_EQUAL(shapes.size(), size);
+    Sphere* sphere = dynamic_cast<Sphere*>(shapes.back().get());
+    BOOST_CHECK(sphere);
 
-    Box box(id1);
-    box.setPosition(Eigen::Vector3f(1, 1, 1));
-    Box* box1 = new Box(box);
-    shapeList.emplace_back(box1);
-
-    BOOST_CHECK_EQUAL(shapeList.findShapeByID(id0), null);
-    BOOST_CHECK_EQUAL(shapeList.findShapeByID(id1), box1);
-
-    BOOST_CHECK_EQUAL(shapeList.findShapeByID(id1)->getPosition()(0), 1.0);
-
-
-    BOOST_CHECK_EQUAL(shapeList.size(), 1);
-
-    //    BOOST_CHECK_THROW(shapeList.insert(nullptr), std::invalid_argument);
-    //    BOOST_CHECK_EQUAL(shapeList.size(), 1);
-
-    shapeList.emplace_back(new Cylinder(ShapeID(3)));
-    shapeList.emplace_back(new Sphere(ShapeID(6)));
-    shapeList.emplace_back(new MeshShape(ShapeID(10)));
-
-    BOOST_CHECK_EQUAL(shapeList.size(), 4);
-    //    BOOST_CHECK_THROW(shapeList.insert(nullptr), std::invalid_argument);
-    //    BOOST_CHECK_EQUAL(shapeList.size(), 4);
-
+    shapes.emplace_back(new MeshShape(ShapeID(++size)));
+    BOOST_CHECK_EQUAL(shapes.size(), size);
+    MeshShape* meshShape = dynamic_cast<MeshShape*>(shapes.back().get());
+    BOOST_CHECK(meshShape);
 }
+
+
+BOOST_AUTO_TEST_CASE(test_test_makeShapeList)
+{
+    size_t size = 5;
+    long maxID = 10;
+    const ShapeList shapes = test::makeShapeList(size, maxID);
+
+    BOOST_CHECK_EQUAL(shapes.size(), size);
+    for (const auto& shape : shapes)
+    {
+        BOOST_CHECK(shape);
+        BOOST_CHECK_LE(ShapeID(0), shape->getID());
+        BOOST_CHECK_LE(shape->getID(), ShapeID(maxID));
+    }
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+using test::ShapeListFixture;
+
+BOOST_FIXTURE_TEST_SUITE(ShapeListFixtureTest, ShapeListFixture)
+
+
+BOOST_AUTO_TEST_CASE(test_ShapeListFixture)
+{
+    for (const auto& shape : shapeList)
+    {
+        BOOST_CHECK(shape);
+        BOOST_CHECK_LE(ShapeID(0), shape->getID());
+    }
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()

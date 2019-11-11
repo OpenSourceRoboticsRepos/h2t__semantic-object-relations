@@ -6,7 +6,7 @@
 #include <boost/geometry/multi/geometries/multi_polygon.hpp>
 #include <boost/geometry/geometries/polygon.hpp>
 
-#include <SemanticObjectRelations/Shapes/Shapes.h>
+#include <SemanticObjectRelations/Shapes/shape_containers.h>
 
 #include "SupportGraph.h"
 
@@ -57,7 +57,7 @@ public:
 
     /// Sets supported and supporting object from the given object
     /// collection and support graph. (Calls clear()).
-    void setObjectsFromSupportGraph(SupportGraph::Vertex supportedVertex);
+    void setObjectsFromSupportGraph(SupportGraph::Vertex supportedVertex, const ShapeMap& objects);
 
 
     // COMPUTE

@@ -10,43 +10,63 @@ if(BULLET_FOUND)
     BulletCheckPrecision()
 endif()
 
+find_package(Simox REQUIRED)
+
 
 set(LIBRARIES
-    ${BULLET_LIBRARIES}
-    ${PCL_LIBRARIES}
     stdc++fs
     pthread
+
+    ${BULLET_LIBRARIES}
+    ${PCL_LIBRARIES}
+    VirtualRobot
 )
 
 # These headers make up the public interface of the library
 # They are installed via "make install" and should not include
 # private headers which are only used for implementation.
 set(PUBLIC_HEADERS
+
+    exceptions.h
+
     # ContactDetection
+    ContactDetection.h
     ContactDetection/ContactDetection.h
     ContactDetection/ContactGraph.h
     ContactDetection/ContactPoint.h
 
     # Hooks
+    Hooks.h
     Hooks/VisualizerInterface.h
     Hooks/Log.h
 
     # RelationGraph
+    RelationGraph.h
     RelationGraph/exceptions.h
+    RelationGraph/json.h
     RelationGraph/RelationGraph.h
     RelationGraph/RelationGraphImpl.h
-    RelationGraph/RelationScene.h
     RelationGraph/VertexEdge.h
     RelationGraph/graphviz.h
     RelationGraph/graphviz/attributes.h
     RelationGraph/graphviz/formats.h
     RelationGraph/graphviz/Writer.h
+    RelationGraph/json.h
+    RelationGraph/json/AttributedGraph.h
+    RelationGraph/json/attributes.h
+
+    # Serialization
+    Serialization/exceptions.h
+    Serialization/json.h
+    Serialization/type_name.h
 
     # ShapeExtraction
+    ShapeExtraction.h
     ShapeExtraction/ShapeExtraction.h
     ShapeExtraction/PointCloudSegments.h
 
     # TODO: Can we move the RANSAC stuff into the private headers?
+    ShapeExtraction.h
     ShapeExtraction/ransac/BoxFitter.h
     ShapeExtraction/ransac/BoxRansac.h
     ShapeExtraction/ransac/CylinderRansac.h
@@ -57,23 +77,33 @@ set(PUBLIC_HEADERS
     ShapeExtraction/util/PlaneIntersection.h
 
     # Shapes
+    Shapes.h
     Shapes/Box.h
     Shapes/Cylinder.h
     Shapes/EigenTypedefs.h
+    Shapes/exceptions.h
     Shapes/MeshShape.h
     Shapes/Shape.h
-    Shapes/Shapes.h
+    Shapes/shape_containers.h
     Shapes/Sphere.h
     Shapes/TriMesh.h
+    Shapes/json.h
+    Shapes/json/basic.h
+    Shapes/json/exceptions.h
+    Shapes/json/ShapeSerializers.h
 
     # SupportAnalysis
+    Support.h
     SupportAnalysis/ActReasoning.h
     SupportAnalysis/GeometricReasoning.h
     SupportAnalysis/SupportAnalysis.h
+    SupportAnalysis/SupportAnalysisParameters.h
     SupportAnalysis/SupportGraph.h
     SupportAnalysis/UncertaintyDetection.h
+    SupportAnalysis/json.h
 
     # Visualization
+    Visualization.h
     Visualization/Visualizer.h
     Visualization/ContactDetectionVisualizer.h
     Visualization/BoxRansacVisualizer.h
@@ -100,6 +130,9 @@ set(HEADERS
 )
 
 set(SOURCES
+
+    exceptions.cpp
+
     # ContactDetection
     ContactDetection/BulletRigidBody.cpp
     ContactDetection/BulletWorld.cpp
@@ -114,11 +147,17 @@ set(SOURCES
     # RelationGraph
     RelationGraph/exceptions.cpp
     RelationGraph/RelationGraph.cpp
-    RelationGraph/RelationScene.cpp
     RelationGraph/VertexEdge.cpp
     RelationGraph/graphviz/attributes.cpp
     RelationGraph/graphviz/formats.cpp
     RelationGraph/graphviz/Writer.cpp
+    RelationGraph/json/AttributedGraph.cpp
+    RelationGraph/json/attributes.cpp
+
+    # Serialization
+    Serialization/exceptions.cpp
+    Serialization/json.cpp
+    Serialization/type_name.cpp
 
     # ShapeExtraction
     ShapeExtraction/ShapeExtraction.cpp
@@ -137,19 +176,26 @@ set(SOURCES
     # Shapes
     Shapes/Box.cpp
     Shapes/Cylinder.cpp
+    Shapes/exceptions.cpp
     Shapes/MeshShape.cpp
     Shapes/Shape.cpp
+    Shapes/shape_containers.cpp
     Shapes/Sphere.cpp
     Shapes/TriMesh.cpp
     Shapes/utils/LineIntersection.cpp
+    Shapes/json/basic.cpp
+    Shapes/json/exceptions.cpp
+    Shapes/json/ShapeSerializers.cpp
 
     # SupportAnalysis
     SupportAnalysis/ActReasoning.cpp
     SupportAnalysis/GeometricReasoning.cpp
     SupportAnalysis/SupportAnalysis.cpp
+    SupportAnalysis/SupportAnalysisParameters.cpp
     SupportAnalysis/SupportGraph.cpp
     SupportAnalysis/SupportPolygon.cpp
     SupportAnalysis/UncertaintyDetection.cpp
+    SupportAnalysis/json.cpp
 
     # Visualization
     Visualization/Visualizer.cpp

@@ -85,6 +85,22 @@ Eigen::Matrix<float, 3, 2> Shape::getAABB() const
     return getTriMesh().getAABB();
 }
 
+float Shape::getBoundingSphereRadius() const
+{
+    const TriMesh mesh = getTriMeshLocal();
+
+    float maxSquaredDistance = 0;
+    for (const auto& v : mesh.getVertices())
+    {
+        const float squaredDistance = v.squaredNorm();
+        if (squaredDistance > maxSquaredDistance)
+        {
+            maxSquaredDistance = squaredDistance;
+        }
+    }
+    return std::sqrt(maxSquaredDistance);
+}
+
 Sphere Shape::getBoundingSphereLocal() const
 {
     return Sphere({0, 0, 0}, getBoundingSphereRadius(), id);
@@ -96,49 +112,13 @@ Sphere Shape::getBoundingSphere() const
 }
 
 
-bool ShapeList::containsShapeID(ShapeID id) const
+std::ostream& semrel::operator <<(std::ostream& os, const ShapeID& id)
 {
-    return findShapeByID(id) != nullptr;
+    os << long(id);
+    return os;
 }
 
-Shape* ShapeList::findShapeByID(ShapeID id)
+std::ostream& semrel::operator <<(std::ostream& os, const Shape& s)
 {
-    for (auto && shape : *this)
-    {
-        if (shape->getID() == id)
-        {
-            return shape.get();
-        }
-    }
-    return nullptr;
-}
-
-const Shape* ShapeList::findShapeByID(ShapeID id) const
-{
-    return const_cast<ShapeList*>(this)->findShapeByID(id);
-}
-
-namespace semrel
-{
-    std::ostream& operator <<(std::ostream& os, const ShapeID& id)
-    {
-        os << long(id);
-        return os;
-    }
-
-    std::ostream& operator <<(std::ostream& os, const Shape& s)
-    {
-        return os << s.str();
-    }
-
-    std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList)
-    {
-        os << "ShapeList [ ";
-        for (auto && shape : shapeList)
-        {
-            os << shape->tag() << " ";
-        }
-        os << "]";
-        return os;
-    }
+    return os << s.str();
 }

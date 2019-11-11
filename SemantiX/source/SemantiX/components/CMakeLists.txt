@@ -1,3 +1,6 @@
+add_subdirectory(AABBShapeExtractor)
 add_subdirectory(SegmentFilter)
+add_subdirectory(SemanticObjectRelationsMemory)
 add_subdirectory(ShapeExtractor)
 add_subdirectory(SupportAnalyzer)
+add_subdirectory(SupportGraphExtractor)

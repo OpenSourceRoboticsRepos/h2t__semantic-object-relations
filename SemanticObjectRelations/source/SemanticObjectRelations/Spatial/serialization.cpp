@@ -86,12 +86,12 @@ void semrel::from_json(const nlohmann::json& j, SpatialVertex& v)
 
 void semrel::to_json(nlohmann::json& j, const SpatialEdge& e)
 {
-    j["relations"] = e.rels;
+    j["relations"] = e.relations;
 }
 
 void semrel::from_json(const nlohmann::json& j, SpatialEdge& e)
 {
-    e.rels = j.at("relations").get<SpatialRelations>();
+    e.relations = j.at("relations").get<SpatialRelations>();
 }
 
 

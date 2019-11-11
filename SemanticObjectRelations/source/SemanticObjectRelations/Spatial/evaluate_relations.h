@@ -5,8 +5,16 @@
 #include "SpatialGraph.h"
 
 
-namespace semrel
+namespace semrel::spatial
 {
+
+    /// Parameters for spatial relation evaluation.
+    struct Parameters
+    {
+        /// The distance threshold, e.g. to decide whether objects moved.
+        float distanceEqualityThreshold = 30;
+    };
+
 
     /**
      * @brief Computes the spatial relations between given objects (current
@@ -14,12 +22,11 @@ namespace semrel
      *
      * @param currentObjects The objects at time `t`.
      * @param pastObjects The objects at time `t - 1`.
-     * @param distanceEqualityThreshold
-     *      The distance threshold, e.g. to decide whether objects moved.
+     * @param parameters The parameters.
      * @return The spatial relations as `SpatialGraph`.
      */
     SpatialGraph evaluateRelations(const ShapeMap& currentObjects, const ShapeMap& pastObjects,
-                                   const float distanceEqualityThreshold);
+                                   const Parameters& parameters);
 
 
     /**
@@ -50,9 +57,8 @@ namespace semrel
     /**
      * @brief Computes the dynamic relations.
      * @param graph The graph (already containing edges).
-     * @param distanceEqualityThreshold
-     *      The distance threshold, e.g. to decide whether objects moved.
+     * @param parameters The parameters.
      */
-    void evaluateDynamicRelations(SpatialGraph& graph, const float distanceEqualityThreshold);
+    void evaluateDynamicRelations(SpatialGraph& graph, const Parameters& parameters);
 
 }

@@ -11,10 +11,12 @@ namespace semrel
 {
 
     /**
-     * @brief Spatial relations as defined in
+     * @brief Spatial relations as defined in [1].
      *
      *
-     *
+     * [1] F. Ziaeetabar, T. Kulvicius, M. Tamosiunaite, and F. Wörgötter,
+     * ‘Recognition and Prediction of Manipulation Actions Using Enriched
+     * Semantic Event Chains’, RAS, vol. 110, pp. 173--188, Dec. 2018.
      */
     class SpatialRelations
     {

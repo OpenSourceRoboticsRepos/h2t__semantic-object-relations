@@ -37,26 +37,27 @@ using namespace semrel;
 using Type = SpatialRelations::Type;
 
 
-SpatialGraph semrel::evaluateRelations(const ShapeMap& currentObjects, const ShapeMap& pastObjects,
-                                       const float distanceEqualityThreshold)
+SpatialGraph spatial::evaluateRelations(const ShapeMap& currentObjects, const ShapeMap& pastObjects,
+                                        const Parameters& parameters)
 {
     SpatialGraph graph = initializeGraph(currentObjects, pastObjects);
 
-    semrel::evaluateContactRelations(graph);
-    semrel::evaluateStaticRelations(graph);
-    semrel::evaluateDynamicRelations(graph, distanceEqualityThreshold);
+    semrel::spatial::evaluateContactRelations(graph);
+    semrel::spatial::evaluateStaticRelations(graph);
+    semrel::spatial::evaluateDynamicRelations(graph, parameters);
 
     return graph;
 }
 
 
-SpatialGraph semrel::initializeGraph(const ShapeMap& currentObjects, const ShapeMap& pastObjects)
+SpatialGraph spatial::initializeGraph(const ShapeMap& currentObjects, const ShapeMap& pastObjects)
 {
     SpatialGraph graph(currentObjects);
 
     // Compute AABBs and make completely connected.
     for (auto u : graph.vertices())
     {
+        // TODO: handle missing object.
         u.attrib().currentAABB = currentObjects.at(u.objectID())->getAABB();
         u.attrib().pastAABB = pastObjects.at(u.objectID())->getAABB();
 
@@ -72,19 +73,19 @@ SpatialGraph semrel::initializeGraph(const ShapeMap& currentObjects, const Shape
 }
 
 
-void semrel::evaluateContactRelations(SpatialGraph& graph)
+void spatial::evaluateContactRelations(SpatialGraph& graph)
 {
     for (auto edge : graph.edges())
     {
         if (edge.source().attrib().currentAABB.isColliding(edge.target().attrib().currentAABB))
         {
-            edge.attrib().rels.set(Type::contact, true);
+            edge.attrib().relations.set(Type::contact, true);
         }
     }
 }
 
 
-void semrel::evaluateStaticRelations(SpatialGraph& graph)
+void spatial::evaluateStaticRelations(SpatialGraph& graph)
 {
     for (auto edge : graph.edges())
     {
@@ -97,51 +98,51 @@ void semrel::evaluateStaticRelations(SpatialGraph& graph)
         if (sourceAABB.maxX() < targetAABB.minX())
         {
             SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is left of " << edge.targetObjectID();
-            edge.attrib().rels.set(Type::static_left_of, true);
+            edge.attrib().relations.set(Type::static_left_of, true);
             // =>
-            reverseEdge.attrib().rels.set(Type::static_right_of, true);
+            reverseEdge.attrib().relations.set(Type::static_right_of, true);
         }
         // Right
         else if (sourceAABB.minX() > targetAABB.maxX())
         {
             SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is right of " << edge.targetObjectID();
-            edge.attrib().rels.set(Type::static_right_of, true);
+            edge.attrib().relations.set(Type::static_right_of, true);
             // =>
-            reverseEdge.attrib().rels.set(Type::static_left_of, true);
+            reverseEdge.attrib().relations.set(Type::static_left_of, true);
         }
 
         // Below
         if (sourceAABB.maxY() < targetAABB.minY())
         {
             SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is below of " << edge.targetObjectID();
-            edge.attrib().rels.set(Type::static_below, true);
+            edge.attrib().relations.set(Type::static_below, true);
             // =>
-            reverseEdge.attrib().rels.set(Type::static_above, true);
+            reverseEdge.attrib().relations.set(Type::static_above, true);
         }
         // Above
         else if (sourceAABB.minY() > targetAABB.maxY())
         {
             SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is above of " << edge.targetObjectID();
-            edge.attrib().rels.set(Type::static_above, true);
+            edge.attrib().relations.set(Type::static_above, true);
             // =>
-            reverseEdge.attrib().rels.set(Type::static_below, true);
+            reverseEdge.attrib().relations.set(Type::static_below, true);
         }
 
         // Behind
         if (sourceAABB.maxZ() < targetAABB.minZ())
         {
             SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is behind of " << edge.targetObjectID();
-            edge.attrib().rels.set(Type::static_behind_of, true);
+            edge.attrib().relations.set(Type::static_behind_of, true);
             // =>
-            reverseEdge.attrib().rels.set(Type::static_in_front_of, true);
+            reverseEdge.attrib().relations.set(Type::static_in_front_of, true);
         }
         // In front
         else if (sourceAABB.minZ() > targetAABB.maxZ())
         {
             SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is in front of " << edge.targetObjectID();
-            edge.attrib().rels.set(Type::static_in_front_of, true);
+            edge.attrib().relations.set(Type::static_in_front_of, true);
             // =>
-            reverseEdge.attrib().rels.set(Type::static_behind_of, true);
+            reverseEdge.attrib().relations.set(Type::static_behind_of, true);
         }
 
         // Inside
@@ -149,25 +150,27 @@ void semrel::evaluateStaticRelations(SpatialGraph& graph)
             and sourceAABB.maxZ() > targetAABB.maxZ() and targetAABB.minY() < sourceAABB.maxY() and sourceAABB.maxY() <= targetAABB.maxY())
         {
             SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is inside of " << edge.targetObjectID();
-            edge.attrib().rels.set(Type::static_inside, true);
+            edge.attrib().relations.set(Type::static_inside, true);
             // =>
-            reverseEdge.attrib().rels.set(Type::static_surround, true);
+            reverseEdge.attrib().relations.set(Type::static_surround, true);
         }
         // Surround
         else if (targetAABB.minX() > sourceAABB.minX() and sourceAABB.maxX() > targetAABB.maxX() and targetAABB.minZ() < sourceAABB.minZ()
              and sourceAABB.maxZ() < targetAABB.maxZ() and targetAABB.minY() > sourceAABB.maxY() and sourceAABB.maxY() >= targetAABB.maxY())
         {
             SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " surrounds " << edge.targetObjectID();
-            edge.attrib().rels.set(Type::static_surround, true);
+            edge.attrib().relations.set(Type::static_surround, true);
             // =>
-            reverseEdge.attrib().rels.set(Type::static_inside, true);
+            reverseEdge.attrib().relations.set(Type::static_inside, true);
         }
     }
 }
 
 
-void semrel::evaluateDynamicRelations(SpatialGraph& graph, const float distanceEqualityThreshold)
+void spatial::evaluateDynamicRelations(SpatialGraph& graph, const Parameters& parameters)
 {
+    const float& distanceEqualityThreshold = parameters.distanceEqualityThreshold;
+
     for (auto edge : graph.edges())
     {
         const AxisAlignedBoundingBox& sourceAABB = edge.source().attrib().currentAABB;
@@ -198,20 +201,20 @@ void semrel::evaluateDynamicRelations(SpatialGraph& graph, const float distanceE
             // If both objects moved
             if (p3 and p4)
             {
-                edge.attrib().rels.set(Type::dynamic_moving_together, true);
-                reverseEdge.attrib().rels.set(Type::dynamic_moving_together, true);
+                edge.attrib().relations.set(Type::dynamic_moving_together, true);
+                reverseEdge.attrib().relations.set(Type::dynamic_moving_together, true);
             }
             // If no object moved
             else if (!p3 and !p4)
             {
-                edge.attrib().rels.set(Type::dynamic_halting_together, true);
-                reverseEdge.attrib().rels.set(Type::dynamic_halting_together, true);
+                edge.attrib().relations.set(Type::dynamic_halting_together, true);
+                reverseEdge.attrib().relations.set(Type::dynamic_halting_together, true);
             }
             // If exactly one object moved
             else if (p3 xor p4)
             {
-                edge.attrib().rels.set(Type::dynamic_fixed_moving_together, true);
-                reverseEdge.attrib().rels.set(Type::dynamic_fixed_moving_together, true);
+                edge.attrib().relations.set(Type::dynamic_fixed_moving_together, true);
+                reverseEdge.attrib().relations.set(Type::dynamic_fixed_moving_together, true);
             }
         }
         // If objects were not in contact and were not in contact earlier
@@ -221,21 +224,21 @@ void semrel::evaluateDynamicRelations(SpatialGraph& graph, const float distanceE
             // equality threshold (zeta), which is not in the paper, but doesn't make sense otherwise
             if (delta_ab - delta_ab_past < -distanceEqualityThreshold)
             {
-                edge.attrib().rels.set(Type::dynamic_getting_close, true);
-                reverseEdge.attrib().rels.set(Type::dynamic_getting_close, true);
+                edge.attrib().relations.set(Type::dynamic_getting_close, true);
+                reverseEdge.attrib().relations.set(Type::dynamic_getting_close, true);
             }
             // If the distance now is (considerably) greater than previously
             else if (delta_ab - delta_ab_past > distanceEqualityThreshold)
             {
-                edge.attrib().rels.set(Type::dynamic_moving_apart, true);
-                reverseEdge.attrib().rels.set(Type::dynamic_moving_apart, true);
+                edge.attrib().relations.set(Type::dynamic_moving_apart, true);
+                reverseEdge.attrib().relations.set(Type::dynamic_moving_apart, true);
             }
             // This case is basically: | delta_ab - delta_ab_past | < zeta
             // In words: The distance between the objects now and then has not considerably changed
             else
             {
-                edge.attrib().rels.set(Type::dynamic_stable, true);
-                reverseEdge.attrib().rels.set(Type::dynamic_stable, true);
+                edge.attrib().relations.set(Type::dynamic_stable, true);
+                reverseEdge.attrib().relations.set(Type::dynamic_stable, true);
             }
 
         }

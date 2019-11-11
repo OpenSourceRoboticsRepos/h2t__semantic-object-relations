@@ -96,6 +96,8 @@ set(PUBLIC_HEADERS
     # Spatial
     Spatial/SpatialGraph.h
     Spatial/SpatialRelations.h
+    Spatial/evaluate_relations.h
+    Spatial/serialization.h
 
     # SupportAnalysis
     Support.h
@@ -196,6 +198,8 @@ set(SOURCES
     # Spatial
     Spatial/SpatialGraph.cpp
     Spatial/SpatialRelations.cpp
+    Spatial/serialization.cpp
+    Spatial/evaluate_relations.cpp
 
     # SupportAnalysis
     SupportAnalysis/ActReasoning.cpp

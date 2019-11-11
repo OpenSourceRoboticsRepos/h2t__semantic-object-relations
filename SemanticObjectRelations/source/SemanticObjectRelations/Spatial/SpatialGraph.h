@@ -1,6 +1,7 @@
 #pragma once
 
 #include <SemanticObjectRelations/RelationGraph.h>
+#include <SemanticObjectRelations/Shapes/AxisAlignedBoundingBox.h>
 
 #include "SpatialRelations.h"
 
@@ -8,8 +9,17 @@
 namespace semrel
 {
 
-    using SpatialVertex = ShapeVertex;
-    using SpatialEdge = SpatialRelations;
+    struct SpatialVertex : public ShapeVertex
+    {
+        AxisAlignedBoundingBox aabb;
+        AxisAlignedBoundingBox pastAABB;
+    };
+
+    struct SpatialEdge
+    {
+        SpatialRelations rels;
+    };
+
     using SpatialGraphAttribs = NoAttrib;
 
     using SpatialGraph = RelationGraph<SpatialVertex, SpatialEdge, SpatialGraphAttribs>;

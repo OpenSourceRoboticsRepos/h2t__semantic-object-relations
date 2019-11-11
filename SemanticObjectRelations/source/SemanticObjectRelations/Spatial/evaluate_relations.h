@@ -26,7 +26,7 @@ namespace semrel::spatial
      * @return The spatial relations as `SpatialGraph`.
      */
     SpatialGraph evaluateRelations(const ShapeMap& currentObjects, const ShapeMap& pastObjects,
-                                   const Parameters& parameters);
+                                   const Parameters& parameters = {});
 
 
     /**
@@ -59,6 +59,6 @@ namespace semrel::spatial
      * @param graph The graph (already containing edges).
      * @param parameters The parameters.
      */
-    void evaluateDynamicRelations(SpatialGraph& graph, const Parameters& parameters);
+    void evaluateDynamicRelations(SpatialGraph& graph, const Parameters& parameters = {});
 
 }

@@ -94,6 +94,7 @@ set(PUBLIC_HEADERS
     Shapes/json/ShapeSerializers.h
 
     # Spatial
+    Spatial.h
     Spatial/SpatialGraph.h
     Spatial/SpatialRelations.h
     Spatial/evaluate_relations.h

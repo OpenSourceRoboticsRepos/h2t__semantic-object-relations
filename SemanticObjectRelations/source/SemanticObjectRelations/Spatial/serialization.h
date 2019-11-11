@@ -1,6 +1,6 @@
 #pragma once
 
-#include <vector>
+#include <SemanticObjectRelations/Serialization/json.h>
 
 #include "SpatialGraph.h"
 
@@ -8,9 +8,18 @@
 namespace semrel
 {
 
-    std::vector<std::vector<int>> serialize(const SpatialGraph& graph);
+    void to_json(nlohmann::json& j, const SpatialRelations& rels);
+    void from_json(const nlohmann::json& j, SpatialRelations& rels);
 
-    SpatialGraph deserialize(const std::vector<std::vector<int>>& ssr_matrix);
+    void to_json(nlohmann::json& j, const SpatialVertex& v);
+    void from_json(const nlohmann::json& j, SpatialVertex& v);
+
+    void to_json(nlohmann::json& j, const SpatialEdge& e);
+    void from_json(const nlohmann::json& j, SpatialEdge& e);
+
+    // SpatialGraphAttribs == NoAttrib
+    // void to_json(nlohmann::json& j, const SpatialGraphAttribs& g);
+    // void from_json(const nlohmann::json& j, SpatialGraphAttribs& g);
 
 }
 

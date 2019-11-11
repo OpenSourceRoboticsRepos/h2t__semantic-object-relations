@@ -4,27 +4,56 @@
 using namespace semrel;
 
 
-std::vector<std::string> SpatialRelations::makeRelationNames()
+
+std::vector<SpatialRelations::Type> SpatialRelations::makeRelationTypes()
 {
-    std::vector<std::string> names(SpatialRelations::num_relations);
-    names[SpatialRelations::contact_bit] = "contact";
-    names[SpatialRelations::static_above_bit] = "above";
-    names[SpatialRelations::static_below_bit] = "below";
-    names[SpatialRelations::static_left_of_bit] = "left of";
-    names[SpatialRelations::static_right_of_bit] = "right of";
-    names[SpatialRelations::static_behind_of_bit] = "behind of";
-    names[SpatialRelations::static_in_front_of_bit] = "in front of";
-    names[SpatialRelations::static_surround_bit] = "surround";
-    names[SpatialRelations::dynamic_moving_together_bit] = "moving together";
-    names[SpatialRelations::dynamic_halting_together_bit] = "halting together";
-    names[SpatialRelations::dynamic_fixed_moving_together_bit] = "fixed moving together";
-    names[SpatialRelations::dynamic_getting_close_bit] = "getting close";
-    names[SpatialRelations::dynamic_moving_apart_bit] = "moving apart";
-    names[SpatialRelations::dynamic_stable_bit] = "stable";
+    return {    Type::contact,
+
+                Type::static_above,
+                Type::static_below,
+                Type::static_left_of,
+                Type::static_right_of,
+                Type::static_behind_of,
+                Type::static_in_front_of,
+                // Type::static_around,
+                Type::static_inside,
+                Type::static_surround,
+
+                Type::dynamic_moving_together,
+                Type::dynamic_halting_together,
+                Type::dynamic_fixed_moving_together,
+                Type::dynamic_getting_close,
+                Type::dynamic_moving_apart,
+                Type::dynamic_stable,
+    };
+}
+
+std::map<SpatialRelations::Type, std::string> SpatialRelations::makeRelationNames()
+{
+    std::map<Type, std::string> names;
+
+    names[SpatialRelations::Type::contact] = "contact";
+
+    names[SpatialRelations::Type::static_above] = "(static) above";
+    names[SpatialRelations::Type::static_below] = "(static) below";
+    names[SpatialRelations::Type::static_left_of] = "(static) left of";
+    names[SpatialRelations::Type::static_right_of] = "(static) right of";
+    names[SpatialRelations::Type::static_behind_of] = "(static) behind of";
+    names[SpatialRelations::Type::static_in_front_of] = "(static) in front of";
+    names[SpatialRelations::Type::static_surround] = "(static) surround";
+
+    names[SpatialRelations::Type::dynamic_moving_together] = "(dynamic) moving together";
+    names[SpatialRelations::Type::dynamic_halting_together] = "(dynamic) halting together";
+    names[SpatialRelations::Type::dynamic_fixed_moving_together] = "(dynamic) fixed moving together";
+    names[SpatialRelations::Type::dynamic_getting_close] = "(dynamic) getting close";
+    names[SpatialRelations::Type::dynamic_moving_apart] = "(dynamic) moving apart";
+    names[SpatialRelations::Type::dynamic_stable] = "(dynamic) stable";
     return names;
 }
 
-const std::vector<std::string> SpatialRelations::relation_names = makeRelationNames();
+
+const std::vector<SpatialRelations::Type> SpatialRelations::relationTypes = makeRelationTypes();
+const std::map<SpatialRelations::Type, std::string> SpatialRelations::relationNames = makeRelationNames();
 
 
 SpatialRelations::SpatialRelations() :
@@ -38,6 +67,16 @@ SpatialRelations::SpatialRelations(int serialised_relations) :
     _bitset(static_cast<unsigned long long>(serialised_relations))
 {
     // pass
+}
+
+bool SpatialRelations::get(SpatialRelations::Type type) const
+{
+    return _bitset.test(static_cast<std::size_t>(type));
+}
+
+void SpatialRelations::set(SpatialRelations::Type type, bool value)
+{
+    _bitset.set(static_cast<std::size_t>(type), value);
 }
 
 
@@ -54,6 +93,11 @@ int SpatialRelations::toInt() const
     return static_cast<int>(_bitset.to_ulong());
 }
 
+void SpatialRelations::fromInt(int serialised)
+{
+    _bitset = relations_bitset{static_cast<unsigned long long>(serialised)};
+}
+
 SpatialRelations::operator int() const
 {
     return toInt();
@@ -63,7 +107,7 @@ SpatialRelations::operator int() const
 SpatialRelations&
 SpatialRelations::operator=(int serialised_relations)
 {
-    _bitset = relations_bitset{static_cast<unsigned long long>(serialised_relations)};
+    fromInt(serialised_relations);
     return *this;
 }
 
@@ -79,247 +123,12 @@ std::vector<std::string>
 SpatialRelations::getStringList() const
 {
     std::vector<std::string> v;
-
-    if (contact())
-        v.push_back(relation_names[contact_bit]);
-    if (static_above())
-        v.push_back(relation_names[static_above_bit]);
-    if (static_below())
-        v.push_back(relation_names[static_below_bit]);
-    if (static_left_of())
-        v.push_back(relation_names[static_left_of_bit]);
-    if (static_right_of())
-        v.push_back(relation_names[static_right_of_bit]);
-    if (static_behind_of())
-        v.push_back(relation_names[static_behind_of_bit]);
-    if (static_in_front_of())
-        v.push_back(relation_names[static_in_front_of_bit]);
-    if (static_surround())
-        v.push_back(relation_names[static_surround_bit]);
-    if (dynamic_moving_together())
-        v.push_back(relation_names[dynamic_moving_together_bit]);
-    if (dynamic_halting_together())
-        v.push_back(relation_names[dynamic_halting_together_bit]);
-    if (dynamic_fixed_moving_together())
-        v.push_back(relation_names[dynamic_fixed_moving_together_bit]);
-    if (dynamic_getting_close())
-        v.push_back(relation_names[dynamic_getting_close_bit]);
-    if (dynamic_moving_apart())
-        v.push_back(relation_names[dynamic_moving_apart_bit]);
-    if (dynamic_stable())
-        v.push_back(relation_names[dynamic_stable_bit]);
-
+    for (Type t : relationTypes)
+    {
+        if (get(t))
+        {
+            v.push_back(relationNames.at(t));
+        }
+    }
     return v;
 }
-
-
-
-void
-SpatialRelations::contact(bool set_reset)
-{
-    _bitset.set(contact_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::contact() const
-{
-    return _bitset.test(contact_bit);
-}
-
-
-void
-SpatialRelations::static_above(bool set_reset)
-{
-    _bitset.set(static_above_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::static_above() const
-{
-    return _bitset.test(static_above_bit);
-}
-
-
-void
-SpatialRelations::static_below(bool set_reset)
-{
-    _bitset.set(static_below_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::static_below() const
-{
-    return _bitset.test(static_below_bit);
-}
-
-
-void
-SpatialRelations::static_left_of(bool set_reset)
-{
-    _bitset.set(static_left_of_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::static_left_of() const
-{
-    return _bitset.test(static_left_of_bit);
-}
-
-
-void
-SpatialRelations::static_right_of(bool set_reset)
-{
-    _bitset.set(static_right_of_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::static_right_of() const
-{
-    return _bitset.test(static_right_of_bit);
-}
-
-
-void
-SpatialRelations::static_behind_of(bool set_reset)
-{
-    _bitset.set(static_behind_of_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::static_behind_of() const
-{
-    return _bitset.test(static_behind_of_bit);
-}
-
-
-void
-SpatialRelations::static_in_front_of(bool set_reset)
-{
-    _bitset.set(static_in_front_of_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::static_in_front_of() const
-{
-    return _bitset.test(static_in_front_of_bit);
-}
-
-
-void
-SpatialRelations::static_inside(bool set_reset)
-{
-    _bitset.set(static_inside_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::static_inside() const
-{
-    return _bitset.test(static_inside_bit);
-}
-
-
-void
-SpatialRelations::static_surround(bool set_reset)
-{
-    _bitset.set(static_surround_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::static_surround() const
-{
-    return _bitset.test(static_surround_bit);
-}
-
-
-void
-SpatialRelations::dynamic_moving_together(bool set_reset)
-{
-    _bitset.set(dynamic_moving_together_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::dynamic_moving_together() const
-{
-    return _bitset.test(dynamic_moving_together_bit);
-}
-
-
-void
-SpatialRelations::dynamic_halting_together(bool set_reset)
-{
-    _bitset.set(dynamic_halting_together_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::dynamic_halting_together() const
-{
-    return _bitset.test(dynamic_halting_together_bit);
-}
-
-
-void
-SpatialRelations::dynamic_fixed_moving_together(bool set_reset)
-{
-    _bitset.set(dynamic_fixed_moving_together_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::dynamic_fixed_moving_together() const
-{
-    return _bitset.test(dynamic_fixed_moving_together_bit);
-}
-
-
-void
-SpatialRelations::dynamic_getting_close(bool set_reset)
-{
-    _bitset.set(dynamic_getting_close_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::dynamic_getting_close() const
-{
-    return _bitset.test(dynamic_getting_close_bit);
-}
-
-
-void
-SpatialRelations::dynamic_moving_apart(bool set_reset)
-{
-    _bitset.set(dynamic_moving_apart_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::dynamic_moving_apart() const
-{
-    return _bitset.test(dynamic_moving_apart_bit);
-}
-
-
-void
-SpatialRelations::dynamic_stable(bool set_reset)
-{
-    _bitset.set(dynamic_stable_bit, set_reset);
-}
-
-
-bool
-SpatialRelations::dynamic_stable() const
-{
-    return _bitset.test(dynamic_stable_bit);
-}
-

@@ -65,5 +65,14 @@ void semrel::from_json(const nlohmann::json& j, Sphere& sph)
     sph.setRadius(j.at("radius").get<float>());
 }
 
+void semrel::to_json(nlohmann::json& j, const semrel::AxisAlignedBoundingBox& value)
+{
+    j["limits"] = value.limits();
+}
+
+void semrel::from_json(const nlohmann::json& j, semrel::AxisAlignedBoundingBox& value)
+{
+    value.setLimits(j.at("limits").get<Eigen::Matrix32f>());
+}
 
 

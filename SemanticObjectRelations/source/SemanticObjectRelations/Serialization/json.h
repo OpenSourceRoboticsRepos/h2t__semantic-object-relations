@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 #include <VirtualRobot/Util/json.h>
 
 #include "exceptions.h"
@@ -26,6 +28,17 @@ namespace semrel::serial
      *      If `j` already contains `key`.
      */
     void setTypeName(nlohmann::json& j, const std::string& key, const std::string& typeName);
+
+
+    template <class ValueT>
+    using RawToJsonFn = void (*)(nlohmann::json& j, const ValueT& v);
+    template <class ValueT>
+    using RawFromJsonFn = void (*)(const nlohmann::json& j, ValueT& v);
+
+    template <class ValueT>
+    using ToJsonFn = std::function<void(nlohmann::json& j, const ValueT& v)>;
+    template <class ValueT>
+    using FromJsonFn = std::function<void(const nlohmann::json& j, ValueT& v)>;
 
 }
 

@@ -11,14 +11,24 @@ namespace Eigen
 
 namespace semrel
 {
+    /**
+     * @brief An axis-aligned (bounding-)box, defined by its limits in
+     * x-, y- and z- direction.
+     */
     struct AxisAlignedBoundingBox
     {
-        struct CenterProxy;
-
-        /// Constructs an AABB centered at (0, 0, 0) with extents (1, 1, 1).
+        /// Construct an AABB centered at (0, 0, 0) with extents (1, 1, 1).
         AxisAlignedBoundingBox();
 
+        /// Construct an AABB with minimal and maximal values.
+        AxisAlignedBoundingBox(const Eigen::Vector3f& min, const Eigen::Vector3f& max);
+        /// Construct an AABB with axis-wise limits.
+        AxisAlignedBoundingBox(const Eigen::Vector2f& limitsX, const Eigen::Vector2f& limitsY, const Eigen::Vector2f& limitsZ);
+        /// Construct an AABB with given limits.
+        AxisAlignedBoundingBox(float xMin, float xMax, float yMin, float yMax, float zMin, float zMax);
+        /// Construct an AABB with limits in a 3x2 matrix.
         AxisAlignedBoundingBox(const Eigen::Matrix32f& limits);
+
 
         const Eigen::Matrix32f limits() const;
         Eigen::Matrix32f& limits();
@@ -69,6 +79,12 @@ namespace semrel
         float maxZ() const;
         float& maxZ();
         void setMaxZ(const float value);
+
+
+        /// Return the distance between this' center and other's center.
+        float centralDistance(const AxisAlignedBoundingBox& other) const;
+        /// Return the squred distance between this' center and other's center.
+        float centralSquaredDistance(const AxisAlignedBoundingBox& other) const;
 
 
     private:

@@ -11,6 +11,26 @@ AxisAlignedBoundingBox::AxisAlignedBoundingBox()
     setExtents({1, 1, 1});
 }
 
+AxisAlignedBoundingBox::AxisAlignedBoundingBox(const Eigen::Vector3f& min, const Eigen::Vector3f& max)
+{
+    this->min() = min;
+    this->max() = max;
+}
+
+AxisAlignedBoundingBox::AxisAlignedBoundingBox(
+        const Eigen::Vector2f& limitsX, const Eigen::Vector2f& limitsY, const Eigen::Vector2f& limitsZ)
+{
+    this->limitsX() = limitsX;
+    this->limitsY() = limitsY;
+    this->limitsZ() = limitsZ;
+}
+
+AxisAlignedBoundingBox::AxisAlignedBoundingBox(float xMin, float xMax, float yMin, float yMax, float zMin, float zMax)
+{
+    this->min() = Eigen::Vector3f(xMin, yMin, zMin);
+    this->max() = Eigen::Vector3f(xMax, yMax, zMax);
+}
+
 AxisAlignedBoundingBox::AxisAlignedBoundingBox(const Eigen::Matrix32f& limits) :
     _limits(limits)
 {
@@ -220,6 +240,16 @@ float& AxisAlignedBoundingBox::maxZ()
 void AxisAlignedBoundingBox::setMaxZ(const float value)
 {
     maxZ() = value;
+}
+
+float AxisAlignedBoundingBox::centralSquaredDistance(const AxisAlignedBoundingBox& other) const
+{
+    return (this->center() - other.center()).squaredNorm();
+}
+
+float AxisAlignedBoundingBox::centralDistance(const AxisAlignedBoundingBox& other) const
+{
+    return (this->center() - other.center()).norm();
 }
 
 }

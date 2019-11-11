@@ -11,7 +11,7 @@ namespace semrel
 
     struct SpatialVertex : public ShapeVertex
     {
-        AxisAlignedBoundingBox aabb;
+        AxisAlignedBoundingBox currentAABB;
         AxisAlignedBoundingBox pastAABB;
     };
 

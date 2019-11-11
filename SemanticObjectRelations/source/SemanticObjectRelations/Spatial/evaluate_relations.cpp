@@ -34,70 +34,32 @@
 
 using namespace semrel;
 
+using Type = SpatialRelations::Type;
 
-namespace
+
+SpatialGraph semrel::evaluateRelations(const ShapeMap& currentObjects, const ShapeMap& pastObjects,
+                                       const float distanceEqualityThreshold)
 {
-    /**
-     * @brief Helper function to perform a trivial collision check of two axis-aligned bounding boxes a and b
-     * @param a First bounding box
-     * @param b Second bounding box
-     * @return True if the bounding boxes collide, false otherwise
-     */
-    bool isColliding(const AxisAlignedBoundingBox& a, const AxisAlignedBoundingBox& b)
-    {
-        // This function is equivalent to TNR in the paper
-        // Sources:
-        //  - (original) https://developer.mozilla.org/en-US/docs/Games/Techniques/3D_collision_detection#AABB_vs._AABB
-        //  - (archive)  https://web.archive.org/web/20170325233444/https://developer.mozilla.org/en-US/docs/Games/Techniques/3D_collision_detection
+    SpatialGraph graph = initializeGraph(currentObjects, pastObjects);
 
-        return (a.minX() <= b.maxX() and a.maxX() >= b.minX() and
-                a.minY() <= b.maxY() and a.maxY() >= b.minY() and
-                a.minZ() <= b.maxZ() and a.maxZ() >= b.minZ());
-    }
+    semrel::evaluateContactRelations(graph);
+    semrel::evaluateStaticRelations(graph);
+    semrel::evaluateDynamicRelations(graph, distanceEqualityThreshold);
 
-
-    /**
-     * @brief Helper function to calculate the distance between two bounding boxes a and b
-     * @param a First bounding box
-     * @param b Second bounding box
-     * @return Distance from a to b (or b to a) in the same units as a and b
-     */
-    float distanceBetween(const AxisAlignedBoundingBox& a, const AxisAlignedBoundingBox& b)
-    {
-        bool old = false;
-        if (old)
-        {
-            // This function is equivalent to delta in the paper.
-
-            float cax = a.maxX() - a.minX();
-            float cay = a.maxY() - a.minY();
-            float caz = a.maxZ() - a.minZ();
-            float cbx = b.maxX() - b.minX();
-            float cby = b.maxY() - b.minY();
-            float cbz = b.maxZ() - b.minZ();
-
-            // Before C++17:
-            // const float radicand = std::pow(cax - cbx, 2) + std::pow(cay - cby, 2) + std::pow(caz - cbz, 2);
-            // const float distance = std::sqrt(radicand);
-            // With C++17:
-            const float distance = std::hypot(cax - cbx, cay - cby, caz - cbz);
-
-            return distance;
-        }
-        return a.centralDistance(b);
-    }
+    return graph;
 }
 
 
-SpatialGraph semrel::evaluate_relations(const ShapeMap& objects, const ShapeMap& pastObjects, const float distanceEqualityThreshold)
+SpatialGraph semrel::initializeGraph(const ShapeMap& currentObjects, const ShapeMap& pastObjects)
 {
-    SpatialGraph graph(objects);
+    SpatialGraph graph(currentObjects);
 
     // Compute AABBs and make completely connected.
     for (auto u : graph.vertices())
     {
-        u.attrib().aabb = objects.at(u.objectID())->getAABB();
+        u.attrib().currentAABB = currentObjects.at(u.objectID())->getAABB();
         u.attrib().pastAABB = pastObjects.at(u.objectID())->getAABB();
+
         for (auto v : graph.vertices())
         {
             if (u != v)
@@ -106,158 +68,150 @@ SpatialGraph semrel::evaluate_relations(const ShapeMap& objects, const ShapeMap&
             }
         }
     }
-    // objects.size(), std::vector<relations>(objects.size())};
-
-    semrel::evaluate_contact_relations(graph);
-    semrel::evaluate_static_relations(graph, objects);
-    semrel::evaluate_dynamic_relations(graph, distanceEqualityThreshold);
-
     return graph;
 }
 
 
-void semrel::evaluate_contact_relations(SpatialGraph& graph)
+void semrel::evaluateContactRelations(SpatialGraph& graph)
 {
     for (auto edge : graph.edges())
     {
-        if (::isColliding(edge.source().attrib().aabb, edge.target().attrib().aabb))
+        if (edge.source().attrib().currentAABB.isColliding(edge.target().attrib().currentAABB))
         {
-            edge.attrib().rels.contact(true);
+            edge.attrib().rels.set(Type::contact, true);
         }
     }
 }
 
 
-void semrel::evaluate_static_relations(SpatialGraph& graph, const ShapeMap& objects)
+void semrel::evaluateStaticRelations(SpatialGraph& graph)
 {
     for (auto edge : graph.edges())
     {
-        const Shape* source = objects.at(edge.sourceObjectID());
-        const Shape* target = objects.at(edge.targetObjectID());
-        const AxisAlignedBoundingBox& sourceAABB = edge.source().attrib().aabb;
-        const AxisAlignedBoundingBox& targetAABB = edge.target().attrib().aabb;
+        const AxisAlignedBoundingBox& sourceAABB = edge.source().attrib().currentAABB;
+        const AxisAlignedBoundingBox& targetAABB = edge.target().attrib().currentAABB;
 
         auto reverseEdge = graph.edge(edge.target(), edge.source());
 
         // Left
         if (sourceAABB.maxX() < targetAABB.minX())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << source->tag() << " is left of " << target->tag();
-            edge.attrib().rels.static_left_of(true);
+            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is left of " << edge.targetObjectID();
+            edge.attrib().rels.set(Type::static_left_of, true);
             // =>
-            reverseEdge.attrib().rels.static_right_of(true);
+            reverseEdge.attrib().rels.set(Type::static_right_of, true);
         }
         // Right
         else if (sourceAABB.minX() > targetAABB.maxX())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << source->tag() << " is right of " << target->tag();
-            edge.attrib().rels.static_right_of(true);
+            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is right of " << edge.targetObjectID();
+            edge.attrib().rels.set(Type::static_right_of, true);
             // =>
-            reverseEdge.attrib().rels.static_left_of(true);
+            reverseEdge.attrib().rels.set(Type::static_left_of, true);
         }
 
         // Below
         if (sourceAABB.maxY() < targetAABB.minY())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << source->tag() << " is below of " << target->tag();
-            edge.attrib().rels.static_below(true);
+            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is below of " << edge.targetObjectID();
+            edge.attrib().rels.set(Type::static_below, true);
             // =>
-            reverseEdge.attrib().rels.static_above(true);
+            reverseEdge.attrib().rels.set(Type::static_above, true);
         }
         // Above
         else if (sourceAABB.minY() > targetAABB.maxY())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << source->tag() << " is above of " << target->tag();
-            edge.attrib().rels.static_above(true);
+            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is above of " << edge.targetObjectID();
+            edge.attrib().rels.set(Type::static_above, true);
             // =>
-            reverseEdge.attrib().rels.static_below(true);
+            reverseEdge.attrib().rels.set(Type::static_below, true);
         }
 
         // Behind
         if (sourceAABB.maxZ() < targetAABB.minZ())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << source->tag() << " is behind of " << target->tag();
-            edge.attrib().rels.static_behind_of(true);
+            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is behind of " << edge.targetObjectID();
+            edge.attrib().rels.set(Type::static_behind_of, true);
             // =>
-            reverseEdge.attrib().rels.static_in_front_of(true);
+            reverseEdge.attrib().rels.set(Type::static_in_front_of, true);
         }
         // In front
         else if (sourceAABB.minZ() > targetAABB.maxZ())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << source->tag() << " is in front of " << target->tag();
-            edge.attrib().rels.static_in_front_of(true);
+            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is in front of " << edge.targetObjectID();
+            edge.attrib().rels.set(Type::static_in_front_of, true);
             // =>
-            reverseEdge.attrib().rels.static_behind_of(true);
+            reverseEdge.attrib().rels.set(Type::static_behind_of, true);
         }
 
         // Inside
         if (targetAABB.minX() < sourceAABB.minX() and sourceAABB.maxX() < targetAABB.maxX() and targetAABB.minZ() > sourceAABB.minZ()
             and sourceAABB.maxZ() > targetAABB.maxZ() and targetAABB.minY() < sourceAABB.maxY() and sourceAABB.maxY() <= targetAABB.maxY())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << source->tag() << " is inside of " << target->tag();
-            edge.attrib().rels.static_inside(true);
+            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is inside of " << edge.targetObjectID();
+            edge.attrib().rels.set(Type::static_inside, true);
             // =>
-            reverseEdge.attrib().rels.static_surround(true);
+            reverseEdge.attrib().rels.set(Type::static_surround, true);
         }
         // Surround
         else if (targetAABB.minX() > sourceAABB.minX() and sourceAABB.maxX() > targetAABB.maxX() and targetAABB.minZ() < sourceAABB.minZ()
              and sourceAABB.maxZ() < targetAABB.maxZ() and targetAABB.minY() > sourceAABB.maxY() and sourceAABB.maxY() >= targetAABB.maxY())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << source->tag() << " surrounds " << target->tag();
-            edge.attrib().rels.static_surround(true);
+            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " surrounds " << edge.targetObjectID();
+            edge.attrib().rels.set(Type::static_surround, true);
             // =>
-            reverseEdge.attrib().rels.static_inside(true);
+            reverseEdge.attrib().rels.set(Type::static_inside, true);
         }
     }
 }
 
 
-void semrel::evaluate_dynamic_relations(SpatialGraph& graph, const float distanceEqualityThreshold)
+void semrel::evaluateDynamicRelations(SpatialGraph& graph, const float distanceEqualityThreshold)
 {
     for (auto edge : graph.edges())
     {
-        const AxisAlignedBoundingBox& sourceAABB = edge.source().attrib().aabb;
-        const AxisAlignedBoundingBox& targetAABB = edge.target().attrib().aabb;
+        const AxisAlignedBoundingBox& sourceAABB = edge.source().attrib().currentAABB;
+        const AxisAlignedBoundingBox& targetAABB = edge.target().attrib().currentAABB;
         const AxisAlignedBoundingBox& sourcePastAABB = edge.source().attrib().pastAABB;
         const AxisAlignedBoundingBox& targetPastAABB = edge.target().attrib().pastAABB;
 
         auto reverseEdge = graph.edge(edge.target(), edge.source());
 
-        const float delta_ab = ::distanceBetween(sourceAABB, targetAABB);
-        const float delta_ab_past = ::distanceBetween(sourcePastAABB, targetPastAABB);
+        const float delta_ab = sourceAABB.centralDistance(targetAABB);
+        const float delta_ab_past = sourcePastAABB.centralDistance(targetPastAABB);
 
         // If the bounding boxes are colliding now and also did so earlier
-        const bool p1 = ::isColliding(sourceAABB, targetAABB)
-            and ::isColliding(sourcePastAABB, targetPastAABB);
+        const bool p1 = sourceAABB.isColliding(targetAABB)
+            and sourcePastAABB.isColliding(targetPastAABB);
         // If the bounding boxes are not colliding now and also did not so earlier
-        const bool p2 = not ::isColliding(sourceAABB, targetAABB)
-            and not ::isColliding(sourcePastAABB, targetPastAABB);
+        const bool p2 = not sourceAABB.isColliding(targetAABB)
+            and not sourcePastAABB.isColliding(targetPastAABB);
 
         // If objects are in contact and were in contact earlier
         if (p1)
         {
             // Instead of checking if the centers of the objects are the very same point (as suggested in the
             // paper), we also compute delta and check for the distance to be below the distance eq. threshold zeta
-            const bool p3 = ::distanceBetween(sourceAABB, sourcePastAABB) < (distanceEqualityThreshold / 2);
-            const bool p4 = ::distanceBetween(targetAABB, targetPastAABB) < (distanceEqualityThreshold / 2);
+            const bool p3 = sourceAABB.centralDistance(sourcePastAABB) < (distanceEqualityThreshold / 2);
+            const bool p4 = targetAABB.centralDistance(targetPastAABB) < (distanceEqualityThreshold / 2);
 
             // If both objects moved
             if (p3 and p4)
             {
-                edge.attrib().rels.dynamic_moving_together(true);
-                reverseEdge.attrib().rels.dynamic_moving_together(true);
+                edge.attrib().rels.set(Type::dynamic_moving_together, true);
+                reverseEdge.attrib().rels.set(Type::dynamic_moving_together, true);
             }
             // If no object moved
             else if (!p3 and !p4)
             {
-                edge.attrib().rels.dynamic_halting_together(true);
-                reverseEdge.attrib().rels.dynamic_halting_together(true);
+                edge.attrib().rels.set(Type::dynamic_halting_together, true);
+                reverseEdge.attrib().rels.set(Type::dynamic_halting_together, true);
             }
             // If exactly one object moved
             else if (p3 xor p4)
             {
-                edge.attrib().rels.dynamic_fixed_moving_together(true);
-                reverseEdge.attrib().rels.dynamic_fixed_moving_together(true);
+                edge.attrib().rels.set(Type::dynamic_fixed_moving_together, true);
+                reverseEdge.attrib().rels.set(Type::dynamic_fixed_moving_together, true);
             }
         }
         // If objects were not in contact and were not in contact earlier
@@ -267,23 +221,24 @@ void semrel::evaluate_dynamic_relations(SpatialGraph& graph, const float distanc
             // equality threshold (zeta), which is not in the paper, but doesn't make sense otherwise
             if (delta_ab - delta_ab_past < -distanceEqualityThreshold)
             {
-                edge.attrib().rels.dynamic_getting_close(true);
-                reverseEdge.attrib().rels.dynamic_getting_close(true);
+                edge.attrib().rels.set(Type::dynamic_getting_close, true);
+                reverseEdge.attrib().rels.set(Type::dynamic_getting_close, true);
             }
             // If the distance now is (considerably) greater than previously
             else if (delta_ab - delta_ab_past > distanceEqualityThreshold)
             {
-                edge.attrib().rels.dynamic_moving_apart(true);
-                reverseEdge.attrib().rels.dynamic_moving_apart(true);
+                edge.attrib().rels.set(Type::dynamic_moving_apart, true);
+                reverseEdge.attrib().rels.set(Type::dynamic_moving_apart, true);
             }
             // This case is basically: | delta_ab - delta_ab_past | < zeta
             // In words: The distance between the objects now and then has not considerably changed
             else
             {
-                edge.attrib().rels.dynamic_stable(true);
-                reverseEdge.attrib().rels.dynamic_stable(true);
+                edge.attrib().rels.set(Type::dynamic_stable, true);
+                reverseEdge.attrib().rels.set(Type::dynamic_stable, true);
             }
 
         }
     }
 }
+

@@ -17,8 +17,8 @@ namespace semrel::spatial
 
 
     /**
-     * @brief Computes the spatial relations between given objects (current
-     * and past) and returns them as a `SpatialGraph`.
+     * @brief Evalaute the spatial relations between given current and past
+     * objects and return them as a `SpatialGraph`.
      *
      * @param currentObjects The objects at time `t`.
      * @param pastObjects The objects at time `t - 1`.
@@ -28,6 +28,13 @@ namespace semrel::spatial
     SpatialGraph evaluateRelations(const ShapeMap& currentObjects, const ShapeMap& pastObjects,
                                    const Parameters& parameters = {});
 
+    /**
+     * @brief Computes the contact and static spatial relations between given
+     * objects and returns them as a `SpatialGraph`.
+     *
+     * @param objects The objects at time `t`.
+     * @return The spatial relations as `SpatialGraph`.
+     */
     SpatialGraph evaluateStaticRelations(const ShapeMap& objects);
 
 
@@ -40,7 +47,7 @@ namespace semrel::spatial
      * - has edges between each pair of objects (without self loops).
      *
      * If an object ID in `currentObjects` is not found in `pastObjects`, the
-     * corresponding AABB is left empty.
+     * corresponding AABB are set empty.
      */
     SpatialGraph initializeGraph(const ShapeMap& currentObjects, const ShapeMap& pastObjects);
 

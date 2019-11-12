@@ -52,8 +52,8 @@ SpatialGraph spatial::evaluateStaticRelations(const ShapeMap& objects)
 {
     SpatialGraph graph = initializeGraph(objects, {});
 
-    evaluateContactRelations(graph);
-    evaluateStaticRelations(graph);
+    semrel::spatial::evaluateContactRelations(graph);
+    semrel::spatial::evaluateStaticRelations(graph);
 
     return graph;
 }
@@ -74,7 +74,7 @@ SpatialGraph spatial::initializeGraph(const ShapeMap& currentObjects, const Shap
         }
         else
         {
-            u.attrib().pastAABB = AxisAlignedBoundingBox({0,0,0}, {0,0,0});
+            u.attrib().pastAABB = AxisAlignedBoundingBox::Empty();
         }
 
         for (auto v : graph.vertices())
@@ -198,6 +198,12 @@ void spatial::evaluateDynamicRelations(SpatialGraph& graph, const Parameters& pa
         const AxisAlignedBoundingBox& sourcePast = edge.source().attrib().pastAABB;
         const AxisAlignedBoundingBox& targetPast = edge.target().attrib().pastAABB;
 
+        if (sourcePast.empty() || targetPast.empty())
+        {
+            // Ignore uninitialized AABBs.
+            continue;
+        }
+
         auto reverseEdge = graph.edge(edge.target(), edge.source());
 
         const float delta_ab_current = aabb::centralDistance(sourceCurrent, targetCurrent);
@@ -260,7 +266,6 @@ void spatial::evaluateDynamicRelations(SpatialGraph& graph, const Parameters& pa
                 edge.attrib().relations.set(Type::dynamic_stable, true);
                 reverseEdge.attrib().relations.set(Type::dynamic_stable, true);
             }
-
         }
     }
 }

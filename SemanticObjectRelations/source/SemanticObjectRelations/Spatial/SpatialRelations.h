@@ -31,8 +31,9 @@ namespace semrel
         /// Spatial relation types.
         enum class Type : int
         {
-            touching = 0,
+            contact = 0,
 
+            // Static
             static_above = 1,
             static_below = 2,
             static_left_of = 3,
@@ -43,10 +44,12 @@ namespace semrel
             static_inside = 8,
             static_surrounding = 9,
 
-            static_bottom = 10,  // <=> touching and below
-            static_top = 11,  // <=> touching and above
-            static_touching_around = 12,  // <=> touching and around
+            // Static contact
+            static_bottom = 10,  // <=> contact and below
+            static_top = 11,  // <=> contact and above
+            static_contact_around = 12,  // <=> contact and around
 
+            // Dynamic
             dynamic_moving_together = 13,
             dynamic_halting_together = 14,
             dynamic_fixed_moving_together = 15,
@@ -66,11 +69,12 @@ namespace semrel
         /// Default constructor where no relation is active.
         SpatialRelations();
 
-        /// Constructs a relations object from a serialised relations integer.
-        SpatialRelations(int serialised);
+        /// Construct relations with
+        SpatialRelations(const std::vector<Type>& activeRelations);
 
-
+        /// Get whether the given relation type is active.
         bool get(Type type) const;
+        /// Set whether the relation type is active.
         void set(Type type, bool value);
 
 
@@ -80,17 +84,9 @@ namespace semrel
          * @return New instance of relations, filtered by `filterMask`.
          */
         SpatialRelations filter(const SpatialRelations& filterMask) const;
+        /// Get whether any relation is active.
+        bool any() const;
 
-
-        /// Serialises the relations object into an integer.
-        int toInt() const;
-        /// Set to the given serialized relations.
-        void fromInt(int serialised);
-
-        /// Serialise the relations object into an integer.
-        operator int() const;
-        /// Assign the deserialised relations of the right hand side.
-        SpatialRelations& operator=(int);
 
         /// Get the names of the active relations.
         std::vector<std::string> getStringList() const;

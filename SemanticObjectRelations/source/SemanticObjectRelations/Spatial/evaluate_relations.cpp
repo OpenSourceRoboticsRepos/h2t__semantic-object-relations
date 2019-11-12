@@ -95,7 +95,7 @@ void spatial::evaluateContactRelations(SpatialGraph& graph)
     {
         if (edge.source().attrib().currentAABB.isColliding(edge.target().attrib().currentAABB))
         {
-            edge.attrib().relations.set(Type::touching, true);
+            edge.attrib().relations.set(Type::contact, true);
         }
     }
 }
@@ -113,52 +113,75 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
 
         auto reverseEdge = graph.edge(edge.target(), edge.source());
 
+        SpatialRelations& relations = edge.attrib().relations;
+        SpatialRelations& reverseRelations = reverseEdge.attrib().relations;
+
         bool around = false;
 
         // Left / Right
-        if (source.maxX() < target.minX())
+        if (source.maxX() <= target.minX())
         {
-            edge.attrib().relations.set(Type::static_left_of, true);
+            relations.set(Type::static_left_of, true);
             // <=>
-            reverseEdge.attrib().relations.set(Type::static_right_of, true);
+            reverseRelations.set(Type::static_right_of, true);
             around = true;
         }
 
         // Below / Above
-        if (source.maxY() < target.minY())
+        if (source.maxY() <= target.minY())
         {
-            edge.attrib().relations.set(Type::static_below, true);
+            relations.set(Type::static_below, true);
             // <=>
-            reverseEdge.attrib().relations.set(Type::static_above, true);
+            reverseRelations.set(Type::static_above, true);
             around = true;
         }
 
         // Behind / In Front
-        if (source.maxZ() < target.minZ())
+        if (source.maxZ() <= target.minZ())
         {
-            edge.attrib().relations.set(Type::static_behind, true);
+            relations.set(Type::static_behind, true);
             // <=>
-            reverseEdge.attrib().relations.set(Type::static_in_front_of, true);
+            reverseRelations.set(Type::static_in_front_of, true);
             around = true;
         }
+
+        // Inside / Surround
+        if (    target.minX() <= source.minX() and source.maxX() <= target.maxX()
+            and target.minZ() <= source.minZ() and source.maxZ() <= target.maxZ()
+            and target.minY() <= source.maxY() and source.maxY() <= target.maxY())
+        {
+            relations.set(Type::static_inside, true);
+            // <=>
+            reverseRelations.set(Type::static_surrounding, true);
+        }
+
 
         // Around = Left or Right or Behind or In Front
         if (around)
         {
-            edge.attrib().relations.set(Type::static_around, true);
+            relations.set(Type::static_around, true);
             // <=>
-            reverseEdge.attrib().relations.set(Type::static_around, true);
+            reverseRelations.set(Type::static_around, true);
         }
 
-
-        // Inside / Surround
-        if (    target.minX() < source.minX() and source.maxX() < target.maxX()
-            and target.minZ() < source.minZ() and source.maxZ() < target.maxZ()
-            and target.minY() < source.maxY() and source.maxY() <= target.maxY())
+        // Top / Bottom / contact around.
+        for (SpatialRelations* rels : { &relations, &reverseRelations })
         {
-            edge.attrib().relations.set(Type::static_inside, true);
-            // <=>
-            reverseEdge.attrib().relations.set(Type::static_surrounding, true);
+            if (rels->get(Type::contact))
+            {
+                if (rels->get(Type::static_above))
+                {
+                    rels->set(Type::static_top, true);
+                }
+                if (rels->get(Type::static_below))
+                {
+                    rels->set(Type::static_bottom, true);
+                }
+                if (rels->get(Type::static_around))
+                {
+                    rels->set(Type::static_contact_around, true);
+                }
+            }
         }
     }
 }

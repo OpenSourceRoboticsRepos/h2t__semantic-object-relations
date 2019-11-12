@@ -4,6 +4,8 @@
 
 #include <boost/algorithm/string.hpp>
 
+#include <SemanticObjectRelations/Serialization/type_name.h>
+
 
 using namespace semrel;
 
@@ -12,7 +14,7 @@ using namespace semrel;
 std::vector<SpatialRelations::Type> SpatialRelations::makeRelationTypes()
 {
     return {
-        Type::touching,
+        Type::contact,
 
         Type::static_above,
         Type::static_below,
@@ -23,6 +25,10 @@ std::vector<SpatialRelations::Type> SpatialRelations::makeRelationTypes()
         Type::static_around,
         Type::static_inside,
         Type::static_surrounding,
+
+        Type::static_bottom,
+        Type::static_top,
+        Type::static_contact_around,
 
         Type::dynamic_moving_together,
         Type::dynamic_halting_together,
@@ -37,24 +43,29 @@ std::map<SpatialRelations::Type, std::string> SpatialRelations::makeRelationName
 {
     std::map<Type, std::string> names;
 
-    names[SpatialRelations::Type::touching] = "contact";
+    names[Type::contact] = "contact";
 
-    names[SpatialRelations::Type::static_above] = "(static) above";
-    names[SpatialRelations::Type::static_below] = "(static) below";
-    names[SpatialRelations::Type::static_left_of] = "(static) left of";
-    names[SpatialRelations::Type::static_right_of] = "(static) right of";
-    names[SpatialRelations::Type::static_behind] = "(static) behind of";
-    names[SpatialRelations::Type::static_in_front_of] = "(static) in front of";
-    names[SpatialRelations::Type::static_around] = "(static) around";
-    names[SpatialRelations::Type::static_inside] = "(static) inside";
-    names[SpatialRelations::Type::static_surrounding] = "(static) surround";
+    names[Type::static_above] = "(static) above";
+    names[Type::static_below] = "(static) below";
+    names[Type::static_left_of] = "(static) left of";
+    names[Type::static_right_of] = "(static) right of";
+    names[Type::static_behind] = "(static) behind of";
+    names[Type::static_in_front_of] = "(static) in front of";
+    names[Type::static_around] = "(static) around";
+    names[Type::static_inside] = "(static) inside";
+    names[Type::static_surrounding] = "(static) surround";
 
-    names[SpatialRelations::Type::dynamic_moving_together] = "(dynamic) moving together";
-    names[SpatialRelations::Type::dynamic_halting_together] = "(dynamic) halting together";
-    names[SpatialRelations::Type::dynamic_fixed_moving_together] = "(dynamic) fixed moving together";
-    names[SpatialRelations::Type::dynamic_getting_close] = "(dynamic) getting close";
-    names[SpatialRelations::Type::dynamic_moving_apart] = "(dynamic) moving apart";
-    names[SpatialRelations::Type::dynamic_stable] = "(dynamic) stable";
+    names[Type::static_bottom] = "(static) bottom";
+    names[Type::static_top] = "(static) top";
+    names[Type::static_contact_around] = "(static) contact around";
+
+    names[Type::dynamic_moving_together] = "(dynamic) moving together";
+    names[Type::dynamic_halting_together] = "(dynamic) halting together";
+    names[Type::dynamic_fixed_moving_together] = "(dynamic) fixed moving together";
+    names[Type::dynamic_getting_close] = "(dynamic) getting close";
+    names[Type::dynamic_moving_apart] = "(dynamic) moving apart";
+    names[Type::dynamic_stable] = "(dynamic) stable";
+
     return names;
 }
 
@@ -69,12 +80,14 @@ SpatialRelations::SpatialRelations() :
     // pass
 }
 
-
-SpatialRelations::SpatialRelations(int serialised_relations) :
-    _bitset(static_cast<unsigned long long>(serialised_relations))
+SpatialRelations::SpatialRelations(const std::vector<Type>& activeRelations)
 {
-    // pass
+    for (Type type : activeRelations)
+    {
+        set(type, true);
+    }
 }
+
 
 bool SpatialRelations::get(SpatialRelations::Type type) const
 {
@@ -94,35 +107,15 @@ SpatialRelations::SpatialRelations(const relations_bitset& relations_bitset) :
 }
 
 
-int SpatialRelations::toInt() const
-{
-    // This is safe as long as an int can hold the bitset (generally speaking, <= 32 bit)
-    return static_cast<int>(_bitset.to_ulong());
-}
-
-void SpatialRelations::fromInt(int serialised)
-{
-    _bitset = relations_bitset{static_cast<unsigned long long>(serialised)};
-}
-
-SpatialRelations::operator int() const
-{
-    return toInt();
-}
-
-
-SpatialRelations&
-SpatialRelations::operator=(int serialised_relations)
-{
-    fromInt(serialised_relations);
-    return *this;
-}
-
-
 SpatialRelations
 SpatialRelations::filter(const SpatialRelations& filterMask) const
 {
     return _bitset bitand filterMask._bitset;
+}
+
+bool SpatialRelations::any() const
+{
+    return _bitset.any();
 }
 
 

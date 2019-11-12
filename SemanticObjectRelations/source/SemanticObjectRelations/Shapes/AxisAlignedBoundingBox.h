@@ -29,6 +29,9 @@ namespace semrel
         /// Construct an AABB with limits in a 3x2 matrix.
         AxisAlignedBoundingBox(const Eigen::Matrix32f& limits);
 
+        /// Return an empty AABB (centered at zero with zero extents).
+        static AxisAlignedBoundingBox Empty();
+
 
         const Eigen::Matrix32f limits() const;
         Eigen::Matrix32f& limits();
@@ -80,6 +83,8 @@ namespace semrel
         float& maxZ();
         void setMaxZ(const float value);
 
+        /// Indicate whether this AABB is empty (i.e. has zero extents).
+        bool empty() const;
 
         /// Return the distance between center of `*this` and `other`'s center.
         float centralDistance(const AxisAlignedBoundingBox& other) const;

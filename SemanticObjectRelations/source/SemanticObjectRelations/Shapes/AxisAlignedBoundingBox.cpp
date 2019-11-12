@@ -35,6 +35,11 @@ AxisAlignedBoundingBox::AxisAlignedBoundingBox(const Eigen::Matrix32f& limits) :
 {
 }
 
+AxisAlignedBoundingBox AxisAlignedBoundingBox::Empty()
+{
+    return AxisAlignedBoundingBox({0, 0, 0}, {0, 0, 0});
+}
+
 const Eigen::Matrix32f AxisAlignedBoundingBox::limits() const
 {
     return _limits;
@@ -239,6 +244,11 @@ float& AxisAlignedBoundingBox::maxZ()
 void AxisAlignedBoundingBox::setMaxZ(const float value)
 {
     maxZ() = value;
+}
+
+bool AxisAlignedBoundingBox::empty() const
+{
+    return extents().isZero();
 }
 
 float AxisAlignedBoundingBox::centralSquaredDistance(const AxisAlignedBoundingBox& other) const

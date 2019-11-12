@@ -27,7 +27,6 @@
 #include <string>
 
 #include <SemanticObjectRelations/Shapes.h>
-#include <SemanticObjectRelations/Hooks/Log.h>
 
 #include "SpatialGraph.h"
 
@@ -114,7 +113,6 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         // Left
         if (sourceAABB.maxX() < targetAABB.minX())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is left of " << edge.targetObjectID();
             edge.attrib().relations.set(Type::static_left_of, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_right_of, true);
@@ -122,7 +120,6 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         // Right
         else if (sourceAABB.minX() > targetAABB.maxX())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is right of " << edge.targetObjectID();
             edge.attrib().relations.set(Type::static_right_of, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_left_of, true);
@@ -131,7 +128,6 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         // Below
         if (sourceAABB.maxY() < targetAABB.minY())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is below of " << edge.targetObjectID();
             edge.attrib().relations.set(Type::static_below, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_above, true);
@@ -139,7 +135,6 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         // Above
         else if (sourceAABB.minY() > targetAABB.maxY())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is above of " << edge.targetObjectID();
             edge.attrib().relations.set(Type::static_above, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_below, true);
@@ -148,7 +143,6 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         // Behind
         if (sourceAABB.maxZ() < targetAABB.minZ())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is behind of " << edge.targetObjectID();
             edge.attrib().relations.set(Type::static_behind_of, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_in_front_of, true);
@@ -156,7 +150,6 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         // In front
         else if (sourceAABB.minZ() > targetAABB.maxZ())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is in front of " << edge.targetObjectID();
             edge.attrib().relations.set(Type::static_in_front_of, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_behind_of, true);
@@ -166,7 +159,6 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         if (targetAABB.minX() < sourceAABB.minX() and sourceAABB.maxX() < targetAABB.maxX() and targetAABB.minZ() > sourceAABB.minZ()
             and sourceAABB.maxZ() > targetAABB.maxZ() and targetAABB.minY() < sourceAABB.maxY() and sourceAABB.maxY() <= targetAABB.maxY())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " is inside of " << edge.targetObjectID();
             edge.attrib().relations.set(Type::static_inside, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_surround, true);
@@ -175,7 +167,6 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         else if (targetAABB.minX() > sourceAABB.minX() and sourceAABB.maxX() > targetAABB.maxX() and targetAABB.minZ() < sourceAABB.minZ()
              and sourceAABB.maxZ() < targetAABB.maxZ() and targetAABB.minY() > sourceAABB.maxY() and sourceAABB.maxY() >= targetAABB.maxY())
         {
-            SR_LOG_VERBOSE << "Found SSR: " << edge.sourceObjectID() << " surrounds " << edge.targetObjectID();
             edge.attrib().relations.set(Type::static_surround, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_inside, true);

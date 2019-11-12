@@ -72,6 +72,34 @@ std::map<SpatialRelations::Type, std::string> SpatialRelations::makeRelationName
 
 const std::vector<SpatialRelations::Type> SpatialRelations::types = makeRelationTypes();
 const std::map<SpatialRelations::Type, std::string> SpatialRelations::names = makeRelationNames();
+const SpatialRelations SpatialRelations::staticTypes = {
+    {
+        Type::static_above,
+        Type::static_below,
+        Type::static_left_of,
+        Type::static_right_of,
+        Type::static_behind,
+        Type::static_in_front_of,
+        Type::static_around,
+        Type::static_inside,
+        Type::static_surrounding,
+
+        Type::static_bottom,
+        Type::static_top,
+        Type::static_contact_around,
+    }
+};
+
+const SpatialRelations SpatialRelations::dynamicTypes = {
+    {
+        Type::dynamic_moving_together,
+        Type::dynamic_halting_together,
+        Type::dynamic_fixed_moving_together,
+        Type::dynamic_getting_close,
+        Type::dynamic_moving_apart,
+        Type::dynamic_stable,
+    }
+};
 
 
 SpatialRelations::SpatialRelations() :

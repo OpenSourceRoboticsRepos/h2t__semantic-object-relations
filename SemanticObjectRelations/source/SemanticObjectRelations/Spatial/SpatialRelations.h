@@ -60,7 +60,15 @@ namespace semrel
             num_relations = 19
         };
 
+        /// All relations types.
         static const std::vector<Type> types;
+
+        /// Static relation types (excluding contact).
+        static const SpatialRelations staticTypes;
+        /// Dynamic relation types (excluding contact).
+        static const SpatialRelations dynamicTypes;
+
+        /// Human-readable names for relation types.
         static const std::map<Type, std::string> names;
 
 

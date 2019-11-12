@@ -1,4 +1,4 @@
-#include "serialization.h"
+#include "json.h"
 
 #include <SemanticObjectRelations/Shapes/json.h>
 #include <SemanticObjectRelations/RelationGraph/json.h>
@@ -10,15 +10,15 @@ using namespace semrel;
 static void to_json_explicit(nlohmann::json& j, const SpatialRelations& rels)
 {
     using Type = SpatialRelations::Type;
-    j["contact"] = rels.get(Type::contact);
+    j["contact"] = rels.get(Type::touching);
 
     j["static_above"] = rels.get(Type::static_above);
     j["static_below"] = rels.get(Type::static_below);
     j["static_inside"] = rels.get(Type::static_inside);
     j["static_left_of"] = rels.get(Type::static_left_of);
     j["static_right_of"] = rels.get(Type::static_right_of);
-    j["static_surround"] = rels.get(Type::static_surround);
-    j["static_behind_of"] = rels.get(Type::static_behind_of);
+    j["static_surround"] = rels.get(Type::static_surrounding);
+    j["static_behind_of"] = rels.get(Type::static_behind);
     j["static_in_front_of"] = rels.get(Type::static_in_front_of);
 
     j["dynamic_stable"] = rels.get(Type::dynamic_stable);
@@ -32,15 +32,15 @@ static void to_json_explicit(nlohmann::json& j, const SpatialRelations& rels)
 static void from_json_explicit(const nlohmann::json& j, SpatialRelations& rels)
 {
     using Type = SpatialRelations::Type;
-    rels.set(Type::contact, j.at("contact").get<bool>());
+    rels.set(Type::touching, j.at("contact").get<bool>());
 
     rels.set(Type::static_above, j.at("static_above").get<bool>());
     rels.set(Type::static_below, j.at("static_below").get<bool>());
     rels.set(Type::static_inside, j.at("static_inside").get<bool>());
     rels.set(Type::static_left_of, j.at("static_left_of").get<bool>());
     rels.set(Type::static_right_of, j.at("static_right_of").get<bool>());
-    rels.set(Type::static_surround, j.at("static_surround").get<bool>());
-    rels.set(Type::static_behind_of, j.at("static_behind_of").get<bool>());
+    rels.set(Type::static_surrounding, j.at("static_surround").get<bool>());
+    rels.set(Type::static_behind, j.at("static_behind_of").get<bool>());
     rels.set(Type::static_in_front_of, j.at("static_in_front_of").get<bool>());
 
     rels.set(Type::dynamic_stable, j.at("dynamic_stable").get<bool>());

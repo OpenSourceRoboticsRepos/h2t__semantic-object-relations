@@ -187,6 +187,12 @@ BOOST_AUTO_TEST_CASE(test_evaluate_relations_static)
             }
         }
     }
+
+    // Check no dynamic relations were computed.
+    for (auto edge : graph.edges())
+    {
+        BOOST_CHECK(!edge.attrib().relations.filter(SpatialRelations::dynamicTypes).any());
+    }
 }
 
 

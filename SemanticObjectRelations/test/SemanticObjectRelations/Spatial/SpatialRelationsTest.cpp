@@ -15,6 +15,25 @@ using test::ShapeListFixture;
 BOOST_AUTO_TEST_SUITE(SpatialRelationsTest)
 
 
+BOOST_AUTO_TEST_CASE(test_SpatialReltations_types)
+{
+    BOOST_CHECK_EQUAL(SpatialRelations::types.size(), static_cast<std::size_t>(SpatialRelations::Type::num_relations));
+    for (std::size_t i = 0; i < SpatialRelations::types.size(); ++i)
+    {
+        BOOST_CHECK_EQUAL(SpatialRelations::types.at(i), static_cast<SpatialRelations::Type>(i));
+    }
+}
+
+BOOST_AUTO_TEST_CASE(test_SpatialReltations_names)
+{
+    for (SpatialRelations::Type t : SpatialRelations::types)
+    {
+        BOOST_CHECK_NO_THROW(SpatialRelations::names.at(t));
+        BOOST_CHECK(!SpatialRelations::names.at(t).empty());
+    }
+}
+
+
 ShapeID makeID(size_t x, size_t y, size_t z)
 {
     return ShapeID(static_cast<long>(x * 100 + y * 10 + z));
@@ -26,7 +45,7 @@ ShapeID makeID(const Eigen::Vector3i& idx)
 }
 
 
-BOOST_AUTO_TEST_CASE(test_static_spatial_evaluate_relations)
+BOOST_AUTO_TEST_CASE(test_evaluate_relations_static)
 {
     /* Construct the following scene (viewed from any side):
      *
@@ -168,6 +187,113 @@ BOOST_AUTO_TEST_CASE(test_static_spatial_evaluate_relations)
             }
         }
     }
+}
+
+
+
+BOOST_AUTO_TEST_CASE(test_evaluate_relations_dynamic)
+{
+    const Eigen::Vector3f extents = extents.Constant(2);
+    const Eigen::Quaternionf ori = ori.Identity();
+
+    ShapeList currentObjects;
+    ShapeList pastObjects;
+
+    float x = 0;
+    long id = 1;
+
+    auto addObject = [&](ShapeID id, Eigen::Vector3f pastPos, Eigen::Vector3f currentPos)
+    {
+        currentObjects.emplace_back(new Box(currentPos, ori, extents, id));
+        pastObjects.emplace_back(new Box(pastPos, ori, extents, id));
+    };
+
+    // Stable: No change between frames
+    ShapeID stableA(id++), stableB(id++);
+    addObject(stableA, {x, 0, 0}, {x, 0, 0});
+    addObject(stableB, {x, 0, 5}, {x, 0, 5});
+
+    x += 10;
+
+    // Moving together: Both touch and move the same way.
+    ShapeID movingTogetherA(id++), movingTogetherB(id++);
+    addObject(movingTogetherA, {x, 0, 0}, {x, 2, 0});
+    addObject(movingTogetherB, {x, 0, 2}, {x, 2, 2});
+
+    x += 10;
+
+    // Halting together: Both touch and do not move.
+    ShapeID haltingTogetherA(id++), haltingTogetherB(id++);
+    addObject(haltingTogetherA, {x, 0, 0}, {x, 0, 0});
+    addObject(haltingTogetherB, {x, 0, 2}, {x, 0, 2});
+
+    x += 10;
+
+    // Fixed moving together: Both touch, one does not move and the other does.
+    ShapeID fixedMovingTogetherA(id++), fixedMovingTogetherB(id++);
+    addObject(fixedMovingTogetherA, {x, 0, 0}, {x, 0, 0});
+    addObject(fixedMovingTogetherB, {x, 0, 2}, {x, 0.5, 2});
+
+    x += 10;
+
+    // Getting close: Do not touch but get closer.
+    ShapeID gettingCloseA(id++), gettingCloseB(id++);
+    addObject(gettingCloseA, {x, 0, -4}, {x, 0, -2});
+    addObject(gettingCloseB, {x, 0,  2}, {x, 0,  2});
+
+    x += 10;
+
+    // Moving apart: Do not touch but get closer.
+    ShapeID movingApartA(id++), movingApartB(id++);
+    addObject(movingApartA, {x, 0, -2}, {x, 0, -4});
+    addObject(movingApartB, {x, 0,  2}, {x, 0,  4});
+
+
+    spatial::Parameters params;
+    params.distanceEqualityThreshold = 0.01f;
+
+    const SpatialGraph graph =
+            spatial::evaluateRelations(toShapeMap(currentObjects), toShapeMap(pastObjects), params);
+
+    BOOST_CHECK_EQUAL(graph.numVertices(), currentObjects.size());
+    BOOST_CHECK_EQUAL(graph.numEdges(), currentObjects.size() * (currentObjects.size() - 1));
+
+    using Type = SpatialRelations::Type;
+
+
+    auto getEdge = [&](ShapeID idA, ShapeID idB)
+    {
+        return graph.edge(graph.vertex(idA), graph.vertex(idB));
+    };
+
+    auto checkSymmetricRelation = [&](ShapeID idA, ShapeID idB, Type t)
+    {
+        const auto& a2b = getEdge(idA, idB);
+        const auto& b2a = getEdge(idB, idA);
+
+        const auto& a2bRels = a2b.attrib().relations;
+        const auto& b2aRels = b2a.attrib().relations;
+
+        BOOST_TEST_CONTEXT("Checking symmetric relation '" << SpatialRelations::names.at(t) << "' between " << idA << " and " << idB
+                           << "\n- a -> b: " << a2bRels
+                           << "\n- b -> a: " << b2aRels
+                           << "\n- AABB of a: " << a2b.source().attrib().pastAABB
+                           << " then " << a2b.source().attrib().currentAABB
+                           << "\n- AABB of b: " << a2b.target().attrib().pastAABB
+                           << " then " << a2b.target().attrib().currentAABB
+                           )
+        {
+            BOOST_CHECK(a2bRels.get(t));
+            BOOST_CHECK(b2aRels.get(t));
+        }
+    };
+
+    checkSymmetricRelation(stableA, stableB, Type::dynamic_stable);
+    checkSymmetricRelation(movingTogetherA, movingTogetherB, Type::dynamic_moving_together);
+    checkSymmetricRelation(haltingTogetherA, haltingTogetherB, Type::dynamic_halting_together);
+    checkSymmetricRelation(fixedMovingTogetherA, fixedMovingTogetherB, Type::dynamic_fixed_moving_together);
+    checkSymmetricRelation(gettingCloseA, gettingCloseB, Type::dynamic_getting_close);
+    checkSymmetricRelation(movingApartA, movingApartB, Type::dynamic_moving_apart);
 }
 
 

@@ -193,30 +193,30 @@ void spatial::evaluateDynamicRelations(SpatialGraph& graph, const Parameters& pa
 
     for (auto edge : graph.edges())
     {
-        const AxisAlignedBoundingBox& sourceAABB = edge.source().attrib().currentAABB;
-        const AxisAlignedBoundingBox& targetAABB = edge.target().attrib().currentAABB;
-        const AxisAlignedBoundingBox& sourcePastAABB = edge.source().attrib().pastAABB;
-        const AxisAlignedBoundingBox& targetPastAABB = edge.target().attrib().pastAABB;
+        const AxisAlignedBoundingBox& sourceCurrent = edge.source().attrib().currentAABB;
+        const AxisAlignedBoundingBox& targetCurrent = edge.target().attrib().currentAABB;
+        const AxisAlignedBoundingBox& sourcePast = edge.source().attrib().pastAABB;
+        const AxisAlignedBoundingBox& targetPast = edge.target().attrib().pastAABB;
 
         auto reverseEdge = graph.edge(edge.target(), edge.source());
 
-        const float delta_ab = sourceAABB.centralDistance(targetAABB);
-        const float delta_ab_past = sourcePastAABB.centralDistance(targetPastAABB);
+        const float delta_ab_current = aabb::centralDistance(sourceCurrent, targetCurrent);
+        const float delta_ab_past = aabb::centralDistance(sourcePast, targetPast);
 
-        // If the bounding boxes are colliding now and also did so earlier
-        const bool p1 = sourceAABB.isColliding(targetAABB)
-            and sourcePastAABB.isColliding(targetPastAABB);
-        // If the bounding boxes are not colliding now and also did not so earlier
-        const bool p2 = not sourceAABB.isColliding(targetAABB)
-            and not sourcePastAABB.isColliding(targetPastAABB);
+        // If the bounding boxes are colliding now and also did so earlier.
+        const bool p1 = aabb::isColliding(sourceCurrent, targetCurrent)
+                    and aabb::isColliding(sourcePast, targetPast);
+        // If the bounding boxes are not colliding now and also did not earlier.
+        const bool p2 = not aabb::isColliding(sourceCurrent, targetCurrent)
+                    and not aabb::isColliding(sourcePast, targetPast);
 
         // If objects are in contact and were in contact earlier
         if (p1)
         {
             // Instead of checking if the centers of the objects are the very same point (as suggested in the
             // paper), we also compute delta and check for the distance to be below the distance eq. threshold zeta
-            const bool p3 = sourceAABB.centralDistance(sourcePastAABB) < (distanceEqualityThreshold / 2);
-            const bool p4 = targetAABB.centralDistance(targetPastAABB) < (distanceEqualityThreshold / 2);
+            const bool p3 = aabb::centralDistance(sourceCurrent, sourcePast) > (distanceEqualityThreshold / 2);
+            const bool p4 = aabb::centralDistance(targetCurrent, targetPast) > (distanceEqualityThreshold / 2);
 
             // If both objects moved
             if (p3 and p4)
@@ -242,13 +242,13 @@ void spatial::evaluateDynamicRelations(SpatialGraph& graph, const Parameters& pa
         {
             // If the distance now is (considerably) smaller than previously. Note: Added minus to the distance
             // equality threshold (zeta), which is not in the paper, but doesn't make sense otherwise
-            if (delta_ab - delta_ab_past < -distanceEqualityThreshold)
+            if (delta_ab_current - delta_ab_past < -distanceEqualityThreshold)
             {
                 edge.attrib().relations.set(Type::dynamic_getting_close, true);
                 reverseEdge.attrib().relations.set(Type::dynamic_getting_close, true);
             }
             // If the distance now is (considerably) greater than previously
-            else if (delta_ab - delta_ab_past > distanceEqualityThreshold)
+            else if (delta_ab_current - delta_ab_past > distanceEqualityThreshold)
             {
                 edge.attrib().relations.set(Type::dynamic_moving_apart, true);
                 reverseEdge.attrib().relations.set(Type::dynamic_moving_apart, true);

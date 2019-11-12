@@ -95,6 +95,8 @@ set(TEST_SOURCES
     Shapes/json/tools.cpp
     Shapes/json/RegisteredShape.cpp
 
+    Spatial/SpatialRelationsTest.cpp
+
     SupportAnalysis/SupportGraphTest.cpp
 )
 

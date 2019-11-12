@@ -126,7 +126,7 @@ Hyperplane3f Cylinder::getBottomPlane() const
 TriMesh Cylinder::getTriMeshLocal() const
 {
     TriMesh mesh;
-    
+
     /* sample the top and bottom circle with 8 points each
      * standard orientation: central axis = y-axis
      *
@@ -140,13 +140,13 @@ TriMesh Cylinder::getTriMeshLocal() const
      *
      * scaled to radius r
      */
-    
+
     // generate vertices
-    
+
     Vector3f x = Vector3f::UnitX();
     Vector3f y = Vector3f::UnitY();
     Vector3f z = Vector3f::UnitZ();
-    
+
     auto addCircle = [&](Vector3f ctr)
     {
         mesh.addVertex(ctr + radius * x);
@@ -158,21 +158,21 @@ TriMesh Cylinder::getTriMeshLocal() const
         mesh.addVertex(ctr + radius * (-z));
         mesh.addVertex(ctr + radius * (x - z).normalized());
     };
-    
+
     addCircle(height / 2 * y); // top
     addCircle(-height / 2 * y); // bottom
-    
+
     // normals
     mesh.addNormal(y);
     mesh.addNormal(-y);
     int normalTop = 0;
     int normalBottom = 1;
-    
+
     // generate indices
-    
+
     // top circle and bottom circle: 6 triangles each (triangle fan)
     // 0-7 = top circle, 8-15 = bottom circle
-    
+
     auto triangulateCircle = [&](int base, int normal)
     {
         for (int i = base + 1; i <= base + 6; ++i)
@@ -180,11 +180,11 @@ TriMesh Cylinder::getTriMeshLocal() const
             mesh.addTriangle(TriMesh::Triangle::singleNormal(base, i, i + 1, normal));
         }
     };
-    
+
     triangulateCircle(0, normalTop); // top
     triangulateCircle(8, normalBottom); // bottom
-    
-    
+
+
     /* mantle = sequence of rectangles
      *
      * t: i--(i+)
@@ -193,7 +193,7 @@ TriMesh Cylinder::getTriMeshLocal() const
      *
      * => (i i+8 i+9), (i i+9 i+1) with i in [0, ..., 6] (i+1 <= 7)
      */
-    
+
     // vertices i and i+8 have same normal => add 8 normals
     int n0 = static_cast<int>(mesh.getNormals().size());
     for (int i = 0; i < 8; ++i)
@@ -204,7 +204,7 @@ TriMesh Cylinder::getTriMeshLocal() const
         mesh.addNormal(n.normalized());
     }
     // vertex i and i+8 have normal n0 + i
-    
+
     for (int i = 0; i <= 6; ++i)
     {
         int n = n0 + i;
@@ -215,16 +215,14 @@ TriMesh Cylinder::getTriMeshLocal() const
          *                  7  0 */
     mesh.addTriangle(TriMesh::Triangle(0, 8, 7, n0, n0, n0 + 7));
     mesh.addTriangle(TriMesh::Triangle(15, 7, 8, n0 + 7, n0 + 7, n0));
-    
+
     return mesh;
 }
 
-Eigen::Matrix<float, 3, 2> Cylinder::getAABBLocal() const
+AxisAlignedBoundingBox Cylinder::getAABBLocal() const
 {
-    Eigen::Matrix<float, 3, 2> aabb;
-    Eigen::Vector3f halfExtent(radius, height/2, radius);
-    aabb.col(0) = -halfExtent;
-    aabb.col(1) =  halfExtent;
+    AxisAlignedBoundingBox aabb;
+    aabb.setExtents(2 * Eigen::Vector3f(radius, height/2, radius));
     return aabb;
 }
 

@@ -15,35 +15,33 @@ namespace semrel
 Box::Box(ShapeID id) : Shape(id)
 {}
 
-Box::Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation, 
+Box::Box(const Eigen::Vector3f& position, const Eigen::Quaternionf& orientation,
          const Eigen::Vector3f& extents, ShapeID id) :
     Shape(id), position(position), orientation(orientation), extents(extents)
 {}
 
-Box::Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes, 
+Box::Box(const Eigen::Vector3f& position, const Eigen::Matrix3f& axes,
          const Eigen::Vector3f& extents, ShapeID id) :
     Shape(id), position(position), orientation(axes), extents(extents)
 {}
 
-Box::Box(const Eigen::Matrix<float, 3, 2>& aabb, ShapeID id) : 
-    Box(aabb, 0.5 * (aabb.col(0) + aabb.col(1)), Eigen::Quaternionf::Identity(), id)
+Box::Box(const AxisAlignedBoundingBox& aabb, ShapeID id) :
+    Box(aabb, aabb.center(), Eigen::Quaternionf::Identity(), id)
 {}
 
-Box::Box(const Eigen::Matrix<float, 3, 2>& aabb, const Eigen::Vector3f& position, 
+Box::Box(const AxisAlignedBoundingBox& aabb, const Eigen::Vector3f& position,
          const Eigen::Quaternionf& orientation, ShapeID id) :
-    Box(position, orientation, aabb.col(1) - aabb.col(0), id)
+    Box(position, orientation, aabb.extents(), id)
 {}
 
 Box Box::fromAABBLocal(const Shape& shape)
 {
-    return Box(shape.getAABBLocal(), shape.getPosition(), shape.getOrientation(), 
-               shape.getID());
+    return Box(shape.getAABBLocal(), shape.getPosition(), shape.getOrientation(), shape.getID());
 }
 
 Box Box::fromAABB(const Shape& shape)
 {
-    return Box(shape.getAABB(), shape.getPosition(), shape.getOrientation(), 
-               shape.getID());
+    return Box(shape.getAABB(), shape.getPosition(), shape.getOrientation(), shape.getID());
 }
 
 Eigen::Vector3f Box::getPosition() const
@@ -89,7 +87,7 @@ void Box::setExtents(const Eigen::Vector3f& extents)
 std::vector<Hyperplane3f> Box::getFaces() const
 {
     Eigen::Matrix3f axes = getAxes();
-    
+
     std::vector<Hyperplane3f> faces;
     for (int i = 0; i < 3; ++i)
     {
@@ -126,13 +124,13 @@ std::vector<Eigen::Vector3f> Box::getCorners() const
 TriMesh Box::getTriMeshLocal() const
 {
     TriMesh mesh;
-    
+
     // local => unrotated => axes = identity
     Eigen::Matrix3f axes = Eigen::Matrix3f::Identity();
     const Eigen::Vector3f& nx = axes.col(0);
     const Eigen::Vector3f& ny = axes.col(1);
     const Eigen::Vector3f& nz = axes.col(2);
-    
+
     auto addFaceVertices = [&](Eigen::Vector3f base)
     {
         mesh.addVertex(base + extents[1] / 2 * ny + extents[2] / 2 * nz);
@@ -140,10 +138,10 @@ TriMesh Box::getTriMeshLocal() const
         mesh.addVertex(base - extents[1] / 2 * ny - extents[2] / 2 * nz);
         mesh.addVertex(base + extents[1] / 2 * ny - extents[2] / 2 * nz);
     };
-    
+
     addFaceVertices(extents[0] / 2 * nx); // first face: along +n1
     addFaceVertices(- extents[0] / 2 * nx); // second face along -n1
-    
+
     // normals
     mesh.addNormal(nx);
     mesh.addNormal(-nx);
@@ -151,36 +149,35 @@ TriMesh Box::getTriMeshLocal() const
     mesh.addNormal(-ny);
     mesh.addNormal(nz);
     mesh.addNormal(-nz);
-    
+
     int n1Pos = 0, n1Neg = 1, n2Pos = 2, n2Neg = 3, n3Pos = 4, n3Neg = 5;
-    
+
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 1, 5, n3Pos));   // 0 4
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 5, 4, n3Pos));   // 1 5
-    
+
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 3, 2, n1Pos));   // 3 0
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 2, 1, n1Pos));   // 2 1
-    
+
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 7, 3, n2Pos));   // 7 4
     mesh.addTriangle(TriMesh::Triangle::singleNormal(0, 4, 7, n2Pos));   // 3 0
-    
+
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 1, 2, n2Neg));   // 2 1
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 5, 1, n2Neg));   // 6 5
-    
+
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 3, 7, n3Neg));   // 7 3
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 2, 3, n3Neg));   // 6 2
-    
+
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 7, 4, n1Neg));   // 4 7
     mesh.addTriangle(TriMesh::Triangle::singleNormal(6, 4, 5, n1Neg));   // 5 6
-    
+
     return mesh;
 }
 
-Eigen::Matrix<float, 3, 2> Box::getAABBLocal() const
+AxisAlignedBoundingBox Box::getAABBLocal() const
 {
-    Eigen::Matrix<float, 3, 2> aabb;
-    aabb.col(0) = -extents/2;
-    aabb.col(1) =  extents/2;
-    return aabb;
+    AxisAlignedBoundingBox aabb;
+    aabb.setExtents(extents);
+    return AxisAlignedBoundingBox(aabb);
 }
 
 float Box::getBoundingSphereRadius() const

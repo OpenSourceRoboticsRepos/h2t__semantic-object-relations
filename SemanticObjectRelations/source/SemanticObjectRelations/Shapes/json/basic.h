@@ -27,7 +27,6 @@ namespace json
     void from_json_base(const nlohmann::json& j, Shape& shape);
 }
 
-
     void to_json(nlohmann::json& j, const ShapeID& id);
     void from_json(const nlohmann::json& j, ShapeID& id);
 
@@ -45,6 +44,9 @@ namespace json
     void to_json(nlohmann::json& j, const MeshShape& mesh);
     void from_json(const nlohmann::json& j, MeshShape& mesh);
     */
+
+    void to_json(nlohmann::json& j, const AxisAlignedBoundingBox& value);
+    void from_json(const nlohmann::json& j, AxisAlignedBoundingBox& value);
 
     /// For `to_json()`, `from_json()` for type `Shape`, see `json::ShapeSerializers`.
 

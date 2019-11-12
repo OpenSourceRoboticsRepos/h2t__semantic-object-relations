@@ -20,8 +20,8 @@ public:
     explicit Sphere(ShapeID id = ShapeID(0));
     /// Initialize with position and radius, and optional ID.
     Sphere(const Eigen::Vector3f& position, float radius, ShapeID id = ShapeID(0));
-    
-    
+
+
     // Shape interface
 
     virtual Eigen::Vector3f getPosition() const override;
@@ -33,19 +33,19 @@ public:
     virtual TriMesh getTriMeshLocal() const override;
 
     // Provide optimized implementations of Shape::getAABB*() for spheres.
-    virtual Eigen::Matrix<float, 3, 2> getAABBLocal() const override;
-    virtual Eigen::Matrix<float, 3, 2> getAABB() const override;
-    
+    virtual AxisAlignedBoundingBox getAABBLocal() const override;
+    virtual AxisAlignedBoundingBox getAABB() const override;
+
     // Optimized implementation for spheres.
     virtual float getBoundingSphereRadius() const override;
-    
+
     virtual std::string name() const override;
     virtual std::string str() const override;
 
     virtual std::shared_ptr<btCollisionShape> getBulletCollisionShape(float margin = 0) const override;
     virtual void addMargin(float margin) override;
-    
-    
+
+
     // Sphere interface
 
     /// Get the radius.
@@ -62,8 +62,8 @@ private:
     float radius = 0;
 
     // A sphere does not have a meaningful orientation.
-    
-    
+
+
 };
 
 }

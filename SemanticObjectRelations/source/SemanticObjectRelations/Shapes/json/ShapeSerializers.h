@@ -110,11 +110,6 @@ namespace semrel::json
     {
     public:
 
-        template <class DerivedShape>
-        using ToJsonFn = std::function<void(nlohmann::json& j, const DerivedShape& shape)>;
-        template <class DerivedShape>
-        using FromJsonFn = std::function<void(const nlohmann::json& j, DerivedShape& shape)>;
-
         /// JSON key under which demangled type name is stored.
         static const std::string JSON_TYPE_NAME_KEY;
 
@@ -149,8 +144,8 @@ namespace semrel::json
                                        void (*from_json)(const nlohmann::json& j, DerivedShape& shape),
                                        bool overwrite = false)
         {
-            registerSerializer<DerivedShape>(ToJsonFn<DerivedShape>(to_json),
-                                             FromJsonFn<DerivedShape>(from_json), overwrite);
+            registerSerializer<DerivedShape>(serial::ToJsonFn<DerivedShape>(to_json),
+                                             serial::FromJsonFn<DerivedShape>(from_json), overwrite);
         }
 
         /**
@@ -169,7 +164,8 @@ namespace semrel::json
          *      If there already is a registered serializer for that type.
          */
         template <class DerivedShape>
-        static void registerSerializer(ToJsonFn<DerivedShape> to_json, FromJsonFn<DerivedShape> from_json,
+        static void registerSerializer(serial::ToJsonFn<DerivedShape> to_json,
+                                       serial::FromJsonFn<DerivedShape> from_json,
                                        bool overwrite = false)
         {
             _instance._registerSerializer<DerivedShape>(to_json, from_json, overwrite);
@@ -236,7 +232,8 @@ namespace semrel::json
         struct ShapeJsonSerializer
         {
             template <class DerivedShape>
-            ShapeJsonSerializer(ToJsonFn<DerivedShape> to_json, FromJsonFn<DerivedShape> from_json)
+            ShapeJsonSerializer(serial::ToJsonFn<DerivedShape> to_json,
+                                serial::FromJsonFn<DerivedShape> from_json)
             {
                 _to_json = [to_json](nlohmann::json& j, const Shape& shape)
                 {
@@ -266,9 +263,9 @@ namespace semrel::json
 
         public:
 
-            ToJsonFn<Shape> _to_json;
-            FromJsonFn<Shape> _from_json;
-            FromJsonFn<ShapePtr> _from_json_ptr;
+            serial::ToJsonFn<Shape> _to_json;
+            serial::FromJsonFn<Shape> _from_json;
+            serial::FromJsonFn<ShapePtr> _from_json_ptr;
 
         };
 
@@ -308,7 +305,8 @@ namespace semrel::json
          *      If there already is a registered serializer for that type.
          */
         template <class DerivedShape>
-        void _registerSerializer(ToJsonFn<DerivedShape> to_json, FromJsonFn<DerivedShape> from_json,
+        void _registerSerializer(serial::ToJsonFn<DerivedShape> to_json,
+                                 serial::FromJsonFn<DerivedShape> from_json,
                                  bool overwrite)
         {
             const std::string typeName = serial::getTypeName<DerivedShape>();

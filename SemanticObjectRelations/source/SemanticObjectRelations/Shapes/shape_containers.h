@@ -42,6 +42,9 @@ namespace semrel
      */
     ShapeMap toShapeMap(const ShapeList& shapes);
 
+    /// @see toShapeMap()
+    ShapeMap toShapeMap(const std::vector<Shape*>& shapes);
+
 
     /// Print a description of `shapeList`'s contents to `os`.
     std::ostream& operator <<(std::ostream& os, const ShapeList& shapeList);

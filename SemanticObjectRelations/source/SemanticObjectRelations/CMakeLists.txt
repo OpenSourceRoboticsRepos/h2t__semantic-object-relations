@@ -78,6 +78,7 @@ set(PUBLIC_HEADERS
 
     # Shapes
     Shapes.h
+    Shapes/AxisAlignedBoundingBox.h
     Shapes/Box.h
     Shapes/Cylinder.h
     Shapes/EigenTypedefs.h
@@ -91,6 +92,13 @@ set(PUBLIC_HEADERS
     Shapes/json/basic.h
     Shapes/json/exceptions.h
     Shapes/json/ShapeSerializers.h
+
+    # Spatial
+    Spatial.h
+    Spatial/SpatialGraph.h
+    Spatial/SpatialRelations.h
+    Spatial/evaluate_relations.h
+    Spatial/json.h
 
     # SupportAnalysis
     Support.h
@@ -174,6 +182,7 @@ set(SOURCES
     ShapeExtraction/util/SoftMinMax.cpp
 
     # Shapes
+    Shapes/AxisAlignedBoundingBox.cpp
     Shapes/Box.cpp
     Shapes/Cylinder.cpp
     Shapes/exceptions.cpp
@@ -186,6 +195,12 @@ set(SOURCES
     Shapes/json/basic.cpp
     Shapes/json/exceptions.cpp
     Shapes/json/ShapeSerializers.cpp
+
+    # Spatial
+    Spatial/SpatialGraph.cpp
+    Spatial/SpatialRelations.cpp
+    Spatial/json.cpp
+    Spatial/evaluate_relations.cpp
 
     # SupportAnalysis
     SupportAnalysis/ActReasoning.cpp

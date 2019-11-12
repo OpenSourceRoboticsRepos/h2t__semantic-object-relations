@@ -105,67 +105,89 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
 {
     for (auto edge : graph.edges())
     {
-        const AxisAlignedBoundingBox& sourceAABB = edge.source().attrib().currentAABB;
-        const AxisAlignedBoundingBox& targetAABB = edge.target().attrib().currentAABB;
+        const AxisAlignedBoundingBox& source = edge.source().attrib().currentAABB;
+        const AxisAlignedBoundingBox& target = edge.target().attrib().currentAABB;
 
         auto reverseEdge = graph.edge(edge.target(), edge.source());
 
+        bool around = false;
+
         // Left
-        if (sourceAABB.maxX() < targetAABB.minX())
+        if (source.maxX() < target.minX())
         {
             edge.attrib().relations.set(Type::static_left_of, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_right_of, true);
+            around = true;
         }
         // Right
-        else if (sourceAABB.minX() > targetAABB.maxX())
+        else if (source.minX() > target.maxX())
         {
             edge.attrib().relations.set(Type::static_right_of, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_left_of, true);
+            around = true;
         }
 
         // Below
-        if (sourceAABB.maxY() < targetAABB.minY())
+        if (source.maxY() < target.minY())
         {
             edge.attrib().relations.set(Type::static_below, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_above, true);
+            around = true;
         }
         // Above
-        else if (sourceAABB.minY() > targetAABB.maxY())
+        else if (source.minY() > target.maxY())
         {
             edge.attrib().relations.set(Type::static_above, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_below, true);
+            around = true;
         }
 
         // Behind
-        if (sourceAABB.maxZ() < targetAABB.minZ())
+        if (source.maxZ() < target.minZ())
         {
             edge.attrib().relations.set(Type::static_behind_of, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_in_front_of, true);
+            around = true;
         }
         // In front
-        else if (sourceAABB.minZ() > targetAABB.maxZ())
+        else if (source.minZ() > target.maxZ())
         {
             edge.attrib().relations.set(Type::static_in_front_of, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_behind_of, true);
+            around = true;
         }
 
+
+        // Around = Left or Right or Behind or In Front
+        if (around)
+        {
+            /*
+            edge.attrib().relations.set(Type::static_around, true);
+            // =>
+            reverseEdge.attrib().relations.set(Type::static_around, true);
+            */
+        }
+
+
         // Inside
-        if (targetAABB.minX() < sourceAABB.minX() and sourceAABB.maxX() < targetAABB.maxX() and targetAABB.minZ() > sourceAABB.minZ()
-            and sourceAABB.maxZ() > targetAABB.maxZ() and targetAABB.minY() < sourceAABB.maxY() and sourceAABB.maxY() <= targetAABB.maxY())
+        if (    target.minX() < source.minX() and source.maxX() < target.maxX()
+            and target.minZ() < source.minZ() and source.maxZ() < target.maxZ()
+            and target.minY() < source.maxY() and source.maxY() <= target.maxY())
         {
             edge.attrib().relations.set(Type::static_inside, true);
             // =>
             reverseEdge.attrib().relations.set(Type::static_surround, true);
         }
         // Surround
-        else if (targetAABB.minX() > sourceAABB.minX() and sourceAABB.maxX() > targetAABB.maxX() and targetAABB.minZ() < sourceAABB.minZ()
-             and sourceAABB.maxZ() < targetAABB.maxZ() and targetAABB.minY() > sourceAABB.maxY() and sourceAABB.maxY() >= targetAABB.maxY())
+        else if (    target.minX() > source.minX() and source.maxX() > target.maxX()
+                 and target.minZ() > source.minZ() and source.maxZ() > target.maxZ()
+                 and target.minY() > source.maxY() and source.maxY() >= target.maxY())
         {
             edge.attrib().relations.set(Type::static_surround, true);
             // =>
@@ -252,4 +274,8 @@ void spatial::evaluateDynamicRelations(SpatialGraph& graph, const Parameters& pa
         }
     }
 }
+
+
+
+
 

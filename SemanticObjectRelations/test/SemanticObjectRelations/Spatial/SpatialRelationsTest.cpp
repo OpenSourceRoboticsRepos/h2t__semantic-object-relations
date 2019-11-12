@@ -303,4 +303,44 @@ BOOST_AUTO_TEST_CASE(test_evaluate_relations_dynamic)
 }
 
 
+BOOST_AUTO_TEST_CASE(test_SpatialGraph_filtered)
+{
+    // Left and mid touch, but mid and right don't.
+    Box left(AxisAlignedBoundingBox({0, 0, 0}, {1, 1, 1}), ShapeID(4));
+    Box mid(AxisAlignedBoundingBox({1, 0, 0}, {2, 1, 1}), ShapeID(6));
+    Box right(AxisAlignedBoundingBox({3, 0, 0}, {4, 1, 1}), ShapeID(8));
+
+    const ShapeMap objects = toShapeMap({&left, &mid, &right});
+    const SpatialGraph graph = spatial::evaluateStaticRelations(objects);
+
+    BOOST_CHECK_EQUAL(graph.numVertices(), objects.size());
+    BOOST_CHECK_EQUAL(graph.numEdges(), objects.size() * (objects.size() - 1));
+
+    // Keep only edges with relations contact or right.
+    const SpatialRelations filter({ SpatialRelations::Type::contact,
+                                    SpatialRelations::Type::static_right_of});
+
+    const SpatialGraph filtered = graph.filtered(filter);
+
+    BOOST_TEST_CONTEXT("Filtered graph: " << filtered)
+    {
+        /* Expected number of edges:
+         * (2) left <-> mid (contact)
+         * (1) left -> right (right of)
+         * (1) mid -> right (right of)
+         * ---
+         *  4
+         */
+        BOOST_CHECK_EQUAL(filtered.numVertices(), objects.size());
+        BOOST_CHECK_EQUAL(filtered.numEdges(), 4);
+
+        for (auto edge : filtered.edges())
+        {
+            BOOST_CHECK(edge.attrib().relations.filter(filter).any());
+        }
+    }
+
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

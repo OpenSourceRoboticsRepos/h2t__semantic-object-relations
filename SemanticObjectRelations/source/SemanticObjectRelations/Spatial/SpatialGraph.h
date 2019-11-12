@@ -11,8 +11,8 @@ namespace semrel
 
     struct SpatialVertex : public ShapeVertex
     {
-        AxisAlignedBoundingBox currentAABB;
-        AxisAlignedBoundingBox pastAABB;
+        AxisAlignedBoundingBox currentAABB = AxisAlignedBoundingBox::Empty();
+        AxisAlignedBoundingBox pastAABB = AxisAlignedBoundingBox::Empty();
     };
 
     struct SpatialEdge
@@ -22,17 +22,26 @@ namespace semrel
 
     using SpatialGraphAttribs = NoAttrib;
 
-    /// A graph encoding static and dynamic spatial relations.
-    using SpatialGraph = RelationGraph<SpatialVertex, SpatialEdge, SpatialGraphAttribs>;
+    // using SpatialGraph = RelationGraph<SpatialVertex, SpatialEdge, SpatialGraphAttribs>;
 
-    /*
+    /// A graph encoding static and dynamic spatial relations.
     class SpatialGraph : public RelationGraph<SpatialVertex, SpatialEdge, SpatialGraphAttribs>
     {
     public:
 
         using RelationGraph::RelationGraph;
 
+
+        /**
+         * @brief Return copy of `*this` only containing edges whose relations
+         * have a relation in `relationMask`.
+         *
+         * The edge relations themselves are not changed.
+         */
+        SpatialGraph filtered(const SpatialRelations& relationMask) const;
+
+
     };
-    */
+
 
 }

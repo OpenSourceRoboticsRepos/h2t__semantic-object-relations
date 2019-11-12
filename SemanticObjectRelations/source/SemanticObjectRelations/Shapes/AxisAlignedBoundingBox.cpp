@@ -1,8 +1,7 @@
 #include "AxisAlignedBoundingBox.h"
 
 
-namespace semrel
-{
+using namespace semrel;
 
 
 AxisAlignedBoundingBox::AxisAlignedBoundingBox()
@@ -266,4 +265,9 @@ float AxisAlignedBoundingBox::centralDistance(const AxisAlignedBoundingBox& othe
     return (this->center() - other.center()).norm();
 }
 
+
+std::ostream& semrel::operator<<(std::ostream& os, const AxisAlignedBoundingBox rhs)
+{
+    Eigen::IOFormat iof(3, 0, " ", "", "", "", "[", "]");
+    return os << "AABB from " << rhs.min().format(iof) << " to " << rhs.max().format(iof);
 }

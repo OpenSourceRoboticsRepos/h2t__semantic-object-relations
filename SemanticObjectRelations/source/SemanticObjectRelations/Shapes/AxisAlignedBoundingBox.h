@@ -106,4 +106,8 @@ namespace semrel
 
     };
 
+
+    std::ostream& operator<<(std::ostream& os, const AxisAlignedBoundingBox rhs);
+
+
 }

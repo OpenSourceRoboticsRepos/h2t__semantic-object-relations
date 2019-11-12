@@ -28,6 +28,8 @@ namespace semrel::spatial
     SpatialGraph evaluateRelations(const ShapeMap& currentObjects, const ShapeMap& pastObjects,
                                    const Parameters& parameters = {});
 
+    SpatialGraph evaluateStaticRelations(const ShapeMap& objects);
+
 
     /**
      * @brief Construct a SpatialGraph for the given objects.
@@ -36,6 +38,9 @@ namespace semrel::spatial
      * - has nodes for each object in `currentObjects`.
      * - has AABBs for current and past objects stored in vertex attributes.
      * - has edges between each pair of objects (without self loops).
+     *
+     * If an object ID in `currentObjects` is not found in `pastObjects`, the
+     * corresponding AABB is left empty.
      */
     SpatialGraph initializeGraph(const ShapeMap& currentObjects, const ShapeMap& pastObjects);
 

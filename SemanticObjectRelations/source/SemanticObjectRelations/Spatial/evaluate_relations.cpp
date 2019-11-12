@@ -49,6 +49,16 @@ SpatialGraph spatial::evaluateRelations(const ShapeMap& currentObjects, const Sh
     return graph;
 }
 
+SpatialGraph spatial::evaluateStaticRelations(const ShapeMap& objects)
+{
+    SpatialGraph graph = initializeGraph(objects, {});
+
+    evaluateContactRelations(graph);
+    evaluateStaticRelations(graph);
+
+    return graph;
+}
+
 
 SpatialGraph spatial::initializeGraph(const ShapeMap& currentObjects, const ShapeMap& pastObjects)
 {
@@ -59,7 +69,14 @@ SpatialGraph spatial::initializeGraph(const ShapeMap& currentObjects, const Shap
     {
         // TODO: handle missing object.
         u.attrib().currentAABB = currentObjects.at(u.objectID())->getAABB();
-        u.attrib().pastAABB = pastObjects.at(u.objectID())->getAABB();
+        if (auto find = pastObjects.find(u.objectID()); find != pastObjects.end())
+        {
+            u.attrib().pastAABB = pastObjects.at(u.objectID())->getAABB();
+        }
+        else
+        {
+            u.attrib().pastAABB = AxisAlignedBoundingBox({0,0,0}, {0,0,0});
+        }
 
         for (auto v : graph.vertices())
         {

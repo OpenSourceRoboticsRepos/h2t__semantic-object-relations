@@ -13,6 +13,12 @@ namespace semrel
     /**
      * @brief Spatial relations as defined in [1].
      *
+     * Static relations use the following connotation of axes:
+     * - x: left / right
+     * - y: below / above
+     * - z: back / front
+     *
+     *
      *
      * [1] F. Ziaeetabar, T. Kulvicius, M. Tamosiunaite, and F. Wörgötter,
      * ‘Recognition and Prediction of Manipulation Actions Using Enriched
@@ -33,8 +39,7 @@ namespace semrel
             static_right_of = 4,
             static_behind_of = 5,
             static_in_front_of = 6,
-            // removed because already implicitly encoded:  around = above or below or right or left or behind ...
-            // static_around_bit = 7,
+            // static_around = 7, // implicitly encoded: around = above or below or right or left or behind
             static_inside = 8,
             static_surround = 9,
 
@@ -48,8 +53,8 @@ namespace semrel
             num_relations = 16
         };
 
-        static const std::vector<Type> relationTypes;
-        static const std::map<Type, std::string> relationNames;
+        static const std::vector<Type> types;
+        static const std::map<Type, std::string> names;
 
 
     public:
@@ -88,14 +93,12 @@ namespace semrel
 
 
     private:
-        // STATIC DEFINITIONS
+        // STATIC
 
         /// Typedef for a bitset large enough to hold all relations.
         using relations_bitset = std::bitset<static_cast<int>(Type::num_relations)>;
 
-
         static std::map<Type, std::string> makeRelationNames();
-
         static std::vector<Type> makeRelationTypes();
 
 
@@ -113,5 +116,9 @@ namespace semrel
         relations_bitset _bitset;
 
     };
+
+
+    std::ostream& operator<<(std::ostream& os, const SpatialRelations& rels);
+
 
 }

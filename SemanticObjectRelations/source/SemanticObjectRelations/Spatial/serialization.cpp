@@ -54,18 +54,18 @@ static void from_json_explicit(const nlohmann::json& j, SpatialRelations& rels)
 void semrel::to_json(nlohmann::json& j, const SpatialRelations& rels)
 {
     (void) to_json_explicit;  // Unused alternative.
-    for (auto t : SpatialRelations::relationTypes)
+    for (auto t : SpatialRelations::types)
     {
-        j[SpatialRelations::relationNames.at(t)] = rels.get(t);
+        j[SpatialRelations::names.at(t)] = rels.get(t);
     }
 }
 
 void semrel::from_json(const nlohmann::json& j, SpatialRelations& rels)
 {
     (void) from_json_explicit;  // Unused alternative.
-    for (auto t : SpatialRelations::relationTypes)
+    for (auto t : SpatialRelations::types)
     {
-        rels.set(t, j.at(SpatialRelations::relationNames.at(t)).get<bool>());
+        rels.set(t, j.at(SpatialRelations::names.at(t)).get<bool>());
     }
 }
 

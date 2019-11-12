@@ -1,5 +1,9 @@
 #include "SpatialRelations.h"
 
+#include <ostream>
+
+#include <boost/algorithm/string.hpp>
+
 
 using namespace semrel;
 
@@ -40,6 +44,7 @@ std::map<SpatialRelations::Type, std::string> SpatialRelations::makeRelationName
     names[SpatialRelations::Type::static_right_of] = "(static) right of";
     names[SpatialRelations::Type::static_behind_of] = "(static) behind of";
     names[SpatialRelations::Type::static_in_front_of] = "(static) in front of";
+    names[SpatialRelations::Type::static_inside] = "(static) inside";
     names[SpatialRelations::Type::static_surround] = "(static) surround";
 
     names[SpatialRelations::Type::dynamic_moving_together] = "(dynamic) moving together";
@@ -52,8 +57,8 @@ std::map<SpatialRelations::Type, std::string> SpatialRelations::makeRelationName
 }
 
 
-const std::vector<SpatialRelations::Type> SpatialRelations::relationTypes = makeRelationTypes();
-const std::map<SpatialRelations::Type, std::string> SpatialRelations::relationNames = makeRelationNames();
+const std::vector<SpatialRelations::Type> SpatialRelations::types = makeRelationTypes();
+const std::map<SpatialRelations::Type, std::string> SpatialRelations::names = makeRelationNames();
 
 
 SpatialRelations::SpatialRelations() :
@@ -123,12 +128,17 @@ std::vector<std::string>
 SpatialRelations::getStringList() const
 {
     std::vector<std::string> v;
-    for (Type t : relationTypes)
+    for (Type t : types)
     {
         if (get(t))
         {
-            v.push_back(relationNames.at(t));
+            v.push_back(names.at(t));
         }
     }
     return v;
+}
+
+std::ostream& semrel::operator<<(std::ostream& os, const SpatialRelations& rels)
+{
+    return os << boost::join(rels.getStringList(), " | ");
 }

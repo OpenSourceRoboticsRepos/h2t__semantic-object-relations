@@ -109,5 +109,16 @@ namespace semrel
 
     std::ostream& operator<<(std::ostream& os, const AxisAlignedBoundingBox rhs);
 
+namespace aabb
+{
+    /// Return the distance between center of `lhs`'s and `rhs`'s centers.
+    float centralDistance(const AxisAlignedBoundingBox& lhs, const AxisAlignedBoundingBox& rhs);
+
+    /// Return the squared distance between `lhs`'s center and `rhs`'s centers.
+    float centralSquaredDistance(const AxisAlignedBoundingBox& lhs, const AxisAlignedBoundingBox& rhs);
+
+    /// Checks whether `lhs` is colliding (i.e. overlapping) with `rhs`.
+    bool isColliding(const AxisAlignedBoundingBox& lhs, const AxisAlignedBoundingBox& rhs);
+}
 
 }

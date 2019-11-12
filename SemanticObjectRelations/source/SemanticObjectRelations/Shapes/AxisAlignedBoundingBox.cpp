@@ -243,26 +243,17 @@ void AxisAlignedBoundingBox::setMaxZ(const float value)
 
 float AxisAlignedBoundingBox::centralSquaredDistance(const AxisAlignedBoundingBox& other) const
 {
-    return (this->center() - other.center()).squaredNorm();
-}
-
-bool AxisAlignedBoundingBox::isColliding(const AxisAlignedBoundingBox& b) const
-{
-    /* This function is equivalent to TNR in the paper
-     * Sources:
-     * - (original) https://developer.mozilla.org/en-US/docs/Games/Techniques/3D_collision_detection#AABB_vs._AABB
-     * - (archive)  https://web.archive.org/web/20170325233444/https://developer.mozilla.org/en-US/docs/Games/Techniques/3D_collision_detection
-     */
-
-    const auto& a = *this;
-    return (a.minX() <= b.maxX() and a.maxX() >= b.minX() and
-            a.minY() <= b.maxY() and a.maxY() >= b.minY() and
-            a.minZ() <= b.maxZ() and a.maxZ() >= b.minZ());
+    return aabb::centralSquaredDistance(*this, other);
 }
 
 float AxisAlignedBoundingBox::centralDistance(const AxisAlignedBoundingBox& other) const
 {
-    return (this->center() - other.center()).norm();
+    return aabb::centralDistance(*this, other);
+}
+
+bool AxisAlignedBoundingBox::isColliding(const AxisAlignedBoundingBox& b) const
+{
+    return aabb::isColliding(*this, b);
 }
 
 
@@ -270,4 +261,21 @@ std::ostream& semrel::operator<<(std::ostream& os, const AxisAlignedBoundingBox 
 {
     Eigen::IOFormat iof(3, 0, " ", "", "", "", "[", "]");
     return os << "AABB from " << rhs.min().format(iof) << " to " << rhs.max().format(iof);
+}
+
+float aabb::centralDistance(const AxisAlignedBoundingBox& lhs, const AxisAlignedBoundingBox& rhs)
+{
+    return (lhs.center() - rhs.center()).norm();
+}
+
+float aabb::centralSquaredDistance(const AxisAlignedBoundingBox& lhs, const AxisAlignedBoundingBox& rhs)
+{
+    return (lhs.center() - rhs.center()).squaredNorm();
+}
+
+bool aabb::isColliding(const AxisAlignedBoundingBox& a, const AxisAlignedBoundingBox& b)
+{
+    return (a.minX() <= b.maxX() and a.maxX() >= b.minX() and
+            a.minY() <= b.maxY() and a.maxY() >= b.minY() and
+            a.minZ() <= b.maxZ() and a.maxZ() >= b.minZ());
 }

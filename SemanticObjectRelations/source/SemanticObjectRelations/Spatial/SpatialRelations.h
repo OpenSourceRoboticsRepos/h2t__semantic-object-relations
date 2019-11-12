@@ -11,7 +11,7 @@ namespace semrel
 {
 
     /**
-     * @brief Spatial relations as defined in [1].
+     * @brief Spatial relations based on [1].
      *
      * Static relations use the following connotation of axes:
      * - x: left / right
@@ -118,6 +118,7 @@ namespace semrel
     };
 
 
+    std::ostream& operator<<(std::ostream& os, SpatialRelations::Type type);
     std::ostream& operator<<(std::ostream& os, const SpatialRelations& rels);
 
 

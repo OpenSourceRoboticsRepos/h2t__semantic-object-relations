@@ -133,6 +133,19 @@ SpatialRelations::getStringList() const
     return v;
 }
 
+
+std::ostream& semrel::operator<<(std::ostream& os, const SpatialRelations::Type type)
+{
+    if (auto find = SpatialRelations::names.find(type); find != SpatialRelations::names.end())
+    {
+        return os << SpatialRelations::names.at(type);
+    }
+    else
+    {
+        return os << "<unknown>";
+    }
+}
+
 std::ostream& semrel::operator<<(std::ostream& os, const SpatialRelations& rels)
 {
     return os << boost::join(rels.getStringList(), " | ");

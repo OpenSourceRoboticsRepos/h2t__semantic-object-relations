@@ -31,26 +31,30 @@ namespace semrel
         /// Spatial relation types.
         enum class Type : int
         {
-            contact = 0,
+            touching = 0,
 
             static_above = 1,
             static_below = 2,
             static_left_of = 3,
             static_right_of = 4,
-            static_behind_of = 5,
+            static_behind = 5,
             static_in_front_of = 6,
-            // static_around = 7, // implicitly encoded: around = above or below or right or left or behind
+            static_around = 7,  // <=> above or below or right or left or behind
             static_inside = 8,
-            static_surround = 9,
+            static_surrounding = 9,
 
-            dynamic_moving_together = 10,
-            dynamic_halting_together = 11,
-            dynamic_fixed_moving_together = 12,
-            dynamic_getting_close = 13,
-            dynamic_moving_apart = 14,
-            dynamic_stable = 15,
+            static_bottom = 10,  // <=> touching and below
+            static_top = 11,  // <=> touching and above
+            static_touching_around = 12,  // <=> touching and around
 
-            num_relations = 16
+            dynamic_moving_together = 13,
+            dynamic_halting_together = 14,
+            dynamic_fixed_moving_together = 15,
+            dynamic_getting_close = 16,
+            dynamic_moving_apart = 17,
+            dynamic_stable = 18,
+
+            num_relations = 19
         };
 
         static const std::vector<Type> types;

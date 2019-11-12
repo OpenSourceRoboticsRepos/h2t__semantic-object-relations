@@ -23,6 +23,23 @@ ShapeID makeID(size_t x, size_t y, size_t z)
 
 BOOST_AUTO_TEST_CASE(test_static_spatial_evaluate_relations)
 {
+    /* Construct the following scene (viewed from any side):
+     *
+     * +-+  +--+   +----+   - low min
+     * +-+  +--+   +----+   - low max
+     *
+     * +-+  +--+   +----+   - mid min
+     * | |  |  |   |    |   - origin
+     * +-+  +--+   +----+   - mid max
+     *
+     * +-+  +--+   +----+   - high min
+     * | |  |  |   |    |
+     * | |  |  |   |    |
+     * +-+  +--+   +----+   - high max
+     *
+     * In addition, all of these 27 objects are contained in a large sphere.
+     */
+
     ShapeList objects;
 
     const float lowMin = -2;
@@ -53,6 +70,7 @@ BOOST_AUTO_TEST_CASE(test_static_spatial_evaluate_relations)
     ShapeID surroundID(999);
     objects.emplace_back(new Sphere({0, 0, 0}, 2 * (std::max(std::abs(lowMin), highMax) + 1), surroundID));
 
+
     spatial::Parameters params;
     params.distanceEqualityThreshold = 0.01f;
 
@@ -69,8 +87,6 @@ BOOST_AUTO_TEST_CASE(test_static_spatial_evaluate_relations)
         return graph.edge(graph.vertex(makeID(ux, uy, uz)), graph.vertex(makeID(vx, vy, vz))).attrib().relations.get(type);
     };
 
-
-
     // Check Left/Right, Below/Above, Behind/Front
     for (size_t x = 0; x < 2; ++x)
     {
@@ -84,7 +100,7 @@ BOOST_AUTO_TEST_CASE(test_static_spatial_evaluate_relations)
                 BOOST_CHECK(getRelation(Type::static_below, x, y, z, x, y+1, z));
                 BOOST_CHECK(getRelation(Type::static_above, x, y+1, z, x, y, z));
 
-                BOOST_CHECK(getRelation(Type::static_behind_of, x, y, z, x, y, z+1));
+                BOOST_CHECK(getRelation(Type::static_behind, x, y, z, x, y, z+1));
                 BOOST_CHECK(getRelation(Type::static_in_front_of, x, y, z+1, x, y, z));
             }
         }
@@ -111,7 +127,7 @@ BOOST_AUTO_TEST_CASE(test_static_spatial_evaluate_relations)
                                    << "\n- surrounding -> object: " << sur2obj.attrib().relations)
                 {
                     BOOST_CHECK(obj2sur.attrib().relations.get(Type::static_inside));
-                    BOOST_CHECK(sur2obj.attrib().relations.get(Type::static_surround));
+                    BOOST_CHECK(sur2obj.attrib().relations.get(Type::static_surrounding));
                 }
             }
         }

@@ -47,21 +47,21 @@ namespace semrel::spatial
 
     /**
      * @brief Computes the contact relation.
-     * @param graph The graph (already containing edges).
+     * @param graph The graph (already containing bidirectional edges).
      */
     void evaluateContactRelations(SpatialGraph& graph);
 
 
     /**
      * @brief Computes the static relations.
-     * @param graph The graph (already containing edges).
+     * @param graph The graph (already containing bidirectional edges).
      */
     void evaluateStaticRelations(SpatialGraph& graph);
 
 
     /**
      * @brief Computes the dynamic relations.
-     * @param graph The graph (already containing edges).
+     * @param graph The graph (already containing bidirectional edges).
      * @param parameters The parameters.
      */
     void evaluateDynamicRelations(SpatialGraph& graph, const Parameters& parameters = {});

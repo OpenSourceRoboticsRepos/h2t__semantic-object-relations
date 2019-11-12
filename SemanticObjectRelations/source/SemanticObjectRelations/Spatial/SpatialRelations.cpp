@@ -11,24 +11,25 @@ using namespace semrel;
 
 std::vector<SpatialRelations::Type> SpatialRelations::makeRelationTypes()
 {
-    return {    Type::contact,
+    return {
+        Type::touching,
 
-                Type::static_above,
-                Type::static_below,
-                Type::static_left_of,
-                Type::static_right_of,
-                Type::static_behind_of,
-                Type::static_in_front_of,
-                // Type::static_around,
-                Type::static_inside,
-                Type::static_surround,
+        Type::static_above,
+        Type::static_below,
+        Type::static_left_of,
+        Type::static_right_of,
+        Type::static_behind,
+        Type::static_in_front_of,
+        Type::static_around,
+        Type::static_inside,
+        Type::static_surrounding,
 
-                Type::dynamic_moving_together,
-                Type::dynamic_halting_together,
-                Type::dynamic_fixed_moving_together,
-                Type::dynamic_getting_close,
-                Type::dynamic_moving_apart,
-                Type::dynamic_stable,
+        Type::dynamic_moving_together,
+        Type::dynamic_halting_together,
+        Type::dynamic_fixed_moving_together,
+        Type::dynamic_getting_close,
+        Type::dynamic_moving_apart,
+        Type::dynamic_stable,
     };
 }
 
@@ -36,16 +37,17 @@ std::map<SpatialRelations::Type, std::string> SpatialRelations::makeRelationName
 {
     std::map<Type, std::string> names;
 
-    names[SpatialRelations::Type::contact] = "contact";
+    names[SpatialRelations::Type::touching] = "contact";
 
     names[SpatialRelations::Type::static_above] = "(static) above";
     names[SpatialRelations::Type::static_below] = "(static) below";
     names[SpatialRelations::Type::static_left_of] = "(static) left of";
     names[SpatialRelations::Type::static_right_of] = "(static) right of";
-    names[SpatialRelations::Type::static_behind_of] = "(static) behind of";
+    names[SpatialRelations::Type::static_behind] = "(static) behind of";
     names[SpatialRelations::Type::static_in_front_of] = "(static) in front of";
+    names[SpatialRelations::Type::static_around] = "(static) around";
     names[SpatialRelations::Type::static_inside] = "(static) inside";
-    names[SpatialRelations::Type::static_surround] = "(static) surround";
+    names[SpatialRelations::Type::static_surrounding] = "(static) surround";
 
     names[SpatialRelations::Type::dynamic_moving_together] = "(dynamic) moving together";
     names[SpatialRelations::Type::dynamic_halting_together] = "(dynamic) halting together";

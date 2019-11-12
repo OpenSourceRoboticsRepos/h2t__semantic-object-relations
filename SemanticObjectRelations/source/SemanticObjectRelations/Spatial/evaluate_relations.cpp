@@ -95,7 +95,7 @@ void spatial::evaluateContactRelations(SpatialGraph& graph)
     {
         if (edge.source().attrib().currentAABB.isColliding(edge.target().attrib().currentAABB))
         {
-            edge.attrib().relations.set(Type::contact, true);
+            edge.attrib().relations.set(Type::touching, true);
         }
     }
 }
@@ -103,6 +103,9 @@ void spatial::evaluateContactRelations(SpatialGraph& graph)
 
 void spatial::evaluateStaticRelations(SpatialGraph& graph)
 {
+    // We rely on the fact that if "A right of B", then "B left of A".
+    // => We only check for "left" to simultanously find "right".
+
     for (auto edge : graph.edges())
     {
         const AxisAlignedBoundingBox& source = edge.source().attrib().currentAABB;
@@ -133,7 +136,7 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         // Behind / In Front
         if (source.maxZ() < target.minZ())
         {
-            edge.attrib().relations.set(Type::static_behind_of, true);
+            edge.attrib().relations.set(Type::static_behind, true);
             // <=>
             reverseEdge.attrib().relations.set(Type::static_in_front_of, true);
             around = true;
@@ -142,11 +145,9 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         // Around = Left or Right or Behind or In Front
         if (around)
         {
-            /*
             edge.attrib().relations.set(Type::static_around, true);
             // <=>
             reverseEdge.attrib().relations.set(Type::static_around, true);
-            */
         }
 
 
@@ -157,7 +158,7 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         {
             edge.attrib().relations.set(Type::static_inside, true);
             // <=>
-            reverseEdge.attrib().relations.set(Type::static_surround, true);
+            reverseEdge.attrib().relations.set(Type::static_surrounding, true);
         }
     }
 }

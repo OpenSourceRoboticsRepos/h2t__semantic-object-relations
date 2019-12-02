@@ -63,7 +63,96 @@ namespace semrel
         return json.count(KEY_TYPE_NAME) > 0 ? serial::getTypeName(json, KEY_TYPE_NAME) : "";
     }
 
+}
+
+void semrel::to_json(nlohmann::json& j, const AttributedVertex& value)
+{
+    j = value.json;
+}
+
+void semrel::from_json(const nlohmann::json& j, AttributedVertex& value)
+{
+    value.json = j;
+}
+
+void semrel::to_json(nlohmann::json& j, const AttributedEdge& value)
+{
+    j = value.json;
+}
+
+void semrel::from_json(const nlohmann::json& j, AttributedEdge& value)
+{
+    value.json = j;
+}
+
+void semrel::to_json(nlohmann::json& j, const AttributedGraphAttributes& value)
+{
+    j = value.json;
+}
+
+void semrel::from_json(const nlohmann::json& j, AttributedGraphAttributes& value)
+{
+    value.json = j;
+}
 
 
+void semrel::to_json(nlohmann::json& j, const AttributedGraph& graph)
+{
+    using nlohmann::json;
+
+    // Graph attributes.
+    j["attrib"] = graph.attrib();
+
+    // Vertices and vertex attributes.
+    j["vertices"] = json::array();
+    {
+        json& vertices = j.at("vertices");
+        for (auto v : graph.vertices())
+        {
+            vertices.push_back({
+                                   { "objectID", v.objectID() },
+                                   { "attrib", v.attrib() },
+                               });
+        }
+    }
+
+    // Edges and edge attributes.
+    j["edges"] = json::array();
+    {
+        json& vertices = j.at("edges");
+        for (auto e : graph.edges())
+        {
+            vertices.push_back({
+                                   { "sourceObjectID", e.sourceObjectID() },
+                                   { "targetObjectID", e.targetObjectID() },
+                                   { "attrib", e.attrib() },
+                               });
+        }
+    }
+}
+
+void semrel::from_json(const nlohmann::json& j, AttributedGraph& graph)
+{
+    using nlohmann::json;
+
+    // Reset graph.
+    graph = AttributedGraph();
+
+    graph.attrib() = j.at("attrib").get<AttributedGraph::GraphAttrib>();
+
+    const json& vertices = j.at("vertices");
+    for (const auto& jv : vertices)
+    {
+        graph.addVertex(jv.at("objectID").get<ShapeID>(),
+                        jv.at("attrib").get<AttributedGraph::VertexAttrib>());
+    }
+
+    const json& edges = j.at("edges");
+    for (const auto& je : edges)
+    {
+        graph.addEdge(je.at("sourceObjectID").get<ShapeID>(),
+                      je.at("targetObjectID").get<ShapeID>(),
+                      je.at("attrib").get<AttributedGraph::EdgeAttrib>());
+    }
 }
 

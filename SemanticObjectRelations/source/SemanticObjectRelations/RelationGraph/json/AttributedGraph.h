@@ -202,4 +202,17 @@ namespace semrel
         return fromAttributedGraph<GraphT>(*this);
     }
 
+
+    void to_json(nlohmann::json& j, const AttributedVertex& value);
+    void from_json(const nlohmann::json& j, AttributedVertex& value);
+
+    void to_json(nlohmann::json& j, const AttributedEdge& value);
+    void from_json(const nlohmann::json& j, AttributedEdge& value);
+
+    void to_json(nlohmann::json& j, const AttributedGraphAttributes& value);
+    void from_json(const nlohmann::json& j, AttributedGraphAttributes& value);
+
+    void to_json(nlohmann::json& j, const AttributedGraph& graph);
+    void from_json(const nlohmann::json& j, AttributedGraph& graph);
+
 }

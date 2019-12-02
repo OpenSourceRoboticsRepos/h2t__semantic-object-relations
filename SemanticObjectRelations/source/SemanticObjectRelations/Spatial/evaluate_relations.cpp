@@ -128,7 +128,7 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         }
 
         // Below / Above
-        if (source.maxY() <= target.minY())
+        if (source.maxZ() <= target.minZ())
         {
             relations.set(Type::static_below, true);
             // <=>
@@ -137,7 +137,7 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
         }
 
         // Behind / In Front
-        if (source.maxZ() <= target.minZ())
+        if (source.maxY() <= target.minY())
         {
             relations.set(Type::static_behind, true);
             // <=>
@@ -147,8 +147,8 @@ void spatial::evaluateStaticRelations(SpatialGraph& graph)
 
         // Inside / Surround
         if (    target.minX() <= source.minX() and source.maxX() <= target.maxX()
-            and target.minZ() <= source.minZ() and source.maxZ() <= target.maxZ()
-            and target.minY() <= source.maxY() and source.maxY() <= target.maxY())
+            and target.minY() <= source.minY() and source.maxY() <= target.maxY()
+            and target.minZ() <= source.maxZ() and source.maxZ() <= target.maxZ())
         {
             relations.set(Type::static_inside, true);
             // <=>

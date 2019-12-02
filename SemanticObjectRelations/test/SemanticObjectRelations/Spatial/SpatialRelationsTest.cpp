@@ -48,16 +48,17 @@ ShapeID makeID(const Eigen::Vector3i& idx)
 BOOST_AUTO_TEST_CASE(test_evaluate_relations_static)
 {
     /* Construct the following scene (viewed from any side):
-     *
-     * +-+--+   +----+   - low min
-     * +-+--+   +----+   - low max = mid min  (contact)
-     * | |  |   |    |   - origin
-     * +-+--+   +----+   - mid max
-     *
-     * +-+--+   +----+   - high min
-     * | |  |   |    |
-     * | |  |   |    |
-     * +-+--+   +----+   - high max
+     * |
+     * |  +-+--+   +----+   - low min
+     * |  +-+--+   +----+   - low max = mid min  (contact)
+     * |  | |  |   |    |   - origin
+     * |  +-+--+   +----+   - mid max
+     * |
+     * |  +-+--+   +----+   - high min
+     * |  | |  |   |    |
+     * |  | |  |   |    |
+     * |  +-+--+   +----+   - high max
+     * v
      *
      * In addition, all of these 27 objects are contained in a large sphere.
      */
@@ -119,11 +120,11 @@ BOOST_AUTO_TEST_CASE(test_evaluate_relations_static)
                 BOOST_CHECK(getRelation(Type::static_left_of, { x, y, z }, { x+1, y, z}));
                 BOOST_CHECK(getRelation(Type::static_right_of, { x+1, y, z }, { x, y, z}));
 
-                BOOST_CHECK(getRelation(Type::static_below, { x, y, z }, { x, y+1, z }));
-                BOOST_CHECK(getRelation(Type::static_above, { x, y+1, z }, { x, y, z }));
+                BOOST_CHECK(getRelation(Type::static_behind, { x, y, z }, { x, y+1, z }));
+                BOOST_CHECK(getRelation(Type::static_in_front_of, { x, y+1, z }, { x, y, z }));
 
-                BOOST_CHECK(getRelation(Type::static_behind, { x, y, z }, { x, y, z+1 }));
-                BOOST_CHECK(getRelation(Type::static_in_front_of, { x, y, z+1 }, { x, y, z }));
+                BOOST_CHECK(getRelation(Type::static_below, { x, y, z }, { x, y, z+1 }));
+                BOOST_CHECK(getRelation(Type::static_above, { x, y, z+1 }, { x, y, z }));
 
                 // Check contact.
                 const Eigen::Vector3i idx(x, y, z);

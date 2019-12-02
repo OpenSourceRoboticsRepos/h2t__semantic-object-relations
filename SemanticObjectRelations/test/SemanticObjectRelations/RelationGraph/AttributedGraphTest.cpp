@@ -244,3 +244,56 @@ BOOST_AUTO_TEST_CASE(test_AttributedGraph_toGraph)
 BOOST_AUTO_TEST_SUITE_END()
 
 
+BOOST_FIXTURE_TEST_SUITE(AttributedGraph_JSON_serialization_Test, AttributedGraphFixture)
+
+
+BOOST_AUTO_TEST_CASE(test_to_json)
+{
+    const nlohmann::json j = attributed;
+    BOOST_CHECK(j.is_object());
+    BOOST_CHECK_EQUAL(j.count("attrib"), 1);
+    BOOST_CHECK_EQUAL(j.count("vertices"), 1);
+    BOOST_CHECK_EQUAL(j.count("edges"), 1);
+}
+
+
+BOOST_AUTO_TEST_CASE(test_to_json_from_json)
+{
+    const nlohmann::json j = attributed;
+    const semrel::AttributedGraph out = j.get<AttributedGraph>();
+
+    BOOST_CHECK_EQUAL(out.attrib().json, attributed.attrib().json);
+
+    BOOST_CHECK_EQUAL(out.numVertices(), attributed.numVertices());
+    BOOST_CHECK_EQUAL(out.numEdges(), attributed.numEdges());
+
+    {
+        auto vi2 = attributed.vertices().begin();
+        for (AttributedGraph::ConstVertex v1 : out.vertices())
+        {
+            const AttributedGraph::ConstVertex& v2 = *vi2;
+
+            BOOST_CHECK_EQUAL(v1.objectID(), v2.objectID());
+            BOOST_CHECK_EQUAL(v1.attrib().json, v2.attrib().json);
+
+            ++vi2;
+        }
+    }
+
+    auto ei2 = attributed.edges().begin();
+    for (AttributedGraph::ConstEdge e1 : out.edges())
+    {
+        const AttributedGraph::ConstEdge& e2 = *ei2;
+
+        BOOST_CHECK_EQUAL(e1.sourceObjectID(), e2.sourceObjectID());
+        BOOST_CHECK_EQUAL(e1.targetObjectID(), e2.targetObjectID());
+        BOOST_CHECK_EQUAL(e1.attrib().json, e2.attrib().json);
+
+        ++ei2;
+    }
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+

@@ -17,8 +17,10 @@ using PointL = pcl::PointXYZRGBL;
 struct RansacResultInfo
 {
     /// The error of the computed model.
+    /// Squared error of fitted point cloud to model
     float error;
     /// The coverage of the computed model.
+    /// Coverage = Inlier points / Total points
     float coverage;
 };
 

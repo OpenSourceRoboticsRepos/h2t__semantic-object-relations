@@ -23,9 +23,9 @@ std::string SegmentColors::getColorCode(ShapeID id)
 {
     const DrawColor color = getColor(id);
     std::stringstream ss;
-    ss << std::uppercase << ss.hex << static_cast<int>(color.r * 255);
-    ss << std::uppercase << ss.hex << static_cast<int>(color.g * 255);
-    ss << std::uppercase << ss.hex << static_cast<int>(color.b * 255);
+    ss << std::uppercase << std::hex << static_cast<int>(color.r * 255);
+    ss << std::uppercase << std::hex << static_cast<int>(color.g * 255);
+    ss << std::uppercase << std::hex << static_cast<int>(color.b * 255);
     return ss.str();
 }
 

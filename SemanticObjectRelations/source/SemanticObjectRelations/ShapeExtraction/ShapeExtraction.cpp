@@ -135,6 +135,14 @@ ShapeExtractionResult ShapeExtraction::extract(
     return result;
 }
 
+void ShapeExtraction::useRandomSeed(bool useRandomSeed)
+{
+    for (RansacBase& ransac : allRansacs)
+    {
+        ransac.setUseRandomSeed(useRandomSeed);
+    }
+}
+
 void ShapeExtraction::setMaxModelError(float maxError)
 {
     this->maxModelError = maxError;

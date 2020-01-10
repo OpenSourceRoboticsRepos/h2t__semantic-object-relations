@@ -1,7 +1,6 @@
 #include "BoxRansac.h"
 
 #include <set>
-#include <random>
 
 #include <SemanticObjectRelations/Hooks/Log.h>
 #include <SemanticObjectRelations/Visualization/BoxRansacVisualizer.h>
@@ -109,6 +108,19 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
         result.info = {bestEval.error, bestEval.coverage};
     }
     return std::move(result);
+}
+
+void BoxRansac::setUseRandomSeed(bool useRandomSeed)
+{
+    // Use same logic as PCL-based RANSAC methods
+    if (useRandomSeed)
+    {
+        randomEngine.seed(static_cast<unsigned> (std::time(nullptr)));
+    }
+    else
+    {
+        randomEngine.seed(12345u);
+    }
 }
 
 void BoxRansac::setMinInlierRate(float minInlierRate)
@@ -226,14 +238,12 @@ std::vector<Eigen::Vector3f> BoxRansac::selectMSS()
     int mssSize = boxFitter.getMssSize();
     std::set<int> indices;
     
-    std::random_device r;
-    std::default_random_engine gen(r());
     std::uniform_int_distribution<int> dist(0, points.size() - 1);
     
     while (int(indices.size()) < mssSize)
     {
         // add a random index (is ignored if already contained)
-        indices.insert(dist(gen));
+        indices.insert(dist(randomEngine));
     }
     
     std::vector<Eigen::Vector3f> mss;
@@ -248,4 +258,3 @@ std::vector<Eigen::Vector3f> BoxRansac::selectMSS()
 }
 
 }
-

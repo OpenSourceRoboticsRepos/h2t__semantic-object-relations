@@ -74,6 +74,8 @@ public:
      * or the point cloud was too small.
      */
     virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud) = 0;
+
+    virtual void setUseRandomSeed(bool useRandomSeed) = 0;
     
     
     // PARAMETERS

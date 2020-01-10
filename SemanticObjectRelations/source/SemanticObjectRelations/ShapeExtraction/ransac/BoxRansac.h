@@ -7,6 +7,8 @@
 #include "RansacBase.h"
 #include "BoxFitter.h"
 
+#include <random>
+
 
 namespace semrel
 {
@@ -37,6 +39,8 @@ public:
 
     /// @see RansacBase
     virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud) override;
+
+    void setUseRandomSeed(bool useRandomSeed) override;
 
     /// Set the minimal inlier rate.
     void setMinInlierRate(float minInlierRate);
@@ -88,6 +92,8 @@ private:
 
     /// The minimal inlier rate for a good model.
     float minInlierRate;
+
+    std::default_random_engine randomEngine;
     
 };
 

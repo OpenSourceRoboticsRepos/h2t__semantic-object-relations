@@ -13,6 +13,7 @@ void main( void )
 
 
 #include <iostream>
+#include <fstream>
 
 #include <SemanticObjectRelations/Hooks/Log.h>
 #include <SemanticObjectRelations/ShapeExtraction/ShapeExtraction.h>
@@ -21,6 +22,8 @@ void main( void )
 #include <pcl/io/pcd_io.h>
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
+
+#include <vector>
 
 
 int main(int argc, const char* argv[])
@@ -33,12 +36,6 @@ int main(int argc, const char* argv[])
     {
         pcdFilename = argv[1];
     }
-    // output filename
-    std::string graphOutputFilename = "support-graph";
-    if (argc > 2)
-    {
-        graphOutputFilename = argv[2];
-    }
 
     // load point cloud
     std::cout << "Loading point cloud from '" << pcdFilename << "' ..." << std::endl;
@@ -50,43 +47,71 @@ int main(int argc, const char* argv[])
     }
     std::cout << "Loaded point cloud with " << pointcloud->size() << " points." << std::endl;;
 
-    // extract objects
-    semrel::ShapeExtraction shapeExtraction;
-    shapeExtraction.setMaxIterations(10);
-    shapeExtraction.setDistanceThreshold(5.0);
-    shapeExtraction.setMinInlierRate(0.7f);
-    shapeExtraction.setOutlierRate(0.00125f);
-    shapeExtraction.setConcurrencyEnabled(true);
 
-    std::cout << "Running shape extraction ..." << std::endl;;
-    semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
-    std::cout << "Extracted shapes: " << shapexResult.objects << std::endl;;
-    for (auto const& pair : shapexResult.extractionInfo)
-    {
-        uint32_t id = pair.first;
-        semrel::RansacResultInfo const& info = pair.second;
-        std::cout << "[" << id << "]: Error: " << info.error << "\n";
+
+    //file must be deleted, if excisting before creating new
+    remove( "errors.txt" );
+    //file to write csv gets opened
+    std::ofstream outFile("errors.txt",std::ios_base::out | std::ios_base::app);
+
+    //loop for iterations
+    for(int iteration= 1;iteration<=5; iteration++){
+        //bad style with const size of 100
+        std::vector<int> errorsum(100);
+        //loop for amout of runs for each iteration, more -> better smoothed
+        int repeats = 4;
+        int run = 1;
+        for(int i= 1; i<=repeats;i++){
+
+            // extract objects
+            semrel::ShapeExtraction shapeExtraction;
+            shapeExtraction.setMaxIterations(iteration);
+            shapeExtraction.setDistanceThreshold(5.0);
+            shapeExtraction.setMinInlierRate(0.7f);
+            shapeExtraction.setOutlierRate(0.00125f);
+            shapeExtraction.setConcurrencyEnabled(true);
+
+            std::cout << "Running shape extraction ..." << std::endl;;
+            semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
+            std::cout << "Extracted shapes: " << shapexResult.objects << std::endl;;
+
+            //coverage = numInliers / points.size(), so number of Inliners divided by all liners
+            // error =  errorSum / points.size(), where errorSum += pointError <= maxError, so error = the sum of all  points out of maxError  divided by all points
+
+            //bad style to fill array with run
+            run = 1;
+            for (auto const& pair : shapexResult.extractionInfo)
+            {
+                uint32_t id = pair.first;
+                semrel::RansacResultInfo const& info = pair.second;
+                std::cout << "[" << id << "]: Error: " << info.error << " , coverage: " << info.coverage << "\n";
+                //error gets written into the file errors as floats
+
+                //sums up the repeats
+                errorsum[run]+= (int)info.error;
+                run++;
+            }
+        }
+        //write errorsums into file
+        for(int a = 1; a<run;a++){
+            //each sum gets divided by the amout of repeats
+            outFile << errorsum[a]/repeats;
+            //ifnot the las element of the row, a comma separates the numbers
+            if(a!=run-1){
+                outFile<<",";
+            }
+            outFile.flush();
+        }
+
+    outFile << "\n";
+
     }
-
-    // analyze support relations
-    semrel::SupportAnalysis supportAnalysis;
-    supportAnalysis.setGravityVector(- Eigen::Vector3f::UnitZ());
-    supportAnalysis.setContactMargin(10);
-
-    supportAnalysis.setVertSepPlaneAngleMax(10);
-    supportAnalysis.setVertSepPlaneAssumeSupport(true);
-
-    supportAnalysis.setUncertaintyDetectionEnabled(true);
-    supportAnalysis.setSupportAreaRatioMin(0.7f);
-
-    std::cout << "Performing support analysis ..." << std::endl;
-    semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(shapexResult.objects);
-
-    std::cout << "Support graph: " << supportGraph << std::endl;
-
-    // write a png file of the support graph
-    semrel::SupportGraph::getGraphvizWriter().write(supportGraph, graphOutputFilename);
 
     return 0;
 }
 
+/*if(i != repeats){
+          outFile << ",";
+        }else{
+            outFile << ";";
+        }*/

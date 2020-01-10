@@ -38,11 +38,12 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
     std::vector<float> errors;
     SoftMinMax errorSoftMax(outlierRate, points.size());
 
-
+    //pointerrors are the distances between the points and the modell
     std::vector<float> pointErrors = errorFunction(points, model);
 
     for (std::size_t i = 0; i < pointErrors.size(); ++i)
     {
+        //check if a pointError(all point with its distance to the predicted model) lies inside the inlinerErrorThreshold
         float pointError = pointErrors[i];
         if (pointError <= inlierErrorThreshold)
         {
@@ -55,6 +56,7 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
     float maxError = errorSoftMax.getSoftMax();
 
     // only add errors <= maxError
+    //so that outliners dont get into the calculation of the error, because they should belong to the to predicting  model
     float errorSum = 0;
     for (float pointError : errors)
     {

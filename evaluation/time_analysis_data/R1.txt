@@ -1,4 +1,4 @@
-measured on: pointclouds/R1.pcd,Extracted shapes: 202233 points repeats for each Iteration: 5,409982 points in 16 segments,,,,,,,,,,,
+measured on: pointclouds/R1.pcd,Extracted shapes: 202233 points repeats for each Iteration: 5,,,,,,,,,,,
 iteration, ObjectNr1, ObjectNr2, ObjectNr3, ObjectNr4, ObjectNr5, ObjectNr6, VarianceNr1, VarianceNr2, VarianceNr3, VarianceNr4, VarianceNr5, VarianceNr6, time 
 5,1489,29,909,173,341,23180,1858,8,438,194,0,2811,458
 6,2177,171,475,182,341,1870,2437,280,533,107,0,326,474

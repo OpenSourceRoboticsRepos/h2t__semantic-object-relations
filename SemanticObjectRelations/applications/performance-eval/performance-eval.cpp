@@ -26,9 +26,9 @@ void main( void )
 #include <vector>
 #include <cmath>
 
-#define repeats 5
+#define repeats 3
 #define iterations_start 5
-#define iteration_end 50
+#define iteration_end 6
 
 
 

@@ -21,6 +21,7 @@ public:
     /// Constructor for default parameters.
     CylinderRansac();
 
+    void setUseRandomSeed(bool useRandomSeed) override;
     
 protected:
 
@@ -35,7 +36,10 @@ protected:
     virtual std::string shapeName() const override;
     /// Returns the cylinder's radius as size measure.
     virtual float getSizeMeasure(const Shape& shape) const override;
-    
+
+private:
+    bool useRandomSeed = false;
+
 };
 
 }

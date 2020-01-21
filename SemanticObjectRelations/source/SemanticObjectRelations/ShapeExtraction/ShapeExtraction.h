@@ -96,6 +96,8 @@ public:
 
     // PARAMETERS
 
+    void useRandomSeed(bool useRandomSeed);
+
     /// Set the maximal model error.
     void setMaxModelError(float maxError);
 

@@ -13,6 +13,11 @@ CylinderRansac::CylinderRansac()
     errorFunction = CylinderErrorFunction;
 }
 
+void semrel::CylinderRansac::setUseRandomSeed(bool useRandomSeed)
+{
+    this->useRandomSeed = useRandomSeed;
+}
+
 pcl::SampleConsensusModel<CylinderRansac::PointR>::Ptr CylinderRansac::getSampleConsensusModel()
 {
     // normal estimation
@@ -30,7 +35,7 @@ pcl::SampleConsensusModel<CylinderRansac::PointR>::Ptr CylinderRansac::getSample
 
     // build model
     pcl::SampleConsensusModelCylinder<PointR, pcl::PointNormal>::Ptr modelCylinder(
-                new pcl::SampleConsensusModelCylinder<PointR, pcl::PointNormal>(pointCloud));
+                new pcl::SampleConsensusModelCylinder<PointR, pcl::PointNormal>(pointCloud, useRandomSeed));
 
     modelCylinder->setInputNormals(pcNormals);
 
@@ -99,3 +104,5 @@ float CylinderRansac::getSizeMeasure(const Shape& shape) const
 }
 
 }
+
+

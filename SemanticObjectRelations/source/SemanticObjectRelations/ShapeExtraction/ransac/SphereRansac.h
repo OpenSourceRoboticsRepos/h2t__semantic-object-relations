@@ -21,6 +21,8 @@ public:
     /// Constructor for default parameters.
     SphereRansac();
 
+    void setUseRandomSeed(bool useRandomSeed) override;
+
     
 protected:
 
@@ -35,6 +37,9 @@ protected:
     virtual std::string shapeName() const override;
     /// Returns the sphere's radius as size measure.
     virtual float getSizeMeasure(const Shape& shape) const override;
+
+private:
+    bool useRandomSeed = false;
     
 };
 

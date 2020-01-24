@@ -1,15 +1,20 @@
-/*
-#include <iostream>
-using namespace std;
+/// This program creates a file named "errors.txt" which contains information about runtime evaluation for the ransec alogrithm
 
-void main( void )
-{
- char name[50 ];
-  cout << "Wie ist Dein Name ?: " ;
-  cin >> name;
-  cout << "Hallo, " << name << endl;
-}
-*/
+
+
+#define filename_pointcloud "pointclouds/R5.pcd"
+//Amout of repeats for each Iteration
+#define repeats 50
+
+#define iteration_start 5
+#define iteration_end 45
+
+//leafsize for one Voxel, the higher the more downsampling. (see:http://docs.pointclouds.org/1.8.1/classpcl_1_1_voxel_grid.html#details)
+#define activate_downsampling false
+#define leafsize_start 1
+#define leafsize_end 3
+
+
 
 
 #include <iostream>
@@ -26,187 +31,284 @@ void main( void )
 #include <vector>
 #include <cmath>
 
-#define repeats 3
-#define iterations_start 5
-#define iteration_end 6
+//libary for downsampling
+#include <pcl/io/pcd_io.h>
+#include <pcl/point_types.h>
+#include <pcl/filters/voxel_grid.h>
+
+//library for visualitation
+//#include "matplotlibcpp.h"
+
+
+std::string downsample_pcd(int leafsize, std::string filename_to_sample)
+{
+  pcl::PCLPointCloud2::Ptr cloud (new pcl::PCLPointCloud2 ());
+  pcl::PCLPointCloud2::Ptr cloud_filtered (new pcl::PCLPointCloud2 ());
+
+  // Fill in the cloud data
+  pcl::PCDReader reader;
+  // Replace the path below with the path where you saved your file
+  reader.read (filename_to_sample, *cloud);
+
+  std::cerr << "PointCloud before filtering: " << cloud->width * cloud->height
+       << " data points (" << pcl::getFieldsList (*cloud) << ").";
+
+  // Create the filtering object
+  pcl::VoxelGrid<pcl::PCLPointCloud2> sor;
+  sor.setInputCloud (cloud);
+  sor.setLeafSize (leafsize, leafsize, leafsize);
+  sor.filter (*cloud_filtered);
+
+  std::cerr << "PointCloud after filtering: " << cloud_filtered->width * cloud_filtered->height
+       << " data points (" << pcl::getFieldsList (*cloud_filtered) << ").";
+
+  pcl::PCDWriter writer;
+  std::string filename_sampled = filename_to_sample + "downsampled.pcd";
+  writer.write (filename_sampled, *cloud_filtered,
+         Eigen::Vector4f::Zero (), Eigen::Quaternionf::Identity (), false);
+
+  //instead of the filename here could directly the pointcloud be transfered
+  return (filename_sampled);
+}
+
+
+
 
 
 
 int main(int argc, const char* argv[])
 {
+
     semrel::LogInterface::setMinimumLogLevel(semrel::LogLevel::INFO);
 
-    // pcd file with example point cloud
-    std::string pcdFilename = "pointclouds/VP.pcd";
+    // pcd file
+    std::string pcdFilename = filename_pointcloud;
     if (argc > 1)
     {
         pcdFilename = argv[1];
     }
 
-    // load point cloud
-    std::cout << "Loading point cloud from '" << pcdFilename << "' ..." << std::endl;
-    pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointcloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
-    if (pcl::io::loadPCDFile<pcl::PointXYZRGBL>(pcdFilename, *pointcloud))
-    {
-        std::cout << "Could not load PCD file '" << pcdFilename << "'." << std::endl;;
-        return -1;
+
+    //documentation-file must be deleted, if excisting before creating new
+    try{
+        remove("errors.txt");
     }
-    std::cout << "Loaded point cloud with " << pointcloud->size() << " points." << std::endl;;
+    catch(...){
 
-    int pointcloud_size = pointcloud->size();
+    }
 
-    //file must be deleted, if excisting before creating new
-    remove("errors.txt");
-    //file to write csv gets opened
-    std::ofstream outFile("errors.txt",std::ios_base::out | std::ios_base::app);
+    for(int leafsize =leafsize_start;leafsize<=leafsize_end;leafsize++){
 
-    //loop for iterations
-    for(int iteration= iterations_start;iteration<=iteration_end; iteration++){
-        //bad style with const size of 100
-        std::vector<int> errorsums(100);
-        auto iteration_time = 0;
-        int number_of_objects;
-        int sum_of_errors = 0;
-        int sum_of_variances = 0;
+        std::string filename_downsampled = pcdFilename;
+        if(activate_downsampling==true){
+            //downsample pointcloud
+            filename_downsampled = downsample_pcd(leafsize, pcdFilename);
+        }
 
-        //dynamic would be better, than maximum of 50 objects times repeats
-        std::vector<int> all_errors(50*repeats);
-        int run = 1;
-        //loop for repeating the algorithm to see the variance between the runs
-        for(int i= 1; i<=repeats;i++){
-
-            // extract objects
-            semrel::ShapeExtraction shapeExtraction;
-            shapeExtraction.setMaxIterations(iteration);
-            shapeExtraction.setDistanceThreshold(5.0);
-            shapeExtraction.setMinInlierRate(0.7f);
-            shapeExtraction.setOutlierRate(0.00125f);
-            shapeExtraction.setConcurrencyEnabled(true);
-
-            //time measurement. Info for the clock: Generally one should just use std::chrono::steady_clock or std::chrono::system_clock directly
-                                                    //instead of std::chrono::high_resolution_clock: use steady_clock for duration measurements,
-                                                    //and system_clock for wall-clock time.
-            std::cout << "Running shape extraction ..." << std::endl;;
-
-            auto start = std::chrono::steady_clock::now();
-            semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
-            auto end = std::chrono::steady_clock::now();
-
-            std::cout << "Extracted shapes: " << shapexResult.objects << std::endl;;
-
-            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-            std::cout << "time for >" << iteration << "< iterations: " << elapsed.count() << "ms \n";
-            //iteration time gets added the times up of repeats and divide by repeats before writing into file
-            iteration_time += elapsed.count();
-
-            //coverage = numInliers / points.size(), so number of Inliners divided by all liners
-            // error =  errorSum / points.size(), where errorSum += pointError <= maxError, so error = the sum of all  points out of maxError  divided by all points
+        // load point cloud
+        std::cout << "Loading point cloud from '" << filename_downsampled << "' ..." << std::endl;
+        pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointcloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
+        if (pcl::io::loadPCDFile<pcl::PointXYZRGBL>(filename_downsampled, *pointcloud))
+        {
+            std::cout << "Could not load PCD file '" << filename_downsampled << "'." << std::endl;;
+            return -1;
+        }
+        std::cout << "Loaded point cloud with " << pointcloud->size() << " points." << std::endl;;
+        //safe number of points to write into file later later
+        int pointcloud_size = pointcloud->size();
 
 
-            for (auto const& pair : shapexResult.extractionInfo)
+        //file to write csv gets opened
+        std::ofstream outFile("errors.txt",std::ios_base::out | std::ios_base::app);
+
+        //loop for iterations
+        for(int iteration= iteration_start;iteration<=iteration_end; iteration++){
+
+            auto iteration_time = 0;
+            int number_of_objects;
+            double sum_of_errors = 0;
+            double sum_of_std = 0;
+
+
+            std::vector<std::vector<double>> all_errors;
+            //loop for repeating the algorithm to see the variance between the runs
+            for(int i= 1; i<=repeats;i++)
             {
-                uint32_t id = pair.first;
-                semrel::RansacResultInfo const& info = pair.second;
-                std::cout << "[" << id << "]: Error: " << info.error << " , coverage: " << info.coverage << "\n";
-                //error gets written into the file errors as floats
-                //errorsums[run]+= (int)info.error;
-                all_errors[run] = (int)info.error;
-                run++;
+                std::vector<double>& object_errors = all_errors.emplace_back();
+
+                // extract objects
+                semrel::ShapeExtraction shapeExtraction;
+                shapeExtraction.useRandomSeed(true);
+                shapeExtraction.setMaxIterations(iteration);
+                shapeExtraction.setDistanceThreshold(5.0);
+                shapeExtraction.setMinInlierRate(0.7f);
+                shapeExtraction.setOutlierRate(0.00125f);
+                shapeExtraction.setConcurrencyEnabled(true);
+
+                //time measurement. Info for the clock: Generally one should just use std::chrono::steady_clock or std::chrono::system_clock directly
+                                                        //instead of std::chrono::high_resolution_clock: use steady_clock for duration measurements,
+                                                        //and system_clock for wall-clock time.
+                std::cout << "Running shape extraction ..." << std::endl;;
+
+                auto start = std::chrono::steady_clock::now();
+                semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
+                auto end = std::chrono::steady_clock::now();
+
+    /*
+                //get data of the objects
+                for (auto& object : shapexResult.objects)
+                {
+                    std::cout << "\n ID: [" << object->getID() << "]";
+
+                    //check if it is a box object to get objectspecific data
+                    if (auto* box = dynamic_cast<semrel::Box*>(object.get()))
+                    {
+                        //std::cout << "Box: "<< box->getAxes();
+                        std::cout << "Box: "<< box->getAxes();
+                    }
+                }
+
+                std::cout << "Extracted shapes: " << shapexResult.objects << std::endl;;
+    */
+                auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+                std::cout << "time for >" << iteration << "< iterations: " << elapsed.count() << "ms \n";
+                //iteration time gets added the times up of repeats and divide by repeats before writing into file
+                iteration_time += elapsed.count();
+
+                //coverage = numInliers / points.size(), so number of Inliners divided by all liners
+                // error =  errorSum / points.size(), where errorSum += pointError <= maxError, so error = the sum of all  points out of maxError  divided by all points
+
+
+                for (auto const& pair : shapexResult.extractionInfo)
+                {
+                    uint32_t id = pair.first;
+                    semrel::RansacResultInfo const& info = pair.second;
+                    std::cout << "[" << id << "]: Error: " << info.error << " , coverage: " << info.coverage << "\n";
+                    if(info.error>1000){
+                        std::cout << "Really high error: " << info.error << "------------------------------------------------------- \n";
+                    }
+                    //errorsums[run]+= (int)info.error;
+                    bool found_solution = info.error < std::numeric_limits<float>::max();
+                    if (found_solution)
+                    {
+                        object_errors.push_back(info.error);
+                    }
+                    else
+                    {
+                        object_errors.push_back(0.0);
+                    }
+                }
+            }//repeats loop ends here
+
+            //the mean for every object gets calculated by adding all errors of the repeats
+            number_of_objects = 0;
+            for (std::vector<double>& object_errors : all_errors)
+            {
+                number_of_objects = std::max(number_of_objects, (int)object_errors.size());
+            }
+            std::vector<double> mean(number_of_objects);
+            std::vector<double> variance(number_of_objects);
+            std::vector<double> std(number_of_objects);
+
+            // mean
+            for (std::vector<double>& object_errors : all_errors)
+            {
+                for (int object_index = 0; object_index < (int)object_errors.size(); object_index++)
+                {
+                    mean[object_index] += object_errors[object_index] / repeats;
+                }
 
             }
-        }//repeats loop ends here
 
-        //Varianz and mean
-        number_of_objects = run/repeats;
-        std::vector<int> mean(100);
-        std::vector<int> variance(100);
-
-        //x_mean is the current object
-        int x_mean = 1;
-
-    //mean
-        //the mean for every object gets calculated by adding all errors of the repeats
-        while(x_mean<=number_of_objects){
-            for(int f = x_mean; f <=run-1; f += number_of_objects){
-                mean[x_mean] +=all_errors[f];
+            // variance
+            for (std::vector<double>& object_errors : all_errors)
+            {
+                for (int object_index = 0; object_index < (int)object_errors.size(); object_index++)
+                {
+                    double diff_error = object_errors[object_index] - mean[object_index];
+                    variance[object_index] += diff_error * diff_error / repeats;
+                }
             }
-            x_mean +=1;
-        }
-        //final mean by dividing the sum of errors by repeats
-        for(int i=1;i<=number_of_objects;i++){
-            mean[i] = mean[i]/repeats;
-        }
-
-    //variance
-        x_mean =1;
-        while(x_mean<=number_of_objects){
-            for(int f = x_mean; f <=run-1; f += number_of_objects){
-                variance[x_mean] +=(all_errors[f]-mean[x_mean])*(all_errors[f]-mean[x_mean]);
+            // stddev
+            for (int object_index = 0; object_index < number_of_objects; object_index++)
+            {
+                std[object_index] = sqrt(variance[object_index]);
             }
-            x_mean +=1;
-        }
-        //final variance by dividing the sum of errors by repeats
-        for(int i=1;i<=number_of_objects;i++){
-            variance[i] = sqrt(variance[i]/repeats);
-        }
 
-        //the first rows of the file contains information about the file
+            //the first rows of the file contains information about the file
 
+            if(leafsize==leafsize_start&&iteration==iteration_start ){
+                outFile << "measured on: " << pcdFilename <<",";
+                outFile << "Originally points: " << pointcloud_size << " points,";
+                outFile << "repeats for each iterations: " << repeats << "\n";
 
+                outFile << "leafsize,points of cloud,iterations,";
+                for(int objects = 1;objects<=number_of_objects;objects++){
+                    outFile << "ObjectNr" << objects << ",";
+                    outFile.flush();
+                }
+                for(int objects = 1;objects<=number_of_objects;objects++){
+                    outFile << "VarianceNr" << objects << ",";
+                    outFile.flush();
+                }
+                outFile << "sum of errors,sum of variances(std),time\n";
 
-        if(iteration==iterations_start){
-            outFile << "measured on: " << pcdFilename <<",";
-            outFile << "Extracted shapes: " << pointcloud_size << " points,";
-            outFile << "repeats for each Iteration: " << repeats << "\n";
+            }
+            //write mean of errors into file
+            for(int a = 0; a<number_of_objects;a++){
+                //write iteration and leafsize into File
+                if(a==0){
+                    if(activate_downsampling==false){
+                        outFile << "0" << "," << pointcloud_size << "," << iteration << ",";
+                    }else{
+                        outFile << leafsize << "," << pointcloud_size << ","<< iteration << ",";
+                    }
+                }
+                outFile << mean[a];
+                sum_of_errors += mean[a];
+                //if it is not the last element of the row, a comma separates the numbers
+                if(a!=number_of_objects){
+                    outFile<<",";
+                }
 
-            outFile << "iteration,";
-            for(int objects = 1;objects<=number_of_objects;objects++){
-                outFile << "ObjectNr" << objects << ",";
                 outFile.flush();
             }
-            for(int objects = 1;objects<=number_of_objects;objects++){
-                outFile << "VarianceNr" << objects << ",";
+
+            //write variances into file
+            for(int a = 0; a<number_of_objects;a++){
+                outFile << std[a];
+                sum_of_std += std[a];
+                //if it is not the last element of the row, a comma separates the numbers
+                if(a!=number_of_objects-1){
+                    outFile<<",";
+                }
                 outFile.flush();
             }
-            outFile << "sum of errors, sum of variances, time \n";
+            //sums get written into File
+            outFile << "," << sum_of_errors;
+            outFile << "," << sum_of_std;
 
-        }
-        //write mean of errors into file
-        for(int a = 1; a<=number_of_objects+1;a++){
-            //write iteration into File
-            if(a==1){
-                outFile << iteration << ",";
-            }
-            outFile << mean[a];
-            sum_of_errors += mean[a];
-            //if it is not the last element of the row, a comma separates the numbers
-            if(a!=number_of_objects){
-                outFile<<",";
-            }
+            //average time gets written into file
+            outFile << ","<< iteration_time/repeats;
 
-            outFile.flush();
-        }
-        //write variances into file
-        for(int a = 1; a<=number_of_objects;a++){
-            outFile << variance[a];
-            sum_of_variances += variance[a];
-            //if it is not the last element of the row, a comma separates the numbers
-            if(a!=number_of_objects){
-                outFile<<",";
-            }
-            outFile.flush();
-        }
-        //sums get written into File
-        outFile << "," << sum_of_errors;
-        outFile << "," << sum_of_variances;
+            outFile << "\n";
 
-        //average time gets written into file
-        outFile << ","<< iteration_time/repeats;
 
-        outFile << "\n";
+        } //loop for iterations ends here
+        if(activate_downsampling==false){
+                //to stop the for loop for leafsize it gets set on the leafsize_end+1
+                leafsize = leafsize_end+1;
+             }
+   } //loop for leavesize ends here
 
-    } //loop for iterations ends here
+
+    //-------Visualisation--------
+    if(activate_downsampling==false){
+
+    }
+
 
     return 0;
 }
+
 

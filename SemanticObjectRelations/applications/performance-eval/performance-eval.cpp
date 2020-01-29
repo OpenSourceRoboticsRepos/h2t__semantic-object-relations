@@ -2,15 +2,15 @@
 
 
 
-#define filename_pointcloud "pointclouds/R5.pcd"
+#define filename_pointcloud "pointclouds/R6.pcd"
 //Amout of repeats for each Iteration
-#define repeats 50
+#define repeats 2
 
-#define iteration_start 5
-#define iteration_end 45
+#define iteration_start 15
+#define iteration_end 20
 
 //leafsize for one Voxel, the higher the more downsampling. (see:http://docs.pointclouds.org/1.8.1/classpcl_1_1_voxel_grid.html#details)
-#define activate_downsampling false
+#define activate_downsampling true
 #define leafsize_start 1
 #define leafsize_end 3
 
@@ -119,7 +119,7 @@ int main(int argc, const char* argv[])
 
 
         //file to write csv gets opened
-        std::ofstream outFile("errors.txt",std::ios_base::out | std::ios_base::app);
+        std::ofstream outFile("errors.txt",std::ios_base::out | std::ios_base::app);                                     //name of the file
 
         //loop for iterations
         for(int iteration= iteration_start;iteration<=iteration_end; iteration++){
@@ -195,7 +195,7 @@ int main(int argc, const char* argv[])
                     }
                     else
                     {
-                        object_errors.push_back(0.0);
+                        object_errors.push_back(100.0);
                     }
                 }
             }//repeats loop ends here
@@ -265,7 +265,6 @@ int main(int argc, const char* argv[])
                     }
                 }
                 outFile << mean[a];
-                sum_of_errors += mean[a];
                 //if it is not the last element of the row, a comma separates the numbers
                 if(a!=number_of_objects){
                     outFile<<",";

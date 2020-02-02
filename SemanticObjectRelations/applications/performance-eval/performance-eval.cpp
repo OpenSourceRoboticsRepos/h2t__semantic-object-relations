@@ -2,17 +2,22 @@
 
 
 
-#define filename_pointcloud "pointclouds/R6.pcd"
+#define filename_pointcloud "pointclouds/R7.pcd"
 //Amout of repeats for each Iteration
-#define repeats 2
+#define repeats 50
 
-#define iteration_start 15
-#define iteration_end 20
+#define iteration_start 5
+#define iteration_end 60
 
 //leafsize for one Voxel, the higher the more downsampling. (see:http://docs.pointclouds.org/1.8.1/classpcl_1_1_voxel_grid.html#details)
 #define activate_downsampling true
 #define leafsize_start 1
-#define leafsize_end 3
+//leafsizestep has to be int
+#define leafsize_step 2
+#define leafsize_end 6
+
+//mean time in seconds for one loop to estimate needed time, default = 0.6sec
+#define mean_time 0.6
 
 
 
@@ -96,9 +101,13 @@ int main(int argc, const char* argv[])
     catch(...){
 
     }
+    std::string filenames[] = { "pointclouds/R3.pcd","pointclouds/R4.pcd","pointclouds/R5.pcd","pointclouds/R6.pcd","pointclouds/R7.pcd", };
+    std::string filenames_out[] = { "R3_night.txt","R4_night.txt","R5_night.txt","R6_night.txt","R7_night.txt", };
 
-    for(int leafsize =leafsize_start;leafsize<=leafsize_end;leafsize++){
+    for(int q =0;q<=int(sizeof(filenames));q++){
+    for(int leafsize =leafsize_start;leafsize<=leafsize_end;leafsize=leafsize+leafsize_step){
 
+        pcdFilename = filenames[q]; //nightrun
         std::string filename_downsampled = pcdFilename;
         if(activate_downsampling==true){
             //downsample pointcloud
@@ -119,7 +128,7 @@ int main(int argc, const char* argv[])
 
 
         //file to write csv gets opened
-        std::ofstream outFile("errors.txt",std::ios_base::out | std::ios_base::app);                                     //name of the file
+        std::ofstream outFile(filenames_out[q],std::ios_base::out | std::ios_base::app);                                     //name of the file
 
         //loop for iterations
         for(int iteration= iteration_start;iteration<=iteration_end; iteration++){
@@ -148,7 +157,7 @@ int main(int argc, const char* argv[])
                 //time measurement. Info for the clock: Generally one should just use std::chrono::steady_clock or std::chrono::system_clock directly
                                                         //instead of std::chrono::high_resolution_clock: use steady_clock for duration measurements,
                                                         //and system_clock for wall-clock time.
-                std::cout << "Running shape extraction ..." << std::endl;;
+
 
                 auto start = std::chrono::steady_clock::now();
                 semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
@@ -178,6 +187,13 @@ int main(int argc, const char* argv[])
                 //coverage = numInliers / points.size(), so number of Inliners divided by all liners
                 // error =  errorSum / points.size(), where errorSum += pointError <= maxError, so error = the sum of all  points out of maxError  divided by all points
 
+                //give a estimated time
+                int time =( mean_time * (repeats-i)+ repeats *(iteration_end-iteration) )/60+1;
+                if(activate_downsampling==true){
+                    time +=repeats * (iteration_end-iteration_start) * (leafsize_end-leafsize)*mean_time/60;
+                }
+                time = time*int(sizeof(filenames));
+                std::cout <<"estimated time left:" <<time <<"min \n";
 
                 for (auto const& pair : shapexResult.extractionInfo)
                 {
@@ -265,6 +281,7 @@ int main(int argc, const char* argv[])
                     }
                 }
                 outFile << mean[a];
+                sum_of_errors += mean[a];
                 //if it is not the last element of the row, a comma separates the numbers
                 if(a!=number_of_objects){
                     outFile<<",";
@@ -300,11 +317,8 @@ int main(int argc, const char* argv[])
              }
    } //loop for leavesize ends here
 
-
-    //-------Visualisation--------
-    if(activate_downsampling==false){
-
     }
+
 
 
     return 0;

@@ -3,23 +3,24 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib.cm as cm
+
 import csv
 
 showtime = True
 showerror = True
 showvariance = True
-showdifferent_downsamples = True
-leafsizes_to_plot = [1,2]
+leafsizes_to_plot = [1,40]
 
-
+active_different_yScale = True
+set_ylimit_up = 1000
+set_ylimit_down = 0
 
 
 
 
 
 #enter file from performance-eval here to make a chart
-filename_temp = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/R3_downsampled.txt"
+filename_temp = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/VP_downsampled.txt"
 filename = "/common/homes/students/helmond2/repos/semantic-object-relations/SemanticObjectRelations/build/bin/errors_extern1.txt"
 filename = filename_temp
 
@@ -32,21 +33,32 @@ with open(filename) as csv_file:
     next(reader)
     
     activate_downsample_plots = True
-    if(next(reader)[0] == "0" and showdifferent_downsamples == True):
+    if(next(reader)[0] == "0"):
         activate_downsample_plots = False
 
 
 #open the file to get the data
-data = pd.read_csv(filename,skiprows=[0])
+try:
+    data = pd.read_csv(filename,skiprows=[0])
+except:
+    print("Could not read file. (e.g due to downsampling)")
+
 
 
 if(activate_downsample_plots==False):
 
+    #get number of objects
+    number_of_objects = int((data.shape[1]-6) / 2)
+    print(number_of_objects)
+
     #extract the features of the data
     #evaluate = data["sum of errors"] * data["time"]
     time = data["time"]
-    errors = data["sum of errors"]
-    std = data["sum of variances(std)"]
+    errors = data["sum of errors"]/number_of_objects
+    std = data["sum of variances(std)"]/number_of_objects
+
+    
+    
 
 
     #create plot
@@ -58,6 +70,7 @@ if(activate_downsample_plots==False):
         #ax.plot(data["iterations"], errors, "or")
         axes = ax.plot(data["iterations"], errors)
         ax.set_ylabel('Error of the predicted model')
+        
         ax.legend()
 
     if(showvariance):
@@ -103,16 +116,22 @@ else:
         print("a number of leafsizes does not exist, please change the Leafsizes_to_plot")
     
 
+    #leafsize_data is a list of dataframes 
     for leafsize_to_plot in leafsize_data:
+
+        number_of_objects = int((data.shape[1]-6) / 2)
+
         time = leafsize_to_plot["time"]
-        errors = leafsize_to_plot["sum of errors"]
-        std = leafsize_to_plot["sum of variances(std)"]
+        errors = leafsize_to_plot["sum of errors"]/number_of_objects
+        std = leafsize_to_plot["sum of variances(std)"]/number_of_objects
 
         if (showerror):
             #ax.plot(data["iterations"], errors, "or")
             label_temp = "points in pointcloud: " + str(int(leafsize_to_plot.iloc[0][1]))
             axes = ax.plot(leafsize_to_plot["iterations"], errors, label = label_temp)
             ax.set_ylabel('Error of the predicted model')
+            if(active_different_yScale == True):
+                ax.set_ylim(ymin=set_ylimit_down, ymax=set_ylimit_up)
             ax.legend()
         color = axes[0].get_color()
 

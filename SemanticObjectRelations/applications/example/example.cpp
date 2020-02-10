@@ -44,7 +44,7 @@ int main(int argc, const char* argv[])
     
     std::cout << "Running shape extraction ..." << std::endl;;
     semrel::ShapeExtractionResult shapexResult = shapeExtraction.extract(*pointcloud);
-    std::cout << "Extracted shapes: " << shapexResult.objects << std::endl;;
+    std::cout << "Extracted shapes: " << size(shapexResult.objects) << std::endl;;
     
     // analyze support relations
     semrel::SupportAnalysis supportAnalysis;

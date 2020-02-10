@@ -2,22 +2,25 @@
 
 
 
-#define filename_pointcloud "pointclouds/R7.pcd"
+#define filename_pointcloud "pointclouds/VP.pcd"
 //Amout of repeats for each Iteration
-#define repeats 50
+#define repeats 30
 
-#define iteration_start 5
-#define iteration_end 60
+#define iteration_start 20
+#define iteration_end 50
 
 //leafsize for one Voxel, the higher the more downsampling. (see:http://docs.pointclouds.org/1.8.1/classpcl_1_1_voxel_grid.html#details)
 #define activate_downsampling true
 #define leafsize_start 1
+#define leafsize_end 8
 //leafsizestep has to be int
-#define leafsize_step 2
-#define leafsize_end 6
+#define leafsize_step 0.25
 
 //mean time in seconds for one loop to estimate needed time, default = 0.6sec
 #define mean_time 0.6
+
+//to run in in the night
+#define nightrun true
 
 
 
@@ -42,10 +45,11 @@
 #include <pcl/filters/voxel_grid.h>
 
 //library for visualitation
-//#include "matplotlibcpp.h"
+#include <pcl/visualization/pcl_visualizer.h>
 
 
-std::string downsample_pcd(int leafsize, std::string filename_to_sample)
+
+std::string downsample_pcd(float leafsize, std::string filename_to_sample)
 {
   pcl::PCLPointCloud2::Ptr cloud (new pcl::PCLPointCloud2 ());
   pcl::PCLPointCloud2::Ptr cloud_filtered (new pcl::PCLPointCloud2 ());
@@ -58,11 +62,20 @@ std::string downsample_pcd(int leafsize, std::string filename_to_sample)
   std::cerr << "PointCloud before filtering: " << cloud->width * cloud->height
        << " data points (" << pcl::getFieldsList (*cloud) << ").";
 
+
+
+
+
+  auto start = std::chrono::steady_clock::now();
   // Create the filtering object
   pcl::VoxelGrid<pcl::PCLPointCloud2> sor;
   sor.setInputCloud (cloud);
   sor.setLeafSize (leafsize, leafsize, leafsize);
   sor.filter (*cloud_filtered);
+  auto end = std::chrono::steady_clock::now();
+
+  auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+  std::cout << "time for downsampling with leafsize >" << leafsize << "< is: " << elapsed.count() << "ms \n";
 
   std::cerr << "PointCloud after filtering: " << cloud_filtered->width * cloud_filtered->height
        << " data points (" << pcl::getFieldsList (*cloud_filtered) << ").";
@@ -75,10 +88,6 @@ std::string downsample_pcd(int leafsize, std::string filename_to_sample)
   //instead of the filename here could directly the pointcloud be transfered
   return (filename_sampled);
 }
-
-
-
-
 
 
 int main(int argc, const char* argv[])
@@ -101,13 +110,19 @@ int main(int argc, const char* argv[])
     catch(...){
 
     }
-    std::string filenames[] = { "pointclouds/R3.pcd","pointclouds/R4.pcd","pointclouds/R5.pcd","pointclouds/R6.pcd","pointclouds/R7.pcd", };
-    std::string filenames_out[] = { "R3_night.txt","R4_night.txt","R5_night.txt","R6_night.txt","R7_night.txt", };
+    //Strings for nightrun
+    std::string filenames[] = { "pointclouds/R1.pcd","pointclouds/R2.pcd","pointclouds/R3.pcd","pointclouds/R4.pcd","pointclouds/R5.pcd"};
+    std::string filenames_out[] = { "R1_justdownsampled.txt","R2_justdownsampled.txt","R3_justdownsampled.txt","R4_justdownsampled.txt","R5_justdownsampled.txt",};
+    int extracted_shapes;
 
-    for(int q =0;q<=int(sizeof(filenames));q++){
-    for(int leafsize =leafsize_start;leafsize<=leafsize_end;leafsize=leafsize+leafsize_step){
+    for(int files_index =0;files_index<=int(sizeof(filenames));files_index++){
+    for(double leafsize =leafsize_start;leafsize<=leafsize_end;leafsize=leafsize+leafsize_step){
 
-        pcdFilename = filenames[q]; //nightrun
+        if(nightrun == true){
+            pcdFilename = filenames[files_index]; //nightrun
+        }else{
+            files_index= int(sizeof(filenames));
+        }
         std::string filename_downsampled = pcdFilename;
         if(activate_downsampling==true){
             //downsample pointcloud
@@ -127,8 +142,13 @@ int main(int argc, const char* argv[])
         int pointcloud_size = pointcloud->size();
 
 
+
         //file to write csv gets opened
-        std::ofstream outFile(filenames_out[q],std::ios_base::out | std::ios_base::app);                                     //name of the file
+        std::ofstream outFile(filenames_out[files_index],std::ios_base::out | std::ios_base::app);
+
+        //std::ofstream outFile("error.txt",std::ios_base::out | std::ios_base::app);         //name of the file
+
+
 
         //loop for iterations
         for(int iteration= iteration_start;iteration<=iteration_end; iteration++){
@@ -141,18 +161,21 @@ int main(int argc, const char* argv[])
 
             std::vector<std::vector<double>> all_errors;
             //loop for repeating the algorithm to see the variance between the runs
+
+            // extract objects
+            semrel::ShapeExtraction shapeExtraction;
+            shapeExtraction.useRandomSeed(true);
+            shapeExtraction.setMaxIterations(iteration);
+            shapeExtraction.setDistanceThreshold(5.0);
+            shapeExtraction.setMinInlierRate(0.7f);
+            shapeExtraction.setOutlierRate(0.00125f);
+            shapeExtraction.setConcurrencyEnabled(true);
+
             for(int i= 1; i<=repeats;i++)
             {
                 std::vector<double>& object_errors = all_errors.emplace_back();
 
-                // extract objects
-                semrel::ShapeExtraction shapeExtraction;
-                shapeExtraction.useRandomSeed(true);
-                shapeExtraction.setMaxIterations(iteration);
-                shapeExtraction.setDistanceThreshold(5.0);
-                shapeExtraction.setMinInlierRate(0.7f);
-                shapeExtraction.setOutlierRate(0.00125f);
-                shapeExtraction.setConcurrencyEnabled(true);
+
 
                 //time measurement. Info for the clock: Generally one should just use std::chrono::steady_clock or std::chrono::system_clock directly
                                                         //instead of std::chrono::high_resolution_clock: use steady_clock for duration measurements,
@@ -179,6 +202,7 @@ int main(int argc, const char* argv[])
 
                 std::cout << "Extracted shapes: " << shapexResult.objects << std::endl;;
     */
+                extracted_shapes = size(shapexResult.objects);
                 auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
                 std::cout << "time for >" << iteration << "< iterations: " << elapsed.count() << "ms \n";
                 //iteration time gets added the times up of repeats and divide by repeats before writing into file
@@ -188,11 +212,10 @@ int main(int argc, const char* argv[])
                 // error =  errorSum / points.size(), where errorSum += pointError <= maxError, so error = the sum of all  points out of maxError  divided by all points
 
                 //give a estimated time
-                int time =( mean_time * (repeats-i)+ repeats *(iteration_end-iteration) )/60+1;
+                int time =(( mean_time * (repeats-i)+ repeats *(iteration_end-iteration) )/60)+1;
                 if(activate_downsampling==true){
                     time +=repeats * (iteration_end-iteration_start) * (leafsize_end-leafsize)*mean_time/60;
                 }
-                time = time*int(sizeof(filenames));
                 std::cout <<"estimated time left:" <<time <<"min \n";
 
                 for (auto const& pair : shapexResult.extractionInfo)
@@ -256,6 +279,7 @@ int main(int argc, const char* argv[])
             if(leafsize==leafsize_start&&iteration==iteration_start ){
                 outFile << "measured on: " << pcdFilename <<",";
                 outFile << "Originally points: " << pointcloud_size << " points,";
+                outFile << "Extracted shapes:" << extracted_shapes <<",";
                 outFile << "repeats for each iterations: " << repeats << "\n";
 
                 outFile << "leafsize,points of cloud,iterations,";

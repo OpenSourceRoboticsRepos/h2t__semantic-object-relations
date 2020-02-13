@@ -14,7 +14,7 @@ from pandas.plotting import scatter_matrix
 from sklearn.linear_model import LogisticRegression
 from sklearn import linear_model
 from sklearn.metrics import mean_squared_error
-from sklearn.metrics import max_error
+
 from sklearn.metrics import explained_variance_score
 from sklearn import preprocessing
 
@@ -36,6 +36,7 @@ show_scattermatrix = False
 filenames = []
 data_all = []
 path = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/*.txt"
+path = 'C:/Users/jonih/OneDrive/Documents/Arbeit/H2T/semantic-object-relations/evaluation'
 for fname in glob.glob(path):
     filenames.append(fname)
 
@@ -43,7 +44,7 @@ print("There are ", len(filenames), "files to read")
 
 for this_filename in filenames:
     #open the file to get the information of the first line
-    with open(this_filename) as csv_file:
+    with open(r this_filename) as csv_file:
         reader = csv.reader(csv_file, delimiter=',')
         header_row = next(reader)
         #print("INFORMATION:")
@@ -87,7 +88,7 @@ if(train_knn):
     print("predict: ",knn_predict[0:5])
     print("actual: ", y_test[0:5].values)
     print("mean error: ", mean_squared_error(y_test, knn_predict, squared=False))
-    print("max Error: ", max_error(y_test, knn_predict))
+    #print("max Error: ", max_error(y_test, knn_predict))
     
 
 if(train_linear):

@@ -1,4 +1,4 @@
-#Visualisation of the needed time in contrast to the number of objects
+#model to predict needed time
 
 import pandas as pd
 import numpy as np

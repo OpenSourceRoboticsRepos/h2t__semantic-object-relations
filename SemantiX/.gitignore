@@ -50,3 +50,8 @@ ttyACM*.log
 datapath*.cfg
 
 *.icegrid.xml
+
+.cmake/api/v1/query/cache-v2
+.cmake/api/v1/query/codemodel-v2
+.cmake/api/v1/query/cmakeFiles-v1
+

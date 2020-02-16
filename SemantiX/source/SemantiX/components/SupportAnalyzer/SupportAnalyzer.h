@@ -69,9 +69,9 @@ namespace armarx
 
         // SupportAnalyzerInterface
         SupportGraphBasePtr extractSupportGraph(
-                const ShapeBaseListPtr& objects,
-                const ShapeIdList& safeObjectIDs,
-                const Ice::Current& = Ice::emptyCurrent) override;
+            const ShapeBaseListPtr& objects,
+            const ShapeIdList& safeObjectIDs,
+            const Ice::Current& = Ice::emptyCurrent) override;
 
 
     protected:

@@ -77,7 +77,10 @@ namespace semantix
         armarx::ArmarXVisualizer::setMinimumVisuLevel(semrel::VisuLevel::USER);
 
         const int reportPeriodicTime = getProperty<int>("report.PeriodicTime");
-        reportTask = new armarx::SimplePeriodicTask<>([this]() { reportLatest(); }, reportPeriodicTime);
+        reportTask = new armarx::SimplePeriodicTask<>([this]()
+        {
+            reportLatest();
+        }, reportPeriodicTime);
         reportTask->start();
     }
 
@@ -167,8 +170,8 @@ namespace semantix
 
                         auto& shapes = shapesHistory.getLatestValue();
                         visualizer.drawSupportGraph(
-                                    semrel::VisuLevel::USER, "support_graph",
-                                    supportGraph, toShapeMap(shapes), {0, 0, 0, 1}, {0, 0, 1, 1}, {.5, 0, 0, 1});
+                            semrel::VisuLevel::USER, "support_graph",
+                            supportGraph, toShapeMap(shapes), {0, 0, 0, 1}, {0, 0, 1, 1}, {.5, 0, 0, 1});
                     }
                 }
             }
@@ -181,7 +184,7 @@ namespace semantix
     armarx::PropertyDefinitionsPtr SemanticObjectRelationsMemory::createPropertyDefinitions()
     {
         return armarx::PropertyDefinitionsPtr(new SemanticObjectRelationsMemoryPropertyDefinitions(
-                                                  getConfigIdentifier()));
+                getConfigIdentifier()));
     }
 
 }

@@ -39,29 +39,29 @@ SupportAnalyzerPropertyDefinitions::SupportAnalyzerPropertyDefinitions(std::stri
     // PARAMETERS
 
     defineOptionalProperty<float>(
-                "GR.ContactMargin", 10.,
-                "Distance by which objects are increased for contact computation [mm].")
-            .setMin(0.);
+        "GR.ContactMargin", 10.,
+        "Distance by which objects are increased for contact computation [mm].")
+    .setMin(0.);
 
     defineOptionalProperty<float>(
-                "GR.VerticalSepPlaneAngleMax", 10.,
-                "Maximal angle [degree] between gravity and separating plane for \n"
-                "separating plane to be considered vertical.")
-            .setMin(0.);
+        "GR.VerticalSepPlaneAngleMax", 10.,
+        "Maximal angle [degree] between gravity and separating plane for \n"
+        "separating plane to be considered vertical.")
+    .setMin(0.);
 
     defineOptionalProperty<bool>(
-                "GR.VerticalSepPlaneAssumeSupport", false,
-                "If true, edges are added if the separating plane is vertical.");
+        "GR.VerticalSepPlaneAssumeSupport", false,
+        "If true, edges are added if the separating plane is vertical.");
 
 
     defineOptionalProperty<bool>(
-                "UD.enabled", true,
-                "Enable or disble uncertainty detection (UD).");
+        "UD.enabled", true,
+        "Enable or disble uncertainty detection (UD).");
 
     defineOptionalProperty<float>(
-                "UD.SupportAreaRatioMin", 0.7f,
-                "Minimal support area ratio of an object to consider it safe.")
-            .setMin(0.).setMax(1.);
+        "UD.SupportAreaRatioMin", 0.7f,
+        "Minimal support area ratio of an object to consider it safe.")
+    .setMin(0.).setMax(1.);
 
 
     // TOPICS & PROXIES
@@ -69,26 +69,26 @@ SupportAnalyzerPropertyDefinitions::SupportAnalyzerPropertyDefinitions(std::stri
     // USING
 
     defineOptionalProperty<std::string>(
-                "RobotStateComponentName", "RobotStateComponent",
-                "Name of the robot state component.");
+        "RobotStateComponentName", "RobotStateComponent",
+        "Name of the robot state component.");
 
     defineOptionalProperty<std::string>(
-                "PointCloudFrameName", "Global",
-                "Name of the frame of the point cloud coordinates. \nUsed to determine the gravity vector.");
+        "PointCloudFrameName", "Global",
+        "Name of the frame of the point cloud coordinates. \nUsed to determine the gravity vector.");
 
 
     // OFFERING
 
     defineOptionalProperty<std::string>(
-                "SupportGraphTopicName", "SupportGraphUpdates",
-                "Name of the topic where the support graph shall be published.");
+        "SupportGraphTopicName", "SupportGraphUpdates",
+        "Name of the topic where the support graph shall be published.");
 
 
     // VISUALIZATION
 
     defineOptionalProperty<bool>(
-                "VerboseVisualization", false,
-                "True for verbose visualization, false for result-only visualization.");
+        "VerboseVisualization", false,
+        "True for verbose visualization, false for result-only visualization.");
 }
 
 
@@ -132,8 +132,8 @@ void SupportAnalyzer::onConnectComponent()
     semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
 
     semrel::VisuLevel visuLevel = verboseVisualization
-            ? semrel::VisuLevel::VERBOSE
-            : semrel::VisuLevel::RESULT;
+                                  ? semrel::VisuLevel::VERBOSE
+                                  : semrel::VisuLevel::RESULT;
 
     semrel::VisualizerInterface::setMinimumVisuLevel(visuLevel);
 }
@@ -152,9 +152,9 @@ void SupportAnalyzer::onExitComponent()
 
 
 SupportGraphBasePtr SupportAnalyzer::extractSupportGraph(
-        const ShapeBaseListPtr& objectsBaseList,
-        const ShapeIdList& safeObjectIdList,
-        const Ice::Current&)
+    const ShapeBaseListPtr& objectsBaseList,
+    const ShapeIdList& safeObjectIdList,
+    const Ice::Current&)
 {
     semrel::ShapeList objects = ShapeVariantListPtr::dynamicCast(objectsBaseList)->toShapeList();
 
@@ -200,7 +200,7 @@ Eigen::Vector3f SupportAnalyzer::getGravityFromRobotStateComponent()
 armarx::PropertyDefinitionsPtr SupportAnalyzer::createPropertyDefinitions()
 {
     return armarx::PropertyDefinitionsPtr(new SupportAnalyzerPropertyDefinitions(
-                                              getConfigIdentifier()));
+            getConfigIdentifier()));
 }
 
 

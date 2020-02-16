@@ -34,11 +34,24 @@ namespace armarx
         const ValueT& getLatestValue() const;
         ValueT& getLatestValue();
 
-        bool empty() const { return history.empty(); }
-        std::size_t size() const { return history.size(); }
+        bool empty() const
+        {
+            return history.empty();
+        }
+        std::size_t size() const
+        {
+            return history.size();
+        }
 
-        std::size_t getMaxSize() const { return maxSize; }
-        void setMaxSize(std::size_t size) { this->maxSize = size; ensureMaxSize(); }
+        std::size_t getMaxSize() const
+        {
+            return maxSize;
+        }
+        void setMaxSize(std::size_t size)
+        {
+            this->maxSize = size;
+            ensureMaxSize();
+        }
 
 
     private:
@@ -91,12 +104,14 @@ namespace armarx
     template <class V>
     auto History<V>::getLatestValue() const -> const ValueT&
     {
-        ARMARX_CHECK(!empty()); return history.rbegin()->second;
+        ARMARX_CHECK(!empty());
+        return history.rbegin()->second;
     }
     template <class V>
     auto History<V>::getLatestValue() -> ValueT&
     {
-        ARMARX_CHECK(!empty()); return history.rbegin()->second;
+        ARMARX_CHECK(!empty());
+        return history.rbegin()->second;
     }
 
     template <class V>

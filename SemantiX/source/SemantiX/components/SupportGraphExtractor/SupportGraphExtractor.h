@@ -62,7 +62,7 @@ namespace semantix
      */
     class SupportGraphExtractor :
         virtual public armarx::Component,
-            virtual public ShapeListener
+        virtual public ShapeListener
     {
     public:
 

@@ -106,11 +106,12 @@ namespace semantix
         }
 
         debugObserver->setDebugChannel(
-                    getName(), {
-                        { "Point Cloud Size", new armarx::Variant(static_cast<int>(inputCloud->size())) },
-                        { "Point Cloud Time", new armarx::Variant(static_cast<int>(inputCloud->header.stamp)) },
-                        { "Num AABBs", new armarx::Variant(static_cast<int>(shapes.size())) },
-                    });
+            getName(),
+        {
+            { "Point Cloud Size", new armarx::Variant(static_cast<int>(inputCloud->size())) },
+            { "Point Cloud Time", new armarx::Variant(static_cast<int>(inputCloud->header.stamp)) },
+            { "Num AABBs", new armarx::Variant(static_cast<int>(shapes.size())) },
+        });
 
         // Publish shapes.
         const uint64_t timestamp = inputCloud->header.stamp;
@@ -121,7 +122,7 @@ namespace semantix
     armarx::PropertyDefinitionsPtr AABBShapeExtractor::createPropertyDefinitions()
     {
         return armarx::PropertyDefinitionsPtr(new AABBShapeExtractorPropertyDefinitions(
-                                                  getConfigIdentifier()));
+                getConfigIdentifier()));
     }
 
 }

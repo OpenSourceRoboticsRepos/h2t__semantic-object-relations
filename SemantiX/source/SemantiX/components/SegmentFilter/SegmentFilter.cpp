@@ -37,56 +37,56 @@ SegmentFilterPropertyDefinitions::SegmentFilterPropertyDefinitions(std::string p
 {
     // ENABLING
     defineOptionalProperty<bool>(
-                "Enable", true,
-                "If false, does not register as point cloud processor and does not provide any point clouds.");
+        "Enable", true,
+        "If false, does not register as point cloud processor and does not provide any point clouds.");
 
 
     // TOPICS
 
     defineOptionalProperty<std::string>(
-                "ResultTopicName", "SegmentFilterUpdates",
-                "Name of topic where filtered segments (point cloud) are published.\n"
-                "Leave empty to disable.");
+        "ResultTopicName", "SegmentFilterUpdates",
+        "Name of topic where filtered segments (point cloud) are published.\n"
+        "Leave empty to disable.");
 
 
     // POINT CLOUDS
 
     defineOptionalProperty<std::string>(
-                "ResultCloudName", "SegmentFilterResult",
-                "Name of the output point cloud with filtered segments cloud.");
+        "ResultCloudName", "SegmentFilterResult",
+        "Name of the output point cloud with filtered segments cloud.");
 
 
     // OPTIONS
 
 
     defineOptionalProperty<std::string>(
-                "TargetFrameName", "Global",
-                "Frame to which the point cloud shall be transformed.\n"
-                "Leave empty to disable.");
+        "TargetFrameName", "Global",
+        "Frame to which the point cloud shall be transformed.\n"
+        "Leave empty to disable.");
 
     defineOptionalProperty<std::string>(
-                "RobotStateComponentName", "RobotStateComponent",
-                "Name of the robot state component.");
+        "RobotStateComponentName", "RobotStateComponent",
+        "Name of the robot state component.");
 
 
     defineOptionalProperty<bool>(
-                "EnableFiltering", true,
-                "If false, no points will be discarded.");
+        "EnableFiltering", true,
+        "If false, no points will be discarded.");
 
     defineOptionalProperty<long>(
-                "KeepBiggestSegmentsNum", 0,
-                "If > 0, keep only this number of segments with the most points.")
-            .setMin(0);
+        "KeepBiggestSegmentsNum", 0,
+        "If > 0, keep only this number of segments with the most points.")
+    .setMin(0);
 
     defineOptionalProperty<long>(
-                "SegmentSizeThreshold", 0,
-                "If > 0, discard all segments with less than this amount of points.")
-            .setMin(0);
+        "SegmentSizeThreshold", 0,
+        "If > 0, discard all segments with less than this amount of points.")
+    .setMin(0);
 
     defineOptionalProperty<int>(
-                "PickSegmentLabel", -1,
-                "If >= 0, pick the segment with the given ID.\n"
-                "To disable, set to -1. (Used for testing.)");
+        "PickSegmentLabel", -1,
+        "If >= 0, pick the segment with the given ID.\n"
+        "To disable, set to -1. (Used for testing.)");
 
 }
 

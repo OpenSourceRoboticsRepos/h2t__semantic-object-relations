@@ -42,28 +42,28 @@ namespace semantix
 
 
         defineOptionalProperty<float>(
-                    "SA.GR.ContactMargin", 10.,
-                    "Distance by which objects are increased for contact computation [mm].")
-                .setMin(0.);
+            "SA.GR.ContactMargin", 10.,
+            "Distance by which objects are increased for contact computation [mm].")
+        .setMin(0.);
 
         defineOptionalProperty<float>(
-                    "SA.GR.VerticalSepPlaneAngleMax", 10.,
-                    "Maximal angle [degree] between gravity and separating plane for \n"
-                    "separating plane to be considered vertical.")
-                .setMin(0.);
+            "SA.GR.VerticalSepPlaneAngleMax", 10.,
+            "Maximal angle [degree] between gravity and separating plane for \n"
+            "separating plane to be considered vertical.")
+        .setMin(0.);
 
         defineOptionalProperty<bool>(
-                    "SA.GR.VerticalSepPlaneAssumeSupport", false,
-                    "If true, edges are added if the separating plane is vertical.");
+            "SA.GR.VerticalSepPlaneAssumeSupport", false,
+            "If true, edges are added if the separating plane is vertical.");
 
         defineOptionalProperty<bool>(
-                    "SA.UD.Enabled", true,
-                    "Enable or disble uncertainty detection (UD).");
+            "SA.UD.Enabled", true,
+            "Enable or disble uncertainty detection (UD).");
 
         defineOptionalProperty<float>(
-                    "SA.UD.SupportAreaRatioMin", 0.7f,
-                    "Minimal support area ratio of an object to consider it safe.")
-                .setMin(0.).setMax(1.);
+            "SA.UD.SupportAreaRatioMin", 0.7f,
+            "Minimal support area ratio of an object to consider it safe.")
+        .setMin(0.).setMax(1.);
 
     }
 
@@ -161,6 +161,6 @@ namespace semantix
     armarx::PropertyDefinitionsPtr SupportGraphExtractor::createPropertyDefinitions()
     {
         return armarx::PropertyDefinitionsPtr(new SupportGraphExtractorPropertyDefinitions(
-                                                  getConfigIdentifier()));
+                getConfigIdentifier()));
     }
 }

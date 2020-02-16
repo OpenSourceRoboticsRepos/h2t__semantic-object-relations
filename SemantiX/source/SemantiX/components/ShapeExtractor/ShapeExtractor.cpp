@@ -38,63 +38,63 @@ ShapeExtractorPropertyDefinitions::ShapeExtractorPropertyDefinitions(std::string
     // TOPICS
 
     defineOptionalProperty<std::string>(
-                "ExtractedShapesTopicName", "ExtractedShapesUpdates",
-                "Name of the topic where extracted shapes are published.");
+        "ExtractedShapesTopicName", "ExtractedShapesUpdates",
+        "Name of the topic where extracted shapes are published.");
 
 
     // EXTRACTION
 
     defineOptionalProperty<std::string>(
-                "TargetShapes", "box, cylinder, sphere",
-                "Shapes to be extracted (any combination of: box, cylinder, sphere).");
+        "TargetShapes", "box, cylinder, sphere",
+        "Shapes to be extracted (any combination of: box, cylinder, sphere).");
 
     defineOptionalProperty<float>(
-                "ransac.maxModelError", 1000.,
-                "Discard a model if its error is above this threshold.")
-            .setMin(0.);
+        "ransac.maxModelError", 1000.,
+        "Discard a model if its error is above this threshold.")
+    .setMin(0.);
 
     defineOptionalProperty<int>(
-                "ransac.maxIterations", 100,
-                "Maximal number of iterations of each RANSAC run.")
-            .setMin(0);
+        "ransac.maxIterations", 100,
+        "Maximal number of iterations of each RANSAC run.")
+    .setMin(0);
 
     defineOptionalProperty<float>(
-                "ransac.distanceThresholdBox", 5.,
-                "A point with a distance below this threshold is considererd an inlier. (Box)")
-            .setMin(0.);
+        "ransac.distanceThresholdBox", 5.,
+        "A point with a distance below this threshold is considererd an inlier. (Box)")
+    .setMin(0.);
     defineOptionalProperty<float>(
-                "ransac.distanceThresholdPCL", 0.5,
-                "A point with a distance below this threshold is considererd an inlier. "
-                "(PCL, i.e. cylinder and sphere)")
-            .setMin(0.);
+        "ransac.distanceThresholdPCL", 0.5,
+        "A point with a distance below this threshold is considererd an inlier. "
+        "(PCL, i.e. cylinder and sphere)")
+    .setMin(0.);
     defineOptionalProperty<float>(
-                "ransac.outlierRate", 0.0125f,
-                "The percentage of points that may be considered as outliers and may be ignored for fitting. "
-                "This affects box extents, cylinder height, and error computation.")
-            .setMin(0).setMax(1.);
+        "ransac.outlierRate", 0.0125f,
+        "The percentage of points that may be considered as outliers and may be ignored for fitting. "
+        "This affects box extents, cylinder height, and error computation.")
+    .setMin(0).setMax(1.);
     defineOptionalProperty<float>(
-                "ransac.minInlierRate", 0.75,
-                "A model is considered a good fit, if this fraction of all points are "
-                "inliers for that model. (0.0 ... 1.0)")
-            .setMin(0.).setMax(1.0);
+        "ransac.minInlierRate", 0.75,
+        "A model is considered a good fit, if this fraction of all points are "
+        "inliers for that model. (0.0 ... 1.0)")
+    .setMin(0.).setMax(1.0);
     defineOptionalProperty<float>(
-                "ransac.sizePenaltyFactor", 0.000125f,
-                "Weight of the size penalty (relative to distance error). "
-                "Size penalty inhibits shapes with huge radius (cyl, sph) or extents (box)."
-                "Set to 0 to disable size penalty.")
-            .setMin(0);
+        "ransac.sizePenaltyFactor", 0.000125f,
+        "Weight of the size penalty (relative to distance error). "
+        "Size penalty inhibits shapes with huge radius (cyl, sph) or extents (box)."
+        "Set to 0 to disable size penalty.")
+    .setMin(0);
     defineOptionalProperty<float>(
-                "ransac.sizePenaltyExponent", 2.0,
-                "Exponent of the of the size penalty (as in s^x, with size measure s and exponent x). "
-                "Size penalty inhibits shapes with huge radius (cyl, sph) or extents (box).")
-            .setMin(0);
+        "ransac.sizePenaltyExponent", 2.0,
+        "Exponent of the of the size penalty (as in s^x, with size measure s and exponent x). "
+        "Size penalty inhibits shapes with huge radius (cyl, sph) or extents (box).")
+    .setMin(0);
 
 
     // VISUALIZATION
 
     defineOptionalProperty<bool>(
-                "EnableLiveVisualization", false,
-                "True to enable visualization of the extraction process, false to disable.");
+        "EnableLiveVisualization", false,
+        "True to enable visualization of the extraction process, false to disable.");
 }
 
 
@@ -150,8 +150,8 @@ void ShapeExtractor::onConnectPointCloudProcessor()
     semrel::VisualizerInterface::setImplementation(std::make_shared<ArmarXVisualizer>(debugDrawer));
 
     semrel::VisuLevel visuLevel = enableLiveVisualization
-            ? semrel::VisuLevel::LIVE_VISU
-            : semrel::VisuLevel::RESULT;
+                                  ? semrel::VisuLevel::LIVE_VISU
+                                  : semrel::VisuLevel::RESULT;
 
     semrel::VisualizerInterface::setMinimumVisuLevel(visuLevel);
 }
@@ -225,7 +225,7 @@ ShapeBaseListPtr ShapeExtractor::extractShapes(const Ice::Current&)
         extractedShapesVariant = new ShapeVariantList(extractedShapes);
 
         ARMARX_INFO << "Extracted " << extractedShapes.size() << " shapes. \n"
-                         << extractedShapes;
+                    << extractedShapes;
 
         ARMARX_VERBOSE << "Publishing shape collection ... ";
         shapeListener->reportExtractedShapes(extractedShapesVariant);

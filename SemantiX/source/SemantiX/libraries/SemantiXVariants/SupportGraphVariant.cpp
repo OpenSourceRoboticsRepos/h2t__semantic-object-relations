@@ -95,7 +95,7 @@ SupportEdgeVariant::SupportEdgeVariant()
 }
 
 SupportEdgeVariant::SupportEdgeVariant(
-        long sourceID, long targetID, bool verticalSeparatingPlane, bool fromUncertaintyDetection) :
+    long sourceID, long targetID, bool verticalSeparatingPlane, bool fromUncertaintyDetection) :
     SupportEdgeBase(sourceID, targetID, verticalSeparatingPlane, fromUncertaintyDetection)
 {
 }
@@ -177,7 +177,7 @@ SupportGraphVariant::SupportGraphVariant() : SupportGraphBase()
 
 
 SupportGraphVariant::SupportGraphVariant(
-        const SupportVertexBaseList& vertices, const SupportEdgeBaseList& edges) :
+    const SupportVertexBaseList& vertices, const SupportEdgeBaseList& edges) :
     SupportGraphBase(vertices, edges)
 {
 }
@@ -270,7 +270,7 @@ void SupportGraphVariant::deserialize(const ObjectSerializerBasePtr& serializer,
 
 
 void SupportGraphVariant::addVertexFromVariant(
-        semrel::SupportGraph& graph, const SupportVertexBasePtr& vertex, const semrel::Shape* object)
+    semrel::SupportGraph& graph, const SupportVertexBasePtr& vertex, const semrel::Shape* object)
 {
     SupportVertexVariantPtr var = SupportVertexVariantPtr::dynamicCast(vertex);
     if (!var)

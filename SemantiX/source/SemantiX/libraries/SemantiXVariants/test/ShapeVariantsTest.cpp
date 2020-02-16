@@ -76,7 +76,7 @@ struct BoxFixture
     BoxFixture() :
         box(Vector3f(1.0, 2.0, 3.0), Quaternionf(AngleAxisf(30, Vector3f(1.0, 1.0, 1.0))),
             Vector3f(3.5, 2.5, 1.5), ShapeID {42}),
-                 bv(box)
+        bv(box)
     {}
 
     Box box;
@@ -110,7 +110,7 @@ struct MeshShapeFixture
         msh(Vector3f(1.2f, -2.0, -13.0), Quaternionf(AngleAxisf(30, Vector3f(1.0, 1.0, 1.0))),
             CylinderFixture().cyl.getTriMeshLocal(),
             ShapeID { -42 }),
-                mv(msh)
+        mv(msh)
     {
     }
 
@@ -278,8 +278,8 @@ BOOST_FIXTURE_TEST_CASE(testMeshShapeVariantSerialization, MeshShapeFixture)
 
 
 struct ShapeVariantListFixture :
-        public BoxFixture, public CylinderFixture,
-        public SphereFixture, public MeshShapeFixture
+    public BoxFixture, public CylinderFixture,
+    public SphereFixture, public MeshShapeFixture
 {
     ShapeVariantListFixture() :
         list(), varList()

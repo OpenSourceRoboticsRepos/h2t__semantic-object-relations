@@ -27,13 +27,13 @@ namespace semrel
                 float outlierRatio);
 
     std::map<uint32_t, Eigen::Matrix<float, 3, 2>>
-    getSoftAABBs(const pcl::PointCloud<pcl::PointXYZRGBL>& pointCloud,
-                 const std::map<uint32_t, pcl::PointIndices>& segmentIndices,
-                 float outlierRatio);
+            getSoftAABBs(const pcl::PointCloud<pcl::PointXYZRGBL>& pointCloud,
+                         const std::map<uint32_t, pcl::PointIndices>& segmentIndices,
+                         float outlierRatio);
 
 
     /// Return the AABBs of each point cloud segment in a ShapeList.
     ShapeList getShapesFromSoftAABBs(
-            const pcl::PointCloud<pcl::PointXYZRGBL>& pointCloud, float outlierRatio);
+        const pcl::PointCloud<pcl::PointXYZRGBL>& pointCloud, float outlierRatio);
 
 }

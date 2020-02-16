@@ -38,7 +38,7 @@ MessageType ArmarXLog::logLevelToMessageType(semrel::LogLevel level)
             return armarx::MessageType::eWARN;
         case semrel::LogLevel::ERROR:
             return armarx::MessageType::eERROR;
-        
+
         default:
             std::stringstream msg;
             msg << "Unexpected enum value of enum semrel::LogLevel (" << int(level) << ")";

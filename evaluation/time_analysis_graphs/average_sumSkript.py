@@ -23,9 +23,9 @@ show_time = True
 show_points = True
 show_time_all = False
 
-train_knn = False
+train_knn = True
 train_logistic = False
-train_linear = True
+train_linear = False
 
 show_scattermatrix = False
 

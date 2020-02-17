@@ -111,8 +111,8 @@ int main(int argc, const char* argv[])
 
     }
     //Strings for nightrun
-    std::string filenames[] = { "pointclouds/R1.pcd","pointclouds/R2.pcd","pointclouds/R3.pcd","pointclouds/R4.pcd","pointclouds/R5.pcd"};
-    std::string filenames_out[] = { "R1_justdownsampled.txt","R2_justdownsampled.txt","R3_justdownsampled.txt","R4_justdownsampled.txt","R5_justdownsampled.txt",};
+    std::string filenames[] = { "pointclouds/R2.pcd","pointclouds/R3.pcd"}; //,"pointclouds/R4.pcd","pointclouds/R5.pcd"
+    std::string filenames_out[] = { "R2_justdownsampled.txt","R3_justdownsampled.txt"}; //,"R4_justdownsampled.txt","R5_justdownsampled.txt"
     int extracted_shapes;
 
     for(int files_index =0;files_index<=int(sizeof(filenames));files_index++){

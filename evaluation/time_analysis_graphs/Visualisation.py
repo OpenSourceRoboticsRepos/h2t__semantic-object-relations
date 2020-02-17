@@ -20,7 +20,7 @@ set_ylimit_down = 0
 
 
 #enter file from performance-eval here to make a chart
-filename_temp = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/VP_downsampled.txt"
+filename_temp = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/R1_justdownsampled.txt"
 filename = "/common/homes/students/helmond2/repos/semantic-object-relations/SemanticObjectRelations/build/bin/errors_extern1.txt"
 filename = filename_temp
 

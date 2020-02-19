@@ -7,12 +7,12 @@
 #define repeats 30
 
 #define iteration_start 20
-#define iteration_end 50
+#define iteration_end 60
 
 //leafsize for one Voxel, the higher the more downsampling. (see:http://docs.pointclouds.org/1.8.1/classpcl_1_1_voxel_grid.html#details)
 #define activate_downsampling true
 #define leafsize_start 1
-#define leafsize_end 8
+#define leafsize_end 6
 //leafsizestep has to be int
 #define leafsize_step 0.25
 
@@ -111,8 +111,8 @@ int main(int argc, const char* argv[])
 
     }
     //Strings for nightrun
-    std::string filenames[] = { "pointclouds/R2.pcd","pointclouds/R3.pcd"}; //,"pointclouds/R4.pcd","pointclouds/R5.pcd"
-    std::string filenames_out[] = { "R2_justdownsampled.txt","R3_justdownsampled.txt"}; //,"R4_justdownsampled.txt","R5_justdownsampled.txt"
+    std::string filenames[] = {"pointclouds/R8.pcd"}; //
+    std::string filenames_out[] = {"R8_justdownsampled.txt"}; //
     int extracted_shapes;
 
     for(int files_index =0;files_index<=int(sizeof(filenames));files_index++){

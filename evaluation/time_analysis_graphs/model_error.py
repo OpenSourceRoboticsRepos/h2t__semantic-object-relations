@@ -1,4 +1,4 @@
-#model to predict needed time
+#model to predict avg error
 
 import pandas as pd
 import numpy as np
@@ -69,7 +69,8 @@ for this_filename in filenames:
         #include a row with the number of objects
         number_of_objects = int((data_one.shape[1]-6) / 2)
         data_one["number of objects"] = number_of_objects
-
+        #include the avg error
+        data_one["avg_error"] = data_one["sum of errors"]/data_one["number of objects"]
         
         
         data_all.append(data_one)

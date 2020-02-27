@@ -9,6 +9,7 @@ import csv
 import glob
 
 
+
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsRegressor
 from pandas.plotting import scatter_matrix
@@ -22,8 +23,10 @@ from sklearn.linear_model import ARDRegression
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import DotProduct, WhiteKernel
+from matplotlib import cm
 
 from mpl_toolkits.mplot3d import Axes3D
+##from mayavi import mlab
 
 show_3Dplot = False
 
@@ -32,15 +35,12 @@ train_knn           = False #score 0.99, mean error 11ms
 train_logistic      = False
 train_gpr           = False #score 0.84, mean error 114ms
 train_linear        = False
-poly_degree = 3  # degree = 3: score 0.94, mean error 56ms
+poly_degree = 2  # degree = 3: score 0.94, mean error 56ms
 train_ARDRegression = False
-plot_linear         = False
+plot_linear         = True
 show_error_colored  = False
 plot_knn            = False
 
-#error model
-train_linear_error = False
-train_knn_error = True
 
 visualize_modell_2D = False
 visualize_modell_3D = True
@@ -95,8 +95,6 @@ for this_filename in filenames:
         print("Could not read file. (e.g due to downsampling)")
 
 result = pd.concat(data_all,sort=False)
-#result = result.loc[result['number of objects']<=10 ] 
-
 
 if(show_3Dplot):
     fig = plt.figure()
@@ -107,32 +105,22 @@ if(show_3Dplot):
     ax.set_zlabel('Z good_error')
     plt.show()
 
-#Scaling
-#result = (result-result.mean())/result.std()
-#result=((result-result.min())/(result.max()-result.min()))*20
-#print(result)
-#
 
 #result now contains all information from the time analysis
 
 #EXCLUDING data to have data which lies in the wanted area of the goal. Otherwise data out of interest distores the model
 #result = result.loc[result["points of cloud"]<=300000]
-#delete outliers with too high error(to much downsampling)
-mean = result["avg_error"].mean()
-std = result["avg_error"].std()
-quantiles = result["avg_error"].quantile(0.95)
-result = result.loc[result["avg_error"]< 1*quantiles+mean]
 
+
+#result = result.loc[result["leafsize"]>= 3]
 
 
 
 
 #GET the features necesarry
-data_x = result[["downsampling_ratio", "iterations", "number of objects"]]
+data_x = result[["points of cloud", "iterations", "number of objects"]]
 data_y = result["time"]
-if(train_linear_error):
-    data_y = result["avg_error"]
-data_all = result[["iterations","time", "number of objects", "downsampling_ratio", "avg_error", "quantile1"]]
+data_all = result[["iterations","time", "number of objects", "points of cloud", "avg_error", "quantile1"]]
 x_train, x_test, y_train, y_test = train_test_split(data_x, data_y, test_size=0.25, random_state=5, shuffle = True)
 
 
@@ -224,6 +212,7 @@ if(plot_knn):
         ax.set_ylabel('Y iterations')
         ax.set_zlabel('Z time')
 
+
 if(plot_linear):
     
     polynomial_features= PolynomialFeatures(degree=poly_degree)
@@ -254,7 +243,9 @@ if(plot_linear):
     x_poly_visualize = polynomial_features3.fit_transform(x_data)
     y_poly_visualize = clf.predict(x_poly_visualize)
 
-    print(polynomial_features3.get_feature_names())
+    #print(polynomial_features3.get_feature_names())
+    
+    print(list(zip(np.round(clf.coef_,4), polynomial_features3.get_feature_names())))
 
     #get the actual data
     get_dataline = result.loc[result["points of cloud"]==dict_x['points of cloud']]
@@ -271,8 +262,8 @@ if(plot_linear):
 
 
     if(visualize_modell_3D):
-        x_iterations = np.arange(20, 60, 2)
-        y_points = np.arange(15000, 400000, 5000)
+        x_iterations = np.arange(data_all["iterations"].min(), data_all["iterations"].max(), 2)
+        y_points = np.arange(data_all["points of cloud"].min(), data_all["points of cloud"].max(), 4000)
 
         surface_df = pd.DataFrame()
         for x in y_points:
@@ -300,103 +291,17 @@ if(plot_linear):
                 if(data_all.iloc[index]["avg_error"] > data_all.iloc[index]["quantile1"]):
                     ax.scatter(data_all.iloc[index]["points of cloud"], data_all.iloc[index]["iterations"], data_all.iloc[index]["time"], alpha = 0.5,color = "r")
         else:
-            ax.scatter(data_all["points of cloud"], data_all["iterations"], data_all["time"], alpha = 0.7,color = "r")
-            ax.scatter(surface_df["points of cloud"], surface_df["iterations"], predicted_surface, alpha = 0.3)
+            #ax.scatter(surface_df["points of cloud"], surface_df["iterations"], predicted_surface, alpha = 0.7)
+            ax.scatter(data_all["points of cloud"], data_all["iterations"], data_all["time"], alpha = 0.5,color = "#9DBEDA")
+            ax.plot_trisurf(surface_df["points of cloud"], surface_df["iterations"], predicted_surface,cmap="viridis"  ) #color='#D41528'
+
+            
+            #s = mlab.mesh(surface_df["points of cloud"], surface_df["iterations"], predicted_surface)
+            #mlab.show()
         
         ax.set_xlabel('X points of cloud')
         ax.set_ylabel('Y iterations')
         ax.set_zlabel('Z time')
-
-if(train_linear_error):
-    polynomial_features= PolynomialFeatures(degree=poly_degree)
-    x_poly_train = polynomial_features.fit_transform(x_train)
-    polynomial_features2= PolynomialFeatures(degree=poly_degree)
-    x_poly_test = polynomial_features2.fit_transform(x_test)
-
-
-    clf = linear_model.LinearRegression(normalize= False)
-    clf.fit(x_poly_train, y_train)
-    logistic_predict = clf.predict(x_poly_test)
-    print("predict: ",logistic_predict[0:3])
-    print("actual: ", y_test[0:3].values)
-    print("Score: ",clf.score(x_poly_test, y_test))
-    print("mean error: ", mean_squared_error(y_test, logistic_predict, squared=False))       
-
-    x_iterations = np.arange(data_all["iterations"].min(), data_all["iterations"].max(), 2)
-    y_points = np.arange(data_all["downsampling_ratio"].min(), data_all["downsampling_ratio"].max(), 0.02) #data_all["downsampling_ratio"].max()
-
-    surface_df = pd.DataFrame()
-    for y in y_points:
-        for x in x_iterations:
-            #temp_df = pd.DataFrame([x,y,6] ,columns = ["points of cloud", "iterations", "number of objects"])
-            data = {'downsampling_ratio':[y], 'iterations':[x], 'number of objects':[7]} 
-            #data = {'downsampling_ratio':[1.0], 'iterations':[58], 'number of objects':[7]} 
-            temp_df = pd.DataFrame(data)
-            surface_df = pd.concat([surface_df,temp_df])
-
-    
-    polynomial_features4= PolynomialFeatures(degree=poly_degree)
-    x_poly_visualize = polynomial_features4.fit_transform(surface_df)
-    predicted_surface = clf.predict(x_poly_visualize)
-
-    print(predicted_surface)
-
-    fig = plt.figure()
-    ax = fig.add_subplot(111, projection='3d')
-    #ax.scatter(result["points of cloud"], result["iterations"], result["time"])
-    '''
-    if(show_error_colored):
-        for index in range(len(data_all)):
-            if(data_all.iloc[index]["avg_error"] < data_all.iloc[index]["quantile1"]):
-                ax.scatter(data_all.iloc[index]["points of cloud"], data_all.iloc[index]["iterations"], data_all.iloc[index]["time"], alpha = 0.5,color = "g")
-            if(data_all.iloc[index]["avg_error"] > data_all.iloc[index]["quantile1"]):
-                ax.scatter(data_all.iloc[index]["points of cloud"], data_all.iloc[index]["iterations"], data_all.iloc[index]["time"], alpha = 0.5,color = "r")
-    '''
-    ax.scatter(data_all["downsampling_ratio"], data_all["iterations"], data_all["avg_error"], alpha = 0.7,color = "r")
-    ax.scatter(surface_df["downsampling_ratio"], surface_df["iterations"], predicted_surface, alpha = 0.6)
-    
-    ax.set_xlabel('X downsampling_ratio')
-    ax.set_ylabel('Y iterations')
-    ax.set_zlabel('Z avg error')
-
-
-if(train_knn_error):
-    
-
-    neigh = KNeighborsRegressor(n_neighbors=10)
-    neigh.fit(x_train, y_train)
-    print("Score:",neigh.score(x_test,y_test))
-    knn_predict = neigh.predict(x_test)
-    print("predict: ",knn_predict[0:5])
-    print("actual: ", y_test[0:5].values)
-    print("mean error: ", mean_squared_error(y_test, knn_predict, squared=False))  
-
-    x_iterations = np.arange(data_all["iterations"].min(), data_all["iterations"].max(), 2)
-    y_points = np.arange(data_all["downsampling_ratio"].min(), data_all["downsampling_ratio"].max(), 0.02) #data_all["downsampling_ratio"].max()
-
-    surface_df = pd.DataFrame()
-    for y in y_points:
-        for x in x_iterations:
-            #temp_df = pd.DataFrame([x,y,6] ,columns = ["points of cloud", "iterations", "number of objects"])
-            data = {'downsampling_ratio':[y], 'iterations':[x], 'number of objects':[7]} 
-            #data = {'downsampling_ratio':[1.0], 'iterations':[58], 'number of objects':[7]} 
-            temp_df = pd.DataFrame(data)
-            surface_df = pd.concat([surface_df,temp_df])
-
-    predicted_surface = neigh.predict(surface_df)
-
-    print(predicted_surface)
-
-    fig = plt.figure()
-    ax = fig.add_subplot(111, projection='3d')
-    #ax.scatter(result["points of cloud"], result["iterations"], result["time"])
-    
-    ax.scatter(data_all["downsampling_ratio"], data_all["iterations"], data_all["avg_error"], alpha = 0.7,color = "r")
-    ax.scatter(surface_df["downsampling_ratio"], surface_df["iterations"], predicted_surface, alpha = 0.6)
-    
-    ax.set_xlabel('X downsampling_ratio')
-    ax.set_ylabel('Y iterations')
-    ax.set_zlabel('Z avg error')
 
 
 if(train_ARDRegression):

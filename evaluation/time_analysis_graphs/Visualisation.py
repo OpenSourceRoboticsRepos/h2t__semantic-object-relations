@@ -9,10 +9,10 @@ import csv
 showtime = True
 showerror = True
 showvariance = True
-leafsizes_to_plot = [1,2,3,4,5]
+leafsizes_to_plot = [1,3,4,6,8,10,14]
 
 active_different_yScale = True
-set_ylimit_up = 200
+set_ylimit_up = 500
 set_ylimit_down = 0
 
 
@@ -20,7 +20,7 @@ set_ylimit_down = 0
 
 
 #enter file from performance-eval here to make a chart
-filename_temp = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/R8_justdownsampled.txt"
+filename_temp = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/R5_justdownsampled.txt"
 filename = "/common/homes/students/helmond2/repos/semantic-object-relations/SemanticObjectRelations/build/bin/errors_extern1.txt"
 filename = filename_temp
 
@@ -42,7 +42,6 @@ try:
     data = pd.read_csv(filename,skiprows=[0])
 except:
     print("Could not read file. (e.g due to downsampling)")
-
 
 
 if(activate_downsample_plots==False):
@@ -123,6 +122,7 @@ else:
 
         time = leafsize_to_plot["time"]
         errors = leafsize_to_plot["sum of errors"]/number_of_objects
+        
         std = leafsize_to_plot["sum of variances(std)"]/number_of_objects
 
         if (showerror):
@@ -144,8 +144,10 @@ else:
                 None
             else:
                 ax2 = ax.twinx()
-            ax2.plot(leafsize_to_plot["iterations"], time, color=color,linestyle='dashed')
-            ax2.legend()
+            ax2.plot(leafsize_to_plot["iterations"], time, color=color,linestyle='dashed',label = "time for pointcloud: " + str(int(leafsize_to_plot.iloc[0][1])))
             ax2.set_ylabel('time in ms')
+            lines2, labels2 = ax2.get_legend_handles_labels()
+            ax2.legend(lines2,labels2, loc=0)
+            
 
 plt.show()

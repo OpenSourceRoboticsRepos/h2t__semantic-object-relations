@@ -1,30 +1,31 @@
-#Visualisation semantic-realtions-analytics
+#Visualisation of one file made by Performance-eval.cpp(Semantic-Object-Realations/applications/Performance-Eval)
+#all the data created is collacted in evaluation/time_analysis_data
 
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-
 import csv
 
-showtime = True
-showerror = True
-showvariance = True
-leafsizes_to_plot = [1,3,4,6,8,10,14]
+#location of the file
+filename = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/R5_v1.txt"
+#if directly visualized from the build/bin Folder
+#filename = "/common/homes/students/helmond2/repos/semantic-object-relations/SemanticObjectRelations/build/bin/errors_extern1.txt"
 
-active_different_yScale = True
+#show the needed time of each iteration
+showtime = True
+#show the average error for each object 
+showerror = True
+#show average variance
+showvariance = True
+leafsizes_to_plot = [1,4,8,10]
+
+#set the y-Axis to a constant value to avoid errors seeming high with a different scale
+active_yScale = True
 set_ylimit_up = 500
 set_ylimit_down = 0
 
-
-
-
-
-#enter file from performance-eval here to make a chart
-filename_temp = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/R5_justdownsampled.txt"
-filename = "/common/homes/students/helmond2/repos/semantic-object-relations/SemanticObjectRelations/build/bin/errors_extern1.txt"
-filename = filename_temp
-
-#open the file to get the information of the first line
+#open the file to get the 
+information of the first line
 with open(filename) as csv_file:
     reader = csv.reader(csv_file, delimiter=',')
     header_row = next(reader)
@@ -57,9 +58,6 @@ if(activate_downsample_plots==False):
     std = data["sum of variances(std)"]/number_of_objects
 
     
-    
-
-
     #create plot
     fig, ax = plt.subplots(figsize=(10, 10))
     plt.xlabel('number of Iterations')
@@ -119,20 +117,20 @@ else:
     for leafsize_to_plot in leafsize_data:
 
         number_of_objects = int((data.shape[1]-6) / 2)
-
         time = leafsize_to_plot["time"]
         errors = leafsize_to_plot["sum of errors"]/number_of_objects
-        
         std = leafsize_to_plot["sum of variances(std)"]/number_of_objects
 
         if (showerror):
-            #ax.plot(data["iterations"], errors, "or")
+            #create label to include into legend
             label_temp = "points in pointcloud: " + str(int(leafsize_to_plot.iloc[0][1]))
+            #plot error
             axes = ax.plot(leafsize_to_plot["iterations"], errors, label = label_temp)
             ax.set_ylabel('Error of the predicted model')
             if(active_different_yScale == True):
                 ax.set_ylim(ymin=set_ylimit_down, ymax=set_ylimit_up)
             ax.legend()
+        #get color to plot the time in the same color as the corresponding error line
         color = axes[0].get_color()
 
         if(showvariance):

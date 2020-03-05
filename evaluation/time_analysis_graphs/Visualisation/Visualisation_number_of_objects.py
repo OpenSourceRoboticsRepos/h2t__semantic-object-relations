@@ -1,4 +1,4 @@
-#Visualisation of the needed time in contrast to the number of objects
+#Visualisation of the needed time in contrast to the number of objects. Takes all files at "path", created by Performance-eval.cpp
 
 import pandas as pd
 import numpy as np
@@ -6,12 +6,12 @@ import matplotlib.pyplot as plt
 import csv
 import glob
 
+#shows the regression of the points
 show_regression = True
-show_time = True
+#show the number of points as one y-Axis
 show_points = True
-show_time_all = False
-
-
+#show the nedded time as one y-Axis
+show_time = True
 
 #in the List filenames are all the files *.txt th at are going to be used to visualize
 filenames = []
@@ -52,7 +52,6 @@ plt.xlabel('number of Objects')
 
 #time of points is the average virtuasl time for calculating 1000 points
 time_for_points = result["time"]/result["points of cloud"]*100000
-time_all = result["time"]
 
 #regression for time
 if(show_time):
@@ -63,10 +62,6 @@ if(show_time):
         axes = ax.plot(result["number of objects"], time_for_points, "or", result["number of objects"], poly1d_fn(result["number of objects"]), color = "r")
     else:
         axes = ax.plot(result["number of objects"], time_for_points, "or")
-    if(show_time_all):
-        coef = np.polyfit(result["number of objects"], time_all,1)
-        poly1d_fn = np.poly1d(coef) 
-        ax.plot(result["number of objects"],time_all, "or", result["number of objects"], poly1d_fn(result["number of objects"]), color = "g")
     ax.set_ylabel('Time needed for 100000 points of the cloud[ms]')
     ax.legend(["time needed for 100000 points[ms]"])
 

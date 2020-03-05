@@ -6,8 +6,11 @@ import matplotlib.pyplot as plt
 import csv
 import glob
 
-show_leafsize_bigger = 4
-show_leafsize_smaller = 100
+#the higher the Leafsize the more downsampling
+#   with leafsizes only smaller than 2(less downsampling) there is almost no differece in the error
+#   with leafsizes bigger 3(more downsampling) pointclouds with a lot of objects have a bigger error
+show_leafsize_bigger = 0
+show_leafsize_smaller = 3
 
 
 #in the List filenames are all the files *.txt th at are going to be used to visualize
@@ -39,13 +42,18 @@ for this_filename in filenames:
     maximum_iteration = (data_iteration["iterations"])
 
     #fill the data with all rows with maximum iteration
-    data_one_iters = data_one.loc[data_one['iterations'].values == maximum_iteration.values]
+    data_one_iters = data_one.loc[data_one['iterations'].values >= maximum_iteration.values-5]
     data_all.append(data_one_iters)
     
 
 
 data_all = pd.concat(data_all)
 
+#excluding samples with really high error
+mean = data_all["sum of errors"].mean()
+std = data_all["sum of errors"].std()
+quantiles = data_all["sum of errors"].quantile(0.95)
+data_all = data_all.loc[data_all["sum of errors"]< 1*quantiles+mean]
 
 data_all = data_all.loc[data_all['leafsize'] >= show_leafsize_bigger]
 result = data_all.loc[data_all['leafsize'] <= show_leafsize_smaller]

@@ -179,7 +179,6 @@ set(SOURCES
     ShapeExtraction/ransac/ShapeErrorFunction.cpp
     ShapeExtraction/util/Histogram.cpp
     ShapeExtraction/util/PlaneIntersection.cpp
-    ShapeExtraction/util/SoftMinMax.cpp
 
     # Shapes
     Shapes/AxisAlignedBoundingBox.cpp

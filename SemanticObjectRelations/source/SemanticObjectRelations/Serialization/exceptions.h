@@ -1,6 +1,6 @@
 #pragma once
 
-#include <VirtualRobot/Util/json.h>
+#include <SimoxUtility/json.h>
 #include <SemanticObjectRelations/exceptions.h>
 
 

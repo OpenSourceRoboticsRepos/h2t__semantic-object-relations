@@ -2,7 +2,7 @@
 
 #include <functional>
 
-#include <VirtualRobot/Util/json.h>
+#include <SimoxUtility/json.h>
 
 #include "exceptions.h"
 

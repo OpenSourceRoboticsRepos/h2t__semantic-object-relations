@@ -30,17 +30,17 @@ train_knn           = False #score 0.99, mean error 11ms
 train_logistic      = False
 train_gpr           = False #score 0.84, mean error 114ms
 train_linear        = False
-poly_degree = 2  # degree = 3: score 0.94, mean error 56ms
+poly_degree = 3  # degree = 3: score 0.94, mean error 56ms
 train_ARDRegression = False
 
 #choose to train and plot
-plot_linear         = False
+plot_linear         = True
 show_error_colored  = False
-plot_knn            = True
+plot_knn            = False
 knn_neighboors = 2 
 
 #number of objects the plot should print. can't be variable otherwise the plot had to be 4D
-number_of_objects_to_plot = 6
+number_of_objects_to_plot = 4
 visualize_modell_3D = True
 show_actuall = False
 show_predicted = True
@@ -87,7 +87,7 @@ result = pd.concat(data_all,sort=False)
 #GET the features necesarry
 data_x = result[["points of cloud", "iterations", "number of objects"]]
 data_y = result["time"]
-x_train, x_test, y_train, y_test = train_test_split(data_x, data_y, test_size=0.25, random_state=5, shuffle = True)
+x_train, x_test, y_train, y_test = train_test_split(data_x, data_y, test_size=0.25, random_state=6, shuffle = True)
 
 data_all = result[["iterations","time", "number of objects", "points of cloud", "avg_error", "quantile1"]]
 
@@ -203,8 +203,8 @@ if(plot_linear):
     linear_model1 = linear_model.LinearRegression(normalize= False)
     linear_model1.fit(x_poly_train, y_train)
     logistic_predict = linear_model1.predict(x_poly_test)
-    print("predict: ",logistic_predict[0:3])
-    print("actual: ", y_test[0:3].values)
+    print("predict: ",np.round(logistic_predict[0:8],1))
+    print("actual: ", y_test[0:8].values)
     print("Score: ",linear_model1.score(x_poly_test, y_test))
     print("mean error: ", mean_squared_error(y_test, logistic_predict, squared=False))
 

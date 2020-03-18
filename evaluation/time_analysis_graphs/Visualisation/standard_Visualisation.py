@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import csv
 
 #location of the file
-filename = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/R5_v1.txt"
+filename = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/R8_v1.txt"
 #if directly visualized from the build/bin Folder
 #filename = "/common/homes/students/helmond2/repos/semantic-object-relations/SemanticObjectRelations/build/bin/errors_extern1.txt"
 
@@ -17,7 +17,7 @@ showtime = True
 showerror = True
 #show average variance
 showvariance = True
-leafsizes_to_plot = [1,4,8,10]
+leafsizes_to_plot = [0,9,10]
 
 #set the y-Axis to a constant value to avoid errors seeming high with a different scale
 active_yScale = True
@@ -25,7 +25,7 @@ set_ylimit_up = 500
 set_ylimit_down = 0
 
 #open the file to get the 
-information of the first line
+#information of the first line
 with open(filename) as csv_file:
     reader = csv.reader(csv_file, delimiter=',')
     header_row = next(reader)
@@ -127,7 +127,7 @@ else:
             #plot error
             axes = ax.plot(leafsize_to_plot["iterations"], errors, label = label_temp)
             ax.set_ylabel('Error of the predicted model')
-            if(active_different_yScale == True):
+            if(active_yScale == True):
                 ax.set_ylim(ymin=set_ylimit_down, ymax=set_ylimit_up)
             ax.legend()
         #get color to plot the time in the same color as the corresponding error line

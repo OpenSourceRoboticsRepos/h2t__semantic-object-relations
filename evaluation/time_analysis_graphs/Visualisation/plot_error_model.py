@@ -31,12 +31,12 @@ train_linear_error = True
 train_knn_error = False
 
 #What to show in the 3D Graph
-show_actuall = False
+show_actuall = True
 show_prediced = True
 x_axis_is_numberobjects = False
 x_axis_is_iterations = True
 #number of objects the plot should print. can't be variable otherwise the plot had to be 4D
-number_of_objects_to_plot = 6
+number_of_objects_to_plot = 11
 
 
 #Prints out the parameter of the linear model
@@ -144,12 +144,13 @@ if(train_linear_error):
     error_model = linear_model.LinearRegression(normalize= False)
     error_model.fit(x_poly_train, y_train)
     logistic_predict = error_model.predict(x_poly_test)
-    print("predict: ",logistic_predict[0:3])
-    print("actual: ", y_test[0:3].values)
+    print("predict: ",np.round(logistic_predict[0:8],1))
+    print("actual: ", np.round(y_test[0:8].values,1))
     print("Score: ",error_model.score(x_poly_test, y_test))
     print("mean error: ", mean_squared_error(y_test, logistic_predict, squared=False))       
 
-    print(list(zip(np.round(error_model.coef_,4), polynomial_features2.get_feature_names())))
+    #print the Paramter of the model
+    #print(list(zip(np.round(error_model.coef_,4), polynomial_features2.get_feature_names())))
 
     if(poly_degree==2):
         get_params_linear()
@@ -194,13 +195,6 @@ if(train_linear_error):
     test_error = error_model.predict(x_poly_visualize)
     print("test_error: "+ str(test_error))
 
-    x0 = 0
-    x1 = 0
-    x2 = 0
-    #p = get_params_linear()
-    #test_error_ext = p["a0"]  +  p["a1"]*x0  +  p["a2"]*x1  +  p["a3"]*x2  +  p["a4"]*x0*x0  +  p["a5"]*x0*x1  +  p["a6"]*x0*x2  +  p["a7"]*x1*x1  +  p["a8"]*x1*x2  +  p["a9"]*x2*x2
-    #print("test_error_ext: " + str(test_error_ext))
-
     #create 3D plot
     fig = plt.figure()
     ax = fig.add_subplot(111, projection='3d')
@@ -208,9 +202,10 @@ if(train_linear_error):
     #fill the plot with the predicted surface and the actuall points
     if(x_axis_is_iterations):
         if(show_actuall):
-            ax.scatter(data_all["downsampling_ratio"], data_all["iterations"], data_all["avg_error"], alpha = 0.6,color = "r")
+            data_all = data_all.loc[data_all["number of objects"] == number_of_objects_to_plot]
+            ax.scatter(data_all["downsampling_ratio"], data_all["iterations"], data_all["avg_error"], alpha = 0.5,color = "r")
         if(show_prediced):
-            ax.plot_trisurf(surface_df["downsampling_ratio"], surface_df["iterations"], predicted_surface,cmap="viridis",  color='#D41528', alpha = 0.7)
+            ax.plot_trisurf(surface_df["downsampling_ratio"], surface_df["iterations"], predicted_surface,cmap="viridis",  color='#D41528', alpha = 0.9)
         
         ax.set_xlabel('X downsampling_ratio')
         ax.set_ylabel('Y iterations')

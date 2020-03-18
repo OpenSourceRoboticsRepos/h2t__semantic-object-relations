@@ -19,38 +19,6 @@ namespace semrel
 
 static BoxRansacVisualizer lifeVisu = BoxRansacVisualizer::get();
 
-
-static void dumpHistogram(const Histogram& histo, const std::string& name)
-{
-    std::chrono::microseconds ms = std::chrono::duration_cast<std::chrono::microseconds>(
-                std::chrono::system_clock::now().time_since_epoch());
-
-    char* homePath = std::getenv("HOME");
-    if (homePath == nullptr)
-    {
-        return;
-    }
-
-    std::stringstream ss;
-    ss << homePath << "/Documents/Histograms/" << name << "_" << ms.count() << ".csv";
-
-    std::string filePath = ss.str();
-
-    std::ofstream file;
-    file.open(filePath);
-    if (file.is_open())
-    {
-        file << histo;
-        file.close();
-
-        SR_LOG_INFO << "Histogram dumped to " << filePath;
-    }
-    else
-    {
-        SR_LOG_INFO << "Failed to open " << filePath;
-    }
-}
-
 BoxFitter::BoxFitter(float outlierRate) : outlierRate(outlierRate)
 {
 }
@@ -93,33 +61,16 @@ std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Eigen::Matrix3f&
                                                           const std::vector<Eigen::Vector3f>& points)
 {
     // compute displacements for each normal
-    std::vector<float> displacements1, displacements2, displacements3;
+    std::vector<float> displacements[3];
     for (const Eigen::Vector3f& p : points)
     {
-        displacements1.push_back(- axes.col(0).dot(p));
-        displacements2.push_back(- axes.col(1).dot(p));
-        displacements3.push_back(- axes.col(2).dot(p));
+        displacements[0].push_back(- axes.col(0).dot(p));
+        displacements[1].push_back(- axes.col(1).dot(p));
+        displacements[2].push_back(- axes.col(2).dot(p));
     }
 
     // find most frequent displacements
-    Histogram histo1(displacements1), histo2(displacements2), histo3(displacements3);
-
-    bool dump = false;
-    if (dump)
-    {
-        dumpHistogram(histo1, "histo1");
-        dumpHistogram(histo2, "histo2");
-        dumpHistogram(histo3, "histo3");
-
-        // Median filter is not necessary / blurres the max
-        histo1.applyMedianFilter();
-        histo2.applyMedianFilter();
-        histo3.applyMedianFilter();
-
-        dumpHistogram(histo1, "histo1-filtered");
-        dumpHistogram(histo2, "histo2-filtered");
-        dumpHistogram(histo3, "histo3-filtered");
-    }
+    Histogram histo1(displacements[0]), histo2(displacements[1]), histo3(displacements[2]);
 
     // back side not visible => popPeak not necessary
     Hyperplane3f plane1(axes.col(0), histo1.getMaxBinValue());
@@ -146,8 +97,8 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
 
     sortByNumberOfInliers(visiblePlanes, planeInliers);
 
-    SR_LOG_DEBUG << "Got plane inliers of sizes: " << planeInliers[0].size()
-                 << ", " << planeInliers[1].size() << ", " << planeInliers[2].size();
+//    SR_LOG_DEBUG << "Got plane inliers of sizes: " << planeInliers[0].size()
+//                 << ", " << planeInliers[1].size() << ", " << planeInliers[2].size();
 
     Hyperplane3f planeOne = visiblePlanes[0];
     std::vector<Eigen::Vector3f>& inliersOne = planeInliers.at(0);

@@ -1,11 +1,5 @@
 #include "BoxFitter.h"
 
-#include <algorithm>
-#include <iostream>
-#include <fstream>
-#include <chrono>
-
-
 #include <SemanticObjectRelations/Hooks/Log.h>
 #include <SemanticObjectRelations/Visualization/BoxRansacVisualizer.h>
 
@@ -64,20 +58,23 @@ std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Eigen::Matrix3f&
     std::vector<float> displacements[3];
     for (const Eigen::Vector3f& p : points)
     {
-        displacements[0].push_back(- axes.col(0).dot(p));
-        displacements[1].push_back(- axes.col(1).dot(p));
-        displacements[2].push_back(- axes.col(2).dot(p));
+        Eigen::Vector3f displacement = - p.transpose() * axes;
+        displacements[0].push_back(displacement[0]);
+        displacements[1].push_back(displacement[1]);
+        displacements[2].push_back(displacement[2]);
     }
 
-    // find most frequent displacements
-    Histogram histo1(displacements[0]), histo2(displacements[1]), histo3(displacements[2]);
+    std::vector<Hyperplane3f> result;
+    result.reserve(3);
+    for (int i = 0; i < 3; ++i)
+    {
+        // find most frequent displacements
+        Histogram histo(displacements[i]);
+        // back side not visible => popPeak not necessary
+        result.emplace_back(axes.col(i), histo.getMaxBinValue());
+    }
 
-    // back side not visible => popPeak not necessary
-    Hyperplane3f plane1(axes.col(0), histo1.getMaxBinValue());
-    Hyperplane3f plane2(axes.col(1), histo2.getMaxBinValue());
-    Hyperplane3f plane3(axes.col(2), histo3.getMaxBinValue());
-
-    return std::vector<Hyperplane3f>({plane1, plane2, plane3});
+    return result;
 }
 
 
@@ -97,8 +94,8 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
 
     sortByNumberOfInliers(visiblePlanes, planeInliers);
 
-//    SR_LOG_DEBUG << "Got plane inliers of sizes: " << planeInliers[0].size()
-//                 << ", " << planeInliers[1].size() << ", " << planeInliers[2].size();
+    SR_LOG_DEBUG << "Got plane inliers of sizes: " << planeInliers[0].size()
+                 << ", " << planeInliers[1].size() << ", " << planeInliers[2].size();
 
     Hyperplane3f planeOne = visiblePlanes[0];
     std::vector<Eigen::Vector3f>& inliersOne = planeInliers.at(0);

@@ -28,7 +28,7 @@ public:
     void drawMSS(const std::vector<Eigen::Vector3f>& mss);
     void drawAxes(const Eigen::Matrix3f& axes, const Eigen::Vector3f& at);
     void drawVisiblePlanes(const std::vector<Hyperplane3f>& planes, const Eigen::Vector3f& at);
-    void drawVisiblePlaneInliers(const std::vector<std::vector<Eigen::Vector3f>>& planeInliers);
+    void drawVisiblePlaneInliers(const std::vector<Eigen::Vector3f> (& planeInliers)[3]);
 
     
     void drawFittingPlane(const Hyperplane3f& planes, const Eigen::Vector3f& at, int iRGB);

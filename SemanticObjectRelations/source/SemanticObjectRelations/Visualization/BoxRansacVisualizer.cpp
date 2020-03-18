@@ -89,11 +89,11 @@ void BoxRansacVisualizer::drawVisiblePlanes(const std::vector<Hyperplane3f>& pla
     });
 }
 
-void BoxRansacVisualizer::drawVisiblePlaneInliers(const std::vector<std::vector<Eigen::Vector3f> >& planeInliers)
+void BoxRansacVisualizer::drawVisiblePlaneInliers(const std::vector<Eigen::Vector3f> (& planeInliers)[3])
 {
     draw(VisuLevel::LIVE_VISU, [&] 
     {
-        for (std::size_t i = 0; i < planeInliers.size(); ++i)
+        for (std::size_t i = 0; i < 3; ++i)
         {
             drawInliers(planeInliers[i], int(i));
         }

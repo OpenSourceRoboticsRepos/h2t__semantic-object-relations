@@ -60,7 +60,7 @@ std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Eigen::Matrix3f&
     {
         displacements[i].resize(points.size());
     }
-    //for (const Eigen::Vector3f& p : points)
+
     int pointsSize = (int)points.size();
     for (int pi = 0; pi < pointsSize; ++pi)
     {
@@ -88,7 +88,7 @@ std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Eigen::Matrix3f&
 
 
 Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
-                          std::vector<std::vector<Eigen::Vector3f>>& planeInliers)
+                          std::vector<Eigen::Vector3f> (& planeInliers)[3])
 {
     /* Ideally, we now have the visible three planes.
      * We have to find their parallel (invisible) counterparts
@@ -106,10 +106,10 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
                  << ", " << planeInliers[1].size() << ", " << planeInliers[2].size();
 
     Hyperplane3f planeOne = visiblePlanes[0];
-    std::vector<Eigen::Vector3f>& inliersOne = planeInliers.at(0);
+    std::vector<Eigen::Vector3f> const& inliersOne = planeInliers[0];
 
     Hyperplane3f planeTwo = visiblePlanes[1];
-    std::vector<Eigen::Vector3f>& inliersTwo = planeInliers.at(1);
+    std::vector<Eigen::Vector3f> const& inliersTwo = planeInliers[1];
 
 
     SR_LOG_DEBUG << "Drawing selected planes and inliers";
@@ -171,7 +171,7 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
      */
 
     // planeOne => line 2
-    for (Eigen::Vector3f& inlier : inliersOne)
+    for (Eigen::Vector3f const& inlier : inliersOne)
     {
         float t12 = lineProjectionParameter(line12, inlier);
         float t2 = lineProjectionParameter(line2, inlier);
@@ -180,7 +180,7 @@ Box BoxFitter::computeBox(std::vector<Hyperplane3f>& visiblePlanes,
     }
 
     // planeTwo => line 1
-    for (Eigen::Vector3f& inlier : inliersTwo)
+    for (Eigen::Vector3f const& inlier : inliersTwo)
     {
         float t12 = lineProjectionParameter(line12, inlier);
         float t1 = lineProjectionParameter(line1, inlier);
@@ -304,7 +304,7 @@ float BoxFitter::lineProjectionParameter(const ParametrizedLine3f& line, const E
 }
 
 void BoxFitter::sortByNumberOfInliers(std::vector<Hyperplane3f>& visiblePlanes,
-                                      std::vector<std::vector<Eigen::Vector3f>>& planeInliers)
+                                      std::vector<Eigen::Vector3f> (& planeInliers)[3])
 {
     std::vector<std::size_t> sizes({planeInliers[0].size(),
                                     planeInliers[1].size(),

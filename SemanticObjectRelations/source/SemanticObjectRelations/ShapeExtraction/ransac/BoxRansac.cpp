@@ -163,12 +163,13 @@ boost::optional<Box> BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, i
     SR_LOG_DEBUG << "[" << it << "] Computing inliers per plane ...";
 
     // compute inliers for each plane
-    std::vector<std::vector<Eigen::Vector3f>> planeInliers(3);
-    for (unsigned int i = 0; i < planeInliers.size(); ++i)
+    std::vector<Eigen::Vector3f> planeInliers[3];
+    for (unsigned int i = 0; i < 3; ++i)
     {
         Hyperplane3f& plane = visiblePlanes[i];
         std::vector<Eigen::Vector3f>& inliers = planeInliers[i];
 
+        inliers.reserve(points.size());
         for (Eigen::Vector3f& p : points)
         {
             if (plane.absDistance(p) < distanceThreshold)

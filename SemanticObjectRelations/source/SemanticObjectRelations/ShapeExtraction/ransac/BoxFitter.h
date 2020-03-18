@@ -43,7 +43,7 @@ public:
      * @return the box hypothesis
      */
     Box computeBox(std::vector<Hyperplane3f>& visiblePlanes,
-                   std::vector<std::vector<Eigen::Vector3f>>& planeInliers);
+                   std::vector<Eigen::Vector3f> (& planeInliers)[3]);
 
 
     /// Returns the MSS size.
@@ -62,7 +62,7 @@ private:
 
 
     void sortByNumberOfInliers(std::vector<Hyperplane3f>& visiblePlanes,
-                               std::vector<std::vector<Eigen::Vector3f> >& planeInliers);
+                               std::vector<Eigen::Vector3f> (& planeInliers)[3]);
 
     std::pair<float, Eigen::Vector3f> computeDimAndNormal(
             float minT, float maxT,

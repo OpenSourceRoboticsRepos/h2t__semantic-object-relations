@@ -11,6 +11,11 @@ Histogram::Histogram()
 
 Histogram::Histogram(const std::vector<float>& data, std::size_t numberOfBins)
 {
+    initialize(data, numberOfBins);
+}
+
+void Histogram::initialize(const std::vector<float>& data, std::size_t numberOfBins)
+{
     min = data.front();
     max = data.front();
 

@@ -16,8 +16,11 @@ public:
     /// No initialization constructor.
     Histogram();
 
-    /// Construct from the given data,
+    /// Construct from the given data.
     Histogram(const std::vector<float>& data, std::size_t numberOfBins = 128);
+
+    /// Initialize from the given data.
+    void initialize(const std::vector<float>& data, std::size_t numberOfBins = 128);
 
 
     ///  Transfer the given value to its corresponding bin index.

@@ -56,20 +56,28 @@ std::vector<Hyperplane3f> BoxFitter::computeVisiblePlanes(const Eigen::Matrix3f&
 {
     // compute displacements for each normal
     std::vector<float> displacements[3];
-    for (const Eigen::Vector3f& p : points)
+    for (int i = 0; i < 3; ++i)
     {
+        displacements[i].resize(points.size());
+    }
+    //for (const Eigen::Vector3f& p : points)
+    int pointsSize = (int)points.size();
+    for (int pi = 0; pi < pointsSize; ++pi)
+    {
+        Eigen::Vector3f p = points[pi];
         Eigen::Vector3f displacement = - p.transpose() * axes;
-        displacements[0].push_back(displacement[0]);
-        displacements[1].push_back(displacement[1]);
-        displacements[2].push_back(displacement[2]);
+        displacements[0][pi] = displacement[0];
+        displacements[1][pi] = displacement[1];
+        displacements[2][pi] = displacement[2];
     }
 
     std::vector<Hyperplane3f> result;
     result.reserve(3);
+    Histogram histo;
     for (int i = 0; i < 3; ++i)
     {
         // find most frequent displacements
-        Histogram histo(displacements[i]);
+        histo.initialize(displacements[i]);
         // back side not visible => popPeak not necessary
         result.emplace_back(axes.col(i), histo.getMaxBinValue());
     }

@@ -30,6 +30,8 @@
 #include <RobotAPI/interface/core/RobotState.h>
 #include <RobotAPI/libraries/core/visualization/DebugDrawerTopic.h>
 
+#include <VisionX/libraries/VisionXComponentPlugins/SemanticGraphStorageComponentPlugin.h>
+
 
 #include <SemantiX/interface/SupportAnalyzer.h>
 
@@ -56,9 +58,10 @@ namespace armarx
      *
      * Detailed description of class SupportAnalyzer.
      */
-    class SupportAnalyzer :
-        virtual public armarx::Component,
-        virtual public SupportAnalyzerInterface
+    class SupportAnalyzer
+            : virtual public armarx::Component
+            , virtual public SupportAnalyzerInterface
+            , virtual public armarx::SemanticGraphStorageComponentPluginUser
     {
 
     public:

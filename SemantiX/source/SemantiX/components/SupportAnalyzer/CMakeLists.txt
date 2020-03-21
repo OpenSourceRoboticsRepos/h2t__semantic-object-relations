@@ -2,6 +2,7 @@ armarx_component_set_name("SupportAnalyzer")
 
 set(COMPONENT_LIBS
     ${SemanticObjectRelations_LIBRARIES}
+    VisionXComponentPlugins
     SemanticObjectRelationsHooks
     SemantiXVariants
 )

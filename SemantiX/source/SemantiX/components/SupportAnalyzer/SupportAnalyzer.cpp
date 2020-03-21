@@ -30,6 +30,9 @@
 #include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXLog.h>
 #include <SemantiX/libraries/SemanticObjectRelationsHooks/ArmarXVisualizer.h>
 
+#include <SemanticObjectRelations/SupportAnalysis/json.h>
+#include <SimoxUtility/color.h>
+
 
 using namespace armarx;
 
@@ -169,6 +172,55 @@ SupportGraphBasePtr SupportAnalyzer::extractSupportGraph(
 
     semrel::SupportGraph supportGraph = supportAnalysis.performSupportAnalysis(objects, safeObjectIDs);
     ARMARX_INFO << "Support Graph: " << supportGraph.str();
+
+    semrel::AttributedGraph attributedGraph = semrel::toAttributedGraph(supportGraph);
+    for (auto vertex : attributedGraph.vertices())
+    {
+        int segmentID = vertex.attrib().objectID.t;
+        Eigen::Vector4i segmentColor = simox::color::GlasbeyLUT::at(segmentID).to_vector4i();
+        Eigen::Vector4i black(0, 0, 0, 255);
+        Eigen::Vector4i white(255, 255, 255, 255);
+
+        int sumSegColor = segmentColor(0) + segmentColor(1) + segmentColor(2);
+        float averageSegColor = sumSegColor / 3.0f;
+        Eigen::Vector4i fontColor;
+        if (averageSegColor > 127.0f)
+        {
+            fontColor = black;
+        }
+        else
+        {
+            fontColor = white;
+        }
+
+        auto& style = vertex.attrib().json["style"];
+        style["fill-color"] = segmentColor;
+        style["border-color"] = black;
+        style["font-color"] = fontColor;
+    }
+
+    for (auto edge : supportGraph.edges())
+    {
+        bool vertical = edge.attrib().verticalSeparatingPlane;
+        bool topDown = edge.attrib().fromUncertaintyDetection;
+
+         Eigen::Vector4i color(0, 0, 0, 255);
+        if (vertical)
+        {
+            // Blue
+            color = Eigen::Vector4i(0, 0, 255, 255);
+        }
+        if (topDown)
+        {
+            // Red
+            color = Eigen::Vector4i(255, 0, 0, 255);
+        }
+
+        auto aEdge = attributedGraph.edge(attributedGraph.vertex(edge.sourceObjectID()), attributedGraph.vertex(edge.targetObjectID()));
+        auto& style = aEdge.attrib().json["style"];
+        style["color"] = color;
+    }
+    storeGraph("SupportGraph", attributedGraph);
 
     SupportGraphVariantPtr supportGraphVariant = new SupportGraphVariant(supportGraph);
 

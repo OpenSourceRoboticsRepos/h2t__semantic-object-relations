@@ -18,7 +18,7 @@ namespace semrel
     /// Return the AABBs of each point cloud segment in a ShapeList.
     ShapeList getShapesFromAABBs(const pcl::PointCloud<pcl::PointXYZRGBL>& pointCloud);
     /// Return the given AABBs as a ShapeList.
-    ShapeList getShapesFromAABBs(const std::map<uint32_t, Eigen::Matrix<float, 3, 2>>& segmentAABBs);
+    ShapeList getShapesFromAABBs(const std::map<uint32_t, Eigen::Matrix32f>& segmentAABBs);
 
 
     Eigen::Matrix<float, 3, 2>

@@ -15,8 +15,16 @@ namespace semrel
     ShapeList getShapesFromAABBs(const pcl::PointCloud<PointT>& pointCloud)
     {
         const std::map<uint32_t, pcl::PointIndices> segmentIndices = visionx::tools::getSegmentIndices(pointCloud, false);
-        const std::map<uint32_t, Eigen::Matrix32f> aabbs = visionx::tools::getSegmentAABBs(pointCloud, segmentIndices);
-        return getShapesFromAABBs(aabbs);
+        const std::map<uint32_t, simox::AxisAlignedBoundingBox> aabbs = visionx::tools::getSegmentAABBs(pointCloud, segmentIndices);
+        std::map<std::uint32_t, Eigen::Matrix32f> aabbsEigen;
+        for (auto& pair : aabbs)
+        {
+            auto label = pair.first;
+            auto& aabb = pair.second;
+
+            aabbsEigen[label] = aabb.limits();
+        }
+        return getShapesFromAABBs(aabbsEigen);
     }
 
     ShapeList getShapesFromAABBs(const pcl::PointCloud<pcl::PointXYZL>& pointCloud)
@@ -29,7 +37,7 @@ namespace semrel
         return getShapesFromAABBs<pcl::PointXYZRGBL>(pointCloud);
     }
 
-    ShapeList getShapesFromAABBs(const std::map<uint32_t, Eigen::Matrix<float, 3, 2>>& segmentAABBs)
+    ShapeList getShapesFromAABBs(const std::map<uint32_t, Eigen::Matrix32f>& segmentAABBs)
     {
         semrel::ShapeList shapes;
         shapes.reserve(segmentAABBs.size());

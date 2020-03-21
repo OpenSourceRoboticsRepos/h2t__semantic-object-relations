@@ -5,5 +5,7 @@
 	<application name="RobotStateComponent" instance="" package="RobotAPI" nodeName="" enabled="true" iceAutoRestart="false"/>
 	<application name="ShapeExtractorApp" instance="" package="SemantiX" nodeName="" enabled="true" iceAutoRestart="false"/>
 	<application name="SupportAnalyzerApp" instance="" package="SemantiX" nodeName="" enabled="true" iceAutoRestart="false"/>
+	<application name="SystemObserver" instance="" package="ArmarXCore" nodeName="" enabled="true" iceAutoRestart="false"/>
+	<application name="ConditionHandler" instance="" package="ArmarXCore" nodeName="" enabled="true" iceAutoRestart="false"/>
 </scenario>
 

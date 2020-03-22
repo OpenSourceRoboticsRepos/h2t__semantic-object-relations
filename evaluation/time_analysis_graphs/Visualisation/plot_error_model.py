@@ -19,7 +19,7 @@ from sklearn import preprocessing
 from sklearn.preprocessing import PolynomialFeatures
 from mpl_toolkits.mplot3d import Axes3D
 
-path = "/common/homes/students/helmond2/repos/semantic-object-relations/evaluation/time_analysis_data/*.txt"
+path = "/repos/semantic-object-relations/evaluation/time_analysis_data/*.txt"
 
 #just training the  model
 train_knn           = False 
@@ -42,9 +42,9 @@ number_of_objects_to_plot = 11
 #Prints out the parameter of the linear model
 def get_params_linear():
     param_dict = {}
-    for number in range(len(clf.coef_)):
+    for number in range(len(error_model.coef_)):
         a = "a"+str(number)
-        param_dict[a]=round(clf.coef_[number],4)
+        param_dict[a]=round(error_model.coef_[number],4)
     print("")
     print("Parameter-Dict to copy:")
     print(param_dict)

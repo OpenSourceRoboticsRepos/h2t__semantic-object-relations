@@ -1,3 +1,4 @@
+#Class for a prediction model of RANSAC parameters with visualisation of the model
 
 import pandas as pd
 import numpy as np
@@ -427,7 +428,7 @@ class time_error_model_class:
         model_error_intern_object = error_model_class(path,poly_degree)
 
         self.poly_degree = poly_degree
-
+            
         #safe pickled model as class instance
         self.model_time_intern = pickle.load( open( "time_model_saved.p", "rb" ) )
         self.model_error_intern = pickle.load( open( "error_model_saved.p", "rb" ) )

@@ -1,3 +1,4 @@
+#Class for a prediction model of RANSAC parameters
 
 import pandas as pd
 import numpy as np
@@ -22,9 +23,11 @@ class time_model_class:
     time_model = linear_model.LinearRegression(normalize= False)
 
     def __init__(self, path = "/repos/semantic-object-relations/evaluation/time_analysis_data/*.txt", poly_degree = 3):
+        #load old model, if available
         try:
             self.time_model = pickle.load( open( "time_model_saved.p", "rb" ) )
             print("old time model unpickeled, use train_this method to train new")
+        #load and train new model
         except:
             self.poly_degree = poly_degree
             filenames = []
@@ -75,7 +78,6 @@ class time_model_class:
             x_poly_test = polynomial_features2.fit_transform(x_test)
 
             #train model
-            
             self.time_model.fit(x_poly_train, y_train)
             predict = self.time_model.predict(x_poly_test)
 
@@ -83,8 +85,10 @@ class time_model_class:
             print("Score: ",self.time_model.score(x_poly_test, y_test))
             print("mean error of the predicted points: ", mean_squared_error(y_test, predict, squared=False))
 
+            #pickle the model to use again later
             pickle.dump( self.time_model, open( "time_model_saved.p", "wb" ) )
 
+    #train a model on new data
     def train_this(self, path = "/repos/semantic-object-relations/evaluation/time_analysis_data/*.txt", poly_degree = 3):
         self.poly_degree = poly_degree
         filenames = []

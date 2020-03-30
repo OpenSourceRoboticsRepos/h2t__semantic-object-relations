@@ -20,6 +20,10 @@ void RansacPCL::setPointCloud(const pcl::PointCloud<PointL>& pointCloud)
 {
     RansacBase::setPointCloud(pointCloud);
     
+    for(PointL point : pointCloud.points){
+        SR_LOG_INFO << "RANSAC PCL PROB: " << point.epistemic;
+    }
+
     // convert and copy point cloud to own point cloud
     this->pointCloud.reset(new pcl::PointCloud<PointR>());
     pcl::copyPointCloud<PointL, PointR>(pointCloud, *(this->pointCloud));
@@ -69,9 +73,9 @@ RansacResult RansacPCL::fitShape(const pcl::PointCloud<semrel::PointL>& pointClo
     
 
     SR_LOG_VERBOSE << "== PCL " << shapeName() << " RANSAC COMPLETE ("
-                   << "error: " << eval.error << ") ==";
-    
-    return RansacResult(std::move(shape), eval.error, eval.coverage);
+                   << "probability: " << eval.probability << ") ==";
+    //TODO @Mina Alter
+    return RansacResult(std::move(shape), eval.error, eval.coverage, eval.probability);
 }
 
 }

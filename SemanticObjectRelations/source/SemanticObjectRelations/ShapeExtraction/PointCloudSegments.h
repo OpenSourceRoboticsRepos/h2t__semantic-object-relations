@@ -2,6 +2,9 @@
 
 #include <map>
 
+//ADDED
+#include <SemanticObjectRelations/CustomPoints/PointXYZRGBLP.h>
+
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 
@@ -30,7 +33,7 @@ class PointCloudSegments
 public:
 
     /// The used point type.
-    using PointT = pcl::PointXYZRGBL;
+    using PointT = pcl::PointXYZRGBLP;
     /// Map from labels to segments (point cloud with a common label).
     using SegmentMap = std::map<uint32_t, pcl::PointCloud<PointT>::Ptr>;
 

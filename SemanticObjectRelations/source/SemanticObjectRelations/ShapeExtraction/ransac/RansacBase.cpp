@@ -17,11 +17,18 @@ RansacBase::RansacBase(int maxIterations, float distanceThreshold, float outlier
 void RansacBase::setPointCloud(const pcl::PointCloud<PointL>& pointCloud)
 {
     points.clear();
+    pointProbs.clear();
     points.reserve(pointCloud.size());
+    pointProbs.reserve(pointCloud.size());
     std::transform(pointCloud.begin(), pointCloud.end(), std::back_inserter(points),
                    [](const PointL & p)
     {
         return Eigen::Vector3f(p.x, p.y, p.z);
+    });
+    std::transform(pointCloud.begin(), pointCloud.end(), std::back_inserter(pointProbs),
+                   [](const PointL & p)
+    {
+        return p.epistemic;
     });
 }
 
@@ -34,6 +41,7 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
 {
     // allow some points to be ignored for error sum to cope with outliers
     std::size_t numInliers = 0;
+    float probabilitySum = 0;
 
     std::vector<float> errors;
     SoftMinMax errorSoftMax(outlierRate, points.size());
@@ -47,6 +55,7 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
         if (pointError <= inlierErrorThreshold)
         {
             numInliers++;
+            probabilitySum += pointProbs[i];
         }
         errors.push_back(pointError);
         errorSoftMax.add(pointError);
@@ -64,10 +73,10 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
     //float error = errorSum / numInliers;
     float error = (numInliers > 0 ? errorSum / points.size() : std::numeric_limits<float>::max());
     error += sizePenalty(model);
+    float probability = (numInliers > 0 ? probability / numInliers : 0);
 
     float coverage = numInliers / float(points.size());
-
-    return Evaluation {error, coverage};
+    return Evaluation {error, coverage, probability};
 }
 
 float RansacBase::sizePenalty(const Shape& model) const
@@ -109,12 +118,12 @@ void RansacBase::setSizePenaltyExponent(float exponent)
     this->sizePenaltyExponent = exponent;
 }
 
-RansacResult::RansacResult() : RansacResult(nullptr, 0, 0)
+RansacResult::RansacResult() : RansacResult(nullptr, 0, 0, 0)
 {
 }
 
-RansacResult::RansacResult(std::unique_ptr<Shape>&& shape, float error, float coverage)
-    : shape(std::move(shape)), info {error, coverage}
+RansacResult::RansacResult(std::unique_ptr<Shape>&& shape, float error, float coverage, float probabilityCoverage)
+    : shape(std::move(shape)), info {error, coverage, probabilityCoverage}
 {
 }
 

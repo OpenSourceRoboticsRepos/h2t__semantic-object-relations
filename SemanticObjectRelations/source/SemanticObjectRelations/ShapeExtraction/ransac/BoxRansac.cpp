@@ -25,7 +25,7 @@ BoxRansac::BoxRansac(int maxIterations, float distanceThreshold,
 RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
 {
     SR_LOG_VERBOSE << "== STARTING BOX RANSAC ==";
-    
+    SR_LOG_INFO << "Point prob BoxRansac: " <<pointCloud.points[0].epistemic;
     setPointCloud(pointCloud);
 
     // check point cloud size
@@ -43,7 +43,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
 
     
     boost::optional<Box> bestModel;
-    Evaluation bestEval = {std::numeric_limits<float>::max(), 0};
+    Evaluation bestEval = {std::numeric_limits<float>::max(), 0, 0};
     
     int numSuccessiveTrivialFails = 0;
     const int maxSuccessiveTrivialFails = 3;
@@ -84,19 +84,19 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
             // compute error
             Evaluation eval = evaluate(*candidate);
 
-            SR_LOG_VERBOSE << "[" << i << "] Found model with error: " << eval.error
-                        << " (current best: " << bestEval.error << ")";
+            SR_LOG_VERBOSE << "[" << i << "] Found model with probability: " << eval.probability
+                        << " (current best: " << bestEval.probability << ")";
 
-            if (eval.error < bestEval.error)
+            if (eval.probability > bestEval.probability)
             {
                 bestModel = candidate;
-                bestEval.error = eval.error;
+                bestEval.probability = eval.probability;
             }
         }
     }
         
     SR_LOG_VERBOSE << "== BOX RANSAC COMPLETE "
-                << "(error: " << bestEval.error
+                << "(probability: " << bestEval.probability
                 << " | good models: " << goodModels
                 << " | trivial fails: " << trivialFails
                 << ") ==";
@@ -105,7 +105,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
     if (bestModel)
     {
         result.shape.reset(new Box(*bestModel));
-        result.info = {bestEval.error, bestEval.coverage};
+        result.info = {bestEval.error, bestEval.coverage, bestEval.probability};
     }
     return result;
 }

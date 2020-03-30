@@ -2,6 +2,9 @@
 
 #include "ShapeErrorFunction.h"
 
+//ADDED
+#include <SemanticObjectRelations/CustomPoints/PointXYZRGBLP.h>
+
 #include <SemanticObjectRelations/Shapes/Shape.h>
 
 #include <pcl/point_cloud.h>
@@ -11,8 +14,8 @@
 namespace semrel
 {
 
-/// Main point type (colored and labeled).
-using PointL = pcl::PointXYZRGBL;
+/// Main point type (colored and labeled with probability).
+using PointL = pcl::PointXYZRGBLP;
 
 struct RansacResultInfo
 {
@@ -20,6 +23,8 @@ struct RansacResultInfo
     float error;
     /// The coverage of the computed model.
     float coverage;
+    /// The coverage of the computed model probability.
+    float probabilityCoverage;
 };
 
 /// Result of a RANSAC procedure.
@@ -28,7 +33,7 @@ struct RansacResult
     /// Construct with nullptr and zero error and coverage.
     RansacResult();
     /// Construct with given values.
-    RansacResult(std::unique_ptr<Shape>&& shape, float error, float coverage);
+    RansacResult(std::unique_ptr<Shape>&& shape, float error, float coverage, float probabilityCoverage);
     
     /// The computed model. May be nullptr if no good model was found.
     std::unique_ptr<Shape> shape;
@@ -99,6 +104,7 @@ protected:
     {
         float error;
         float coverage;
+        float probability;
     };
     
     /// Return the extracted shape's name for logging.
@@ -138,6 +144,7 @@ protected:
     /// The point cloud (as Eigen points).
     std::vector<Eigen::Vector3f> points;
     
+    std::vector<float> pointProbs;
     
     // PARAMETERS
     

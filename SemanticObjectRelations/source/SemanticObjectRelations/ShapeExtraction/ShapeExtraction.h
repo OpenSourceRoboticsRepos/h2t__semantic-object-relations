@@ -91,8 +91,8 @@ public:
 
     /// Extract shapes from the given point cloud.
     /// If concurrency is not disabled, one thread per segment is started.
+    ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBLP>& labeledPointCloud);
     ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBL>& labeledPointCloud);
-
 
     // PARAMETERS
 
@@ -139,6 +139,8 @@ public:
     /// Whether to extract each segment in a separate thread or not.
     void setConcurrencyEnabled(bool enabled);
 
+    /// Minimum probability to use for the points considered
+    void setMinModelProbability(float minProbability);
 
 private:
 
@@ -175,6 +177,9 @@ private:
     /// Discard a model if its error is above this threshold.
     float maxModelError;
 
+    float minModelProbability;
+
+    ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBLP>& labeledPointCloud, bool usingProb);
 };
 
 }

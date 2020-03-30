@@ -135,6 +135,9 @@ set(HEADERS
     # SupportAnalysis
     SupportAnalysis/SupportPolygon.h
 
+    # CustoPoints
+    CustomPoints/PointXYZRGBLP.h
+
     ${PUBLIC_HEADERS}
 )
 
@@ -218,6 +221,9 @@ set(SOURCES
     Visualization/BoxRansacVisualizer.cpp
     Visualization/SegmentColors.cpp
     Visualization/SupportAnalysisVisualizer.cpp
+
+    # CustomPoints
+    CustomPoints/PointXYZRGBLP.hpp
 
 )
 

@@ -22,11 +22,11 @@ BoxRansac::BoxRansac(int maxIterations, float distanceThreshold,
     errorFunction = BoxErrorFunction;
 }
 
-RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
+RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud, const std::vector<float>& prob)
 {
     SR_LOG_VERBOSE << "== STARTING BOX RANSAC ==";
-    SR_LOG_INFO << "Point prob BoxRansac: " <<pointCloud.points[0].epistemic;
-    setPointCloud(pointCloud);
+//    SR_LOG_INFO << "Point prob BoxRansac: " <<pointCloud.points[0].epistemic;
+    setPointCloud(pointCloud, prob);
 
     // check point cloud size
     int mssSize = boxFitter.getMssSize();

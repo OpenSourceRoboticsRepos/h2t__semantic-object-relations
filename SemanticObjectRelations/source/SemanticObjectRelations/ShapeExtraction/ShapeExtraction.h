@@ -8,6 +8,7 @@
 #include "ransac/CylinderRansac.h"
 #include "ransac/SphereRansac.h"
 
+#include <SemanticObjectRelations/CustomPoints/PointXYZRGBLP.h>
 
 namespace semrel
 {
@@ -91,7 +92,7 @@ public:
 
     /// Extract shapes from the given point cloud.
     /// If concurrency is not disabled, one thread per segment is started.
-    ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBLP>& labeledPointCloud);
+    ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBL>& labeledPointCloud, std::vector<float>& probabilities);
     ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBL>& labeledPointCloud);
 
     // PARAMETERS
@@ -179,7 +180,7 @@ private:
 
     float minModelProbability;
 
-    ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBLP>& labeledPointCloud, bool usingProb);
+    ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBL>& labeledPointCloud, std::vector<float>& prob, bool usingProb);
 };
 
 }

@@ -38,7 +38,7 @@ public:
 
 
     /// @see RansacBase
-    virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud) override;
+    virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud, const std::vector<float>& prob) override;
 
     void setUseRandomSeed(bool useRandomSeed) override;
 

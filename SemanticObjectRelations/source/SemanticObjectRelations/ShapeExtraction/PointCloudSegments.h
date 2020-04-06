@@ -33,23 +33,24 @@ class PointCloudSegments
 public:
 
     /// The used point type.
-    using PointT = pcl::PointXYZRGBLP;
+    using PointT = pcl::PointXYZRGBL;
     /// Map from labels to segments (point cloud with a common label).
     using SegmentMap = std::map<uint32_t, pcl::PointCloud<PointT>::Ptr>;
+    using ProbMap = std::map<uint32_t, std::vector<float>>;
 
 
     /// Construct empty point cloud segments.
     PointCloudSegments();
 
     /// Construct form a labeled point cloud.
-    PointCloudSegments(const pcl::PointCloud<PointT>& pointCloud);
+    PointCloudSegments(const pcl::PointCloud<PointT>& pointCloud , const std::vector<float>& probabilities);
 
 
     /// Make *this empty.
     void clear();
     /// Insert the given point cloud.
     /// If *this already contains a label, the segments are merged.
-    void addPointCloud(const pcl::PointCloud<PointT>& pointCloud);
+    void addPointCloud(const pcl::PointCloud<PointT>& pointCloud, const std::vector<float>& probabilities);
     /// Add an empty segment for the given label.
     pcl::PointCloud<PointT>::Ptr addEmptySegment(uint32_t label);
     /// Removes the segment with the given label.
@@ -66,6 +67,8 @@ public:
     /// Returns the segment with the given label.
     /// @throws std::out_of_range if the label is not contained
     pcl::PointCloud<PointT>::Ptr const& getSegment(uint32_t label) const;
+
+    std::vector<float> getProbability(uint32_t label) const;
 
     /// Returns all segments in a std::vector.
     std::vector<pcl::PointCloud<PointT>::Ptr> getSegments() const;
@@ -88,6 +91,8 @@ private:
     /// Map from label to point cloud.
     /// All points in `segmentMap[label]` have the label `label`.
     SegmentMap segmentMap;
+
+    ProbMap probMap;
 
 };
 

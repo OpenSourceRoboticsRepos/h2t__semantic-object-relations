@@ -16,23 +16,23 @@ RansacPCL::RansacPCL(int maxIterations, float distanceThreshold) :
 {
 }
 
-void RansacPCL::setPointCloud(const pcl::PointCloud<PointL>& pointCloud)
+void RansacPCL::setPointCloud(const pcl::PointCloud<PointL>& pointCloud, const std::vector<float>& prob)
 {
-    RansacBase::setPointCloud(pointCloud);
-    
-    for(PointL point : pointCloud.points){
-        SR_LOG_INFO << "RANSAC PCL PROB: " << point.epistemic;
-    }
+    RansacBase::setPointCloud(pointCloud, prob);
+    //TODO @Mina remove code after testing
+//    for(PointL point : pointCloud.points){
+//        SR_LOG_INFO << "RANSAC PCL PROB: " << point.epistemic;
+//    }
 
     // convert and copy point cloud to own point cloud
     this->pointCloud.reset(new pcl::PointCloud<PointR>());
     pcl::copyPointCloud<PointL, PointR>(pointCloud, *(this->pointCloud));
 }
 
-RansacResult RansacPCL::fitShape(const pcl::PointCloud<semrel::PointL>& pointCloud)
+RansacResult RansacPCL::fitShape(const pcl::PointCloud<semrel::PointL>& pointCloud, const std::vector<float>& prob)
 {
     SR_LOG_VERBOSE << "== STARTING PCL " << shapeName() << " RANSAC ==";
-    setPointCloud(pointCloud);
+    setPointCloud(pointCloud, prob);
 
     pcl::SampleConsensusModel<PointR>::Ptr model = getSampleConsensusModel();
 

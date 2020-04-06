@@ -14,7 +14,7 @@ RansacBase::RansacBase(int maxIterations, float distanceThreshold, float outlier
 {
 }
 
-void RansacBase::setPointCloud(const pcl::PointCloud<PointL>& pointCloud)
+void RansacBase::setPointCloud(const pcl::PointCloud<PointL>& pointCloud, const std::vector<float>& prob)
 {
     points.clear();
     pointProbs.clear();
@@ -25,11 +25,7 @@ void RansacBase::setPointCloud(const pcl::PointCloud<PointL>& pointCloud)
     {
         return Eigen::Vector3f(p.x, p.y, p.z);
     });
-    std::transform(pointCloud.begin(), pointCloud.end(), std::back_inserter(pointProbs),
-                   [](const PointL & p)
-    {
-        return p.epistemic;
-    });
+    std::copy(prob.begin(),prob.end(), std::back_inserter(pointProbs));
 }
 
 RansacBase::Evaluation RansacBase::evaluate(const Shape& model) const

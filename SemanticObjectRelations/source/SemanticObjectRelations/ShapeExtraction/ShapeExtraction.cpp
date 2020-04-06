@@ -13,45 +13,37 @@ namespace semrel {
     }
 
     ShapeExtractionResult ShapeExtraction::extract(
-            const pcl::PointCloud <pcl::PointXYZRGBL> &labeledPointCloud) {
+            const pcl::PointCloud <PointL> &labeledPointCloud) {
 
-        pcl::PointCloud<pcl::PointXYZRGBLP> returnCloud;
-        pcl::copyPointCloud(labeledPointCloud, returnCloud);
-        for(auto point : returnCloud.points){
-            point.aleatoric = 0;
-            point.epistemic = 0;
-        }
-        return extract(returnCloud, false);
+        std::vector<float> probabilites(labeledPointCloud.points.size());
+        std::fill(probabilites.begin(), probabilites.end(),0);
+        return extract(labeledPointCloud, probabilites, false);
     }
 
     ShapeExtractionResult ShapeExtraction::extract(
-            const pcl::PointCloud <pcl::PointXYZRGBLP> &labeledPointCloud) {
+            const pcl::PointCloud <PointL> &labeledPointCloud, std::vector<float> &probabilities) {
         SR_LOG_INFO << "model prop: " << minModelProbability;
         std::vector<int> pointsToConsider(0);
+        std::vector<float> probs(0) ;
         for (size_t i = 0; i < labeledPointCloud.points.size(); i++) {
-            auto point = labeledPointCloud.points[i];
-            SR_LOG_INFO << "RECIEVED POINT PROB: " << point.epistemic;
-            if (point.epistemic >= minModelProbability) {
+            SR_LOG_INFO << "RECIEVED POINT PROB: " << probabilities[i];
+            if (probabilities[i] >= minModelProbability) {
                 pointsToConsider.push_back((int) i);
+                probs.push_back(probabilities[i]);
             }
         }
 
-        pcl::PointCloud<pcl::PointXYZRGBLP> lPC = *(new pcl::PointCloud<pcl::PointXYZRGBLP>(labeledPointCloud,
-                                                                                                pointsToConsider));
-        for (auto point : lPC.points){
-            point.epistemic = 0.99;
-        }
-        return this->extract(lPC, true);
+        pcl::PointCloud<PointL> lPC;
+        pcl::copyPointCloud(labeledPointCloud, pointsToConsider, lPC);
+
+        return this->extract(lPC, probs, true);
     }
 
     ShapeExtractionResult ShapeExtraction::extract(
-            const pcl::PointCloud <pcl::PointXYZRGBLP> &labeledPointCloud, bool usingProb) {
+            const pcl::PointCloud <PointL> &labeledPointCloud, std::vector<float>& prob, bool usingProb) {
 
-        for (auto point : labeledPointCloud.points){
-            SR_LOG_INFO << "STARTING EXTRACTIONS WITH PROB: " << point.epistemic;
-        }
-        PointCloudSegments inputSegments(labeledPointCloud);
-
+        PointCloudSegments inputSegments(labeledPointCloud, prob);
+        SR_LOG_INFO << "Prob sorted: " << inputSegments.getProbability(1)[0];
         std::vector <uint32_t> labels = inputSegments.getLabels();
 
         SR_LOG_INFO << "=== STARTING SHAPE EXTRACTION " << (usingProb ? "WITH PROB " : "") << "===";
@@ -68,10 +60,12 @@ namespace semrel {
         std::vector <RansacTriple> segmentRansacs;
 
         for (uint32_t label : labels) {
-            pcl::PointCloud<pcl::PointXYZRGBLP>::Ptr segment = inputSegments.getSegment(label);
-            for(auto point : segment->points){
-                SR_LOG_INFO << "SEGMENT POINT PROB: " << point.epistemic;
-            }
+            pcl::PointCloud<PointL>::Ptr segment = inputSegments.getSegment(label);
+            std::vector<float> prob = inputSegments.getProbability(label);
+            //TODO @Mina remove these next lines
+//            for(auto point : segment->points){
+//                SR_LOG_INFO << "SEGMENT POINT PROB: " << point.epistemic;
+//            }
 
             std::launch policy;
             if (enabledConcurrency) {
@@ -82,15 +76,15 @@ namespace semrel {
                 SR_LOG_VERBOSE << "Queuing extraction in segment " << label;
             }
 
-            segmentFutures[label] = std::async(policy, [this, segment]() {
+            segmentFutures[label] = std::async(policy, [this, segment, prob]() {
                 // create locals from prototypes
                 BoxRansac boxRansac = protoBoxRansac;
                 CylinderRansac cylinderRansac = protoCylinderRansac;
                 SphereRansac sphereRansac = protoSphereRansac;
 
-                return std::make_tuple(boxRansac.fitShape(*segment),
-                                       cylinderRansac.fitShape(*segment),
-                                       sphereRansac.fitShape(*segment));
+                return std::make_tuple(boxRansac.fitShape(*segment, prob),
+                                       cylinderRansac.fitShape(*segment, prob),
+                                       sphereRansac.fitShape(*segment, prob));
             });
         }
 
@@ -117,10 +111,15 @@ namespace semrel {
             finalResult.info.probabilityCoverage = 0;
 
             auto keepBestResult = [&](RansacResult &result) {
-                if (result.shape && result.info.probabilityCoverage > finalResult.info.probabilityCoverage) {
-                    finalResult = std::move(result);
-                }
-            };
+                if (usingProb) {
+                    if (result.shape && result.info.probabilityCoverage > finalResult.info.probabilityCoverage) {
+                        finalResult = std::move(result);
+                    }
+                } else {
+                    if (result.shape && result.info.error < finalResult.info.error) {
+                        finalResult = std::move(result);
+                    }
+                }};
 
             if (enabledBoxExtraction) keepBestResult(std::get<0>(ransacResults));
             if (enabledCylinderExtraction) keepBestResult(std::get<1>(ransacResults));

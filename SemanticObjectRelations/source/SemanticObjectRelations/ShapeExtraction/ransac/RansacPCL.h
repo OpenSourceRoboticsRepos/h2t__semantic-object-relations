@@ -31,7 +31,7 @@ public:
 
 
     /// @see RansacBase.
-    virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud) override;
+    virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud, const std::vector<float>& prob) override;
 
 
 protected:
@@ -39,7 +39,7 @@ protected:
     using PointR = pcl::PointXYZ; ///< Point type for PCL RANSAC.
 
     /// @see RansacBase. Also stores the point cloud in a format for PCL RANSAC.
-    virtual void setPointCloud(const pcl::PointCloud<PointL>& pointCloud) override;
+    virtual void setPointCloud(const pcl::PointCloud<PointL>& pointCloud, const std::vector<float>& prob) override;
 
     /// Return the pcl::SampleConsensusModel for the fitted Shape type.
     virtual pcl::SampleConsensusModel<PointR>::Ptr getSampleConsensusModel() = 0;

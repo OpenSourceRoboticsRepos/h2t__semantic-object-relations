@@ -6,9 +6,9 @@ PointCloudSegments::PointCloudSegments()
 {
 }
 
-PointCloudSegments::PointCloudSegments(const pcl::PointCloud<PointCloudSegments::PointT>& pointCloud)
+PointCloudSegments::PointCloudSegments(const pcl::PointCloud<PointT>& pointCloud, const std::vector<float>& probabilities)
 {
-    addPointCloud(pointCloud);
+    addPointCloud(pointCloud, probabilities);
 }
 
 
@@ -18,13 +18,15 @@ void PointCloudSegments::clear()
 }
 
 void PointCloudSegments::addPointCloud(
-        const pcl::PointCloud<PointCloudSegments::PointT>& pointCloud)
+        const pcl::PointCloud<PointT>& pointCloud, const std::vector<float>& probabilities)
 {
-    for (const PointT& point : pointCloud.points)
+    size_t cloudSize = pointCloud.points.size();
+    for (size_t i=0; i < cloudSize; i++)
     {
+        const PointT& point = pointCloud.points[i];
         // look up whether an entry for point's label exists
         auto mapEntry = segmentMap.find(point.label);
-        
+
         pcl::PointCloud<PointT>::Ptr segment;
         
         if (mapEntry == segmentMap.end())
@@ -37,8 +39,8 @@ void PointCloudSegments::addPointCloud(
             // label mapped
             segment = mapEntry->second;
         }
-        
         segment->push_back(point);
+        probMap[point.label].push_back(probabilities[i]);
     }
 }
 
@@ -47,12 +49,14 @@ pcl::PointCloud<PointCloudSegments::PointT>::Ptr PointCloudSegments::addEmptySeg
 {
     pcl::PointCloud<PointT>::Ptr newSegment(new pcl::PointCloud<PointT>());
     segmentMap[label] = newSegment;
+    probMap[label] = std::vector<float>(0);
     return newSegment;
 }
 
 void PointCloudSegments::removeSegment(uint32_t label)
 {
     segmentMap.erase(label);
+    probMap.erase(label);
 }
 
 
@@ -85,6 +89,11 @@ std::vector<uint32_t> PointCloudSegments::getLabels() const
 pcl::PointCloud<PointCloudSegments::PointT>::Ptr const& PointCloudSegments::getSegment(uint32_t label) const
 {
     return segmentMap.at(label);
+}
+
+std::vector<float> PointCloudSegments::getProbability(uint32_t label) const
+{
+    return probMap.at(label);
 }
 
 std::vector<pcl::PointCloud<PointCloudSegments::PointT>::Ptr> PointCloudSegments::getSegments() const

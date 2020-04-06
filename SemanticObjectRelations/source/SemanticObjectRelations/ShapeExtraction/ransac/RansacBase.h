@@ -15,7 +15,7 @@ namespace semrel
 {
 
 /// Main point type (colored and labeled with probability).
-using PointL = pcl::PointXYZRGBLP;
+using PointL = pcl::PointXYZRGBL;
 
 struct RansacResultInfo
 {
@@ -78,7 +78,7 @@ public:
      * The result may contain a nullptr if no good model was found
      * or the point cloud was too small.
      */
-    virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud) = 0;
+    virtual RansacResult fitShape(const pcl::PointCloud<PointL>& pointCloud, const std::vector<float>& prob) = 0;
 
     virtual void setUseRandomSeed(bool useRandomSeed) = 0;
     
@@ -113,7 +113,7 @@ protected:
     virtual float getSizeMeasure(const Shape& shape) const = 0;
     
     /// Fill `points` with the given point cloud.
-    virtual void setPointCloud(const pcl::PointCloud<PointL>& pointCloud);
+    virtual void setPointCloud(const pcl::PointCloud<PointL>& pointCloud, const std::vector<float>& prob);
     
     /**
      * @brief Evaluates the given model.

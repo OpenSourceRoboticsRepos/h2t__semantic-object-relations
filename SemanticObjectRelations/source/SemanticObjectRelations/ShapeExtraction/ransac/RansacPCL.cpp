@@ -32,6 +32,8 @@ void RansacPCL::setPointCloud(const pcl::PointCloud<PointL>& pointCloud, const s
 RansacResult RansacPCL::fitShape(const pcl::PointCloud<semrel::PointL>& pointCloud, const std::vector<float>& prob)
 {
     SR_LOG_VERBOSE << "== STARTING PCL " << shapeName() << " RANSAC ==";
+
+    SR_LOG_INFO << "Point cloud size: " << pointCloud.points.size() << " Probability vector size: " << prob.size() << " with prob: " << prob[0];
     setPointCloud(pointCloud, prob);
 
     pcl::SampleConsensusModel<PointR>::Ptr model = getSampleConsensusModel();

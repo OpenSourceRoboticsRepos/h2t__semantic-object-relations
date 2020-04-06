@@ -26,6 +26,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud, cons
 {
     SR_LOG_VERBOSE << "== STARTING BOX RANSAC ==";
 //    SR_LOG_INFO << "Point prob BoxRansac: " <<pointCloud.points[0].epistemic;
+    SR_LOG_INFO << "Point cloud size: " << pointCloud.points.size() << " Probability vector size: " << prob.size() << " with prob: " << prob[0];
     setPointCloud(pointCloud, prob);
 
     // check point cloud size

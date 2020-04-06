@@ -125,10 +125,11 @@ namespace semrel {
             if (enabledCylinderExtraction) keepBestResult(std::get<1>(ransacResults));
             if (enabledSphereExtraction) keepBestResult(std::get<2>(ransacResults));
 
-            if (finalResult.info.error >= maxModelError) {
-                // "no shape found"
-                finalResult.shape = nullptr;
-            }
+            //TODO @Mina change this bit of code to reflect some use of the probability
+//            if (finalResult.info.error >= maxModelError) {
+//                // "no shape found"
+//                finalResult.shape = nullptr;
+//            }
 
             SR_LOG_VERBOSE << "Segment " << label << ": probability: " << finalResult.info.probabilityCoverage << ", shape: "
                            << (finalResult.shape ? finalResult.shape->str() : "--");

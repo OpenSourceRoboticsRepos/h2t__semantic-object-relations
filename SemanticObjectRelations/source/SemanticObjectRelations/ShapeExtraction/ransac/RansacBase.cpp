@@ -69,7 +69,7 @@ RansacBase::Evaluation RansacBase::evaluate(const Shape& model, float inlierErro
     //float error = errorSum / numInliers;
     float error = (numInliers > 0 ? errorSum / points.size() : std::numeric_limits<float>::max());
     error += sizePenalty(model);
-    float probability = (numInliers > 0 ? probability / numInliers : 0);
+    float probability = (numInliers > 0 ? probabilitySum / numInliers : 0);
 
     float coverage = numInliers / float(points.size());
     return Evaluation {error, coverage, probability};

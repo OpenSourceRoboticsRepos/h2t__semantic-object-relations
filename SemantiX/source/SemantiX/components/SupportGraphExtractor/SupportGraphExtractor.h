@@ -22,6 +22,8 @@
 
 #pragma once
 
+#include <SimoxUtility/EigenStdVector.h>
+
 #include <SemanticObjectRelations/SupportAnalysis/SupportAnalysis.h>
 
 #include <ArmarXCore/core/Component.h>

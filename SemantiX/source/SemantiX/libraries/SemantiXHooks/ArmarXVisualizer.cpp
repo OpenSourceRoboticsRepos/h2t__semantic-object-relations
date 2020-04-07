@@ -108,12 +108,10 @@ void ArmarXVisualizer::drawTriMesh(semrel::VisuMetaInfo id, const semrel::TriMes
         ss << triID.name << "_" << i;
         triID.name = ss.str();
 
-        std::vector<Eigen::Vector3f> points =
-        {
-            mesh.getVertex(triangle.v0),
-            mesh.getVertex(triangle.v1),
-            mesh.getVertex(triangle.v2),
-        };
+        std::vector<Eigen::Vector3f> points;
+        points.push_back(mesh.getVertex(triangle.v0));
+        points.push_back(mesh.getVertex(triangle.v1));
+        points.push_back(mesh.getVertex(triangle.v2));
 
         semrel::DrawColor inner = color;
         color.a = 0.1f;
@@ -144,3 +142,134 @@ void ArmarXVisualizer::drawPointCloud(semrel::VisuMetaInfo id, const std::vector
     drawer->setColoredPointCloudVisu(id.layer, id.name, ddPointcloud);
 }
 
+
+void ArVizVisualizer::setAsImplementation(const viz::Client& arviz)
+{
+    semrel::VisualizerInterface::setImplementation(std::make_shared<ArVizVisualizer>(arviz));
+}
+
+ArVizVisualizer::ArVizVisualizer(const viz::Client& arviz)
+    : arviz(arviz)
+{
+
+}
+
+void ArVizVisualizer::clearAll()
+{
+
+}
+
+void ArVizVisualizer::clearLayer(const std::string& name)
+{
+    auto& layer = getLayer(name);
+    layer.clear();
+    arviz.commit(layer);
+}
+
+static viz::Color toViz(semrel::DrawColor color)
+{
+    viz::Color result;
+    result.r = 255.0f * color.r;
+    result.g = 255.0f * color.g;
+    result.b = 255.0f * color.b;
+    result.a = 255.0f * color.a;
+    return result;
+}
+
+void ArVizVisualizer::drawLine(semrel::VisuMetaInfo id, const Eigen::Vector3f& start, const Eigen::Vector3f& end, float lineWidth, semrel::DrawColor color)
+{
+    armarx::viz::Layer& layer = getLayer(id.layer);
+    viz::Cylinder line = viz::Cylinder(id.name)
+                         .fromTo(start, end)
+                         .radius(0.5f * lineWidth)
+                         .color(toViz(color));
+    layer.add(line);
+    arviz.commit(layer);
+}
+
+void ArVizVisualizer::drawArrow(semrel::VisuMetaInfo id, const Eigen::Vector3f& origin, const Eigen::Vector3f& direction, float length, float width, semrel::DrawColor color)
+{
+    armarx::viz::Layer& layer = getLayer(id.layer);
+    viz::Arrow arrow = viz::Arrow(id.name)
+                       .position(origin)
+                       .direction(direction)
+                       .length(length)
+                       .width(width)
+                       .color(toViz(color));
+    layer.add(arrow);
+    arviz.commit(layer);
+}
+
+void ArVizVisualizer::drawBox(semrel::VisuMetaInfo id, const semrel::Box& box, semrel::DrawColor color)
+{
+    armarx::viz::Layer& layer = getLayer(id.layer);
+    auto element = viz::Box(id.name)
+                   .position(box.getPosition())
+                   .orientation(box.getOrientation())
+                   .size(box.getExtents())
+                   .color(toViz(color));
+    layer.add(element);
+    arviz.commit(layer);
+}
+
+void ArVizVisualizer::drawCylinder(semrel::VisuMetaInfo id, const semrel::Cylinder& cylinder, semrel::DrawColor color)
+{
+    armarx::viz::Layer& layer = getLayer(id.layer);
+    auto element = viz::Cylinder(id.name)
+                   .position(cylinder.getPosition())
+                   .orientation(cylinder.getOrientation())
+                   .radius(cylinder.getRadius())
+                   .height(cylinder.getHeight())
+                   .color(toViz(color));
+    layer.add(element);
+    arviz.commit(layer);
+}
+
+void ArVizVisualizer::drawSphere(semrel::VisuMetaInfo id, const semrel::Sphere& sphere, semrel::DrawColor color)
+{
+    armarx::viz::Layer& layer = getLayer(id.layer);
+     auto element = viz::Sphere(id.name)
+                    .position(sphere.getPosition())
+                    .orientation(sphere.getOrientation())
+                    .radius(sphere.getRadius())
+                    .color(toViz(color));
+     layer.add(element);
+     arviz.commit(layer);
+}
+
+void ArVizVisualizer::drawPolygon(semrel::VisuMetaInfo id, const std::vector<Eigen::Vector3f>& polygonPoints, float lineWidth, semrel::DrawColor colorInner, semrel::DrawColor colorBorder)
+{
+    armarx::viz::Layer& layer = getLayer(id.layer);
+     auto element = viz::Polygon(id.name)
+                    .points(polygonPoints)
+                    .color(toViz(colorInner))
+                    .lineWidth(1.0f)
+                    .lineColor(toViz(colorBorder));
+     layer.add(element);
+     arviz.commit(layer);
+}
+
+void ArVizVisualizer::drawTriMesh(semrel::VisuMetaInfo id, const semrel::TriMesh& mesh, semrel::DrawColor color)
+{
+
+}
+
+void ArVizVisualizer::drawText(semrel::VisuMetaInfo id, const std::string& text, const Eigen::Vector3f& position, float size, semrel::DrawColor color)
+{
+
+}
+
+void ArVizVisualizer::drawPointCloud(semrel::VisuMetaInfo id, const std::vector<Eigen::Vector3f>& cloud, float pointSize, semrel::DrawColor color)
+{
+
+}
+
+viz::Layer& ArVizVisualizer::getLayer(const std::string& name)
+{
+    auto it = layers.find(name);
+    if (it == layers.end())
+    {
+        it = layers.emplace(name, arviz.layer(name)).first;
+    }
+    return it->second;
+}

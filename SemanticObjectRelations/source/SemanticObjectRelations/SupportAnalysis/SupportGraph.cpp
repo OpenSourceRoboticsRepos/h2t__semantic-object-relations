@@ -1,10 +1,14 @@
 #include "SupportGraph.h"
 
+#include <SemanticObjectRelations/RelationGraph/graphviz/WriterImpl.h>
+
 #include <boost/algorithm/string/join.hpp>
 
 
 namespace semrel
 {
+
+template class graphviz::Writer<SupportGraph>;
 
 std::string SupportGraph::strVertex(ConstVertex v) const
 {

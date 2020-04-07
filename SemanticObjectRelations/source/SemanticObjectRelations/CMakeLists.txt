@@ -51,6 +51,7 @@ set(PUBLIC_HEADERS
     RelationGraph/graphviz/attributes.h
     RelationGraph/graphviz/formats.h
     RelationGraph/graphviz/Writer.h
+    RelationGraph/graphviz/WriterImpl.h
     RelationGraph/json.h
     RelationGraph/json/AttributedGraph.h
     RelationGraph/json/attributes.h

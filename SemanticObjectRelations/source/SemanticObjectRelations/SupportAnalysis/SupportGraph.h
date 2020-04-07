@@ -58,4 +58,6 @@ namespace semrel
 
     };
 
+    extern template class graphviz::Writer<SupportGraph>;
+
 }

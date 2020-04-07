@@ -1,11 +1,9 @@
 #pragma once
 
-#include <SemanticObjectRelations/Serialization/json.h>
+#include <SemanticObjectRelations/RelationGraph/json/attributes.h>
 #include <SemanticObjectRelations/Serialization/type_name.h>
-
+#include <SemanticObjectRelations/Serialization/exceptions.h>
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
-
-#include "attributes.h"
 
 
 namespace semrel

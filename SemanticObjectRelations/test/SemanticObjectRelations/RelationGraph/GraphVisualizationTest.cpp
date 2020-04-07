@@ -10,6 +10,7 @@
 
 
 #include <SemanticObjectRelations/RelationGraph/graphviz.h>
+#include <SemanticObjectRelations/RelationGraph/graphviz/WriterImpl.h>
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
 
 #include "../ShapeListFixture.h"

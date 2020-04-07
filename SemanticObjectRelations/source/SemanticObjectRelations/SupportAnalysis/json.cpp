@@ -1,6 +1,6 @@
 #include "json.h"
 
-#include <SemanticObjectRelations/RelationGraph/json/AttributedGraph.h>
+#include <SemanticObjectRelations/RelationGraph/json/attributes.h>
 
 
 void semrel::to_json(nlohmann::json& j, const SupportVertex& vertex)

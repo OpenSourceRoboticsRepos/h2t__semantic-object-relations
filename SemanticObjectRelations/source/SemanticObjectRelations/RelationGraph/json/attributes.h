@@ -1,8 +1,8 @@
 #pragma once
 
-#include <SemanticObjectRelations/Serialization/json.h>
 #include <SemanticObjectRelations/RelationGraph/RelationGraph.h>
 
+#include <SimoxUtility/json/json.hpp>
 
 namespace semrel
 {

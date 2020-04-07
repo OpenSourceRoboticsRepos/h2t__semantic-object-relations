@@ -5,8 +5,6 @@
 #include <functional>
 #include <ostream>
 
-#include <boost/graph/graphviz.hpp>
-
 #include <SemanticObjectRelations/Shapes/Shape.h>
 #include <SemanticObjectRelations/Shapes/shape_containers.h>
 
@@ -153,33 +151,21 @@ namespace semrel::graphviz
     public:
 
         /// Construct with noop-formats and optional mode.
-        Writer(WriterMode mode = WriterMode::DOT_PNG) :
-            mode(mode)
-        {}
+        Writer(WriterMode mode = WriterMode::DOT_PNG);
 
         /// Construct with given object-agnostic vertex, edge and graph formats and optional mode.
         Writer(VertexFormat vertexFormat, EdgeFormat edgeFormat, GraphFormat graphFormat,
-               WriterMode mode = WriterMode::DOT_PNG) :
-            vertexFormat(vertexFormat), edgeFormat(edgeFormat),
-            graphFormat(graphFormat), mode(mode)
-        {}
+               WriterMode mode = WriterMode::DOT_PNG);
 
         /// Construct with given object-aware vertex, edge and graph formats and optional mode.
         Writer(VertexShapeFormat vertexShapeFormat, EdgeShapeFormat edgeShapeFormat,
-               GraphFormat graphFormat, WriterMode mode = WriterMode::DOT_PNG) :
-            vertexShapeFormat(vertexShapeFormat), edgeShapeFormat(edgeShapeFormat),
-            graphFormat(graphFormat), mode(mode)
-        {}
+               GraphFormat graphFormat, WriterMode mode = WriterMode::DOT_PNG);
 
         /// Construct with given object-agnostic and object-aware vertex, edge and graph formats
         /// and optional mode.
         Writer(VertexFormat vertexFormat, VertexShapeFormat vertexShapeFormat,
                EdgeFormat edgeFormat, EdgeShapeFormat edgeShapeFormat,
-               GraphFormat graphFormat, WriterMode mode = WriterMode::DOT_PNG) :
-            vertexFormat(vertexFormat), vertexShapeFormat(vertexShapeFormat),
-            edgeFormat(edgeFormat), edgeShapeFormat(edgeShapeFormat),
-            graphFormat(graphFormat), mode(mode)
-        {}
+               GraphFormat graphFormat, WriterMode mode = WriterMode::DOT_PNG);
 
 
         /**
@@ -257,144 +243,6 @@ namespace semrel::graphviz
         WriterMode mode = WriterMode::DOT_PNG;
 
     };
-
-    template <class RelationGraphT>
-    bool Writer<RelationGraphT>::write(const RelationGraphT& graph, const std::string& filename) const
-    {
-        return this->write(filename, [&](const path& filenameDot)
-        {
-            return writeDot(filenameDot, graph);
-        });
-    }
-
-
-    template <class RelationGraphT>
-    bool Writer<RelationGraphT>::write(
-            const RelationGraphT& graph, const ShapeMap& shapes, const std::string& filename) const
-    {
-        return this->write(filename, [&](const path& filenameDot)
-        {
-            return writeDot(filenameDot, graph, shapes);
-        });
-    }
-
-    template <class RelationGraphT>
-    bool Writer<RelationGraphT>::write(const path& filename, std::function<bool(const path&)> writeDotFn) const
-    {
-        namespace fs = std::filesystem;
-
-        fs::path filenameDot = filename;
-        filenameDot.replace_extension(".dot");
-
-        fs::path filenameImg = filename;
-        if (!filenameImg.has_extension())
-        {
-            filenameImg = filenameImg.string() + ".png";
-        }
-
-        bool success = true;
-        success &= writeDotFn(filenameDot);
-
-        // Generate image (skip if dot file could not be written).
-        if (success && hasFlag(mode, WriterMode::PNG))
-        {
-            success &= writeImage(filenameImg.string(), filenameDot.string());
-        }
-
-        if (!hasFlag(mode, WriterMode::DOT))
-        {
-            // Remove dot file (ignore possible error).
-            fs::remove(filenameDot);
-        }
-
-        // For now, be silent on errors.
-        return success;
-    }
-
-
-    template <class RelationGraphT>
-    bool Writer<RelationGraphT>::writeDot(
-        const path& dotFilename, const RelationGraphT& graph) const
-    {
-        std::ofstream dotStream(dotFilename);
-        if (!dotStream.is_open())
-        {
-            return false;
-        }
-
-        // Bind stored formats to given graph instance
-        // Signature as expected by write_graphviz: vw(std::ostream&, VertexDescriptor)
-
-        auto boundVertexFormat = [this, &graph](std::ostream & os, VertexDescriptor descriptor)
-        {
-            os << vertexFormat(ConstVertex(&graph, descriptor));
-        };
-        auto boundEdgeFormat = [this, &graph](std::ostream & os, EdgeDescriptor descriptor)
-        {
-            os << edgeFormat(ConstEdge(&graph, descriptor));
-        };
-        auto boundGraphFormat = [this, &graph](std::ostream & os)
-        {
-            os << graphFormat(graph);
-        };
-
-        boost::write_graphviz(dotStream, graph, boundVertexFormat, boundEdgeFormat,
-                              boundGraphFormat);
-        return true;
-    }
-
-    template<class RelationGraphT>
-    bool Writer<RelationGraphT>::writeDot(
-            const path& dotFilename, const RelationGraphT& graph, const ShapeMap& shapes) const
-    {
-        std::ofstream dotStream(dotFilename);
-        if (!dotStream.is_open())
-        {
-            return false;
-        }
-
-        // Bind stored formats to given graph instance
-        // Signature as expected by write_graphviz: vw(std::ostream&, VertexDescriptor)
-
-        auto boundVertexFormat = [this, &graph, &shapes](std::ostream & os, VertexDescriptor descriptor)
-        {
-            ConstVertex vertex(&graph, descriptor);
-            os << vertexShapeFormat(vertex, shapes.at(vertex.objectID()));
-        };
-        auto boundEdgeFormat = [this, &graph, &shapes](std::ostream & os, EdgeDescriptor descriptor)
-        {
-            ConstEdge edge(&graph, descriptor);
-            os << edgeShapeFormat(edge, shapes.at(edge.sourceObjectID()), shapes.at(edge.targetObjectID()));
-        };
-        auto boundGraphFormat = [this, &graph](std::ostream & os)
-        {
-            os << graphFormat(graph);
-        };
-
-        boost::write_graphviz(dotStream, graph, boundVertexFormat, boundEdgeFormat,
-                              boundGraphFormat);
-        return true;
-    }
-
-    template <class RelationGraphT>
-    bool Writer<RelationGraphT>::writeImage(
-        const path& imgFilename, const path& dotFilename) const
-    {
-        // check whether 'dot' command is available (https://stackoverflow.com/a/40182574)
-        if (system("which dot > /dev/null 2>&1") != 0)
-        {
-            // dot not available
-            return false;
-        }
-
-        // dot available
-        std::stringstream dotCommand;
-        dotCommand << "dot -Tpng " << dotFilename << " -o " << imgFilename;
-
-        // run command
-        int r = system(dotCommand.str().c_str());
-        return r == 0;
-    }
 
 }
 

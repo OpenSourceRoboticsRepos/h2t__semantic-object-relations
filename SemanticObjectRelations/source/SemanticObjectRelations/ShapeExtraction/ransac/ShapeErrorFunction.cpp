@@ -26,24 +26,20 @@ std::vector<float> semrel::BoxErrorFunction(
          * by Pythagoras over the single distances as kathetes
          */
 
-        std::vector<float> signedDistances;
-        signedDistances.reserve(faces.size());
-
+        float sumSquaredDistances = 0;
+        float minDistance = std::numeric_limits<float>::max();
         for (Hyperplane3f& face : faces)
         {
-            signedDistances.push_back(face.signedDistance(point));
-        }
+            float signedDistance = face.signedDistance(point);
 
-        float sumSquaredDistances = 0;
-
-        for (float signedDistance : signedDistances)
-        {
             // check whether at least one signedDistance is positive (=> point outside box)
             if (signedDistance > 0)
             {
                 // sum up squared distances
                 sumSquaredDistances += signedDistance * signedDistance;
             }
+
+            minDistance = std::min(minDistance, std::abs(signedDistance));
         }
 
         float squaredDistance = 0;
@@ -55,11 +51,6 @@ std::vector<float> semrel::BoxErrorFunction(
         else
         {
             // inside => return smallest distance
-            float minDistance = std::numeric_limits<float>::max();
-            for (float d : signedDistances)
-            {
-                minDistance = std::min(minDistance, std::abs(d));
-            }
             squaredDistance = minDistance * minDistance;
         }
 

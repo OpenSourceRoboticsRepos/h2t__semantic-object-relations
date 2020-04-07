@@ -62,7 +62,7 @@ public:
 
     /// Returns the segment with the given label.
     /// @throws std::out_of_range if the label is not contained
-    pcl::PointCloud<PointT>::Ptr getSegment(uint32_t label) const;
+    pcl::PointCloud<PointT>::Ptr const& getSegment(uint32_t label) const;
 
     /// Returns all segments in a std::vector.
     std::vector<pcl::PointCloud<PointT>::Ptr> getSegments() const;

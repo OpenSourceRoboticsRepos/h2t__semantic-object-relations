@@ -78,8 +78,8 @@ std::unique_ptr<Shape> CylinderRansac::makeShape(const Eigen::VectorXf& coeffici
     float minT = tMinMax.getSoftMin();
     float maxT = tMinMax.getSoftMax();
 
-    Eigen::Vector3f bot = cylinder->getAxis().pointAt(minT);
-    Eigen::Vector3f top = cylinder->getAxis().pointAt(maxT);
+    Eigen::Vector3f bot = axis.pointAt(minT);
+    Eigen::Vector3f top = axis.pointAt(maxT);
 
     // mid point is new position
     Eigen::Vector3f newPosition = 0.5 * (bot + top);
@@ -90,7 +90,7 @@ std::unique_ptr<Shape> CylinderRansac::makeShape(const Eigen::VectorXf& coeffici
     cylinder->setHeight(height);
     cylinder->setPosition(newPosition);
 
-    return std::move(cylinder);
+    return cylinder;
 }
 
 std::string CylinderRansac::shapeName() const

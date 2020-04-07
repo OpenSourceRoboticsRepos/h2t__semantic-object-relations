@@ -64,7 +64,7 @@ std::size_t PointCloudSegments::numSegments() const
 std::size_t PointCloudSegments::numPoints() const
 {
     std::size_t size = 0;
-    for (auto segmentEntry : segmentMap)
+    for (auto& segmentEntry : segmentMap)
     {
         size += segmentEntry.second->size();
     }
@@ -75,14 +75,14 @@ std::vector<uint32_t> PointCloudSegments::getLabels() const
 {
     std::vector<uint32_t> labels;
     labels.reserve(segmentMap.size());
-    for (auto segmentEntry : segmentMap)
+    for (auto& segmentEntry : segmentMap)
     {
         labels.push_back(segmentEntry.first);
     }
     return labels;
 }
 
-pcl::PointCloud<PointCloudSegments::PointT>::Ptr PointCloudSegments::getSegment(uint32_t label) const
+pcl::PointCloud<PointCloudSegments::PointT>::Ptr const& PointCloudSegments::getSegment(uint32_t label) const
 {
     return segmentMap.at(label);
 }
@@ -91,14 +91,14 @@ std::vector<pcl::PointCloud<PointCloudSegments::PointT>::Ptr> PointCloudSegments
 {
     std::vector<pcl::PointCloud<PointT>::Ptr> segments;
     segments.reserve(segmentMap.size());
-    for (auto segmentEntry : segmentMap)
+    for (auto& segmentEntry : segmentMap)
     {
         segments.push_back(segmentEntry.second);
     }
     return segments;
 }
 
-const PointCloudSegments::SegmentMap&PointCloudSegments::getSegmentMap() const
+const PointCloudSegments::SegmentMap& PointCloudSegments::getSegmentMap() const
 {
     return segmentMap;
 }
@@ -106,7 +106,7 @@ const PointCloudSegments::SegmentMap&PointCloudSegments::getSegmentMap() const
 pcl::PointCloud<PointCloudSegments::PointT>::Ptr PointCloudSegments::merged() const
 {
     pcl::PointCloud<PointT>::Ptr wholePointCloud(new pcl::PointCloud<PointT>());
-    for (auto segmentEntry : segmentMap)
+    for (auto& segmentEntry : segmentMap)
     {
         (*wholePointCloud) += *segmentEntry.second;
     }

@@ -55,12 +55,6 @@ private:
     /// The number of points in the minimal sample set.
     static const int MSS_SIZE = 5;
 
-
-    /// Compute the line parameter of vector when projected onto line.
-    static float lineProjectionParameter(const ParametrizedLine3f& line,
-                                         const Eigen::Vector3f& vector);
-
-
     void sortByNumberOfInliers(std::vector<Hyperplane3f>& visiblePlanes,
                                std::vector<Eigen::Vector3f> (& planeInliers)[3]);
 

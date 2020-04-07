@@ -45,13 +45,13 @@ void Visualizer::drawPlane(
         // plane
         if (planeSize > 0)
         {
-            impl().drawPolygon(visuID(name), points, lineWidth, colorFill, colorNormalAndEdge);
+            impl().drawPolygon(visuID(name + "_polygon"), points, lineWidth, colorFill, colorNormalAndEdge);
         }
     
         // normal
         if (normalLength > 0)
         {
-            impl().drawArrow(visuID(name), atPlane, plane.normal(), normalLength, normalWidth, colorNormalAndEdge);
+            impl().drawArrow(visuID(name + "_normal"), atPlane, plane.normal(), normalLength, normalWidth, colorNormalAndEdge);
         }
     });
 }

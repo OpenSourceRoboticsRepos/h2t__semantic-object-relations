@@ -11,6 +11,17 @@
 namespace semrel
 {
 
+/// Compute the line parameter of vector when projected onto line.
+static float lineProjectionParameter(const ParametrizedLine3f& line, const Eigen::Vector3f& vector)
+{
+    Eigen::Vector3f pOnLine = line.projection(vector);
+
+    // line(t) = o + t*d = p => t*d = p - o
+    // => t = "(p-o)/d"  (ture in each dimension, including 0)
+
+    return (pOnLine(0) - line.origin()(0)) / line.direction()(0);
+}
+
 static BoxRansacVisualizer lifeVisu = BoxRansacVisualizer::get();
 
 BoxFitter::BoxFitter(float outlierRate) : outlierRate(outlierRate)
@@ -292,35 +303,21 @@ std::pair<float, Eigen::Vector3f> BoxFitter::computeDimAndNormal(float minT, flo
     return std::make_pair(dim, normal);
 }
 
-
-float BoxFitter::lineProjectionParameter(const ParametrizedLine3f& line, const Eigen::Vector3f& vector)
-{
-    Eigen::Vector3f pOnLine = line.projection(vector);
-
-    // line(t) = o + t*d = p => t*d = p - o
-    // => t = "(p-o)/d"  (ture in each dimension, including 0)
-
-    return (pOnLine(0) - line.origin()(0)) / line.direction()(0);
-}
-
 void BoxFitter::sortByNumberOfInliers(std::vector<Hyperplane3f>& visiblePlanes,
                                       std::vector<Eigen::Vector3f> (& planeInliers)[3])
 {
-    std::vector<std::size_t> sizes({planeInliers[0].size(),
-                                    planeInliers[1].size(),
-                                    planeInliers[2].size()
-                                   });
+    std::size_t sizes[] = {
+        planeInliers[0].size(),
+        planeInliers[1].size(),
+        planeInliers[2].size()
+    };
 
-    std::size_t iMax = std::distance(sizes.begin(), std::max_element(sizes.begin(), sizes.end()));
+    std::size_t iMax = std::distance(sizes, std::max_element(sizes, sizes + 3));
 
     auto swap = [&](std::size_t i, std::size_t j)
     {
-        auto tempPlane = visiblePlanes[i];
-        visiblePlanes[i] = visiblePlanes[j];
-        visiblePlanes[j] = tempPlane;
-        auto tempInliers = planeInliers[i];
-        planeInliers[i] = planeInliers[j];
-        planeInliers[j] = tempInliers;
+        std::swap(visiblePlanes[i], visiblePlanes[j]);
+        std::swap(planeInliers[i], planeInliers[j]);
     };
 
     // swap iMax to 0

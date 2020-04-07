@@ -107,7 +107,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
         result.shape.reset(new Box(*bestModel));
         result.info = {bestEval.error, bestEval.coverage};
     }
-    return std::move(result);
+    return result;
 }
 
 void BoxRansac::setUseRandomSeed(bool useRandomSeed)

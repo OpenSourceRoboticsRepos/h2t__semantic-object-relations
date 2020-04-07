@@ -51,11 +51,12 @@ public:
         {
             SR_LOG_DEBUG << "| Contact:";
 
-            const btVector3& posA = pt.getPositionWorldOnA();
-            const btVector3& posB = pt.getPositionWorldOnB();
+            Eigen::Vector3f posA = bullet2Eigen(pt.getPositionWorldOnA());
+            Eigen::Vector3f posB = bullet2Eigen(pt.getPositionWorldOnB());
             const btVector3& normalB = pt.m_normalWorldOnB;
+            //Eigen::Vector3f normalB = (posA - posB).normalized();
 
-            Eigen::Vector3f pos = 0.5 * (bullet2Eigen(posA) + bullet2Eigen(posB));
+            Eigen::Vector3f pos = 0.5 * (posA + posB);
             SR_LOG_DEBUG << "| position: " << pos(0) << " " << pos(1) << " " << pos(2);
             SR_LOG_DEBUG << "| (posA:    " << posA.x() << " " << posA.y() << " " << posA.z() << ")";
             SR_LOG_DEBUG << "| (posB:    " << posB.x() << " " << posB.y() << " " << posB.z() << ")";

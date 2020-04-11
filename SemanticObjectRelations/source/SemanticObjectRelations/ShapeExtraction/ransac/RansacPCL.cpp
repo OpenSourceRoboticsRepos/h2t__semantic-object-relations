@@ -76,7 +76,7 @@ RansacResult RansacPCL::fitShape(const pcl::PointCloud<semrel::PointL>& pointClo
 
     SR_LOG_VERBOSE << "== PCL " << shapeName() << " RANSAC COMPLETE ("
                    << "probability: " << eval.probability << ") ==";
-    //TODO @Mina Alter
+
     return RansacResult(std::move(shape), eval.error, eval.coverage, eval.probability);
 }
 

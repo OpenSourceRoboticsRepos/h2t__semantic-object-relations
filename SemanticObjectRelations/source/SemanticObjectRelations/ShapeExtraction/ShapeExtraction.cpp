@@ -62,10 +62,6 @@ namespace semrel {
         for (uint32_t label : labels) {
             pcl::PointCloud<PointL>::Ptr segment = inputSegments.getSegment(label);
             std::vector<float> prob = inputSegments.getProbability(label);
-            //TODO @Mina remove these next lines
-//            for(auto point : segment->points){
-//                SR_LOG_INFO << "SEGMENT POINT PROB: " << point.epistemic;
-//            }
 
             std::launch policy;
             if (enabledConcurrency) {
@@ -125,11 +121,10 @@ namespace semrel {
             if (enabledCylinderExtraction) keepBestResult(std::get<1>(ransacResults));
             if (enabledSphereExtraction) keepBestResult(std::get<2>(ransacResults));
 
-            //TODO @Mina change this bit of code to reflect some use of the probability
-//            if (finalResult.info.error >= maxModelError) {
-//                // "no shape found"
-//                finalResult.shape = nullptr;
-//            }
+            if (finalResult.info.error >= maxModelError) {
+                // "no shape found"
+                finalResult.shape = nullptr;
+            }
 
             SR_LOG_VERBOSE << "Segment " << label << ": probability: " << finalResult.info.probabilityCoverage << ", shape: "
                            << (finalResult.shape ? finalResult.shape->str() : "--");

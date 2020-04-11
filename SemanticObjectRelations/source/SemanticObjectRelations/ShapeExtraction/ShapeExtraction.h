@@ -178,7 +178,7 @@ private:
     /// Discard a model if its error is above this threshold.
     float maxModelError;
 
-    float minModelProbability;
+    float minModelProbability = 0.0;
 
     ShapeExtractionResult extract(const pcl::PointCloud<pcl::PointXYZRGBL>& labeledPointCloud, std::vector<float>& prob, bool usingProb);
 };

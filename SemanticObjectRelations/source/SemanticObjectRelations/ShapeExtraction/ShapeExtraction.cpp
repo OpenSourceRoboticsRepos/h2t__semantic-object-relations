@@ -16,7 +16,7 @@ namespace semrel {
             const pcl::PointCloud <PointL> &labeledPointCloud) {
 
         std::vector<float> probabilites(labeledPointCloud.points.size());
-        std::fill(probabilites.begin(), probabilites.end(),0);
+        std::fill(probabilites.begin(), probabilites.end(), 0);
         return extract(labeledPointCloud, probabilites, false);
     }
 
@@ -24,7 +24,7 @@ namespace semrel {
             const pcl::PointCloud <PointL> &labeledPointCloud, std::vector<float> &probabilities) {
         SR_LOG_INFO << "model prop: " << minModelProbability;
         std::vector<int> pointsToConsider(0);
-        std::vector<float> probs(0) ;
+        std::vector<float> probs(0);
         for (size_t i = 0; i < labeledPointCloud.points.size(); i++) {
             SR_LOG_INFO << "RECIEVED POINT PROB: " << probabilities[i];
             if (probabilities[i] >= minModelProbability) {
@@ -33,14 +33,14 @@ namespace semrel {
             }
         }
 
-        pcl::PointCloud<PointL> lPC;
+        pcl::PointCloud <PointL> lPC;
         pcl::copyPointCloud(labeledPointCloud, pointsToConsider, lPC);
 
         return this->extract(lPC, probs, true);
     }
 
     ShapeExtractionResult ShapeExtraction::extract(
-            const pcl::PointCloud <PointL> &labeledPointCloud, std::vector<float>& prob, bool usingProb) {
+            const pcl::PointCloud <PointL> &labeledPointCloud, std::vector<float> &prob, bool usingProb) {
 
         PointCloudSegments inputSegments(labeledPointCloud, prob);
         SR_LOG_INFO << "Prob sorted: " << inputSegments.getProbability(1)[0];
@@ -105,6 +105,7 @@ namespace semrel {
             // get shape of smallest error
             RansacResult finalResult;
             finalResult.info.probabilityCoverage = 0;
+            finalResult.info.error = maxModelError + 1;
 
             auto keepBestResult = [&](RansacResult &result) {
                 if (usingProb) {
@@ -115,19 +116,25 @@ namespace semrel {
                     if (result.shape && result.info.error < finalResult.info.error) {
                         finalResult = std::move(result);
                     }
-                }};
+                }
+            };
 
             if (enabledBoxExtraction) keepBestResult(std::get<0>(ransacResults));
             if (enabledCylinderExtraction) keepBestResult(std::get<1>(ransacResults));
             if (enabledSphereExtraction) keepBestResult(std::get<2>(ransacResults));
-
             if (finalResult.info.error >= maxModelError) {
                 // "no shape found"
                 finalResult.shape = nullptr;
             }
 
-            SR_LOG_VERBOSE << "Segment " << label << ": probability: " << finalResult.info.probabilityCoverage << ", shape: "
-                           << (finalResult.shape ? finalResult.shape->str() : "--");
+            if (usingProb) {
+                SR_LOG_VERBOSE << "Segment " << label << ": probability: " << finalResult.info.probabilityCoverage
+                               << ", shape: "
+                               << (finalResult.shape ? finalResult.shape->str() : "--");
+            } else {
+                SR_LOG_VERBOSE << "Segment " << label << ": error: " << finalResult.info.error << ", shape: "
+                               << (finalResult.shape ? finalResult.shape->str() : "--");
+            }
 
             if (finalResult.shape) {
                 finalResult.shape->setID(ShapeID(label));

@@ -85,21 +85,21 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud, cons
             // compute error
             Evaluation eval = evaluate(*candidate);
 
-            SR_LOG_VERBOSE << "[" << i << "] Found model with probability: " << eval.probability
-                        << " (current best: " << bestEval.probability << ")";
 
             if ((eval.probability != 0)){
+                SR_LOG_VERBOSE << "[" << i << "] Found model with probability: " << eval.probability
+                               << " (current best: " << bestEval.probability << ")";
                 float evalMetric = eval.error * (1 - eval.probability);
                 float bestEvalMetric = bestEval.error * (1 - bestEval.probability);
-                if (evalMetric < bestEvalMetric)
-                {
+                if (evalMetric < bestEvalMetric) {
                     bestModel = candidate;
                     bestEval.probability = eval.probability;
                     bestEval.error = eval.error;
                 }
             } else {
-                if (eval.error < bestEval.error)
-                {
+                SR_LOG_VERBOSE << "[" << i << "] Found model with error: " << eval.error
+                               << " (current best: " << bestEval.error << ")";
+                if (eval.error < bestEval.error) {
                     bestModel = candidate;
                     bestEval.error = eval.error;
                 }

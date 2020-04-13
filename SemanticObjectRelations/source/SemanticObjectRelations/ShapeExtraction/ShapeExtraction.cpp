@@ -26,7 +26,6 @@ namespace semrel {
         std::vector<int> pointsToConsider(0);
         std::vector<float> probs(0);
         for (size_t i = 0; i < labeledPointCloud.points.size(); i++) {
-            SR_LOG_INFO << "RECIEVED POINT PROB: " << probabilities[i];
             if (probabilities[i] >= minModelProbability) {
                 pointsToConsider.push_back((int) i);
                 probs.push_back(probabilities[i]);
@@ -35,15 +34,17 @@ namespace semrel {
 
         pcl::PointCloud <PointL> lPC;
         pcl::copyPointCloud(labeledPointCloud, pointsToConsider, lPC);
+        if (pointsToConsider.empty()){
+            SR_LOG_IMPORTANT << "All point probabilities are below the threshold, falling back to none probabilistic approach!";
+            return this->extract(labeledPointCloud);
+        }
 
         return this->extract(lPC, probs, true);
     }
 
     ShapeExtractionResult ShapeExtraction::extract(
             const pcl::PointCloud <PointL> &labeledPointCloud, std::vector<float> &prob, bool usingProb) {
-
         PointCloudSegments inputSegments(labeledPointCloud, prob);
-        SR_LOG_INFO << "Prob sorted: " << inputSegments.getProbability(1)[0];
         std::vector <uint32_t> labels = inputSegments.getLabels();
 
         SR_LOG_INFO << "=== STARTING SHAPE EXTRACTION " << (usingProb ? "WITH PROB " : "") << "===";

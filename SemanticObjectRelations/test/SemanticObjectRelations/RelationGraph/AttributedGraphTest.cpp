@@ -1,3 +1,5 @@
+// Ugly temporary hack: We can remove this once simox has been updated
+#include <SimoxUtility/EigenStdVector.h>
 
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>

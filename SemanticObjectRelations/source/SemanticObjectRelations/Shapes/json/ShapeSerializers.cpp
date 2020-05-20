@@ -1,3 +1,6 @@
+// Ugly temporary hack: We can remove this once simox has been updated
+#include <SimoxUtility/EigenStdVector.h>
+
 #include "ShapeSerializers.h"
 
 #include "basic.h"

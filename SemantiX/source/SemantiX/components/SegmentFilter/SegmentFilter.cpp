@@ -26,6 +26,8 @@
 
 #include <pcl/common/transforms.h>
 
+#include <RobotAPI/libraries/core/FramedPose.h>
+
 #include <VisionX/components/pointcloud_core/PointCloudConversions.h>
 
 

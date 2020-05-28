@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Shape.h"
-
+#include <SimoxUtility/shapes/AxisAlignedBoundingBox.h>
 
 namespace semrel
 {
@@ -43,6 +43,9 @@ public:
 
     /// Construct a box from the given axis aligned bounding box.
     Box(const AxisAlignedBoundingBox& aabb, ShapeID id = ShapeID{0});
+
+    /// Construct a box from the given axis aligned bounding box from simox.
+    Box(const simox::AxisAlignedBoundingBox& aabb, ShapeID id = ShapeID{0});
 
     /// Construct a box from the given (local) axis aligned bounding box and pose.
     Box(const AxisAlignedBoundingBox& aabb, const Eigen::Vector3f& position,

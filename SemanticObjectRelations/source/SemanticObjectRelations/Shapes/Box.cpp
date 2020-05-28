@@ -29,6 +29,10 @@ Box::Box(const AxisAlignedBoundingBox& aabb, ShapeID id) :
     Box(aabb, aabb.center(), Eigen::Quaternionf::Identity(), id)
 {}
 
+Box::Box(const simox::AxisAlignedBoundingBox& aabb, ShapeID id) :
+        Box(aabb.center(), Eigen::Quaternionf::Identity(), aabb.extents(), id)
+{}
+
 Box::Box(const AxisAlignedBoundingBox& aabb, const Eigen::Vector3f& position,
          const Eigen::Quaternionf& orientation, ShapeID id) :
     Box(position, orientation, aabb.extents(), id)

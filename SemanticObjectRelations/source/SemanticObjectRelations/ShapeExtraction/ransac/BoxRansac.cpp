@@ -42,7 +42,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
     lifeVisu.drawPointCloudLife(points);
 
     
-    boost::optional<Box> bestModel;
+    std::optional<Box> bestModel;
     Evaluation bestEval = {std::numeric_limits<float>::max(), 0};
     
     int numSuccessiveTrivialFails = 0;
@@ -59,7 +59,7 @@ RansacResult BoxRansac::fitShape(const pcl::PointCloud<PointL>& pointCloud)
         lifeVisu.shortSleep();
 
         bool trivialFail = false;
-        boost::optional<Box> candidate = runIteration(mss, i, trivialFail);
+        std::optional<Box> candidate = runIteration(mss, i, trivialFail);
 
         // only count trivial fails if they happened n times in a row
         if (trivialFail)
@@ -128,9 +128,9 @@ void BoxRansac::setMinInlierRate(float minInlierRate)
     this->minInlierRate = minInlierRate;
 }
 
-boost::optional<Box> BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, bool& trivialFail)
+std::optional<Box> BoxRansac::runIteration(std::vector<Eigen::Vector3f> mss, int iteration, bool& trivialFail)
 {
-    boost::optional<Box> result;
+    std::optional<Box> result;
 
     int it = iteration + 1;
     

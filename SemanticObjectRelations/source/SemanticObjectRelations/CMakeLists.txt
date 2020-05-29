@@ -2,7 +2,7 @@
 set(TARGET_NAME ${PROJECT_NAME})
 
 find_package(Eigen3 REQUIRED)
-find_package(Boost)
+find_package(Boost REQUIRED)
 find_package(PCL 1.8 QUIET REQUIRED COMPONENTS common features io sample_consensus)
 
 find_package(Bullet REQUIRED)
@@ -12,15 +12,22 @@ endif()
 
 find_package(Simox REQUIRED)
 
-
-set(LIBRARIES
+set(PRIVATE_LIBRARIES
     stdc++fs
     pthread
 
     ${BULLET_LIBRARIES}
-    ${PCL_LIBRARIES}
-    VirtualRobot
+
+    ${PCL_FEATURES_LIBRARIES}
+    ${PCL_SAMPLE_CONSENSUS_LIBRARIES}
+
 )
+
+set(PUBLIC_LIBRARIES
+    ${PCL_COMMON_LIBRARIES}
+    ${PCL_IO_LIBRARIES}
+    VirtualRobot
+    )
 
 # These headers make up the public interface of the library
 # They are installed via "make install" and should not include
@@ -222,7 +229,8 @@ set(SOURCES
 )
 
 add_library(${TARGET_NAME} SHARED ${SOURCES} ${HEADERS})
-target_link_libraries(${TARGET_NAME} PUBLIC ${LIBRARIES})
+target_link_libraries(${TARGET_NAME} PRIVATE ${PRIVATE_LIBRARIES})
+target_link_libraries(${TARGET_NAME} PUBLIC ${PUBLIC_LIBRARIES})
 set_target_properties(${TARGET_NAME} PROPERTIES PUBLIC_HEADER "${PUBLIC_HEADERS}")
 
 target_compile_definitions(${TARGET_NAME} PUBLIC -D_REENTRANT)

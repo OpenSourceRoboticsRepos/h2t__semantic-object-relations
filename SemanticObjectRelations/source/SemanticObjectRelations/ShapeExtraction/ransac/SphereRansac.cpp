@@ -1,7 +1,7 @@
 #include "SphereRansac.h"
 
 #include <pcl/sample_consensus/sac_model_sphere.h>
-#include <boost/smart_ptr.hpp>
+#include <boost/make_shared.hpp>
 
 
 namespace semrel

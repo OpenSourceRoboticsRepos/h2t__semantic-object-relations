@@ -1,12 +1,11 @@
 #pragma once
 
-#include <boost/optional/optional.hpp>
-
 #include <SemanticObjectRelations/Shapes/Box.h>
 
 #include "RansacBase.h"
 #include "BoxFitter.h"
 
+#include <optional>
 #include <random>
 
 
@@ -70,8 +69,8 @@ private:
      *      rather quickly, and thus may not be fully counted as iteration.
      * @return a found model, or nullptr if no model was found in this iteration
      */
-    boost::optional<Box> runIteration(std::vector<Eigen::Vector3f> mss,
-                                      int iteration, bool& quickFail);
+    std::optional<Box> runIteration(std::vector<Eigen::Vector3f> mss,
+                                    int iteration, bool& quickFail);
 
 
     // HELPERS

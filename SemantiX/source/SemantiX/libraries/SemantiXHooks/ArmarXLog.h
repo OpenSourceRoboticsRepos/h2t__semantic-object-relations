@@ -26,7 +26,7 @@ namespace armarx
 
         LogSenderPtr getLogSender(const semrel::LogMetaInfo& info);
 
-        armarx::MessageType logLevelToMessageType(semrel::LogLevel level);
+        armarx::MessageTypeT logLevelToMessageType(semrel::LogLevel level);
 
     };
 

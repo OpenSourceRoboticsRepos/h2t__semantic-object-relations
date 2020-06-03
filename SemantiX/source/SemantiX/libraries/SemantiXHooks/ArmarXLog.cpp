@@ -22,22 +22,22 @@ void ArmarXLog::log(semrel::LogMetaInfo info, const std::string& message)
             << message;
 }
 
-MessageType ArmarXLog::logLevelToMessageType(semrel::LogLevel level)
+MessageTypeT ArmarXLog::logLevelToMessageType(semrel::LogLevel level)
 {
     switch (level)
     {
         case semrel::LogLevel::DEBUG:
-            return armarx::MessageType::eDEBUG;
+            return armarx::MessageTypeT::DEBUG;
         case semrel::LogLevel::VERBOSE:
-            return armarx::MessageType::eVERBOSE;
+            return armarx::MessageTypeT::VERBOSE;
         case semrel::LogLevel::INFO:
-            return armarx::MessageType::eINFO;
+            return armarx::MessageTypeT::INFO;
         case semrel::LogLevel::IMPORTANT:
-            return armarx::MessageType::eIMPORTANT;
+            return armarx::MessageTypeT::IMPORTANT;
         case semrel::LogLevel::WARNING:
-            return armarx::MessageType::eWARN;
+            return armarx::MessageTypeT::WARN;
         case semrel::LogLevel::ERROR:
-            return armarx::MessageType::eERROR;
+            return armarx::MessageTypeT::ERROR;
 
         default:
             std::stringstream msg;

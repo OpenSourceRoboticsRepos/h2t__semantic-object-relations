@@ -140,8 +140,8 @@ namespace semrel::json
          *      If there already is a registered serializer for that type.
          */
         template <class DerivedShape>
-        static void registerSerializer(void (*to_json)(nlohmann::json& j, const DerivedShape& shape),
-                                       void (*from_json)(const nlohmann::json& j, DerivedShape& shape),
+        static void registerSerializer(serial::RawToJsonFn<DerivedShape> to_json,
+                                       serial::RawFromJsonFn<DerivedShape> from_json,
                                        bool overwrite = false)
         {
             registerSerializer<DerivedShape>(serial::ToJsonFn<DerivedShape>(to_json),

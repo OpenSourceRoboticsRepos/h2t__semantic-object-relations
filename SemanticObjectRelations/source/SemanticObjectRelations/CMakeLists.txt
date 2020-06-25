@@ -26,7 +26,7 @@ set(PRIVATE_LIBRARIES
 set(PUBLIC_LIBRARIES
     ${PCL_COMMON_LIBRARIES}
     ${PCL_IO_LIBRARIES}
-    VirtualRobot
+    SimoxUtility
     )
 
 # These headers make up the public interface of the library

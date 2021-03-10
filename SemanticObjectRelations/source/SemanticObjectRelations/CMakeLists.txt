@@ -2,7 +2,6 @@
 set(TARGET_NAME ${PROJECT_NAME})
 
 find_package(Eigen3 REQUIRED)
-find_package(Boost REQUIRED)
 find_package(PCL 1.8 QUIET REQUIRED COMPONENTS common features io sample_consensus)
 
 find_package(Bullet REQUIRED)
@@ -11,6 +10,15 @@ if(BULLET_FOUND)
 endif()
 
 find_package(Simox REQUIRED)
+
+find_package(Boost ${Simox_BOOST_VERSION} EXACT COMPONENTS
+    filesystem
+    system
+    program_options
+    thread
+    unit_test_framework
+    regex
+    REQUIRED)
 
 set(PRIVATE_LIBRARIES
     stdc++fs

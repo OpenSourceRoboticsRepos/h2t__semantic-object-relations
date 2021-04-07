@@ -30,13 +30,13 @@ namespace semrel
         /// @throws std::out_of_range if no element was added
         float getSoftMin() const
         {
-            return getSoftMin();
+            return simox::math::SoftMinMax::getSoftMin();
         }
         /// Get the current soft max.
         /// @throws std::out_of_range if no element was added
         float getSoftMax() const
         {
-            return getSoftMax();
+            return simox::math::SoftMinMax::getSoftMax();
         }
     };
 

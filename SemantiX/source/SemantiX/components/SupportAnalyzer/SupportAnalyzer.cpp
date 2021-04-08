@@ -204,7 +204,7 @@ SupportGraphBasePtr SupportAnalyzer::extractSupportGraph(
         bool vertical = edge.attrib().verticalSeparatingPlane;
         bool topDown = edge.attrib().fromUncertaintyDetection;
 
-         Eigen::Vector4i color(0, 0, 0, 255);
+        Eigen::Vector4i color(0, 0, 0, 255);
         if (vertical)
         {
             // Blue

@@ -59,9 +59,9 @@ namespace armarx
      * Detailed description of class SupportAnalyzer.
      */
     class SupportAnalyzer
-            : virtual public armarx::Component
-            , virtual public SupportAnalyzerInterface
-            , virtual public armarx::SemanticGraphStorageComponentPluginUser
+        : virtual public armarx::Component
+        , virtual public SupportAnalyzerInterface
+        , virtual public armarx::SemanticGraphStorageComponentPluginUser
     {
 
     public:

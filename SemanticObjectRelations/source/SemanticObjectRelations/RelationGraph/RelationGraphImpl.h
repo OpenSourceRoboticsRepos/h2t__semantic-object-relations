@@ -73,7 +73,7 @@ bool RelationGraph<VA,EA,GA>::hasVertex(ShapeID id) const
 {
     for (auto v : this->vertices())
     {
-        if (isVertexWithObjectID(v, id))
+        if (v.objectID() == id)
         {
             return true;
         }

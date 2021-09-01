@@ -1,6 +1,3 @@
-// Ugly temporary hack: We can remove this once simox has been updated
-#include <SimoxUtility/EigenStdVector.h>
-
 #include "attributes.h"
 
 #include <SemanticObjectRelations/Shapes/json.h>

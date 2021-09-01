@@ -22,8 +22,6 @@
 
 #pragma once
 
-#include <SimoxUtility/EigenStdVector.h>
-
 #include <ArmarXCore/core/Component.h>
 #include <ArmarXCore/core/services/tasks/TaskUtil.h>
 

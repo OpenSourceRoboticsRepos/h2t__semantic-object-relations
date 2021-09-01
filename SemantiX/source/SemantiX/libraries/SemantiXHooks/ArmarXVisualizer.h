@@ -1,7 +1,5 @@
 #pragma once
 
-#include <SimoxUtility/EigenStdVector.h>
-
 #include <Eigen/Core>
 
 #include <SemanticObjectRelations/Hooks/VisualizerInterface.h>

@@ -1,7 +1,6 @@
-// Ugly temporary hack: We can remove this once simox has been updated
-#include <SimoxUtility/EigenStdVector.h>
-
 #include <SemanticObjectRelations/Spatial.h>
+#include <SemanticObjectRelations/RelationGraph/graphviz.h>
+#include <SemanticObjectRelations/RelationGraph/graphviz/WriterImpl.h>
 
 #include <boost/test/unit_test.hpp>
 #include <boost/test/test_tools.hpp>
@@ -100,6 +99,9 @@ BOOST_AUTO_TEST_CASE(test_evaluate_relations_static)
     params.distanceEqualityThreshold = 0.01f;
 
     const SpatialGraph graph = spatial::evaluateStaticRelations(toShapeMap(objects));
+
+    auto writer = SpatialGraph::getGraphvizWriter();
+    writer.write(graph, "spatial-graph.png");
 
     BOOST_CHECK_EQUAL(graph.numVertices(), objects.size());
     BOOST_CHECK_EQUAL(graph.numEdges(), objects.size() * (objects.size() - 1));

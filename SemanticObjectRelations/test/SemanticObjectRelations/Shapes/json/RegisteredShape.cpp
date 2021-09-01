@@ -1,6 +1,3 @@
-// Ugly temporary hack: We can remove this once simox has been updated
-#include <SimoxUtility/EigenStdVector.h>
-
 #include "RegisteredShape.h"
 
 namespace semrel

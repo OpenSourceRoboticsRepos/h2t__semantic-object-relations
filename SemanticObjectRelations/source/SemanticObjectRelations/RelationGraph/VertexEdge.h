@@ -63,8 +63,8 @@ public:
         : Range(graph, beginEnd.first, beginEnd.second)
     {}
 
-    TransformedIter begin() { return begin_; }
-    TransformedIter end() { return end_; }
+    TransformedIter begin() const { return begin_; }
+    TransformedIter end() const { return end_; }
 
 private:
 

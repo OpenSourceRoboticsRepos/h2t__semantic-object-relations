@@ -8,8 +8,30 @@
 #include "../ShapeListFixture.h"
 
 
-using namespace semrel;
 
+namespace std
+{
+    ostream& operator<<(std::ostream& os, const vector<long>& rhs)
+    {
+        os << "[ ";
+        for (long i : rhs)
+        {
+            os << i << " ";
+        }
+        return os << "]";
+    }
+    ostream& operator<<(std::ostream& os, const vector<vector<long>>& rhs)
+    {
+        for (const auto& r : rhs)
+        {
+            os << "\n- " << r;
+        }
+        return os;
+    }
+}
+
+
+using namespace semrel;
 
 struct VA : public ShapeVertex
 {
@@ -420,6 +442,95 @@ BOOST_AUTO_TEST_CASE(test_findPath)
     BOOST_CHECK(graph.findPath(getID(2), getID(0)).empty());
     BOOST_CHECK(graph.findPath(getID(2), getID(1)).empty());
 }
+
+
+
+BOOST_AUTO_TEST_CASE(test_findPathsTo)
+{
+    using Graph = RelationGraph<ShapeVertex, EA>;
+
+    /*
+     *   <-> 1 <-\
+     *  /         \
+     * 0 <-> 2 <-> 4
+     *  \
+     *   <-- 3
+     */
+
+    Graph graph;
+    for (long i = 0; i <= 4; ++i)
+    {
+        graph.addVertex(ShapeID(i));
+    }
+
+    // 0 <-> 1
+    graph.addEdge(ShapeID(0), ShapeID(1));
+    graph.addEdge(ShapeID(1), ShapeID(0));
+    // 0 <-> 2
+    graph.addEdge(ShapeID(0), ShapeID(2));
+    graph.addEdge(ShapeID(2), ShapeID(0));
+    // 0 <-- 3
+    graph.addEdge(ShapeID(3), ShapeID(0));
+    // 2 <-- 4
+    graph.addEdge(ShapeID(2), ShapeID(4));
+    graph.addEdge(ShapeID(4), ShapeID(2));
+    // 1 <-- 4
+    graph.addEdge(ShapeID(4), ShapeID(1));
+
+
+    std::vector<std::vector<long>> expectedPaths
+    {
+        {0},
+        {1, 0}, {4, 1, 0},
+        {2, 0}, {4, 2, 0},
+        {3, 0},
+        {2, 4, 1, 0},
+    };
+
+    const std::vector<Graph::Path> paths = graph.findPathsTo(graph.vertex(ShapeID(0)));
+
+    std::vector<std::vector<long>> receivedPaths;
+    for (const Graph::Path& path : paths)
+    {
+        std::vector<long>& p = receivedPaths.emplace_back();
+        for (Graph::ConstVertex v : path)
+        {
+            p.push_back(static_cast<long>(v.objectID()));
+        }
+    }
+    auto compareLexico = [](const auto& lhs, const auto& rhs)
+    {
+        for (auto lt = lhs.begin(), rt = rhs.begin(); lt != lhs.end() and rt != rhs.end(); ++lt, ++rt)
+        {
+            if (*lt != *rt)
+            {
+                return *lt < *rt;
+            }
+        }
+        return lhs.size() < rhs.size();
+    };
+    std::sort(receivedPaths.begin(), receivedPaths.end(), compareLexico);
+    std::sort(expectedPaths.begin(), expectedPaths.end(), compareLexico);
+
+
+    BOOST_TEST_CONTEXT("received paths:" << receivedPaths << "\n" << "exptected paths:" << expectedPaths)
+    {
+        BOOST_REQUIRE_EQUAL(receivedPaths.size(), expectedPaths.size());
+
+        for (size_t i = 0; i < expectedPaths.size(); ++i)
+        {
+            BOOST_TEST_CONTEXT("[" << i << "] "
+                               << "received path: " << receivedPaths.at(i) << "\n"
+                               << "expected path: " << expectedPaths.at(i))
+            {
+                BOOST_CHECK_EQUAL_COLLECTIONS(receivedPaths.at(i).begin(), receivedPaths.at(i).end(),
+                                              expectedPaths.at(i).begin(), expectedPaths.at(i).end());
+            }
+        }
+    }
+}
+
+
 
 BOOST_AUTO_TEST_SUITE_END()
 

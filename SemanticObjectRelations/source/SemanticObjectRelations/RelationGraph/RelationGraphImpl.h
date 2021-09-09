@@ -1,5 +1,7 @@
 #pragma once
 
+#include <set>
+
 #include <boost/graph/breadth_first_search.hpp>
 #include <boost/graph/visitors.hpp>
 
@@ -166,7 +168,7 @@ bool RelationGraph<VA,EA,GA>::hasPath(VertexDescriptor u, VertexDescriptor v) co
 
 template <class VA, class EA, class GA>
 auto RelationGraph<VA,EA,GA>::findPath(VertexDescriptor u, VertexDescriptor v) const
--> std::vector<ConstVertex>
+-> Path
 {
     // container for predecessors
     // entries == numVertices() correspond to "no parent"
@@ -185,7 +187,7 @@ auto RelationGraph<VA,EA,GA>::findPath(VertexDescriptor u, VertexDescriptor v) c
 
 
     // collect the path
-    std::vector<ConstVertex> revPath { vertex(v) };  // start with v
+    Path revPath { vertex(v) };  // start with v
 
     VertexDescriptor current = v;
 
@@ -204,6 +206,67 @@ auto RelationGraph<VA,EA,GA>::findPath(VertexDescriptor u, VertexDescriptor v) c
     return revPath;
 }
 
+
+
+namespace detail
+{
+
+    template <class GraphT>
+    auto findPathsTo(
+            typename GraphT::ConstVertex vertex,
+            const GraphT& graph,
+            std::set<typename GraphT::VertexDescriptor> visited)
+    -> std::vector<typename GraphT::Path>
+    {
+        using Path = typename GraphT::Path;
+
+        // Stop recursion on loops.
+        if (visited.count(vertex.descriptor()) > 0)
+        {
+            return {};
+        }
+        // Mark vertex as visited for this branch.
+        visited.insert(vertex.descriptor());
+
+        std::vector<Path> paths;
+        // In any case, vertex is reachable from itself.
+        paths.push_back({vertex});  // Add [C]
+
+        /**
+         * If not a leaf, e.g:
+         * A \
+         *    C == vertex
+         * B /
+         * => [[C], [A, C], [B, C]}
+         */
+        for (const typename GraphT::ConstEdge edge : vertex.inEdges())
+        {
+            std::vector<Path> pathsToSource = findPathsTo(edge.source(), graph, visited);
+            for (Path path : pathsToSource)
+            {
+                // As we mark vertices as visited, it must not occur that we already have
+                // vertex in the path.
+                // ARMARX_CHECK(std::find(path.begin(), path.end(), vertex) == path.end());
+
+                // e.g., path = [A]  => expand to [A, C]
+                path.push_back(vertex);
+                // Add to result paths.
+                paths.push_back(path);
+            }
+        }
+
+        return paths;
+    }
+
+}
+
+
+template <class VA, class EA, class GA>
+auto RelationGraph<VA,EA,GA>::findPathsTo(ConstVertex vertex) const
+-> std::vector<Path>
+{
+    return detail::findPathsTo(vertex, *this, {});
+}
 
 
 // VERTEX MODIFIERS

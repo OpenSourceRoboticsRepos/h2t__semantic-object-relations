@@ -216,7 +216,10 @@ public:
 
 
 
-    // FURTHER EDGE INFORMATION
+    // PATHS
+
+    using Path = std::vector<ConstVertex>;
+
 
     /// Indicate whether there is a path from u to v.
     bool hasPath(VertexDescriptor u, VertexDescriptor v) const;
@@ -228,13 +231,31 @@ public:
     bool hasPath(const Shape& obj1, const Shape& obj2) const { return hasPath(vertex(obj1), vertex(obj2)); }
 
     /// Find a path from u to v. If there is no path, the result is empty.
-    std::vector<ConstVertex> findPath(VertexDescriptor u, VertexDescriptor v) const;
+    Path findPath(VertexDescriptor u, VertexDescriptor v) const;
     /// Indicate whether there is a path from u to v. If there is no path, the result is empty.
-    std::vector<ConstVertex> findPath(ConstVertex u, ConstVertex v) const         { return findPath(u.descriptor(), v.descriptor()); }
+    Path findPath(ConstVertex u, ConstVertex v) const         { return findPath(u.descriptor(), v.descriptor()); }
     /// Indicate whether there is a path from vertex(id1) to vertex(id2). If there is no path, the result is empty.
-    std::vector<ConstVertex> findPath(ShapeID id1, ShapeID id2) const             { return findPath(vertex(id1),  vertex(id2)); }
+    Path findPath(ShapeID id1, ShapeID id2) const             { return findPath(vertex(id1),  vertex(id2)); }
     /// Indicate whether there is a path from vertex(obj1) to vertex(obj2). If there is no path, the result is empty.
-    std::vector<ConstVertex> findPath(const Shape& obj1, const Shape& obj2) const { return findPath(vertex(obj1), vertex(obj2)); }
+    Path findPath(const Shape& obj1, const Shape& obj2) const { return findPath(vertex(obj1), vertex(obj2)); }
+
+
+    /**
+     * @brief Find all non-looping paths from any vertex u leading to v.
+     *
+     * For example, in the graph
+     *   <-> 1 <-\
+     *  /         \
+     * 0 <-> 2 <-> 4
+     *  \
+     *   <-- 3
+     * the loop-free paths to 0 are:
+     * [0], [1, 0], [4, 1, 0], [2, 0], [4, 2, 0], [3, 0], [2, 4, 1, 0]
+     *
+     * @return All paths starting at any vertex and leading to v, including
+     *      the trivial path [ v ].
+     */
+    std::vector<Path> findPathsTo(ConstVertex v) const;
 
 
     // ITERATORATION RANGES

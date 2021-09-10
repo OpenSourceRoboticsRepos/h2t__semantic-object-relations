@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdio>
+#include <set>
 
 #include <boost/graph/adjacency_list.hpp>
 
@@ -30,8 +31,10 @@ struct ShapeVertex
 };
 
 
-/// Base class for RelationGraph (bidirectional with std::vector as
-/// vertex container std::list as edge container).
+/**
+ * Base class for RelationGraph (bidirectional with std::vector as
+ * vertex container std::list as edge container).
+ */
 template <class VertexAttrib, class EdgeAttrib, class GraphAttrib>
 using RelationGraphBoost = boost::adjacency_list<boost::listS, boost::vecS, boost::bidirectionalS,
 VertexAttrib, EdgeAttrib, GraphAttrib>;
@@ -396,6 +399,15 @@ protected:
 
     /// Default graphviz graph format.
     static graphviz::GraphAttributes graphvizGraphFormat(const RelationGraph& graph);
+
+
+private:
+
+    /// Recursive version of `findPathsTo()`.
+    std::vector<Path>
+    _findPathsTo(
+            ConstVertex vertex,
+            std::set<VertexDescriptor> visited) const;
 
 };
 

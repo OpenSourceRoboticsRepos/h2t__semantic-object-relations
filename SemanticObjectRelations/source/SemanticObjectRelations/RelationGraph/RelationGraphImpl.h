@@ -1,14 +1,12 @@
 #pragma once
 
-#include <set>
-
 #include <boost/graph/breadth_first_search.hpp>
 #include <boost/graph/visitors.hpp>
 
 #include <SemanticObjectRelations/Visualization/SegmentColors.h>
 
 #include "exceptions.h"
-#include "RelationGraph.h" // just for auto-completion
+// #include "RelationGraph.h"  // for auto-completion
 
 
 namespace semrel
@@ -208,56 +206,50 @@ auto RelationGraph<VA,EA,GA>::findPath(VertexDescriptor u, VertexDescriptor v) c
 
 
 
-namespace detail
+template <class VA, class EA, class GA>
+auto RelationGraph<VA,EA,GA>::_findPathsTo(
+        ConstVertex vertex,
+        std::set<VertexDescriptor> visited
+        ) const -> std::vector<Path>
 {
+    // Mark vertex as visited for this branch.
+    visited.insert(vertex.descriptor());
 
-    template <class GraphT>
-    auto findPathsTo(
-            typename GraphT::ConstVertex vertex,
-            const GraphT& graph,
-            std::set<typename GraphT::VertexDescriptor> visited)
-    -> std::vector<typename GraphT::Path>
+    std::vector<Path> paths;
+    // In any case, vertex is reachable from itself.
+    paths.push_back({vertex});  // Add [C]
+
+    /**
+     * If not a leaf, e.g:
+     * A \
+     *    C == vertex
+     * B /
+     * => [[C], [A, C], [B, C]}
+     */
+    for (const ConstEdge edge : vertex.inEdges())
     {
-        using Path = typename GraphT::Path;
-
-        // Stop recursion on loops.
-        if (visited.count(vertex.descriptor()) > 0)
+        if (visited.count(edge.source().descriptor()) > 0)
         {
-            return {};
-        }
-        // Mark vertex as visited for this branch.
-        visited.insert(vertex.descriptor());
-
-        std::vector<Path> paths;
-        // In any case, vertex is reachable from itself.
-        paths.push_back({vertex});  // Add [C]
-
-        /**
-         * If not a leaf, e.g:
-         * A \
-         *    C == vertex
-         * B /
-         * => [[C], [A, C], [B, C]}
-         */
-        for (const typename GraphT::ConstEdge edge : vertex.inEdges())
-        {
-            std::vector<Path> pathsToSource = findPathsTo(edge.source(), graph, visited);
-            for (Path path : pathsToSource)
-            {
-                // As we mark vertices as visited, it must not occur that we already have
-                // vertex in the path.
-                // ARMARX_CHECK(std::find(path.begin(), path.end(), vertex) == path.end());
-
-                // e.g., path = [A]  => expand to [A, C]
-                path.push_back(vertex);
-                // Add to result paths.
-                paths.push_back(path);
-            }
+            // Stop on loops.
+            continue;
         }
 
-        return paths;
+        // Recursive call.
+        std::vector<Path> pathsToSource = _findPathsTo(edge.source(), visited);
+        for (Path path : pathsToSource)
+        {
+            // As we mark vertices as visited, it must not occur that we already have
+            // vertex in the path.
+            // ARMARX_CHECK(std::find(path.begin(), path.end(), vertex) == path.end());
+
+            // e.g., path = [A]  => expand to [A, C]
+            path.push_back(vertex);
+            // Add to result paths.
+            paths.push_back(path);
+        }
     }
 
+    return paths;
 }
 
 
@@ -265,7 +257,7 @@ template <class VA, class EA, class GA>
 auto RelationGraph<VA,EA,GA>::findPathsTo(ConstVertex vertex) const
 -> std::vector<Path>
 {
-    return detail::findPathsTo(vertex, *this, {});
+    return _findPathsTo(vertex, {});
 }
 
 

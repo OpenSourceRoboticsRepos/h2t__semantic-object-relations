@@ -82,7 +82,7 @@ namespace semantix
         pcl::PointCloud<PointT>::Ptr inputCloud(new pcl::PointCloud<PointT>());
         if (waitForPointClouds())
         {
-            getPointClouds<PointT>(inputCloud);
+            getPointClouds(inputCloud);
         }
         else
         {

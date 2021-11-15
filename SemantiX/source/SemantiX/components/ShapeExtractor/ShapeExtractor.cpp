@@ -173,7 +173,7 @@ void ShapeExtractor::process()
     // Retrieve pointcloud
 
     pcl::PointCloud<pcl::PointXYZRGBL>::Ptr receivedPointCloud(new pcl::PointCloud<pcl::PointXYZRGBL>());
-    if (!getPointClouds<pcl::PointXYZRGBL>(receivedPointCloud))
+    if (!getPointClouds(receivedPointCloud))
     {
         ARMARX_WARNING << "Unable to get point cloud data.";
         return;

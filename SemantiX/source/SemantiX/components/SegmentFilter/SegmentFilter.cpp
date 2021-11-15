@@ -166,7 +166,7 @@ void SegmentFilter::process()
     // Retrieve pointclouds
 
     pcl::PointCloud<pcl::PointXYZRGBL>::Ptr pointCloudPtr(new pcl::PointCloud<pcl::PointXYZRGBL>());
-    if (!getPointClouds<pcl::PointXYZRGBL>(pointCloudPtr))
+    if (!getPointClouds(pointCloudPtr))
     {
         ARMARX_WARNING << "Unable to get point cloud data.";
         return;
@@ -192,7 +192,7 @@ void SegmentFilter::process()
                 << "Publishing point cloud of filtered segments ... ("
                 << outputPointCloud->size() << " points)";
 
-    provideResultPointClouds<pcl::PointXYZRGBL>(outputPointCloud, resultPointCloudName);
+    provideResultPointClouds(outputPointCloud, resultPointCloudName);
     publishOutputPointCloud(outputPointCloud);
 }
 

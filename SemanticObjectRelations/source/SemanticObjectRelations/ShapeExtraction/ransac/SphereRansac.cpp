@@ -19,7 +19,13 @@ void SphereRansac::setUseRandomSeed(bool useRandomSeed)
 
 pcl::SampleConsensusModel<SphereRansac::PointR>::Ptr SphereRansac::getSampleConsensusModel()
 {
-    return boost::make_shared<pcl::SampleConsensusModelSphere<PointR>>(pointCloud, useRandomSeed);
+    return
+#if PCL_MINOR_VERSION < 11
+    boost::make_shared<
+#else
+    std::make_shared<
+#endif
+            pcl::SampleConsensusModelSphere<PointR>>(pointCloud, useRandomSeed);
 }
 
 std::unique_ptr<Shape> SphereRansac::makeShape(const Eigen::VectorXf& coefficients,
